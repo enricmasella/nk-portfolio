@@ -97,6 +97,8 @@ NK.boot(() => {
   const html = document.documentElement;
   let nodes = [], edges = [], CZ = B.Z.const, C = CW, selCat = -1, selNode = null, hoverCat = -1, hoverNode = null, chipNode = null;
   const V = { zoom: 1, cx: 0, cy: 0, cz: 0, yaw: 0, pit: 0 };   /* the view: focus zoom, the point it turns around, and what the pointer has dragged */
+  const LK = { x0: 0, y0: 0, x1: 0, y1: 0, a: 0, cat: -2 }, LGR = { r: null, cat: -2, n: 0 };   /* the lock: the frame round the lit group, and where its entry sits in the legend */
+  B.lock = LK;
   const lg = $$("[data-lg] button"), pick = $("[data-pick]");
   const buildConst = () => {
     C = NK.tall ? CT : CW; nodes = []; edges = [];
@@ -129,20 +131,23 @@ NK.boot(() => {
   let tipNode = null, tipW = 0, tipH = 0;
   const tipHTML = (n) => "<b>" + NK.esc(n.label) + "</b><span>" + NK.esc(n.exp ? I.t("skills.exploring") : I.t(sk.worked[n.cat][0]) + " · " + I.t("skills.worked")) + "</span>" + (n.use.length ? '<span class="sktip__u">' + NK.esc(I.t("skills.usedIn")) + " " + NK.esc(n.use.join(" · ")) + "</span>" : "");
   const renderPick = (cat) => {
-    if (!pick || cat === pickCat) return; pickCat = cat;
-    pick.innerHTML = cat < 0 ? "" : nodes.map((n, i) => (n.kind === "skill" && n.cat === cat ? '<button type="button" class="chip" data-n="' + i + '">' + NK.esc(n.label) + "</button>" : "")).join("");
+    const key = cat + (cat >= 0 && selCat === cat ? "s" : ""); if (!pick || key === pickCat) return; pickCat = key;
+    pick.innerHTML = cat < 0 ? "" : nodes.map((n, i) => (n.kind === "skill" && n.cat === cat ? '<button type="button" class="chip" data-n="' + i + '">' + NK.esc(n.label) + "</button>" : "")).join("") + (selCat === cat ? '<button type="button" class="chip chip--x" data-clear>&times; ' + NK.esc(I.t("ring.close")) + "</button>" : "");
   };
-  I.onLang(() => { for (const n of nodes) if (n.key) n.label = I.t(n.key).toLowerCase(); tipNode = null; });
+  I.onLang(() => { for (const n of nodes) if (n.key) n.label = I.t(n.key).toLowerCase(); tipNode = null; pickCat = -2; });
   const focusCat = (k) => { selNode = null; selCat = selCat === k ? -1 : k; };
   const focusNode = (n) => { if (selNode === n || (n.kind === "hub" && selCat === n.cat)) { selNode = null; selCat = -1; } else { selNode = n.kind === "skill" ? n : null; selCat = n.cat; } };
+  /* a group lit from the legend stays lit for a moment after the pointer leaves, so the pointer can go down to its chips */
+  let hoverT = 0; const hoverSet = (k) => { clearTimeout(hoverT); hoverCat = k; }, hoverLeave = () => { clearTimeout(hoverT); hoverT = setTimeout(() => { hoverCat = -1; }, 450); };
   lg.forEach((b) => {
-    b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") hoverCat = +b.dataset.k; }); b.addEventListener("pointerleave", () => { hoverCat = -1; });
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") hoverSet(+b.dataset.k); }); b.addEventListener("pointerleave", hoverLeave);
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible")) hoverSet(+b.dataset.k); }); b.addEventListener("blur", hoverLeave);
     b.addEventListener("click", () => focusCat(+b.dataset.k));
   });
   if (pick) {
     pick.addEventListener("pointerover", (e) => { const b = e.target.closest("[data-n]"); if (b && e.pointerType !== "touch") chipNode = nodes[+b.dataset.n] || null; });
-    pick.addEventListener("pointerleave", () => { chipNode = null; });
-    pick.addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b && nodes[+b.dataset.n]) focusNode(nodes[+b.dataset.n]); });
+    pick.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") clearTimeout(hoverT); }); pick.addEventListener("pointerleave", () => { chipNode = null; hoverLeave(); });
+    pick.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) { selCat = -1; selNode = null; return; } const b = e.target.closest("[data-n]"); if (b && nodes[+b.dataset.n]) focusNode(nodes[+b.dataset.n]); });
   }
   /* a click or tap on a point lights and focuses its group, a click on the empty sky lets go; a mouse can also drag the cloud round */
   const own = (el) => !(el instanceof Element) || el.closest("a,button,.dock,.hud-top,.rdet,.skills__lg,.skills__pick,.sktip");
@@ -182,23 +187,62 @@ NK.boot(() => {
     hoverNode = chipNode || near;
     const auto = small && selCat < 0 ? Math.floor(t / 2.6) % 7 : -1;
     const hc = selCat >= 0 ? selCat : hoverNode ? hoverNode.cat : hoverCat >= 0 ? hoverCat : auto;
-    lg.forEach((b) => b.classList.toggle("on", +b.dataset.k === hc)); renderPick(hc);
+    lg.forEach((b) => { const k = +b.dataset.k, p = String(k === selCat); b.classList.toggle("on", k === hc); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }); renderPick(hc);
     if (pick) for (const c of pick.children) c.classList.toggle("on", nodes[+c.dataset.n] === (selNode || hoverNode));
     html.classList.toggle("sk-live", !tall && B.constK > 0.5); html.classList.toggle("sk-hover", !tall && B.constK > 0.5 && !!near && !drag.moved);
+    /* the lock: a frame round the lit group with its name, and a line from its entry in the legend, so it is plain which part is pointed at */
+    {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, c = 0;
+      if (hc >= 0) for (const n of nodes) { if (n.cat !== hc || n.a < 0.2) continue; c++; if (n.sx < x0) x0 = n.sx; if (n.sx > x1) x1 = n.sx; if (n.sy < y0) y0 = n.sy; if (n.sy > y1) y1 = n.sy; }
+      const pd = small ? 22 : 38, ke = 1 - Math.pow(0.78, Math.min(dt || 0.016, 0.05) * 60);
+      if (c > 1) {
+        const tx0 = Math.max(6, x0 - pd), ty0 = Math.max(62, y0 - pd * 0.75), tx1 = Math.min(VW - 6, x1 + pd * 1.7), ty1 = Math.max(ty0 + 24, Math.min(VH - 50, y1 + pd * 0.75));   /* kept inside the screen: clear of the top bar and the dock */
+        if (LK.a < 0.05 || LK.cat < 0) { LK.x0 = tx0; LK.y0 = ty0; LK.x1 = tx1; LK.y1 = ty1; } else { LK.x0 += (tx0 - LK.x0) * ke; LK.y0 += (ty0 - LK.y0) * ke; LK.x1 += (tx1 - LK.x1) * ke; LK.y1 += (ty1 - LK.y1) * ke; }
+        LK.cat = hc; LK.a += (1 - LK.a) * 0.18;
+      } else { LK.a *= 0.8; if (LK.a < 0.02) LK.cat = -2; }
+      if (LK.a > 0.03 && LK.cat >= 0) {
+        const al = LK.a * k, br = reduced ? 0 : Math.sin(t * 3.2) * 1.6, bx0 = LK.x0 - br, by0 = LK.y0 - br, bx1 = LK.x1 + br, by1 = LK.y1 + br, L = Math.max(6, Math.min(20, (bx1 - bx0) / 4, (by1 - by0) / 4));
+        g.fillStyle = "rgba(255,26,26," + (0.045 * al).toFixed(3) + ")"; g.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+        g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,26,26," + (0.4 * al).toFixed(3) + ")"; g.strokeRect(bx0, by0, bx1 - bx0, by1 - by0); g.setLineDash([]);
+        g.strokeStyle = "rgba(255,26,26," + (0.95 * al).toFixed(3) + ")"; g.lineWidth = 2; g.beginPath();
+        g.moveTo(bx0, by0 + L); g.lineTo(bx0, by0); g.lineTo(bx0 + L, by0); g.moveTo(bx1 - L, by0); g.lineTo(bx1, by0); g.lineTo(bx1, by0 + L);
+        g.moveTo(bx1, by1 - L); g.lineTo(bx1, by1); g.lineTo(bx1 - L, by1); g.moveTo(bx0 + L, by1); g.lineTo(bx0, by1); g.lineTo(bx0, by1 - L); g.stroke(); g.lineWidth = 1;
+        /* its name and how many skills it holds */
+        const hubN = hubOf(LK.cat), cnt = LK.cat === 6 ? sk.exploring.length : sk.worked[LK.cat] ? sk.worked[LK.cat][1].length : 0, txt = (hubN ? hubN.label : "").toUpperCase() + "  " + (cnt < 10 ? "0" : "") + cnt, tfs = small ? 10 : 11;
+        g.font = "700 " + tfs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "left"; g.textBaseline = "middle";
+        const tw = g.measureText(txt).width + 14, th = tfs + 9, tx = clamp(bx0, 6, Math.max(6, VW - tw - 6)), ty = by0 - th - 1 < 62 ? by0 + 2 : by0 - th - 1;   /* above the frame, or just inside its corner when there is no room above */
+        g.fillStyle = "rgba(255,26,26," + (0.96 * al).toFixed(3) + ")"; g.fillRect(tx, ty, tw, th); g.fillStyle = "rgba(0,0,0," + al.toFixed(3) + ")"; g.fillText(txt, tx + 7, ty + th / 2 + 0.5);
+        /* the line from its entry in the legend (the row beside it, the chip below it on a phone) */
+        const lgb = lg[LK.cat];
+        if (lgb) {
+          if (LGR.cat !== LK.cat || ++LGR.n % 24 === 0) { LGR.cat = LK.cat; LGR.r = lgb.getBoundingClientRect(); }
+          const r = LGR.r;
+          if (r && r.width > 0) {
+            const px = tall ? r.left + r.width / 2 : r.right + 4, py = tall ? r.top - 3 : r.top + r.height / 2, ex = tall ? clamp(px, bx0 + 8, bx1 - 8) : bx0, ey = tall ? by1 : clamp(py, by0 + 6, by1 - 6);
+            if (Math.hypot(ex - px, ey - py) > 14 && (tall ? ey < py - 8 : ex > px + 8)) {
+              g.setLineDash([5, 5]); g.strokeStyle = "rgba(255,26,26," + (0.75 * al).toFixed(3) + ")"; g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]);
+              g.fillStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; g.fillRect(px - 2.5, py - 2.5, 5, 5); g.fillRect(ex - 2.5, ey - 2.5, 5, 5);
+            }
+          }
+        }
+      }
+    }
     g.lineWidth = 1;
     for (const [a, b, kind] of edges) {
       const al = Math.min(a.a, b.a); if (al < 0.02) continue; const hot = hc >= 0 && (a.cat === hc || b.cat === hc) && (a.cat === hc || a.kind === "core") && (b.cat === hc || b.kind === "core");
-      g.setLineDash(kind ? [3, 7] : []); g.strokeStyle = hot ? "rgba(255,26,26," + (0.8 * al).toFixed(3) + ")" : "rgba(255,255,255," + ((kind === 2 ? 0.1 : kind === 1 ? 0.14 : 0.24) * al * (hc >= 0 ? (foc ? 0.35 : 0.6) : 1)).toFixed(3) + ")";
-      g.beginPath(); g.moveTo(a.sx, a.sy); g.lineTo(b.sx, b.sy); g.stroke();
+      g.setLineDash(kind ? [3, 7] : []); g.strokeStyle = hot ? "rgba(255,26,26," + (0.95 * al).toFixed(3) + ")" : "rgba(255,255,255," + ((kind === 2 ? 0.14 : kind === 1 ? 0.2 : 0.3) * al * (hc >= 0 ? (foc ? 0.35 : 0.6) : 1)).toFixed(3) + ")";
+      g.lineWidth = hot ? 1.5 : 1; g.beginPath(); g.moveTo(a.sx, a.sy); g.lineTo(b.sx, b.sy); g.stroke();
     }
+    g.lineWidth = 1;
     g.setLineDash([]); const order = nodes.filter((n) => n.a > 0.02).sort((a, b) => a.zc - b.zc), sel = selNode || hoverNode;
     if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
     const ls = small ? 1 : clamp(zx * V.zoom, 1, 1.5);
     for (const n of order) {
-      const on = hc >= 0 && n.cat === hc, dim = hc >= 0 && !on && n.kind !== "core", al = n.a * (n.exp ? 0.8 : 1) * (dim ? (foc ? 0.16 : 0.3) : 1), s = clamp(n.sc * (small ? 1 : ls), 0.5, 1.7);
+      const on = hc >= 0 && n.cat === hc, dim = hc >= 0 && !on && n.kind !== "core", al = n.a * (n.exp ? 0.85 : 1) * (dim ? (foc ? 0.12 : 0.22) : 1), s = clamp(n.sc * (small ? 1 : ls), 0.5, 1.7);
       g.fillStyle = on ? "rgba(255,26,26," + al.toFixed(3) + ")" : n.kind === "hub" ? "rgba(255,26,26," + (al * 0.9).toFixed(3) + ")" : "rgba(255,255,255," + al.toFixed(3) + ")";
       if (n.kind === "core") { const r = 7 + 3 * Math.sin(t * 2.2); g.strokeStyle = "rgba(255,26,26," + (0.7 * al).toFixed(3) + ")"; g.beginPath(); g.arc(n.sx, n.sy, r * s, 0, 6.283); g.stroke(); g.fillStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; g.fillRect(n.sx - 2.5, n.sy - 2.5, 5, 5); }
-      else if (n.kind === "hub") g.fillRect(n.sx - 3.5 * s, n.sy - 3.5 * s, 7 * s, 7 * s); else g.fillRect(n.sx - 1.8 * s, n.sy - 1.8 * s, 3.6 * s, 3.6 * s);
+      else if (n.kind === "hub") { g.fillRect(n.sx - 3.5 * s, n.sy - 3.5 * s, 7 * s, 7 * s); if (on) { g.strokeStyle = "rgba(255,26,26," + (al * 0.8).toFixed(3) + ")"; g.strokeRect(n.sx - 7.5 * s, n.sy - 7.5 * s, 15 * s, 15 * s); } }
+      else { if (on) { g.fillStyle = "rgba(255,26,26," + (al * 0.22).toFixed(3) + ")"; g.fillRect(n.sx - 6 * s, n.sy - 6 * s, 12 * s, 12 * s); g.fillStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; } g.fillRect(n.sx - 2.2 * s, n.sy - 2.2 * s, 4.4 * s, 4.4 * s); }
       if (n === sel) { g.strokeStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; g.lineWidth = 1.4; g.beginPath(); g.arc(n.sx, n.sy, (n.kind === "hub" ? 9 : 7.5) * s, 0, 6.283); g.stroke(); g.lineWidth = 1; }
     }
     /* the names: most important first (the pointed point, the hubs, the lit group, then the rest nearest first); a name that would land on another one waits */
@@ -208,14 +252,14 @@ NK.boot(() => {
     const rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + 5 && x0 + w > r[0] - 5 && y0 < r[3] + 2 && y0 + h > r[1] - 2) return false; return true; };
     g.textBaseline = "middle"; g.lineJoin = "round";
     for (const n of want) {
-      const lit = on_(n) || n === sel, dim = hc >= 0 && !lit && n.kind !== "core" && n.kind !== "hub", s = clamp(n.sc * (small ? 1 : ls), 0.9, 1.25), fs = Math.round((small ? 12 * clamp(s, 0.85, 1.3) * (ft ? clamp(fy * 1.3, 0.82, 1) : 1) : 13 * s) * (n.kind === "hub" ? 0.94 : 1)), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
+      const lit = on_(n) || n === sel, dim = hc >= 0 && !lit && n.kind !== "core" && n.kind !== "hub", s = clamp(n.sc * (small ? 1 : ls), 0.9, 1.25), fs = Math.round((small ? 12 * clamp(s, 0.85, 1.3) * (ft ? clamp(fy * 1.3, 0.82, 1) : 1) : 14 * s) * (n.kind === "hub" ? 0.94 : 1)), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
       const w = lbl.length * fs * 0.6, right = n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + 10 + w > VW - 14), x0 = right ? n.sx - 9 * s - w : n.sx + 9 * s, y0 = n.sy - fs * 0.62, ok = fits(x0, y0, w, fs * 1.24) || n === sel;
       if (ok) rects.push([x0, y0, x0 + w, y0 + fs * 1.24]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
-      const a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.4 : 1); if (a < 0.03) continue;
+      const a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1); if (a < 0.03) continue;
       g.font = (n.kind === "hub" || n === sel ? "700 " : "400 ") + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
       const tx = n.sx + (right ? -9 : 9) * s, ty = n.sy + 0.5;
       g.lineWidth = 3.2; g.strokeStyle = "rgba(0,0,0," + Math.min(0.9, a * 0.95).toFixed(3) + ")"; g.strokeText(lbl, tx, ty); g.lineWidth = 1;
-      g.fillStyle = "rgba(255,255,255," + Math.min(1, a * (n.kind === "hub" ? 1 : lit || n.kind === "core" ? 1.05 : 0.9)).toFixed(3) + ")"; g.fillText(lbl, tx, ty);
+      g.fillStyle = "rgba(255,255,255," + Math.min(1, a * (n.kind === "hub" ? 1 : lit || n.kind === "core" ? 1.05 : 0.97)).toFixed(3) + ")"; g.fillText(lbl, tx, ty);
     }
     /* the name tag of the pointed or chosen point */
     const tn = sel && sel.kind === "skill" && B.constK > 0.4 && sel.a > 0.3 ? sel : null;
