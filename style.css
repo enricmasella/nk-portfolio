@@ -35,12 +35,12 @@ ul,ol{list-style:none}
 .wavecv,.ringcv{z-index:1}
 .wavecv{opacity:0}
 #view{position:fixed;left:0;top:0;width:100%;height:var(--vh);overflow:hidden;z-index:2;perspective:900px;perspective-origin:50% 50%}
-#world{position:absolute;inset:0;transform-style:preserve-3d}
+#world{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}   /* its own box sits at z=0 and, in 3D, it hid every control that stood at z≈0 (the legend, the contact links) */
 #spacer{position:relative;width:1px;pointer-events:none}
 .fx{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,rgba(0,0,0,.55) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
 /* nothing shows until the photo, the fonts and the first frame are ready; then it all arrives together */
-#sky,#view,.fx,.hud-top,.dock,.hint{transition:opacity .9s ease .15s}
-html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
+#sky,#view,.fx,.hud-top,.dock,.hint,.simple-cta{transition:opacity .9s ease .15s}
+html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint,.simple-cta){opacity:0}
 
 /* ───────── small type and parts ───────── */
 .tag{display:inline-flex;align-items:center;gap:.6em;font-size:10px;line-height:1;letter-spacing:.16em;color:var(--steel4);text-transform:lowercase;white-space:nowrap}
@@ -81,7 +81,7 @@ html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
 /* ───────── chrome: top bar, dock, hint ───────── */
 .hud-top{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) var(--padr) 0 var(--pad);pointer-events:none}
 .hud-top>*{pointer-events:auto}
-.logo{position:relative;display:block;flex:none;--lh:88px;width:calc(var(--lh)*.3975);height:var(--lh);margin:calc(var(--lh)*.3) 0 0 calc(var(--lh)*.1)}
+.logo{position:relative;display:block;flex:none;--lh:76px;width:calc(var(--lh)*.3975);height:var(--lh);margin:calc(var(--lh)*.3) 0 0 calc(var(--lh)*.1)}
 .logo__cv{position:fixed;left:0;top:0;pointer-events:none}
 main:focus{outline:none}
 .hud-r{display:flex;align-items:center;gap:12px}
@@ -89,8 +89,8 @@ main:focus{outline:none}
 .lang button{font-size:10px;letter-spacing:.14em;padding:.7em .75em;color:var(--steel4);text-transform:uppercase;border:1px solid transparent;line-height:1}
 .lang button:hover{color:#fff}
 .lang button[aria-pressed=true]{color:#fff;border-color:var(--l3)}
-.hud-gh{font-size:10px;letter-spacing:.16em;color:var(--steel4);border:1px solid var(--l2);padding:.7em .85em;background:rgba(0,0,0,.6);text-transform:lowercase;line-height:1}
-.hud-gh:hover{color:#fff;border-color:#fff}
+.hud-gh,.hud-simple{font-size:10px;letter-spacing:.16em;color:var(--steel4);border:1px solid var(--l2);padding:.7em .85em;background:rgba(0,0,0,.6);text-transform:lowercase;line-height:1}
+.hud-gh:hover,.hud-simple:hover{color:#fff;border-color:#fff}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;height:var(--dock);padding:0 var(--padr) env(safe-area-inset-bottom,0px) var(--pad);font-size:10px;letter-spacing:.14em;color:var(--steel4);border-top:1px solid var(--l1);background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .dock__l,.dock__r{display:flex;gap:18px;align-items:center;white-space:nowrap}
 .dock__r{justify-content:flex-end}
@@ -100,8 +100,19 @@ main:focus{outline:none}
 .dock__c button.on::before{content:"";position:absolute;left:.1em;top:50%;width:5px;height:5px;margin-top:-2.5px;background:var(--red);transform:translateX(-4px)}
 .hint{position:fixed;right:max(24px,3vw);bottom:calc(var(--dock) + 18px);z-index:6;transition:opacity .6s}
 
+/* ───────── simple mode: the way in from the hero (bottom left, facing the scroll hint), and a small link in the top bar once the hero is behind ───────── */
+.simple-cta{position:fixed;left:max(24px,3vw);bottom:calc(var(--dock) + 18px);z-index:6;display:grid;justify-items:start;gap:10px;width:min(300px,calc(100vw - 48px))}
+.simple-cta__btn{background:rgba(0,0,0,.6)}
+.simple-cta__d{font-size:10.5px;letter-spacing:.06em;line-height:1.6;color:var(--steel4);max-width:30ch;text-wrap:balance}
+.simple-cta.is-off{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+/* the link hangs to the left of the language switch, out of the flow, so the switch and GitHub never move when it appears */
+.hud-r{position:relative}
+.hud-simple{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px;white-space:nowrap;transition:opacity .45s ease .1s,color .2s,border-color .2s}
+.hud-simple.is-off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
+
 /* ───────── items ───────── */
-.it{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden}
+.it{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden;pointer-events:none}
+.it a,.it button,.it .chip{pointer-events:auto}
 .asc canvas{display:block}
 .asc .lt{display:none}
 .word{pointer-events:none}
@@ -180,18 +191,24 @@ main:focus{outline:none}
 .it--scap{width:min(300px,30vw)}
 .it--scap .big2{font:600 clamp(34px,4vw,60px)/.95 var(--disp);text-transform:uppercase;margin:10px 0 16px}
 .skills__lg{display:grid;gap:2px;margin-bottom:16px}
-.skills__lg button{display:flex;align-items:center;gap:.8em;text-align:left;font-size:11px;letter-spacing:.12em;color:var(--steel4);padding:.5em .2em;border-bottom:1px solid var(--l1);text-transform:lowercase;pointer-events:auto}
+.skills__lg button{display:flex;align-items:center;gap:.8em;text-align:left;font-size:12px;letter-spacing:.12em;color:#c6c8ce;padding:.55em .5em .55em .2em;border-bottom:1px solid var(--l1);text-transform:lowercase;pointer-events:auto;transition:color .2s,background .25s}
 .skills__lg button i{width:14px;height:1px;background:var(--steel6);flex:none;transition:width .25s,background .25s}
 .skills__lg button:hover,.skills__lg button.on{color:#fff}
+.skills__lg button.on{background:linear-gradient(90deg,rgba(255,26,26,.2),rgba(255,26,26,0) 78%);border-bottom-color:rgba(255,26,26,.55)}
+.skills__lg button[aria-pressed="true"] span{font-weight:700}
+.skills__lg button:focus-visible{outline-offset:-2px}
 .skills__lg button:hover i,.skills__lg button.on i{width:26px;background:var(--red)}
 .skills__note{font-size:11px;letter-spacing:.1em;color:var(--steel4);line-height:1.7}
-.skills__lg button em{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:.06em;color:var(--steel6)}
+.skills__lg button em{margin-left:auto;font-style:normal;font-size:10.5px;letter-spacing:.06em;color:var(--steel5)}
+.skills__lg button.on em{color:var(--red)}
 .skills__lg button{cursor:pointer}
 .skills__pick{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;min-height:76px;margin:0 0 14px}
 .skills__pick .chip{pointer-events:auto;cursor:pointer;background:rgba(0,0,0,.55);transition:color .2s,border-color .2s;animation:chipin .35s both}
 .skills__pick .chip:hover,.skills__pick .chip.on{color:#fff;border-color:var(--red)}
+.skills__pick .chip--x{color:#fff;border-color:rgba(255,26,26,.7);background:rgba(40,0,0,.7)}
+.skills__pick .chip--x:hover{background:var(--red);color:#000}
 @keyframes chipin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.skills__pick:empty::before{content:attr(data-hint);font-size:10px;line-height:1.7;letter-spacing:.1em;color:var(--steel6)}
+.skills__pick:empty::before{content:attr(data-hint);font-size:10.5px;line-height:1.7;letter-spacing:.1em;color:var(--steel5)}
 .sktip{position:fixed;left:0;top:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .15s;max-width:260px;padding:9px 12px 10px;border:1px solid var(--l2);background:rgba(4,4,6,.93);font-size:11px;line-height:1.5;letter-spacing:.05em;color:var(--steel4)}
 .sktip b{display:block;font:600 17px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#fff;margin-bottom:4px}
 .sktip span{display:block}
@@ -218,9 +235,11 @@ html.sk-drag{cursor:grabbing;user-select:none}
 
 /* ───────── short landscape (a phone on its side): the same flight, tighter ───────── */
 html.short .hint{display:none}
+html.short .simple-cta{top:max(14px,env(safe-area-inset-top,0px));bottom:auto;left:calc(var(--pad) + 64px);right:calc(var(--padr) + 192px);width:auto;grid-auto-flow:column;justify-content:center;align-items:center;gap:12px}
+html.short .simple-cta__d{font-size:9.5px;letter-spacing:.04em;line-height:1.45;max-width:24ch}
 html.short .dock{grid-template-columns:1fr;justify-items:center}
 html.short .dock__l,html.short .dock__r{display:none}
-html.short .logo{--lh:58px}
+html.short .logo{--lh:50px}
 html.short .it--frame{width:min(25vw,calc((var(--vh) - 112px)*.8))}
 html.short .it--rows{width:min(300px,34vw);gap:10px}
 html.short .it--rows .tag{display:none}
@@ -279,7 +298,15 @@ html.short .it--scap .big2{font-size:27px;margin:3px 0 6px}
 html.tall{--cap:clamp(40px,min(calc(var(--vw)*.15),calc(var(--vh)*.07)),64px);--sg:clamp(8px,calc((var(--vh) - 560px)*.07),18px);--fw:max(130px,min(calc(var(--vw)*.68),calc((var(--vh) - 349px - 3*var(--sg) - 2*var(--cap))*.8)));
   --hy:max(0px,calc((var(--vh) - var(--dock) - 100px - (2*var(--cap) + 169px + 3*var(--sg) + 1.25*var(--fw)))/2))}
 html.tall .hud-gh{display:none}
-html.tall .logo{--lh:66px}
+html.tall .simple-cta{top:max(14px,env(safe-area-inset-top,0px));bottom:auto;left:calc(var(--pad) + 64px);right:calc(var(--padr) + 108px);width:auto;justify-items:center;gap:7px;text-align:center}
+html.tall .simple-cta__d{font-size:9.5px;letter-spacing:.04em;line-height:1.45;max-width:24ch}
+html.tall.hxs .simple-cta__d{display:none}
+.simple-cta__btn{white-space:nowrap}
+@media (max-width:359px){
+  html.tall .simple-cta{left:calc(var(--pad) + 58px);right:calc(var(--padr) + 94px)}
+  html.tall .simple-cta__btn{padding:.8em .85em;letter-spacing:.1em;gap:.6em}
+}
+html.tall .logo{--lh:58px}
 html.tall .dock{grid-template-columns:1fr;justify-items:center}
 html.tall .dock__l,html.tall .dock__r{display:none}
 html.tall .dock__c{gap:0}
@@ -394,10 +421,13 @@ html.flat .rstrip li:first-child{border-top:0}
 html.flat .dock{grid-template-columns:1fr;justify-items:center}
 html.flat .dock__l,html.flat .dock__r{display:none}
 html.flat .ruler{display:none}
+/* the flat page has no hero to fly out of: the link to simple mode stays in the top bar the whole time */
+html.flat .simple-cta{display:none}
+html.flat .hud-simple.is-off{opacity:1;visibility:visible;pointer-events:auto}
 
 @media (prefers-reduced-motion:reduce){
 .dot.live{animation:none}
   .rdet>*{animation:none}
-  #sky,#view,.fx,.hud-top,.dock,.hint{transition:none}
+  #sky,#view,.fx,.hud-top,.dock,.hint,.simple-cta,.hud-simple{transition:none}
 }
 @media (max-width:420px){.lang button{padding:.7em .55em}}
