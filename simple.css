@@ -1,0 +1,184 @@
+/* Enric Masella — simple mode. The same black, white and one red as the flight, and none of its effects:
+   one column, real text, everything visible at once. Small type is mono, big type is Oswald. */
+@font-face{font-family:"Oswald";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/Oswald-700.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/Oswald-500.woff2) format("woff2")}
+@font-face{font-family:"Space Mono";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/SpaceMono-400.woff2) format("woff2")}
+@font-face{font-family:"Space Mono";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/SpaceMono-700.woff2) format("woff2")}
+
+:root{
+  --w:#fff;--ink:#d6d8de;--steel4:#a4a6ad;--steel5:#8a8c93;--red:#ff1a1a;
+  --l1:rgba(255,255,255,.09);--l2:rgba(255,255,255,.18);--l3:rgba(255,255,255,.42);
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --disp:"Oswald","Arial Narrow",Impact,sans-serif;
+  --pad:max(20px,env(safe-area-inset-left,0px));--padr:max(20px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:#000;-webkit-text-size-adjust:100%;scroll-padding-top:88px;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{background:#000;color:var(--ink);font:400 14px/1.7 var(--mono);letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+ul,ol{list-style:none}
+::selection{background:var(--red);color:#000}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+main:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-80px;z-index:30;background:#fff;color:#000;padding:.8em 1.1em;font-size:12px;letter-spacing:.12em;text-transform:lowercase;transition:top .2s}
+.skip:focus{top:max(12px,env(safe-area-inset-top,0px))}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding-left:var(--pad);padding-right:var(--padr)}
+
+/* ───────── small pieces ───────── */
+.tag{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.2em .7em;font-size:11px;line-height:1.5;letter-spacing:.16em;color:var(--steel4);text-transform:lowercase;font-weight:400}
+.dot{display:inline-block;width:7px;height:7px;background:var(--red);flex:none}
+.dot.dim{background:var(--steel5)}
+.gt{color:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:.8em;border:1px solid var(--l3);padding:1em 1.3em;font-size:12px;letter-spacing:.14em;text-transform:lowercase;line-height:1;color:#fff;background:transparent;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:#fff;color:#000;border-color:#fff}
+.btn:hover .dot{background:#000}
+.btn--ghost{border-color:var(--l2);color:var(--steel4)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--l2);padding:.5em .85em;font-size:12px;line-height:1.2;color:#fff;letter-spacing:.04em}
+.chip--x{border-style:dashed;color:var(--steel4)}
+dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--steel5);padding-top:.3em}
+
+/* ───────── top bar ───────── */
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.94);border-bottom:1px solid var(--l2);padding-top:env(safe-area-inset-top,0px)}
+.top__in{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:60px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.brand__mark{height:36px;width:36px;display:block}
+.brand__name{font:700 20px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:#fff}
+.jump{display:flex;gap:4px;margin-left:12px;flex:1;min-width:0}
+.jump a{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--steel4);padding:.95em .8em;border-bottom:1px solid transparent;line-height:1;white-space:nowrap}
+.jump a:hover,.jump a[aria-current=true]{color:#fff;border-bottom-color:var(--red)}
+.top__r{display:flex;align-items:center;gap:12px;margin-left:auto}
+.lang{display:flex;gap:2px}
+.lang button{font-size:11px;letter-spacing:.14em;padding:.8em .8em;color:var(--steel4);text-transform:uppercase;border:1px solid transparent;line-height:1}
+.lang button:hover{color:#fff}
+.lang button[aria-pressed=true]{color:#fff;border-color:var(--l3)}
+.full{font-size:11px;letter-spacing:.14em;text-transform:lowercase;line-height:1;border:1px solid var(--l3);padding:.9em 1.1em;color:#fff;white-space:nowrap;transition:background .2s,color .2s}
+.full:hover{background:#fff;color:#000}
+
+/* ───────── intro ───────── */
+.intro{padding:76px 0 8px}
+.name{font:700 clamp(52px,12vw,132px)/.92 var(--disp);text-transform:uppercase;letter-spacing:.005em;color:#fff;margin:20px 0 26px;text-wrap:balance}
+.rows{font-size:15px;line-height:2;letter-spacing:.06em;color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.nojs{margin-top:34px;max-width:64ch;color:#fff;line-height:1.8}
+.nojs a{border-bottom:1px solid var(--l3)}
+.glance__t{margin:68px 0 14px}
+.glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;border-bottom:1px solid var(--l1)}
+.glance>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:13px 0;border-top:1px solid var(--l1)}
+.glance dd{color:#fff;overflow-wrap:anywhere}
+.glance a{border-bottom:1px solid var(--l3)}
+.glance a:hover{color:var(--red);border-color:var(--red)}
+
+/* ───────── sections ───────── */
+.sec{margin-top:100px}
+.sec__h{display:flex;align-items:center;gap:18px;margin-bottom:32px}
+.sec__h h2{display:flex;align-items:center;gap:.45em;font:700 clamp(32px,5.5vw,52px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#fff}
+.sec__h h2::before{content:"";width:.26em;height:.26em;background:var(--red);flex:none}
+.sec__h::after{content:"";flex:1;height:1px;background:var(--l2)}
+.lead{font-size:clamp(15px,1.6vw,18px);line-height:1.75;color:#fff;max-width:64ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:38px}
+.facts>div{border-top:1px solid var(--l2);padding-top:14px}
+.facts dd{margin-top:8px;max-width:38ch}
+.next{margin-top:38px;max-width:64ch}
+.next .tag{margin-bottom:10px}
+.sub{color:var(--steel4);margin:-14px 0 28px;max-width:64ch}
+
+/* ───────── projects ───────── */
+.pj{position:relative;border:1px solid var(--l2);padding:28px 28px 24px;margin-bottom:22px}
+.pj::before,.pj::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
+.pj::before{left:-1px;top:-1px;border-left:1px solid #fff;border-top:1px solid #fff}
+.pj::after{right:-1px;bottom:-1px;border-right:1px solid #fff;border-bottom:1px solid #fff}
+.pj__tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:12px}
+.st{display:inline-flex;align-items:center;gap:.7em;color:#fff;font-size:11px;letter-spacing:.16em;text-transform:lowercase}
+.type{font-size:11px;letter-spacing:.16em;color:var(--steel4);text-transform:lowercase}
+.pj__name{font:700 clamp(26px,4.4vw,40px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.015em;color:#fff;margin-bottom:16px}
+.pj__b{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px 40px}
+.pj__sum{max-width:62ch}
+.pj__main .chips{margin-top:18px}
+.how{margin-top:22px}
+.how .tag{margin-bottom:10px}
+/* the steps are a sequence, so they are numbered; a grid wraps without leaving a dangling connector */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:st}
+.flow li{counter-increment:st;position:relative;border:1px solid var(--l2);padding:9px 10px 9px 28px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.flow li::before{content:counter(st);position:absolute;left:11px;top:10px;font:700 11px/1.3 var(--mono);color:var(--red)}
+.flow b{font-weight:400;color:#fff;font-size:12px;line-height:1.3;overflow-wrap:break-word}
+.flow small{font-size:10px;letter-spacing:.06em;color:var(--steel5);line-height:1.3;overflow-wrap:break-word}
+.pj__stats{display:grid;grid-template-columns:auto auto;justify-content:start;gap:20px 28px;align-content:start}
+.pj__stats dt{font:700 28px/1 var(--disp);color:#fff;letter-spacing:.01em;padding:0;text-transform:none;overflow-wrap:anywhere}
+.pj__stats dd{font-size:11px;letter-spacing:.1em;color:var(--steel5);text-transform:lowercase;margin-top:6px}
+.pj__f{margin-top:22px;padding-top:18px;border-top:1px solid var(--l1);display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.pj__f small{font-size:11px;letter-spacing:.08em;color:var(--steel5)}
+
+/* ───────── skills ───────── */
+.skills{border-top:1px solid var(--l2)}
+.sk{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px 28px;padding:18px 0;border-bottom:1px solid var(--l1)}
+.sk dt{color:#fff;font-size:13px;letter-spacing:.04em;text-transform:none;padding-top:.45em}
+.sk--x dt{color:var(--steel4)}
+.sk small{display:block;margin-top:10px;font-size:11px;letter-spacing:.08em;color:var(--steel5)}
+
+/* ───────── contact ───────── */
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin:22px 0 6px}
+.mail__a{font:700 clamp(22px,5.2vw,52px)/1.1 var(--disp);letter-spacing:.01em;color:#fff;overflow-wrap:anywhere;border-bottom:2px solid var(--l2);padding-bottom:2px;transition:border-color .2s}
+.mail__a:hover{border-color:var(--red)}
+
+/* ───────── footer ───────── */
+.foot{margin-top:112px;border-top:1px solid var(--l2);padding:26px 0 calc(40px + env(safe-area-inset-bottom,0px));font-size:11px;letter-spacing:.08em;color:var(--steel5)}
+.foot__in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px}
+.foot a{color:var(--steel4);margin-left:18px}
+.foot a:first-child{margin-left:0}
+.foot a:hover{color:#fff}
+
+/* ───────── narrower screens ───────── */
+/* up to a small laptop window the section links move to a row of their own, so none of them is ever cut off */
+@media (max-width:900px){
+  html{scroll-padding-top:116px}
+  .jump{order:3;flex:0 0 100%;margin:0 -8px;overflow-x:auto;scrollbar-width:none}
+  .jump::-webkit-scrollbar{display:none}
+  .top__in{padding-block:6px 0}
+}
+@media (max-width:860px){
+  .glance{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:minmax(0,1fr);gap:22px}
+  .pj__b{grid-template-columns:minmax(0,1fr)}
+  .pj__stats{display:flex;flex-wrap:wrap;gap:16px 32px}
+  .sk{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .brand__name{display:none}
+  .jump{justify-content:space-between}
+  .jump a{letter-spacing:.1em;padding:.95em .6em}
+  .full{font-size:10px;letter-spacing:.08em;padding:.9em .85em}
+  .lang button{padding:.8em .6em}
+  .top__in{column-gap:8px}
+  .intro{padding-top:44px}
+  .sec{margin-top:76px}
+  .pj{padding:22px 18px 20px}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pj__stats{gap:14px 26px}
+  .pj__stats dt{font-size:24px}
+  .glance>div{grid-template-columns:96px minmax(0,1fr);gap:12px}
+}
+
+@media (max-width:400px){.jump a{letter-spacing:.07em;padding:.95em .45em}}
+@media (max-width:360px){.flow{grid-template-columns:minmax(0,1fr)}.glance>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+/* the narrowest phones: the language and the way back take the first row, the section links keep their own */
+@media (max-width:359px){
+  .brand{display:none}
+  .top__r{flex:1 1 100%;justify-content:space-between;margin-left:0}
+  .jump a{font-size:10px;letter-spacing:.06em;padding:.95em .5em}
+}
+
+/* ───────── on paper ───────── */
+@media print{
+  html,body{background:#fff;color:#000}
+  .top,.skip,.btn,.foot a,[data-copy]{display:none!important}
+  .name,.sec__h h2,.pj__name,.pj__stats dt,.lead,.rows,.glance dd,.chip,.flow b,.mail__a,.sk dt,.st{color:#000}
+  .pj,.chip,.flow li,.sec__h::after{border-color:#999}
+  .dot,.sec__h h2::before{background:#000}
+  .pj{break-inside:avoid}
+  .sec__h,.sub,.glance__t{break-after:avoid}
+}
