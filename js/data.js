@@ -1,0 +1,25 @@
+/* The content that is not text: names, links, numbers (every sentence lives in translations.js).
+   Shared by the flight (index.html) and the simple page (simple.html). Plain script: it only sets window.NK_DATA. */
+window.NK_DATA = {
+  /* portrait: path of the photo for the hero frame, e.g. "assets/portrait.webp" (empty: the frame shows the NK monogram) */
+  portrait: "",
+  name: "Enric Masella", email: "nkdevelopmentss@gmail.com", github: "https://github.com/enricmasella", instagram: "https://www.instagram.com/enric.masella/",
+  projects: [
+    { id: "pkc", name: "Protecsol Karting Cup", live: true, art: "track", stack: ["PHP", "React", "TypeScript", "SEO"], strip: 5,
+      fig: [[8, "stat.gp"], [5, "stat.class"]], stats: [[8, "stat.gp"], [5, "stat.class"], [270, "stat.cc"], ["sprint", "stat.format"]], link: ["https://protecsolkartingcup.com", "protecsolkartingcup.com"] },
+    { id: "chess", name: "NK_Chess", live: false, art: "board", stack: ["React", "Vite", "chess.js"], strip: 5,
+      fig: [[67, "stat.courses"], [1203, "stat.exercises"]], stats: [[67, "stat.courses"], [181, "stat.chapters"], [286, "stat.lines"], [1203, "stat.exercises"]] },
+    { id: "uni", name: "uni", live: false, art: "bars", stack: ["Next.js", "PostgreSQL"], strip: 5,
+      fig: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"]], stats: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"], ["Next.js", "stat.framework"], ["PostgreSQL", "stat.database"]] },
+    { id: "snap", name: "SnapRoulette", live: false, art: "wheel", stack: ["Node.js", "Socket.IO"], strip: 4,
+      fig: [[{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["Socket.IO", "stat.realtime"]], stats: [["Node.js", "stat.runtime"], ["Socket.IO", "stat.realtime"], [{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["MIT", "stat.license"]] }
+  ],
+  skills: {
+    worked: [
+      ["skills.cat.frontend", ["HTML5", "CSS3", "XML", "JavaScript"]], ["skills.cat.backend", ["PHP", "Symfony", "C#", "Unit testing"]],
+      ["skills.cat.data", ["SQL", "MySQL", "PostgreSQL", "SQLite"]], ["skills.cat.ops", ["Linux", "Bash", "Apache", "Docker", "DNS", "Active Directory"]],
+      ["skills.cat.vcs", ["Git", "GitHub", "GitHub Actions"]], ["skills.cat.ai", ["Claude Code", "GPT", "Gemini", "OpenCode", "Hermes", "OmniRoute"]]
+    ],
+    exploring: ["React", "Vue.js", "Next.js", "Node.js", "Socket.IO"]
+  }
+};
