@@ -819,6 +819,79 @@ const stringsWorld = {
 };
 
 // Registro automático de todos los textos (main.js no registra nada más).
+// ─────────────────────────────────────────────────────────────────
+// Modo simple (ronda 9): botón de la hero y página simple.html
+// ─────────────────────────────────────────────────────────────────
+const stringsSimple = {
+  en: {
+    "simple.btn": "simple mode",
+    "simple.hint": "All the info, clear and quick. No effects.",
+    "simple.hud": "simple",
+    "simple.aria": "Open the simple version of this portfolio",
+    "simple.title": "Enric Masella — Simple mode",
+    "simple.desc": "Enric Masella's portfolio in a plain, quick-to-read version: about, projects, skills and contact on one page.",
+    "simple.full": "full experience",
+    "simple.full.aria": "Go to the full interactive experience",
+    "simple.glance": "at a glance",
+    "simple.k.base": "based in",
+    "simple.k.study": "studying",
+    "simple.k.seek": "looking for",
+    "simple.k.projects": "projects",
+    "simple.k.langs": "languages",
+    "simple.k.mail": "email",
+    "simple.v.study": "DAW (Web Application Development) now, DAM planned",
+    "simple.v.projects": "4: 1 live, 3 in development",
+    "simple.v.langs": "Spanish and Catalan native, English C1, Italian upper-intermediate, French intermediate",
+    "simple.top": "back to top",
+    "simple.nav": "Sections"
+  },
+  es: {
+    "simple.btn": "modo simple",
+    "simple.hint": "Toda la info, clara y rápida. Sin efectos.",
+    "simple.hud": "simple",
+    "simple.aria": "Abrir la versión simple de este portfolio",
+    "simple.title": "Enric Masella — Modo simple",
+    "simple.desc": "El portfolio de Enric Masella en una versión sencilla y rápida de leer: sobre mí, proyectos, habilidades y contacto en una sola página.",
+    "simple.full": "experiencia completa",
+    "simple.full.aria": "Ir a la experiencia interactiva completa",
+    "simple.glance": "de un vistazo",
+    "simple.k.base": "ubicación",
+    "simple.k.study": "estudia",
+    "simple.k.seek": "busca",
+    "simple.k.projects": "proyectos",
+    "simple.k.langs": "idiomas",
+    "simple.k.mail": "email",
+    "simple.v.study": "DAW (Desarrollo de Aplicaciones Web) ahora, DAM previsto",
+    "simple.v.projects": "4: 1 publicado, 3 en desarrollo",
+    "simple.v.langs": "Español y catalán nativos, inglés C1, italiano intermedio-alto, francés intermedio",
+    "simple.top": "volver arriba",
+    "simple.nav": "Secciones"
+  },
+  ca: {
+    "simple.btn": "mode simple",
+    "simple.hint": "Tota la info, clara i ràpida. Sense efectes.",
+    "simple.hud": "simple",
+    "simple.aria": "Obrir la versió simple d'aquest portfolio",
+    "simple.title": "Enric Masella — Mode simple",
+    "simple.desc": "El portfolio d'Enric Masella en una versió senzilla i ràpida de llegir: sobre mi, projectes, habilitats i contacte en una sola pàgina.",
+    "simple.full": "experiència completa",
+    "simple.full.aria": "Anar a l'experiència interactiva completa",
+    "simple.glance": "d'un cop d'ull",
+    "simple.k.base": "ubicació",
+    "simple.k.study": "estudia",
+    "simple.k.seek": "busca",
+    "simple.k.projects": "projectes",
+    "simple.k.langs": "idiomes",
+    "simple.k.mail": "email",
+    "simple.v.study": "DAW (Desenvolupament d'Aplicacions Web) ara, DAM previst",
+    "simple.v.projects": "4: 1 publicat, 3 en desenvolupament",
+    "simple.v.langs": "Castellà i català natius, anglès C1, italià intermedi-alt, francès intermedi",
+    "simple.top": "tornar a dalt",
+    "simple.nav": "Seccions"
+  }
+};
+
+
 registerStrings(strings);
 registerStrings(stringsHero);
 registerStrings(stringsDock);
@@ -828,6 +901,7 @@ registerStrings(stringsTimeline);
 registerStrings(stringsPaddock);
 registerStrings(stringsFooter);
 registerStrings(stringsWorld);
+registerStrings(stringsSimple);
 
 initI18n();
 
