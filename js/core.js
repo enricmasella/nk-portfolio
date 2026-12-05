@@ -306,12 +306,38 @@ NK.art = (canvas, kind, { cols = 46, rows = 17 } = {}) => {
     bars: (u, v, t) => { const n = 9, k = Math.floor(u * n), f = u * n - k; if (f < 0.18 || f > 0.9) return [0, 0]; const h = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(t * 0.7 + k * 0.95)), top = 1 - h, inBar = v > top, hot = v > top && v < top + 0.07 ? 1 : 0, mark = Math.abs(v - 0.4) < 0.025 && ((u * 60) | 0) % 3 === 0 ? 0.8 : 0;
       return [inBar ? 0.35 + 0.5 * (v - top) / Math.max(h, 0.05) : mark, hot || (mark ? 1 : 0)]; },
     wheel: (u, v, t, A) => { const dx = (u - 0.5) * A, dy = v - 0.5, r = Math.hypot(dx, dy), R = 0.42, a = Math.atan2(dy, dx) - t * 0.5, ring = 1 - sm(0, 0.045, Math.abs(r - R)), sp = r < R ? (1 - sm(0, 0.07, Math.abs(((a % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4) * r))) * 0.6 : 0, hub = r < 0.06 ? 1 : 0;
-      const ba = -t * 1.7, bx = 0.74 * R * Math.cos(ba), by = 0.74 * R * Math.sin(ba), bd = Math.hypot(dx - bx, dy - by), ball = Math.exp(-bd * bd / 0.0012); return [Math.max(ring, sp, hub, ball), ball > 0.3 ? 1 : 0]; }
+      const ba = -t * 1.7, bx = 0.74 * R * Math.cos(ba), by = 0.74 * R * Math.sin(ba), bd = Math.hypot(dx - bx, dy - by), ball = Math.exp(-bd * bd / 0.0012); return [Math.max(ring, sp, hub, ball), ball > 0.3 ? 1 : 0]; },
+    /* the three modes (the selector and its explainer): a page of text with a line being read, a tunnel flown through, a conversation. Cell-aligned: c, r, cols, rows */
+    page: (u, v, t, A, c, r, cols, rows) => {
+      const m = Math.max(1, Math.round(rows * 0.09)), ph = rows - 2 * m, pw = Math.max(8, Math.round((ph * 0.74 * cols) / (rows * A))), c0 = Math.round((cols - pw) / 2), c1 = c0 + pw - 1, r0 = m, r1 = rows - 1 - m;
+      if (c < c0 || c > c1 || r < r0 || r > r1) return [0, 0];
+      if (r === r0 || r === r1 || c === c0 || c === c1) return [0.62, 0];
+      const ic = c - c0 - 2, iw = pw - 5, ir = r - r0 - 1; if (ic < 0 || ic >= iw) return [0, 0];
+      if (ir === 1 || ir === 2) return ic < iw * 0.55 ? [0.95, 0] : [0, 0];
+      const n = Math.floor((ph - 6) / 2); if (ir < 4 || (ir - 4) % 2 || (ir - 4) / 2 >= n) return [0, 0];
+      const k = (ir - 4) / 2, on = ic < iw * (0.35 + 0.65 * hash(k, 3, 1)), hot = k === Math.floor(t * 1.4) % n;
+      return on ? [hot ? 0.92 : 0.38 + 0.3 * hash(c, r, 2), hot ? 1 : 0] : [0, 0]; },
+    tunnel: (u, v, t, A, c, r) => {
+      const px = (u - 0.5) * 2, py = (v - 0.5) * 2, d = Math.max(Math.abs(px), Math.abs(py)), q = ((((-Math.log(Math.max(d, 0.015)) * 1.45 + t * 0.55) % 1) + 1) % 1), line = (1 - sm(0, 0.16, Math.min(q, 1 - q))) * sm(0.05, 0.26, d);
+      const spoke = (1 - sm(0, 0.05, Math.abs(Math.abs(px) - Math.abs(py)))) * 0.34 * sm(0.08, 0.3, d), rr = Math.hypot(px * A * 0.5, py * 0.5), ring = 1 - sm(0, 0.022, Math.abs(rr - 0.1)), dot = rr < 0.025 ? 1 : 0;
+      const star = hash(c, r, 7) > 0.985 ? 0.3 : 0, hot = ring > 0.3 || dot ? 1 : 0;
+      return [Math.max(line * 0.85, spoke, star, hot ? Math.max(ring, dot) * 0.95 : 0), hot]; },
+    chat: (u, v, t, A, c, r, cols, rows) => {
+      const R = (a, b, e, f) => [Math.round(cols * a), Math.round(rows * b), Math.round(cols * e), Math.round(rows * f)], b1 = R(0.08, 0.1, 0.66, 0.44), b2 = R(0.34, 0.54, 0.92, 0.82), typing = Math.round(rows * 0.93);
+      const inside = (b) => c >= b[0] && c <= b[2] && r >= b[1] && r <= b[3], edge = (b) => c === b[0] || c === b[2] || r === b[1] || r === b[3];
+      if (inside(b1)) { if (edge(b1)) return [0.6, 0]; const k = r - b1[1] - 1; if (k % 2) return [0, 0]; const ic = c - b1[0] - 2; return ic >= 0 && ic < (b1[2] - b1[0] - 4) * (0.45 + 0.55 * hash(k, 5, 1)) ? [0.4 + 0.3 * hash(c, r, 2), 0] : [0, 0]; }
+      if (inside(b2)) { if (edge(b2)) return [0.85, 1]; const k = r - b2[1] - 1; if (k % 2) return [0, 0]; const ic = c - b2[0] - 2; return ic >= 0 && ic < (b2[2] - b2[0] - 4) * (0.4 + 0.6 * hash(k, 9, 1)) ? [0.5 + 0.3 * hash(c, r, 2), 0] : [0, 0]; }
+      const j = (c - Math.round(cols * 0.1)) / 2; if (r === typing && j >= 0 && j <= 2 && Number.isInteger(j)) return [Math.floor(t * 2.2) % 3 === j ? 0.95 : 0.3, 0];
+      return [0, 0]; }
   };
   const fn = fns[kind] || fns.track;
-  return { draw(t) {
-    if (!W) return; const A = W / H; x.clearRect(0, 0, W, H); x.font = "400 " + (ch * 0.92).toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle";
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const [dn, hot] = fn((c + 0.5) / cols, (r + 0.5) / rows, t, A); if (dn < 0.08) continue; const lv = Math.min(9, 1 + ((dn * 9) | 0)); x.fillStyle = hot ? "rgba(255,26,26," + (0.55 + dn * 0.45).toFixed(2) + ")" : "rgba(255,255,255," + (0.18 + dn * 0.7).toFixed(2) + ")"; x.fillText(RAMP[lv], (c + 0.5) * cw, (r + 0.5) * ch); }
+  /* m (0..1): how formed the plate is, cell by cell (the explainer builds it as it opens); 1 = all of it */
+  return { draw(t, m = 1) {
+    if (!W) return; const A = W / H, tk = Math.floor(t * 8); x.clearRect(0, 0, W, H); x.font = "400 " + (ch * 0.92).toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle";
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      let [dn, hot] = fn((c + 0.5) / cols, (r + 0.5) / rows, t, A, c, r, cols, rows);
+      if (m < 1) { const k = NK.morph(m, c, r, cols, rows, 2); if (k === 0) continue; if (k === 2) { const hh = hash(c, r, tk); dn = hh > 0.35 ? 0.3 + 0.6 * hash(c, r, tk + 5) : 0; hot = hh > 0.86 ? 1 : 0; } }
+      if (dn < 0.08) continue; const lv = Math.min(9, 1 + ((dn * 9) | 0)); x.fillStyle = hot ? "rgba(255,26,26," + (0.55 + dn * 0.45).toFixed(2) + ")" : "rgba(255,255,255," + (0.18 + dn * 0.7).toFixed(2) + ")"; x.fillText(RAMP[lv], (c + 0.5) * cw, (r + 0.5) * ch); }
   } };
 };
 
@@ -322,19 +348,29 @@ NK.frameHTML = () => '<figure class="frame bk" data-frame role="img" data-i18n-a
 
 /* ───────── the dock (bottom bar): sections, clock, readouts; the section in view is also the #hash of the address ───────── */
 NK.sections = [];
+/* where the page opens: the landing (the hero, then the mode selector), or straight into the experience when the address names one of its sections (or asks for it with ?mode=experience) */
+NK.entry = (() => {
+  const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase(), m = (location.search.match(/[?&]mode=(\w+)/) || [])[1];
+  return m === "experience" || ["about", "work", "project", "skills", "contact"].includes(h) ? "exp" : "land";
+})();
 NK.dock = () => {
   const dock = $("#dock"), a = $("[data-links]", dock), clock = $("[data-clock]", dock), sc = $("[data-sc]", dock), xy = $("[data-xy]", dock);
-  const links = NK.sections.filter((s) => s.dock);
-  a.innerHTML = links.map((l, i) => '<button type="button" data-i="' + i + '" data-i18n="' + l.key + '"></button>').join("");
-  I.applyDom(a);
-  const btn = $$("button", a), ypos = (s) => (typeof s.y === "function" ? s.y() : s.y);
+  let links = [], btn = [], cur = -1;
+  const ypos = (s) => (typeof s.y === "function" ? s.y() : s.y);
   /* the letters scramble when the mouse comes in, when a button is pressed and when its section arrives; the first time they type themselves in */
   const hov = (b) => b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") NK.scramble(b, { duration: 360 }); });
-  btn.forEach((b, i) => { hov(b); NK.scramble(b, { duration: 520, delay: 700 + i * 70, hidden: true }); });
+  /* the buttons follow NK.sections: the landing has none, the experience has its four (the flight calls this again when the plan changes) */
+  const build = () => {
+    links = NK.sections.filter((s) => s.dock); cur = -1;
+    a.innerHTML = links.map((l, i) => '<button type="button" data-i="' + i + '" data-i18n="' + l.key + '"></button>').join("");
+    I.applyDom(a); btn = $$("button", a);
+    btn.forEach((b, i) => { hov(b); NK.scramble(b, { duration: 520, delay: 700 + i * 70, hidden: true }); });
+  };
+  NK.dock.rebuild = build; build();
   $$("[data-scr]").forEach(hov);
   a.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; NK.scramble(b, { duration: 480 }); NK.goto(ypos(links[+b.dataset.i])); });
   const pad = (n, l) => String(Math.round(n)).padStart(l, "0");
-  let lastSec = -1, cur = -1, hashAt = 0, hashNow = "";
+  let lastSec = -1, hashAt = 0, hashNow = "";
   NK.onFrame(() => {
     const S = NK.scroll; if (!S) return;
     sc.textContent = "scroll " + pad(S.p * 100, 3) + "%"; xy.textContent = "x " + pad(mouse.x, 4) + " y " + pad(mouse.y, 4);
