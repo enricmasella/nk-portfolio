@@ -32,7 +32,7 @@ const render = () => {
   if (sk) sk.outerHTML = '<div data-skills>' + skills() + "</div>";
   I.applyDom();
   meta();
-  $$("[data-full]").forEach((a) => { a.href = "index.html?lang=" + I.getLang(); });
+  $$("[data-full]").forEach((a) => { a.href = "index.html?lang=" + I.getLang() + "&mode=experience"; });   /* you already chose: the full version opens the experience, not the selector */
 };
 
 /* the title and the description of this page are its own (translations.js only knows the flight's) */
@@ -72,5 +72,7 @@ const spy = () => {
 };
 
 mark(); mail(); wireLang(); render(); copy(); spy();
+/* the arrival (simple.css) lasts a little over a second; then its layer is taken away */
+if (document.documentElement.classList.contains("arrive")) setTimeout(() => document.documentElement.classList.remove("arrive"), 1700);
 I.onLang(render);
 })();
