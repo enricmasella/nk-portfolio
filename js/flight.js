@@ -20,11 +20,20 @@ NK.boot(() => {
     [ZS, ZP, 1.1], [ZP, ZP, 1.3], [ZP, ZE, 0.9]                                                       /* 14-16 → the constellation, → contact */
   ];
   const SUM = LEG.reduce((s, l) => s + l[2], 0), CUM = []; { let a = 0; for (const l of LEG) { CUM.push(a); a += l[2]; } }
-  Object.assign(B, { LEG, CUM, SUM, cam: 0, ringVis: 0, contactK: 0, constK: 0 });
+  /* two ways to fly the same world (stage.js chooses). The landing: the hero, then the mode selector, and the scroll ends there.
+     The experience: this same flight without the hero, so it starts at ABOUT and the camera path is the old one from there on.
+     ZSEL is where the camera rests at the selector; PUSH is how far a chosen mode pushes it (the explainer), and confirming the experience carries it on to ABOUT. */
+  const ZSEL = 560, PUSH = 240;
+  const mkPlan = (name, legs) => { const cum = []; let a = 0; for (const l of legs) { cum.push(a); a += l[2]; } return { name, legs, cum, sum: a }; };
+  const PLANS = { land: mkPlan("land", [[0, ZSEL, 1.0], [ZSEL, ZSEL, 0.3]]), exp: mkPlan("exp", LEG.slice(1)) };
+  let plan = PLANS[NK.entry];
+  /* camOv: a camera the stage drives during its transitions (null = the scroll drives it); warp: streaks on the stars; restK: how much of the flight (everything but the hero) is shown */
+  Object.assign(B, { LEG, CUM, SUM, PLANS, plan: plan.name, ZSEL, PUSH, cam: 0, camOv: null, warp: 0, restK: plan.name === "exp" ? 1 : 0, ringVis: 0, contactK: 0, constK: 0 });
 
   const items = $$(".it", world).map((el, i) => {
-    const d = el.dataset, pos = (s) => (s || "0,0,-0.5,0").split(",").map(Number);
-    return { el, i, z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null };
+    const d = el.dataset, pos = (s) => (s || "0,0,-0.5,0").split(",").map(Number), hero = el.matches(".it--nameL,.it--nameR,.it--frame,.it--rows");
+    el.classList.toggle("it--h", hero);   /* the hero belongs to the landing (the flat page hides by this class) */
+    return { el, i, z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, hero, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null };
   });
   $$("[data-art]").forEach((cv) => { const it = items.find((q) => q.el.contains(cv)); if (it) it.art = NK.art(cv, cv.dataset.art); });
   B.items = items;
@@ -35,10 +44,16 @@ NK.boot(() => {
   if (FLAT) {
     NK.flatScroll();
     const at = (sel) => () => { const e = $(sel); return e ? e.getBoundingClientRect().top + scrollY - 70 : 0; };
-    NK.sections = [
-      { key: "nav.index", hash: "top", dock: true, y: () => 0 }, { key: "nav.about", hash: "about", dock: true, y: at(".it--about") }, { key: "nav.work", hash: "work", dock: true, y: at(".pj") },
-      { key: "nav.skills", hash: "skills", dock: true, y: at(".it--scap") }, { key: "nav.contact", hash: "contact", dock: true, y: () => NK.scroll.max }
-    ];
+    /* the landing page (the hero, then the selector) has no dock buttons; the experience page is the flat page without the hero */
+    const FS = {
+      land: [{ key: "nav.index", hash: "top", dock: false, y: () => 0 }, { key: "nav.index", hash: "modes", dock: false, y: at("#sel") }],
+      exp: [
+        { key: "nav.about", hash: "about", dock: true, y: at(".it--about") }, { key: "nav.work", hash: "work", dock: true, y: at(".pj") },
+        { key: "nav.skills", hash: "skills", dock: true, y: at(".it--scap") }, { key: "nav.contact", hash: "contact", dock: true, y: () => NK.scroll.max }
+      ]
+    };
+    B.setPlan = (name) => { B.plan = name; NK.sections = FS[name]; NK.dock.rebuild(); };
+    NK.sections = FS[plan.name];
     NK.dock();
     NK.onFrame((t) => { for (const it of items) if (it.art) { const r = it.el.getBoundingClientRect(); if (r.bottom > 0 && r.top < NK.VH) it.art.draw(reduced ? 0 : t); } });
     return;
@@ -65,18 +80,25 @@ NK.boot(() => {
   NK.onResize((w, h, modeChanged) => { if (modeChanged) B.ATs.forEach((a) => a.layout()); else B.relayout(140); setTimeout(B.stack, 160); });
   NK.onQuality(() => B.relayout(0));
   I.onLang(() => B.relayout(0));
-  NK.scroller({ spacer: $("#spacer"), height: (S) => S.vh * (SUM + 1) });
+  NK.scroller({ spacer: $("#spacer"), height: (S) => S.vh * (plan.sum + 1) });
   const camAt = (S) => {
-    const u = clamp(S.p) * SUM;
-    for (let i = 0; i < LEG.length; i++) { const l = LEG[i]; if (u <= CUM[i] + l[2] || i === LEG.length - 1) { const f = clamp((u - CUM[i]) / l[2]), s = lerp(f, f * f * (3 - 2 * f), 0.6); return lerp(l[0], l[1], s); } }
+    const L = plan.legs, C = plan.cum, u = clamp(S.p) * plan.sum;
+    for (let i = 0; i < L.length; i++) { const l = L[i]; if (u <= C[i] + l[2] || i === L.length - 1) { const f = clamp((u - C[i]) / l[2]), s = lerp(f, f * f * (3 - 2 * f), 0.6); return lerp(l[0], l[1], s); } }
     return 0;
   };
-  const yAt = (leg, off = 0) => () => NK.scroll.vh * (CUM[leg] + off);
-  NK.sections = [
-    { key: "nav.index", hash: "top", dock: true, y: () => 0 }, { key: "nav.about", hash: "about", dock: true, y: yAt(1, 0.02) }, { key: "nav.work", hash: "work", dock: true, y: yAt(5, 0.02) },
-    { key: "nav.project", hash: "project", dock: false, y: yAt(11, 0.5) }, { key: "nav.skills", hash: "skills", dock: true, y: yAt(13, 0.02) },
-    { key: "nav.contact", hash: "contact", dock: true, y: () => NK.scroll.max }
-  ];
+  const yAt = (leg, off = 0) => () => NK.scroll.vh * (plan.cum[leg] + off);
+  /* the sections of each plan (leg numbers are those of the experience plan: the old table minus the hero leg); the landing's two are not in the dock, they only name the hash */
+  const SECS = {
+    land: [{ key: "nav.index", hash: "top", dock: false, y: () => 0 }, { key: "nav.index", hash: "modes", dock: false, y: () => NK.scroll.max }],
+    exp: [
+      { key: "nav.about", hash: "about", dock: true, y: yAt(0, 0.02) }, { key: "nav.work", hash: "work", dock: true, y: yAt(4, 0.02) },
+      { key: "nav.project", hash: "project", dock: false, y: yAt(10, 0.5) }, { key: "nav.skills", hash: "skills", dock: true, y: yAt(12, 0.02) },
+      { key: "nav.contact", hash: "contact", dock: true, y: () => NK.scroll.max }
+    ]
+  };
+  /* change plan: the legs, the sections (and so the dock) and the length of the page; the caller puts the scroll where it wants it */
+  B.setPlan = (name) => { plan = PLANS[name]; B.plan = name; NK.sections = SECS[name]; NK.dock.rebuild(); NK.scroll.remeasure(); };
+  NK.sections = SECS[plan.name];
   NK.dock();
 
   /* ───────── sky: ASCII stars streaming toward the camera, and the red heat the pointer leaves ───────── */
@@ -271,7 +293,9 @@ NK.boot(() => {
   const hint = $("#hint");
   NK.onFrame((t, dt) => {
     const S = NK.scroll; if (!S) return; const m = NK.mouse, now = performance.now(), T = reduced ? 0 : t;
-    VW = NK.VW; VH = NK.VH; const cam = camAt(S), tall = NK.tall; B.cam = cam; if (tall && ((B.fc = (B.fc || 0) + 1) % 90 === 0)) B.measureC();
+    VW = NK.VW; VH = NK.VH; const cam = B.camOv !== null ? B.camOv : camAt(S), tall = NK.tall; B.cam = cam; if (tall && ((B.fc = (B.fc || 0) + 1) % 90 === 0)) B.measureC();
+    /* what is shown: in the landing the hero leaves early and the rest of the flight waits (the stage lets it in when the experience is confirmed); in the experience the hero is not part of it */
+    const heroG = plan.name === "land" ? 1 - smooth(0.3, 0.58, S.p) : 0, restG = B.restK;
     B.ringVis = smooth(Z.ring - 600, Z.ring - 50, cam) * (1 - smooth(Z.ring + 50, Z.ring + 500, cam));
     B.contactK = smooth(-1000, -350, B.Z.contact + cam);
     /* the constellation only exists once the word SKILLS has gone by: nothing of it shows through the cards, the ring or the title */
@@ -283,7 +307,7 @@ NK.boot(() => {
     view.style.perspectiveOrigin = (50 + m.nx * (tall ? 2 : 3)).toFixed(2) + "% " + (50 + m.ny * (tall ? 2 : 3)).toFixed(2) + "%";
     /* the sky */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, VW, CH); g.textAlign = "center"; g.textBaseline = "middle";
-    const streak = clamp(Math.abs(S.vel) / 8000) * 0.2, drift = reduced ? 0 : t * 26;
+    const streak = Math.max(clamp(Math.abs(S.vel) / 8000), B.warp) * 0.2, drift = reduced ? 0 : t * 26;
     for (let pass = 0; pass < 2; pass++) {
       g.font = pass ? '700 17px "Space Mono", ui-monospace, monospace' : '400 10px "Space Mono", ui-monospace, monospace';
       for (let i = 0; i < N; i++) {
@@ -307,7 +331,7 @@ NK.boot(() => {
     }
     /* the panels */
     for (const it of items) {
-      const zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam, fi = it.fi, fo = it.fo, op = it.word ? (1 - smooth(150, 520, zc)) * 0.95 * smooth(-1250, -400, zc) * (1 - B.ringVis) : (1 - smooth(fo, fo + 360, zc)) * smooth(-fi, -fi * 0.333, zc), vis = op > 0.01 && zc > -5200 && zc < 700;
+      const zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam, fi = it.fi, fo = it.fo, op = (it.word ? (1 - smooth(150, 520, zc)) * 0.95 * smooth(-1250, -400, zc) * (1 - B.ringVis) : (1 - smooth(fo, fo + 360, zc)) * smooth(-fi, -fi * 0.333, zc)) * (it.hero ? heroG : restG), vis = op > 0.01 && zc > -5200 && zc < 700;
       if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
       if (!vis) continue;
       const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), X = ps[0] * VW, Y = ps[1] * VH + Math.sin(t * 0.6 + it.i * 1.7) * 6 * (it.frame ? 1 : 0.7);
