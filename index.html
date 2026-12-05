@@ -26,6 +26,7 @@
 <link rel="preload" href="assets/fonts/Oswald-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/SpaceMono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="stage.css">
 <script defer src="js/translations.js"></script>
 <script defer src="js/data.js"></script>
 <script defer src="js/core.js"></script>
@@ -34,6 +35,7 @@
 <script defer src="js/ring.js"></script>
 <script defer src="js/contact.js"></script>
 <script defer src="js/logo.js"></script>
+<script defer src="js/stage.js"></script>
 <script defer src="js/main.js"></script>
 </head>
 <body>
@@ -54,16 +56,80 @@
 
 <p class="hint tag" id="hint"><i class="dot live"></i><span data-i18n="hint.scroll">scroll</span></p>
 
-<div class="simple-cta" id="simple-cta">
-  <a class="btn simple-cta__btn" href="simple.html" data-simple aria-describedby="simple-cta-d"><i class="dot"></i><span data-i18n="simple.btn">simple mode</span></a>
-  <p class="simple-cta__d" id="simple-cta-d" data-i18n="simple.hint">All the info, clear and quick. No effects.</p>
-</div>
+<!-- the end of the landing: three ways in. Choosing one opens its explainer (#xp), and confirming it leads into the mode -->
+<section class="sel" id="sel" aria-labelledby="sel-h">
+  <div class="sel__in">
+    <h2 class="sel__h tag" id="sel-h"><i class="dot live"></i><span data-i18n="stage.pick">choose how to explore</span></h2>
+    <ul class="sel__row">
+      <li><button type="button" class="sel__card glass bk" data-mode="simple" aria-describedby="sel-d-simple">
+        <span class="sel__art"><canvas data-kind="page" aria-hidden="true"></canvas></span>
+        <span class="sel__name" data-i18n="simple.btn">simple mode</span>
+        <span class="sel__d" id="sel-d-simple" data-i18n="simple.hint">All the info, clear and quick. No effects.</span>
+        <span class="sel__go tag"><i class="dot"></i><span data-i18n="stage.enter">enter</span></span>
+      </button></li>
+      <li><button type="button" class="sel__card glass bk" data-mode="experience" aria-describedby="sel-d-experience">
+        <span class="sel__art"><canvas data-kind="tunnel" aria-hidden="true"></canvas></span>
+        <span class="sel__name" data-i18n="stage.exp.name">experience mode</span>
+        <span class="sel__d" id="sel-d-experience" data-i18n="stage.exp.hint">Fly through the work in 3D. The full show.</span>
+        <span class="sel__go tag"><i class="dot"></i><span data-i18n="stage.enter">enter</span></span>
+      </button></li>
+      <li><button type="button" class="sel__card glass bk" data-mode="chat" aria-describedby="sel-d-chat">
+        <span class="sel__art"><canvas data-kind="chat" aria-hidden="true"></canvas></span>
+        <span class="sel__name" data-i18n="stage.chat.name">chat mode</span>
+        <span class="sel__d" id="sel-d-chat" data-i18n="stage.chat.hint">Ask what you want to know. Coming soon.</span>
+        <span class="sel__go tag"><i class="dot"></i><span data-i18n="stage.enter">enter</span></span>
+      </button></li>
+    </ul>
+  </div>
+</section>
+
+<!-- the explainer of the chosen mode (its text is filled in by stage.js): what it is, and are you sure -->
+<section class="xp" id="xp" role="dialog" aria-modal="true" aria-labelledby="xp-h" aria-describedby="xp-d" aria-hidden="true">
+  <div class="xp__frame glass bk" tabindex="-1">
+    <div class="xp__clip">
+      <div class="xp__in">
+        <p class="xp__tag tag"><i class="dot live"></i><span data-i18n="stage.chosen">you chose</span></p>
+        <div class="xp__art">
+          <canvas data-kind="page" aria-hidden="true"></canvas>
+          <canvas data-kind="tunnel" aria-hidden="true"></canvas>
+          <canvas data-kind="chat" aria-hidden="true"></canvas>
+        </div>
+        <div class="xp__txt">
+          <h2 class="xp__h" id="xp-h"></h2>
+          <p class="xp__d" id="xp-d"></p>
+          <ul class="xp__t"><li class="chip" data-xp="t1"></li><li class="chip" data-xp="t2"></li><li class="chip" data-xp="t3"></li></ul>
+        </div>
+        <div class="xp__ask">
+          <p class="xp__q" id="xp-q" data-i18n="stage.q">are you sure you want to continue?</p>
+          <div class="xp__btns">
+            <button type="button" class="btn xp__yes" data-act="yes"><i class="dot"></i><span data-i18n="stage.yes">yes</span></button>
+            <button type="button" class="btn xp__back" data-act="back"><span data-i18n="stage.back">back</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- chat mode: only its place for now -->
+<section class="chatx" id="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h" aria-hidden="true">
+  <div class="chatx__box glass bk">
+    <p class="tag"><i class="dot live"></i><span data-i18n="stage.chat.name">chat mode</span></p>
+    <h2 class="chatx__h" id="chat-h" data-i18n="stage.soon">soon</h2>
+    <p class="chatx__p" data-i18n="stage.chat.soon">This mode is not ready yet. For now, pick another one.</p>
+    <p class="chatx__term" aria-hidden="true"><span class="gt">&gt;</span> <span class="chatx__cur"></span></p>
+    <button type="button" class="btn" data-act="chat-back"><i class="dot"></i><span data-i18n="stage.chat.back">back to the modes</span></button>
+  </div>
+</section>
+
+<!-- the scan line that closes a page (the way out to simple mode) -->
+<div class="veil" id="veil" aria-hidden="true"><i class="veil__cover"></i><i class="veil__line"></i></div>
 
 <header class="hud-top">
   <a class="logo" href="#top" data-i18n-attr="aria-label:hero.logoLabel"><canvas class="logo__cv" aria-hidden="true"></canvas></a>
   <div class="hud-r">
     <div class="lang" data-lang-switch role="group" data-i18n-attr="aria-label:a11y.language"></div>
-    <a class="hud-simple is-off" href="simple.html" data-simple data-i18n-attr="aria-label:simple.aria;title:simple.aria"><span data-i18n="simple.hud">simple</span></a>
+    <a class="hud-simple" href="simple.html" data-simple data-i18n-attr="aria-label:simple.aria;title:simple.aria"><span data-i18n="simple.hud">simple</span></a>
     <a class="hud-gh" href="https://github.com/enricmasella" rel="noopener" data-scr data-i18n="nav.github">GitHub</a>
   </div>
 </header>

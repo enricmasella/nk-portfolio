@@ -11,9 +11,9 @@ const wireLang = () => {
   mark(); I.onLang(mark);
 };
 
-/* Simple mode: its links carry the language (and the section you are in); the entry in the hero gives way once you leave the hero, and a small link in the top bar takes over. */
+/* Simple mode: the link of the top bar (shown only in the experience, see stage.css) carries the language and the section you are in. */
 const wireSimple = () => {
-  const links = $$("[data-simple]"), cta = $("#simple-cta"), pill = $(".hud-simple"), alias = { project: "work" }, known = ["about", "work", "skills", "contact"];
+  const links = $$("[data-simple]"), alias = { project: "work" }, known = ["about", "work", "skills", "contact"];
   const base = () => "simple.html?lang=" + I.getLang();
   const sync = () => links.forEach((a) => { a.href = base(); });
   sync(); I.onLang(sync);
@@ -21,8 +21,6 @@ const wireSimple = () => {
     a.addEventListener("click", () => { const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase(), s = alias[h] || h; a.href = base() + (known.includes(s) ? "#" + s : ""); });
     const w = $("span[data-i18n]", a); if (w) a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") NK.scramble(w, { duration: 360 }); });
   });
-  let away = null;
-  NK.onFrame(() => { const a = (NK.scroll ? NK.scroll.y : 0) > 40; if (a === away) return; away = a; if (cta) cta.classList.toggle("is-off", a); if (pill) pill.classList.toggle("is-off", !a); });
 };
 
 (async () => {
@@ -33,8 +31,9 @@ const wireSimple = () => {
   if (!NK.FLAT) NK.decode.init();
   for (const f of NK.boots) { try { await f(); } catch (e) { console.error(e); } }
   I.onLang(() => { B.fmtNums(); if (!NK.FLAT) NK.decode.refresh(); });
-  wireLang(); wireSimple();
-  const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); NK.goto(0); });
+  wireLang(); wireSimple(); NK.stage.init();
+  /* the logo goes to the start of the page (the hero, or the start of the experience); in the middle of a transition it does nothing */
+  const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); if (NK.stage.name === "landing" || NK.stage.name === "exp") NK.goto(0); else if (NK.stage.name === "explain") NK.stage.back(); });
   NK.openHash();
   NK.startAt = performance.now(); NK.started = true; root.dataset.ready = "1";
 })();
