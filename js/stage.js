@@ -1,0 +1,216 @@
+/* Stage: the way from the landing into a mode.
+   landing  the hero, then (scrolling) the selector of three modes: the end of the page
+   explain  a mode was chosen: the camera pushes in, the chosen card opens into its explainer, which presents the mode and asks "are you sure?"
+   commit   "yes": the button lights up, then the frame opens out and the flight goes on into the mode
+   exp      the experience (the flight without the hero), chat: its place, simple: the page simple.html (opened with the scan line)
+   Every transition is a pure function of ONE progress, X (0 → 1 = explain, 1 → 2 = commit), so "back" is the exact reverse: the same frames, played backwards.
+   The camera is lent to this file while a transition runs (B.camOv); the scroll is locked then. */
+(() => {
+"use strict";
+const NK = window.NK, I = NK.I, B = NK.B, $ = NK.$, $$ = NK.$$, root = document.documentElement;
+const { clamp, lerp, smooth: W, FLAT, reduced } = NK;
+
+const S = (NK.stage = { name: NK.entry === "exp" ? "exp" : "landing", mode: null, T: 0, C: 0, A: 0 });
+root.dataset.stage = S.name;
+
+const SPEED = reduced ? 0 : FLAT ? 0.25 : 1;                           /* the flat page keeps it short, reduced motion has no animation at all */
+const RATE = { pick: 2300, back: 1250, commit: 1700, rewind: 900 };   /* ms per unit of X */
+const KEYS = {
+  simple: { name: "simple.btn", desc: "stage.simple.desc", t: ["stage.simple.t1", "stage.simple.t2", "stage.simple.t3"], kind: "page" },
+  experience: { name: "stage.exp.name", desc: "stage.exp.desc", t: ["stage.exp.t1", "stage.exp.t2", "stage.exp.t3"], kind: "tunnel" },
+  chat: { name: "stage.chat.name", desc: "stage.chat.desc", t: ["stage.chat.t1", "stage.chat.t2", "stage.chat.t3"], kind: "chat" }
+};
+
+let sel, selH, xp, frame, inn, ask, chat, chatBox, veil, vCover, vLine, yes, tagEl, artEl, hEl, dEl;
+let cards = [], plates = [], xpArt = {}, chipEls = [], texts = {};
+let chosen = null, cam0 = 0, R0 = [0, 0, 0, 0], R1 = [0, 0, 0, 0], RC = [0, 0, 0, 0], RV = [0, 0, 0, 0];
+let X = 0, A = 0, tw = null, aw = null, morphOn = false, ready = false;
+
+/* ───────── small helpers: only what changed is written to the DOM ───────── */
+const op = (v) => (v >= 0.999 ? "" : v <= 0.001 ? "0" : v.toFixed(3));        /* "" = what the stylesheet says (1) */
+const opx = (v) => (v >= 0.999 ? "1" : v <= 0.001 ? "0" : v.toFixed(3));      /* for the parts whose stylesheet value is 0 */
+const rise = (k, dy = 8) => (k >= 0.999 ? "" : "translateY(" + ((1 - k) * dy).toFixed(1) + "px)");
+const put = (el, o, tr) => { if (el.__o !== o) { el.__o = o; el.style.opacity = o; } if (tr !== undefined && el.__t !== tr) { el.__t = tr; el.style.transform = tr; } };
+const vis = (el, on) => { const v = on ? "visible" : "hidden"; if (el.__v !== v) { el.__v = v; el.style.visibility = v; if (el.hasAttribute("aria-hidden")) el.setAttribute("aria-hidden", on ? "false" : "true"); } };
+const cls = (el, c, on) => { if (el.__c === undefined) el.__c = {}; if (el.__c[c] !== on) { el.__c[c] = on; el.classList.toggle(c, on); } };
+const rectOf = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+const mixR = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+/* text that decodes from noise (the same effect as the rest of the site), p 0..1; the noise has the width of the text, so nothing reflows */
+const scrubInto = (el, text, p, now) => {
+  const tick = Math.floor(now / 70), key = p >= 1 ? "f" : p.toFixed(3) + ":" + tick;
+  if (el.__k === key) return; el.__k = key;
+  el.textContent = p >= 1 ? text : NK.scrub(text, p, tick, 5, null);
+};
+const setName = (n) => { S.name = n; root.dataset.stage = n; root.classList.toggle("stage-lock", n !== "landing" && n !== "exp"); };
+
+/* ───────── the progress: tweens on X (the transitions) and on A (the question) ───────── */
+const go = (to, rate, done, delay = 0) => { tw = { from: X, to, t0: performance.now() + delay * SPEED, dur: Math.abs(to - X) * rate * SPEED, done }; };
+const askTo = (to, ms, delay = 0) => { aw = { from: A, to, t0: performance.now() + delay * SPEED, dur: ms * SPEED }; };
+const step = (now) => {
+  if (tw) {
+    const k = tw.dur <= 0 ? (now >= tw.t0 ? 1 : 0) : clamp((now - tw.t0) / tw.dur);
+    X = lerp(tw.from, tw.to, k);
+    if (k >= 1) { const d = tw.done; tw = null; if (d) d(); }
+  }
+  if (aw) {
+    const k = aw.dur <= 0 ? (now >= aw.t0 ? 1 : 0) : clamp((now - aw.t0) / aw.dur);
+    A = lerp(aw.from, aw.to, k);
+    if (k >= 1) { const to = aw.to; aw = null; if (to === 1 && S.name === "explain" && yes) yes.focus({ preventScroll: true }); }
+  }
+};
+
+/* ───────── the explainer's text, in the language of the page ───────── */
+const fill = (mode) => {
+  const k = KEYS[mode]; texts = { name: I.t(k.name), desc: I.t(k.desc) };
+  chipEls.forEach((c, i) => { c.textContent = I.t(k.t[i]); });
+  hEl.textContent = texts.name; dEl.textContent = texts.desc; hEl.__k = dEl.__k = null; hEl.setAttribute("aria-label", texts.name);
+};
+/* the frame at its final place and size (its natural layout); the content is then kept at that size while the frame grows, so nothing reflows */
+const measure = () => {
+  setMorph(false);
+  R1 = rectOf(frame); RC = rectOf(chatBox); RV = [0, 0, root.clientWidth, innerHeight];
+  inn.style.setProperty("--w", Math.max(0, R1[2] - 2) + "px"); inn.style.setProperty("--h", Math.max(0, R1[3] - 2) + "px");
+};
+const setMorph = (on) => { if (morphOn === on) return; morphOn = on; frame.classList.toggle("is-morph", on); if (!on) frame.style.cssText = ""; };
+
+/* ───────── the stages ───────── */
+const pick = (mode, card) => {
+  if (S.name !== "landing" || X > 0 || tw) return;
+  chosen = card; S.mode = mode; cam0 = B.cam || 0;
+  xp.dataset.mode = mode; fill(mode);
+  R0 = rectOf(card); measure();
+  setName("explain"); A = 0; aw = null;
+  go(1, RATE.pick, settle);
+};
+const settle = () => { measure(); setMorph(false); askTo(1, 450, 350); };       /* the presentation is over: a beat, and then the question */
+const back = () => {
+  if (S.name !== "explain" || !(X > 0)) return;
+  askTo(0, 200); go(0, RATE.back, leave);
+};
+const yesPressed = () => {
+  if (S.name !== "explain" || X < 1 || tw) return;
+  yes.classList.add("is-go"); const w = $("span[data-i18n]", yes); if (w) NK.scramble(w, { duration: 460 });
+  askTo(0, 240); setName("commit");
+  go(2, RATE.commit, arrive, 300);
+};
+const chatBack = () => { if (S.name !== "chat") return; setName("commit"); go(0, RATE.rewind, leave); };
+/* back at the selector: everything as it was */
+const leave = () => {
+  X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null;
+  B.camOv = null; B.warp = 0; B.restK = 0;
+  setMorph(false); inn.style.opacity = ""; yes.classList.remove("is-go");
+  setName("landing");
+  if (chosen) { try { chosen.focus({ preventScroll: true }); } catch (e) {} }
+  chosen = null;
+};
+/* the commit is over: where it leads */
+const arrive = () => {
+  const m = S.mode;
+  if (m === "experience") {
+    /* the flight goes on without the hero: the plan changes, the scroll starts over, and the camera is exactly where the explainer left it (ABOUT) */
+    setName("exp"); root.classList.remove("stage-lock");
+    B.setPlan("exp"); if (FLAT) scrollTo({ top: 0, left: 0, behavior: "auto" }); else NK.goto(0, true);
+    X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null; chosen = null;
+    B.camOv = null; B.warp = 0; B.restK = 1;
+    setMorph(false); inn.style.opacity = ""; yes.classList.remove("is-go");
+    [sel, xp, chat].forEach((e) => { e.style.visibility = "hidden"; }); put(sel, "0");
+  } else if (m === "simple") {
+    try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
+    location.href = "simple.html?lang=" + I.getLang();
+  } else { setName("chat"); X = 2; if (!reduced) { const b = $('[data-act="chat-back"]', chat); if (b) b.focus({ preventScroll: true }); } }
+};
+
+/* ───────── every frame: what X says, drawn ───────── */
+const render = (t, now) => {
+  const Sc = NK.scroll; if (!Sc || S.name === "exp") return;
+  const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
+  S.T = T; S.C = C; S.A = A;
+
+  /* the selector: it comes in with the end of the scroll, and goes out as the chosen card opens */
+  const landK = FLAT ? 1 : W(0.36, 0.5, p), idle = S.name === "landing" && X === 0 && !tw;   /* the box: it only wakes up; the cards do the showing */
+  if (!FLAT) { vis(sel, landK > 0.01); put(sel, opx(landK)); }
+  cls(sel, "is-live", idle && (FLAT || W(0.5, 0.9, p) > 0.6)); if (sel.inert !== !idle) sel.inert = !idle;
+  const ci = cards.indexOf(chosen);
+  cards.forEach((c, i) => {
+    const k = FLAT ? 1 : W(0.4 + 0.05 * i, 0.8 + 0.05 * i, p); let o = k, x = 0, s = 0.97 + 0.03 * k;
+    if (X > 0) { if (c === chosen) o = 1 - W(0, 0.1, T); else { const ex = W(0, 0.42, T); o = k * (1 - ex); x = (i < ci ? -1 : 1) * ex * 70; s *= 1 - 0.04 * ex; } }
+    put(c, op(o), k >= 0.999 && X === 0 ? "" : "translate3d(" + x.toFixed(1) + "px," + ((1 - k) * 34).toFixed(1) + "px,0) scale(" + s.toFixed(3) + ")");
+  });
+  put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
+  let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
+  if (shown && T < 0.5) for (let i = 0; i < plates.length; i++) plates[i].draw(tt);
+
+  /* the camera and the stars: lent to the transition, given back at the selector */
+  if (!FLAT) {
+    if (X > 0) {
+      const b1 = cam0 + B.PUSH; let cam = cam0 + B.PUSH * W(0, 0.85, T), warp = 0.6 * Math.sin(Math.PI * W(0, 0.9, T));
+      if (C > 0) {
+        if (mode === "experience") { cam = lerp(b1, -B.Z.about, W(0.03, 1, C)); warp = 0.9 * Math.sin(Math.PI * W(0, 1, C)); }
+        else if (mode === "simple") { cam = b1 + 900 * W(0, 1, C); warp = W(0, 0.75, C); }
+        else { cam = b1 + 160 * W(0, 1, C); warp = 0.35 * Math.sin(Math.PI * W(0, 1, C)); }
+      }
+      B.camOv = cam; B.warp = warp;
+    } else { B.camOv = null; B.warp = 0; }
+    B.restK = mode === "experience" ? W(0.18, 0.75, C) : 0;   /* the rest of the flight comes in while the camera flies on towards ABOUT */
+  }
+
+  /* the explainer */
+  const open = X > 0 && !!mode; vis(xp, open);
+  if (FLAT) xp.style.setProperty("--scrim", (0.88 * W(0, 0.4, T) * (1 - W(0.5, 0.9, C))).toFixed(3));
+  if (open) {
+    if (X !== 1) {
+      setMorph(true);
+      let r, fo = 1, ba = 0.88;
+      if (C <= 0) { r = mixR(R0, R1, W(0.03, 0.6, T)); fo = W(0, 0.05, T); }
+      else if (mode === "chat") { r = mixR(R1, RC, W(0.08, 0.7, C)); fo = 1 - W(0.62, 0.9, C); }
+      else { r = mixR(R1, RV, W(0.06, 0.62, C)); fo = mode === "experience" ? 1 - W(0.55, 0.88, C) : 1; ba = mode === "experience" ? 0.88 * (1 - W(0.2, 0.7, C)) : 0.88; }
+      frame.style.cssText = "left:" + r[0].toFixed(1) + "px;top:" + r[1].toFixed(1) + "px;width:" + r[2].toFixed(1) + "px;height:" + r[3].toFixed(1) + "px;opacity:" + fo.toFixed(3) + ";--ba:" + ba.toFixed(3);
+    } else setMorph(false);
+    put(inn, op(1 - W(0, 0.22, C)));
+    const kt = W(0.5, 0.66, T); put(tagEl, op(kt), rise(kt));
+    const ka = W(0.4, 0.55, T); put(artEl, op(ka));
+    if (ka > 0) xpArt[KEYS[mode].kind].draw(tt, W(0.42, 0.8, T));
+    put(hEl, op(W(0.55, 0.6, T))); scrubInto(hEl, texts.name, W(0.56, 0.82, T), now);
+    put(dEl, op(W(0.6, 0.66, T))); scrubInto(dEl, texts.desc, W(0.62, 0.92, T), now);
+    chipEls.forEach((c, i) => { const k = W(0.76 + 0.045 * i, 0.9 + 0.04 * i, T); put(c, op(k), rise(k, 6)); });
+    vis(ask, A > 0.01); put(ask, op(A), rise(A, 10));
+  }
+  cls(xp, "is-live", X === 1 && !tw && A > 0.01 && S.name === "explain");
+
+  /* the place of chat */
+  vis(chat, mode === "chat" && C > 0.55); cls(chat, "is-live", S.name === "chat");
+  { const k = mode === "chat" ? W(0.6, 0.9, C) : 0; put(chatBox, opx(k), rise(k, 12)); }
+
+  /* the scan line that closes the landing on its way to simple mode */
+  const v = mode === "simple" ? W(0.42, 0.96, C) : 0; vis(veil, v > 0.001);
+  if (v > 0.001) { vCover.style.clipPath = "inset(0 0 " + ((1 - v) * 100).toFixed(2) + "% 0)"; vLine.style.top = (v * 100).toFixed(2) + "%"; }
+};
+
+/* ───────── start ───────── */
+const init = () => {
+  if (init.done) return; init.done = true;
+  sel = $("#sel"); xp = $("#xp"); chat = $("#chat"); veil = $("#veil");
+  if (!sel || !xp || !chat || !veil) return;
+  selH = $(".sel__h", sel); cards = $$(".sel__card", sel); frame = $(".xp__frame", xp); inn = $(".xp__in", xp); ask = $(".xp__ask", xp); yes = $('[data-act="yes"]', xp);
+  tagEl = $(".xp__tag", xp); artEl = $(".xp__art", xp); hEl = $(".xp__h", xp); dEl = $(".xp__d", xp); chipEls = $$("[data-xp]", xp); chatBox = $(".chatx__box", chat); vCover = $(".veil__cover", veil); vLine = $(".veil__line", veil);
+  if (S.name === "exp") { [sel, xp, chat].forEach((e) => { e.style.visibility = "hidden"; }); return; }   /* deep link into the experience: no landing */
+
+  plates = $$(".sel__art canvas", sel).map((cv) => NK.art(cv, cv.dataset.kind));
+  $$(".xp__art canvas", xp).forEach((cv) => { xpArt[cv.dataset.kind] = NK.art(cv, cv.dataset.kind, { cols: 52, rows: 20 }); });
+  cards.forEach((c) => {
+    c.addEventListener("click", () => pick(c.dataset.mode, c));
+    c.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; const w = $(".sel__name", c); if (w) NK.scramble(w, { duration: 360 }); });
+  });
+  xp.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return; if (b.dataset.act === "yes") yesPressed(); else if (b.dataset.act === "back") back(); });
+  chat.addEventListener("click", (e) => { if (e.target.closest('[data-act="chat-back"]')) chatBack(); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (S.name === "explain") back(); else if (S.name === "chat") chatBack(); });
+  I.onLang(() => { if (!S.mode) return; fill(S.mode); if (X === 1 && !tw) measure(); });
+  NK.onResize(() => { if (S.mode && X === 1 && !tw) measure(); });
+  /* coming back to the page from the browser's cache (the back button after simple mode): it is the landing again */
+  addEventListener("pageshow", (e) => { if (e.persisted && S.name !== "exp" && S.name !== "landing") leave(); });
+  NK.onFrame((t) => { if (!NK.started) return; step(performance.now()); render(t, performance.now()); });
+  ready = true;
+};
+
+Object.assign(NK.stage, { init, pick, back, confirm: yesPressed, chatBack });
+})();

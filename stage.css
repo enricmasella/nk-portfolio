@@ -1,0 +1,131 @@
+/* The way in: the landing ends in a selector of three modes; a choice opens its explainer (are you sure?); confirming leads into the mode.
+   Same black, white and one red as the flight. Everything here is driven by js/stage.js (html[data-stage] = landing | explain | commit | exp | chat). */
+
+#sel,#xp,#chat{position:fixed;inset:0;z-index:5;display:grid;place-items:center;visibility:hidden;pointer-events:none}
+html.stage-lock{overflow:hidden}
+
+/* ───────── the selector: the end of the landing ───────── */
+#sel{opacity:0;padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px)}
+.sel__in{width:min(1180px,100%);display:grid;gap:22px}
+.sel__h{justify-self:start;color:#fff}
+.sel__row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sel__card{display:grid;grid-template-areas:"art" "name" "d" "go";grid-template-rows:auto auto 1fr auto;gap:10px;width:100%;height:100%;padding:14px 14px 16px;text-align:left;cursor:pointer;pointer-events:none;will-change:transform,opacity;transition:border-color .25s,background .25s}
+#sel.is-live .sel__card{pointer-events:auto}
+.sel__card:hover,.sel__card:focus-visible{border-color:#fff;background:rgba(14,14,18,.92)}
+.sel__card:focus-visible{outline-offset:4px}
+.sel__art{grid-area:art;position:relative;display:block;aspect-ratio:1.35;border:1px solid var(--l1);background:#030304}
+.sel__art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sel__name{grid-area:name;display:block;margin-top:6px;font:600 clamp(26px,2.5vw,40px)/.98 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.sel__d{grid-area:d;display:block;font-size:12px;line-height:1.65;color:var(--steel4);max-width:36ch}
+.sel__go{grid-area:go;margin-top:6px;color:#fff}
+.sel__go::after{content:"";width:14px;height:1px;background:var(--steel6);transition:width .3s,background .3s}
+.sel__card:hover .sel__go::after,.sel__card:focus-visible .sel__go::after{width:42px;background:var(--red)}
+
+/* ───────── the explainer: the frame opens out of the chosen card; its text is laid out at its final size the whole time and shown by windows of the transition ───────── */
+#xp{padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px);background:rgba(0,0,0,var(--scrim,0))}
+#xp.is-live{pointer-events:auto}
+.xp__frame{position:relative;width:min(1040px,100%);max-height:100%;background:rgba(5,5,8,var(--ba,.88));outline:none}
+.xp__clip{overflow:hidden}
+.xp__frame.is-morph{position:fixed;width:auto;max-height:none}
+.is-morph .xp__clip{position:absolute;inset:0}
+.is-morph .xp__in{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%)}
+.xp__in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"art tag" "art txt" "art ask";grid-template-rows:auto 1fr auto;gap:14px 44px;padding:30px 32px 32px}
+.xp__tag{grid-area:tag;align-self:start;color:#fff}
+.xp__art{grid-area:art;position:relative;align-self:center;aspect-ratio:1.35;border:1px solid var(--l1);background:#030304}
+.xp__art canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+#xp[data-mode="simple"] canvas[data-kind="page"],#xp[data-mode="experience"] canvas[data-kind="tunnel"],#xp[data-mode="chat"] canvas[data-kind="chat"]{display:block}
+.xp__txt{grid-area:txt;display:grid;align-content:center;gap:16px;min-width:0}
+.xp__h{font:600 clamp(32px,3.4vw,52px)/.98 var(--disp);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+.xp__d{font-size:13px;line-height:1.75;color:#c9cad0;max-width:52ch}
+.xp__t{display:flex;flex-wrap:wrap;gap:6px}
+.xp__ask{grid-area:ask;display:grid;gap:12px;visibility:hidden}
+.xp__q{font-size:11px;letter-spacing:.14em;color:var(--steel4);text-transform:lowercase}
+.xp__q::before{content:"> ";color:var(--red)}
+.xp__btns{display:flex;flex-wrap:wrap;gap:10px}
+.xp__btns .btn{min-height:42px}
+.xp__yes{position:relative;border-color:rgba(255,26,26,.8)}
+.xp__back{color:var(--steel4)}
+.xp__back:hover{color:#000}
+
+/* the confirm button when it is pressed: it lights up, a red sweep runs through it and a ring opens out of its dot, across the frame */
+.xp__yes.is-go{background:#fff;color:#000;border-color:#fff;pointer-events:none;animation:go-glow .7s ease-out both}
+.xp__yes.is-go .dot{background:#000;box-shadow:none}
+.xp__yes.is-go::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,26,26,.95) 50%,transparent) -80% 0/60% 100% no-repeat;animation:go-sweep .6s ease-out .04s both}
+.xp__yes.is-go::before{content:"";position:absolute;left:1.15em;top:50%;width:12px;height:12px;margin:-6px 0 0 -3px;border:1px solid var(--red);opacity:.9;animation:go-ring .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes go-glow{0%{box-shadow:0 0 0 0 rgba(255,26,26,0)}30%{box-shadow:0 0 0 1px #fff,0 0 34px 6px rgba(255,26,26,.75)}100%{box-shadow:0 0 0 1px #fff,0 0 22px 2px rgba(255,26,26,.35)}}
+@keyframes go-sweep{to{background-position:190% 0}}
+@keyframes go-ring{to{transform:scale(46);opacity:0}}
+
+/* ───────── chat mode: only its place for now ───────── */
+#chat{padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px)}
+#chat.is-live{pointer-events:auto}
+.chatx__box{width:min(560px,100%);padding:26px 28px 28px;display:grid;gap:14px;justify-items:start;opacity:0}
+.chatx__h{font:600 clamp(44px,6vw,76px)/.95 var(--disp);text-transform:uppercase}
+.chatx__p{color:#c9cad0;font-size:13px;line-height:1.7;max-width:46ch}
+.chatx__term{font-size:13px;color:#fff;display:flex;align-items:center;gap:.6em}
+.chatx__cur{display:inline-block;width:8px;height:15px;background:var(--red);animation:blink 1s steps(2,end) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ───────── the scan line that closes the landing when simple mode is chosen (simple.css opens the page with the same line) ───────── */
+.veil{position:fixed;inset:0;z-index:9;pointer-events:none;visibility:hidden}
+.veil__cover{position:absolute;inset:0;background:#000;clip-path:inset(0 0 100% 0)}
+.veil__line{position:absolute;left:0;right:0;top:0;height:2px;background:var(--red);box-shadow:0 0 18px 2px rgba(255,26,26,.8),0 0 60px 8px rgba(255,26,26,.35)}
+
+/* ───────── what belongs to which stage ───────── */
+html:not([data-stage="exp"]) .hud-simple{opacity:0;visibility:hidden;pointer-events:none}   /* simple mode is chosen in the selector; the top-bar link is the experience's shortcut */
+html[data-stage="exp"] #sel,html[data-stage="exp"] #xp,html[data-stage="exp"] #chat,html[data-stage="exp"] .veil{display:none!important}
+
+/* ───────── tall screens (phones, tablets upright): the modes are rows ───────── */
+html.tall #sel,html.tall #xp,html.tall #chat{padding-top:98px}
+html.tall .sel__in{gap:16px}
+html.tall .sel__row{grid-template-columns:minmax(0,1fr);gap:10px}
+html.tall .sel__card{grid-template-columns:104px minmax(0,1fr);grid-template-areas:"art name" "art d" "art go";grid-template-rows:auto 1fr auto;gap:2px 14px;padding:10px;align-items:start;height:auto}
+html.tall .sel__art{align-self:start}
+html.tall .sel__name{margin-top:0;font-size:clamp(22px,6.4vw,30px)}
+html.tall .sel__d{font-size:11px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.tall .sel__go{margin-top:2px}
+html.tall.hs .sel__card{grid-template-columns:88px minmax(0,1fr);padding:9px}
+html.tall.hxs .sel__d{display:none}
+html.tall .xp__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "art" "txt" "ask";grid-template-rows:auto;gap:12px;padding:18px 18px 20px}
+html.tall .xp__art{aspect-ratio:2.4;align-self:stretch}
+html.tall .xp__h{font-size:clamp(28px,8.4vw,44px)}
+html.tall .xp__txt{gap:10px}
+html.tall .xp__d{font-size:12px;line-height:1.6}
+html.tall.hs .xp__in{gap:9px;padding:14px 16px 16px}
+html.tall.hs .xp__art{aspect-ratio:3.4}
+html.tall.hs .xp__d{font-size:11.5px;line-height:1.5}
+html.tall.hxs .xp__art{display:none}
+html.tall .chatx__box{padding:20px 20px 22px}
+
+/* ───────── short landscape (a phone on its side) ───────── */
+html.short #sel,html.short #xp,html.short #chat{padding:58px max(56px,var(--padr)) calc(var(--dock) + 8px) max(56px,var(--pad))}
+html.short .sel__in{gap:12px}
+html.short .sel__row{gap:12px}
+html.short .sel__card{padding:10px 10px 12px;gap:6px}
+html.short .sel__art{aspect-ratio:3}
+html.short .sel__name{margin-top:2px;font-size:clamp(20px,3.4vw,28px)}
+html.short .sel__d{font-size:10.5px;line-height:1.45}
+html.short .sel__go{margin-top:0}
+html.short .xp__in{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px 24px;padding:14px 18px 16px}
+html.short .xp__art{aspect-ratio:1.6}
+html.short .xp__txt{gap:8px}
+html.short .xp__h{font-size:clamp(24px,4.4vw,34px)}
+html.short .xp__d{font-size:10.5px;line-height:1.5}
+html.short .xp__t .chip{font-size:10px;padding:.25em .55em}
+html.short .xp__ask{gap:8px}
+html.short .xp__btns .btn{min-height:40px;padding:.7em 1em}
+html.short .chatx__box{padding:16px 20px 18px;gap:8px}
+html.short .chatx__h{font-size:clamp(34px,8vw,52px)}
+html.short .chatx__p{font-size:11.5px;line-height:1.5}
+
+/* ───────── flat page (reduced motion, or ?flat): the selector closes the landing page in the flow; the explainer is a plain overlay ───────── */
+html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity:1;min-height:var(--vh);padding-top:96px}
+html.flat:not([data-stage="exp"]) .it:not(.it--h){display:none}
+html.flat[data-stage="exp"] .it--h{display:none}
+html.flat #xp,html.flat #chat{z-index:6}
+
+@media (prefers-reduced-motion:reduce){
+  .sel__card,.sel__go::after{transition:none}
+  .chatx__cur{animation:none}
+  .xp__yes.is-go,.xp__yes.is-go::after,.xp__yes.is-go::before{animation:none}
+}
