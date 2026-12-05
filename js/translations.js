@@ -891,6 +891,92 @@ const stringsSimple = {
   }
 };
 
+// Landing (ronda 11): selector de modos, explicación de cada modo y confirmación.
+// Los nombres «modo simple» y su frase salen de simple.btn / simple.hint (arriba). Borrador de copy: revisar.
+const stringsStage = {
+  en: {
+    "stage.pick": "choose how to explore",
+    "stage.enter": "enter",
+    "stage.chosen": "you chose",
+    "stage.exp.name": "experience mode",
+    "stage.exp.hint": "Fly through the work in 3D. The full show.",
+    "stage.exp.desc": "The whole portfolio as a 3D flight. Scroll and the camera takes you from one section to the next.",
+    "stage.exp.t1": "3d flight",
+    "stage.exp.t2": "scroll to move",
+    "stage.exp.t3": "interactive skills",
+    "stage.simple.desc": "One clean page with everything: who I am, what I have built and how to reach me. No animation, quick to read, light on any device.",
+    "stage.simple.t1": "no effects",
+    "stage.simple.t2": "one page",
+    "stage.simple.t3": "quick to read",
+    "stage.chat.name": "chat mode",
+    "stage.chat.hint": "Ask what you want to know. Coming soon.",
+    "stage.chat.desc": "Ask in your own words and get answers about my projects, my stack and my availability.",
+    "stage.chat.t1": "ask anything",
+    "stage.chat.t2": "short answers",
+    "stage.chat.t3": "coming soon",
+    "stage.q": "are you sure you want to continue?",
+    "stage.yes": "yes",
+    "stage.back": "back",
+    "stage.soon": "soon",
+    "stage.chat.soon": "This mode is not ready yet. For now, pick another one.",
+    "stage.chat.back": "back to the modes"
+  },
+  es: {
+    "stage.pick": "elige cómo explorar",
+    "stage.enter": "entrar",
+    "stage.chosen": "has elegido",
+    "stage.exp.name": "modo experience",
+    "stage.exp.hint": "Vuela por el trabajo en 3D. El show completo.",
+    "stage.exp.desc": "Todo el portfolio como un vuelo en 3D. Haces scroll y la cámara te lleva de una sección a la siguiente.",
+    "stage.exp.t1": "vuelo 3d",
+    "stage.exp.t2": "scroll para moverte",
+    "stage.exp.t3": "habilidades interactivas",
+    "stage.simple.desc": "Una página limpia con todo: quién soy, qué he hecho y cómo contactarme. Sin animaciones, rápida de leer y ligera en cualquier dispositivo.",
+    "stage.simple.t1": "sin efectos",
+    "stage.simple.t2": "una página",
+    "stage.simple.t3": "rápido de leer",
+    "stage.chat.name": "modo chat",
+    "stage.chat.hint": "Pregunta lo que quieras saber. Próximamente.",
+    "stage.chat.desc": "Pregunta con tus palabras y obtén respuestas sobre mis proyectos, mi stack y mi disponibilidad.",
+    "stage.chat.t1": "pregunta lo que quieras",
+    "stage.chat.t2": "respuestas cortas",
+    "stage.chat.t3": "próximamente",
+    "stage.q": "¿seguro que quieres continuar?",
+    "stage.yes": "sí",
+    "stage.back": "volver",
+    "stage.soon": "pronto",
+    "stage.chat.soon": "Este modo todavía no está listo. Por ahora, elige otro.",
+    "stage.chat.back": "volver a los modos"
+  },
+  ca: {
+    "stage.pick": "tria com explorar",
+    "stage.enter": "entrar",
+    "stage.chosen": "has triat",
+    "stage.exp.name": "mode experience",
+    "stage.exp.hint": "Vola pel treball en 3D. L'espectacle complet.",
+    "stage.exp.desc": "Tot el portfolio com un vol en 3D. Fas scroll i la càmera et porta d'una secció a la següent.",
+    "stage.exp.t1": "vol 3d",
+    "stage.exp.t2": "scroll per moure't",
+    "stage.exp.t3": "habilitats interactives",
+    "stage.simple.desc": "Una pàgina neta amb tot: qui sóc, què he fet i com contactar-me. Sense animacions, ràpida de llegir i lleugera a qualsevol dispositiu.",
+    "stage.simple.t1": "sense efectes",
+    "stage.simple.t2": "una pàgina",
+    "stage.simple.t3": "ràpid de llegir",
+    "stage.chat.name": "mode chat",
+    "stage.chat.hint": "Pregunta el que vulguis saber. Properament.",
+    "stage.chat.desc": "Pregunta amb les teves paraules i rep respostes sobre els meus projectes, el meu stack i la meva disponibilitat.",
+    "stage.chat.t1": "pregunta el que vulguis",
+    "stage.chat.t2": "respostes curtes",
+    "stage.chat.t3": "properament",
+    "stage.q": "segur que vols continuar?",
+    "stage.yes": "sí",
+    "stage.back": "tornar",
+    "stage.soon": "aviat",
+    "stage.chat.soon": "Aquest mode encara no està llest. De moment, tria'n un altre.",
+    "stage.chat.back": "tornar als modes"
+  }
+};
+
 
 registerStrings(strings);
 registerStrings(stringsHero);
@@ -902,6 +988,7 @@ registerStrings(stringsPaddock);
 registerStrings(stringsFooter);
 registerStrings(stringsWorld);
 registerStrings(stringsSimple);
+registerStrings(stringsStage);
 
 initI18n();
 
