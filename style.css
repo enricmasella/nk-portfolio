@@ -39,8 +39,8 @@ ul,ol{list-style:none}
 #spacer{position:relative;width:1px;pointer-events:none}
 .fx{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,rgba(0,0,0,.55) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
 /* nothing shows until the photo, the fonts and the first frame are ready; then it all arrives together */
-#sky,#view,.fx,.hud-top,.dock,.hint,.simple-cta{transition:opacity .9s ease .15s}
-html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint,.simple-cta){opacity:0}
+#sky,#view,.fx,.hud-top,.dock,.hint{transition:opacity .9s ease .15s}
+html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
 
 /* ───────── small type and parts ───────── */
 .tag{display:inline-flex;align-items:center;gap:.6em;font-size:10px;line-height:1;letter-spacing:.16em;color:var(--steel4);text-transform:lowercase;white-space:nowrap}
@@ -98,17 +98,12 @@ main:focus{outline:none}
 .dock__c button{font-size:10px;letter-spacing:.16em;padding:.9em .9em;color:var(--steel4);text-transform:lowercase;position:relative;line-height:1}
 .dock__c button:hover,.dock__c button.on{color:#fff}
 .dock__c button.on::before{content:"";position:absolute;left:.1em;top:50%;width:5px;height:5px;margin-top:-2.5px;background:var(--red);transform:translateX(-4px)}
-.hint{position:fixed;right:max(24px,3vw);bottom:calc(var(--dock) + 18px);z-index:6;transition:opacity .6s}
+.hint{position:fixed;right:max(24px,3vw);bottom:calc(var(--dock) + 18px);z-index:6;transition:opacity .6s;pointer-events:none}
 
-/* ───────── simple mode: the way in from the hero (bottom left, facing the scroll hint), and a small link in the top bar once the hero is behind ───────── */
-.simple-cta{position:fixed;left:max(24px,3vw);bottom:calc(var(--dock) + 18px);z-index:6;display:grid;justify-items:start;gap:10px;width:min(300px,calc(100vw - 48px))}
-.simple-cta__btn{background:rgba(0,0,0,.6)}
-.simple-cta__d{font-size:10.5px;letter-spacing:.06em;line-height:1.6;color:var(--steel4);max-width:30ch;text-wrap:balance}
-.simple-cta.is-off{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+/* ───────── simple mode: a small link in the top bar, only in the experience (the landing offers it through the selector) ───────── */
 /* the link hangs to the left of the language switch, out of the flow, so the switch and GitHub never move when it appears */
 .hud-r{position:relative}
 .hud-simple{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px;white-space:nowrap;transition:opacity .45s ease .1s,color .2s,border-color .2s}
-.hud-simple.is-off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
 
 /* ───────── items ───────── */
 .it{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden;pointer-events:none}
@@ -235,8 +230,6 @@ html.sk-drag{cursor:grabbing;user-select:none}
 
 /* ───────── short landscape (a phone on its side): the same flight, tighter ───────── */
 html.short .hint{display:none}
-html.short .simple-cta{top:max(14px,env(safe-area-inset-top,0px));bottom:auto;left:calc(var(--pad) + 64px);right:calc(var(--padr) + 192px);width:auto;grid-auto-flow:column;justify-content:center;align-items:center;gap:12px}
-html.short .simple-cta__d{font-size:9.5px;letter-spacing:.04em;line-height:1.45;max-width:24ch}
 html.short .dock{grid-template-columns:1fr;justify-items:center}
 html.short .dock__l,html.short .dock__r{display:none}
 html.short .logo{--lh:50px}
@@ -298,14 +291,6 @@ html.short .it--scap .big2{font-size:27px;margin:3px 0 6px}
 html.tall{--cap:clamp(40px,min(calc(var(--vw)*.15),calc(var(--vh)*.07)),64px);--sg:clamp(8px,calc((var(--vh) - 560px)*.07),18px);--fw:max(130px,min(calc(var(--vw)*.68),calc((var(--vh) - 349px - 3*var(--sg) - 2*var(--cap))*.8)));
   --hy:max(0px,calc((var(--vh) - var(--dock) - 100px - (2*var(--cap) + 169px + 3*var(--sg) + 1.25*var(--fw)))/2))}
 html.tall .hud-gh{display:none}
-html.tall .simple-cta{top:max(14px,env(safe-area-inset-top,0px));bottom:auto;left:calc(var(--pad) + 64px);right:calc(var(--padr) + 108px);width:auto;justify-items:center;gap:7px;text-align:center}
-html.tall .simple-cta__d{font-size:9.5px;letter-spacing:.04em;line-height:1.45;max-width:24ch}
-html.tall.hxs .simple-cta__d{display:none}
-.simple-cta__btn{white-space:nowrap}
-@media (max-width:359px){
-  html.tall .simple-cta{left:calc(var(--pad) + 58px);right:calc(var(--padr) + 94px)}
-  html.tall .simple-cta__btn{padding:.8em .85em;letter-spacing:.1em;gap:.6em}
-}
 html.tall .logo{--lh:58px}
 html.tall .dock{grid-template-columns:1fr;justify-items:center}
 html.tall .dock__l,html.tall .dock__r{display:none}
@@ -421,13 +406,10 @@ html.flat .rstrip li:first-child{border-top:0}
 html.flat .dock{grid-template-columns:1fr;justify-items:center}
 html.flat .dock__l,html.flat .dock__r{display:none}
 html.flat .ruler{display:none}
-/* the flat page has no hero to fly out of: the link to simple mode stays in the top bar the whole time */
-html.flat .simple-cta{display:none}
-html.flat .hud-simple.is-off{opacity:1;visibility:visible;pointer-events:auto}
 
 @media (prefers-reduced-motion:reduce){
 .dot.live{animation:none}
   .rdet>*{animation:none}
-  #sky,#view,.fx,.hud-top,.dock,.hint,.simple-cta,.hud-simple{transition:none}
+  #sky,#view,.fx,.hud-top,.dock,.hint,.hud-simple{transition:none}
 }
 @media (max-width:420px){.lang button{padding:.7em .55em}}
