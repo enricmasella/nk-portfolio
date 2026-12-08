@@ -3,7 +3,8 @@
    explain  a mode was chosen: the camera pushes in, the chosen card opens into its explainer, which presents the mode and asks "are you sure?"
    commit   "yes": the button lights up, then the frame opens out and the flight goes on into the mode
    exp      the experience (the flight without the hero), chat: its place, simple: the page simple.html (opened with the scan line)
-   Every transition is a pure function of ONE progress, X (0 → 1 = explain, 1 → 2 = commit), so "back" is the exact reverse: the same frames, played backwards.
+   home     the way back from the experience: the camera flies back to the hero (the same flight, backwards) and it is the landing again
+   Every transition is a pure function of ONE progress, X (0 → 1 = explain, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
    The camera is lent to this file while a transition runs (B.camOv); the scroll is locked then. */
 (() => {
 "use strict";
@@ -23,7 +24,7 @@ const KEYS = {
 
 let sel, selH, xp, frame, inn, ask, chat, chatBox, veil, vCover, vLine, yes, tagEl, artEl, hEl, dEl;
 let cards = [], plates = [], xpArt = {}, chipEls = [], texts = {};
-let chosen = null, cam0 = 0, R0 = [0, 0, 0, 0], R1 = [0, 0, 0, 0], RC = [0, 0, 0, 0], RV = [0, 0, 0, 0];
+let chosen = null, cam0 = 0, hCam0 = 0, R0 = [0, 0, 0, 0], R1 = [0, 0, 0, 0], RC = [0, 0, 0, 0], RV = [0, 0, 0, 0];
 let X = 0, A = 0, tw = null, aw = null, morphOn = false, ready = false;
 
 /* ───────── small helpers: only what changed is written to the DOM ───────── */
@@ -113,16 +114,51 @@ const arrive = () => {
     X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null; chosen = null;
     B.camOv = null; B.warp = 0; B.restK = 1;
     setMorph(false); inn.style.opacity = ""; yes.classList.remove("is-go");
-    [sel, xp, chat].forEach((e) => { e.style.visibility = "hidden"; }); put(sel, "0");
+    hideLanding();
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = "simple.html?lang=" + I.getLang();
   } else { setName("chat"); X = 2; if (!reduced) { const b = $('[data-act="chat-back"]', chat); if (b) b.focus({ preventScroll: true }); } }
 };
 
+/* ───────── the way back: the experience → the hero ─────────
+   The same flight, backwards: the camera we were lent flies from where it was to the hero, the stars streak, what lies on the way fades out as the hero comes back.
+   The landing's own plan is switched on first (the camera is ours, so nothing moves on screen), so at the end the scroll takes the camera over from exactly where we leave it. */
+const hideLanding = () => { [sel, xp, chat].forEach((e) => vis(e, false)); put(sel, "0"); };
+const forget = (...els) => els.forEach((e) => { e.__v = e.__o = e.__t = null; e.style.visibility = ""; e.style.opacity = ""; });   /* the stylesheet (or the next frame) decides again */
+const cleanUrl = () => { try { const u = new URL(location.href); u.searchParams.delete("mode"); u.hash = ""; history.replaceState(null, "", u.pathname + u.search); } catch (e) {} };
+const landed = () => {
+  X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null; chosen = null;
+  B.camOv = null; B.warp = 0; B.restK = 0;
+  setMorph(false); inn.style.opacity = ""; yes.classList.remove("is-go");
+  forget(sel, xp, chat);
+  setName("landing");
+  const m = $("#main"); if (m) { try { m.focus({ preventScroll: true }); } catch (e) {} }
+};
+const home = () => {
+  if (S.name !== "exp" || tw) return;
+  cleanUrl();
+  hCam0 = FLAT ? 0 : B.cam || 0;
+  if (!FLAT) B.camOv = hCam0;
+  B.setPlan("land");
+  if (FLAT) { scrollTo({ top: 0, left: 0, behavior: "auto" }); landed(); return; }   /* the flat page has no flight: it is the hero again */
+  NK.goto(0, true);
+  S.mode = null; chosen = null; X = 0;
+  setName("home");
+  go(1, Math.min(2700, Math.max(1300, 900 + hCam0 * 0.14)), landed);                  /* a longer way takes a little longer */
+};
+const renderHome = () => {
+  const k = clamp(X), e = W(0, 1, k);
+  B.camOv = lerp(hCam0, 0, e);
+  B.warp = 0.9 * Math.sin(Math.PI * W(0.04, 0.96, k));
+  B.restK = 1 - W(0.5, 0.9, k);
+};
+
 /* ───────── every frame: what X says, drawn ───────── */
 const render = (t, now) => {
-  const Sc = NK.scroll; if (!Sc || S.name === "exp") return;
+  const Sc = NK.scroll; if (!Sc) return;
+  if (S.name === "home") { renderHome(); return; }
+  if (S.name === "exp") return;
   const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
   S.T = T; S.C = C; S.A = A;
 
@@ -193,9 +229,8 @@ const init = () => {
   if (!sel || !xp || !chat || !veil) return;
   selH = $(".sel__h", sel); cards = $$(".sel__card", sel); frame = $(".xp__frame", xp); inn = $(".xp__in", xp); ask = $(".xp__ask", xp); yes = $('[data-act="yes"]', xp);
   tagEl = $(".xp__tag", xp); artEl = $(".xp__art", xp); hEl = $(".xp__h", xp); dEl = $(".xp__d", xp); chipEls = $$("[data-xp]", xp); chatBox = $(".chatx__box", chat); vCover = $(".veil__cover", veil); vLine = $(".veil__line", veil);
-  if (S.name === "exp") { [sel, xp, chat].forEach((e) => { e.style.visibility = "hidden"; }); return; }   /* deep link into the experience: no landing */
 
-  plates = $$(".sel__art canvas", sel).map((cv) => NK.art(cv, cv.dataset.kind));
+  plates =$$(".sel__art canvas", sel).map((cv) => NK.art(cv, cv.dataset.kind));
   $$(".xp__art canvas", xp).forEach((cv) => { xpArt[cv.dataset.kind] = NK.art(cv, cv.dataset.kind, { cols: 52, rows: 20 }); });
   cards.forEach((c) => {
     c.addEventListener("click", () => pick(c.dataset.mode, c));
@@ -208,9 +243,10 @@ const init = () => {
   NK.onResize(() => { if (S.mode && X === 1 && !tw) measure(); });
   /* coming back to the page from the browser's cache (the back button after simple mode): it is the landing again */
   addEventListener("pageshow", (e) => { if (e.persisted && S.name !== "exp" && S.name !== "landing") leave(); });
+  if (S.name === "exp") hideLanding();   /* a deep link into the experience: no landing under it (the way back brings it in) */
   NK.onFrame((t) => { if (!NK.started) return; step(performance.now()); render(t, performance.now()); });
   ready = true;
 };
 
-Object.assign(NK.stage, { init, pick, back, confirm: yesPressed, chatBack });
+Object.assign(NK.stage, { init, pick, back, confirm: yesPressed, chatBack, home });
 })();

@@ -27,6 +27,7 @@
 <link rel="preload" href="assets/fonts/SpaceMono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="stage.css">
+<script>/* coming back from simple mode's scan line: the landing opens with its arrival (stage.css); the flag lives for one visit, and only a few seconds */try{(function(){var t=+sessionStorage.getItem("nk:home");sessionStorage.removeItem("nk:home");if(t&&Date.now()-t<20000)document.documentElement.classList.add("arrive")})()}catch(e){}</script>
 <script defer src="js/translations.js"></script>
 <script defer src="js/data.js"></script>
 <script defer src="js/core.js"></script>
@@ -52,7 +53,6 @@
 <div class="fx" aria-hidden="true"></div>
 
 <div class="rlabs" id="rlabs"></div>
-<aside class="rdet" id="rdet" aria-live="polite" data-i18n-attr="aria-label:ring.aria"></aside>
 
 <p class="hint tag" id="hint"><i class="dot live"></i><span data-i18n="hint.scroll">scroll</span></p>
 
@@ -129,7 +129,10 @@
   <a class="logo" href="#top" data-i18n-attr="aria-label:hero.logoLabel"><canvas class="logo__cv" aria-hidden="true"></canvas></a>
   <div class="hud-r">
     <div class="lang" data-lang-switch role="group" data-i18n-attr="aria-label:a11y.language"></div>
-    <a class="hud-simple" href="simple.html" data-simple data-i18n-attr="aria-label:simple.aria;title:simple.aria"><span data-i18n="simple.hud">simple</span></a>
+    <div class="hud-x">
+      <button type="button" class="hud-home" data-home data-i18n-attr="aria-label:stage.home.aria;title:stage.home.aria"><span data-i18n="stage.home">start</span></button>
+      <a class="hud-simple" href="simple.html" data-simple data-i18n-attr="aria-label:simple.aria;title:simple.aria"><span data-i18n="simple.hud">simple</span></a>
+    </div>
     <a class="hud-gh" href="https://github.com/enricmasella" rel="noopener" data-scr data-i18n="nav.github">GitHub</a>
   </div>
 </header>

@@ -23,6 +23,12 @@ const wireSimple = () => {
   });
 };
 
+/* The way back to the start (shown only in the experience, see stage.css): the camera flies back to the hero, and the landing, with its selector, is whole again. */
+const wireHome = () => $$("[data-home]").forEach((b) => {
+  b.addEventListener("click", (e) => { e.preventDefault(); NK.stage.home(); });
+  const w = $("span[data-i18n]", b); if (w) b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") NK.scramble(w, { duration: 360 }); });
+});
+
 (async () => {
   await NK.ready;
   const hint = $("#hint [data-i18n]"); if (hint) hint.dataset.i18n = NK.touch ? "hint.swipe" : "hint.scroll";
@@ -31,10 +37,11 @@ const wireSimple = () => {
   if (!NK.FLAT) NK.decode.init();
   for (const f of NK.boots) { try { await f(); } catch (e) { console.error(e); } }
   I.onLang(() => { B.fmtNums(); if (!NK.FLAT) NK.decode.refresh(); });
-  wireLang(); wireSimple(); NK.stage.init();
-  /* the logo goes to the start of the page (the hero, or the start of the experience); in the middle of a transition it does nothing */
-  const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); if (NK.stage.name === "landing" || NK.stage.name === "exp") NK.goto(0); else if (NK.stage.name === "explain") NK.stage.back(); });
+  wireLang(); wireSimple(); wireHome(); NK.stage.init();
+  /* the logo goes to the start: in the landing, the hero; in the experience, the way back to the landing (the camera flies there); in the middle of a transition it does nothing */
+  const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); const n = NK.stage.name; if (n === "landing") NK.goto(0); else if (n === "exp") NK.stage.home(); else if (n === "explain") NK.stage.back(); });
   NK.openHash();
   NK.startAt = performance.now(); NK.started = true; root.dataset.ready = "1";
+  if (root.classList.contains("arrive")) setTimeout(() => root.classList.remove("arrive"), 1700);   /* coming back from simple mode: the scan line has uncovered the hero */
 })();
 })();
