@@ -10,14 +10,15 @@ NK.boot(() => {
   NK.decode.gain = reduced ? 1 : 0;
   /* the camera: [from, to, weight]. weight = how much scroll the leg takes, in screens; a leg with equal ends is a hold */
   /* every leg is derived from the depth table (world.js), so moving a stop there moves its camera stop here */
-  const Z = B.Z, ZA = -Z.about, ZM = -Z.me, ZW = -Z.work, ZC = -Z.card0, ZR = Z.ring, ZS = -Z.skillsWord, ZP = -Z.scap, ZE = -Z.contact, LEG = [
+  const Z = B.Z, ZA = -Z.about, ZM = -Z.me, ZH = -Z.hub, ZW = -Z.work, ZC = -Z.card0, ZR = Z.ring, ZS = -Z.skillsWord, ZP = -Z.scap, ZE = -Z.contact, LEG = [
     [0, ZA, 1.0], [ZA, ZA, 0.3],                                                                      /* 0-1  hero → about: the path */
     [ZA, ZM, 0.9], [ZM, ZM, 0.5],                                                                     /* 2-3  → about: a bit more about me */
-    [ZM, ZW, 0.9], [ZW, ZW, 0.45],                                                                    /* 4-5  → WORK: the word holds, alone */
-    [ZW, ZC, 0.8], [ZC, ZC + 1000, 0.7], [ZC + 1000, ZC + 2000, 0.7], [ZC + 2000, ZC + 3000, 0.7], [ZC + 3000, ZR, 0.8],   /* 6-10 → the four cards, the ring */
-    [ZR, ZR, 1.1],                                                                                    /* 11   the ring */
-    [ZR, ZS, 0.9], [ZS, ZS, 0.45],                                                                    /* 12-13 → SKILLS: the word holds, alone */
-    [ZS, ZP, 1.1], [ZP, ZP, 1.3], [ZP, ZE, 0.9]                                                       /* 14-16 → the constellation, → contact */
+    [ZM, ZH, 0.9], [ZH, ZH, 0.8],                                                                     /* 4-5  → the system: the three structures together */
+    [ZH, ZW, 0.9], [ZW, ZW, 0.45],                                                                    /* 6-7  → WORK: the word holds, alone */
+    [ZW, ZC, 0.8], [ZC, ZC + 1000, 0.7], [ZC + 1000, ZC + 2000, 0.7], [ZC + 2000, ZC + 3000, 0.7], [ZC + 3000, ZR, 0.8],   /* 8-12 → the four cards, the ring */
+    [ZR, ZR, 1.1],                                                                                    /* 13   the ring */
+    [ZR, ZS, 0.9], [ZS, ZS, 0.45],                                                                    /* 14-15 → SKILLS: the word holds, alone */
+    [ZS, ZP, 1.1], [ZP, ZP, 1.3], [ZP, ZE, 0.9]                                                       /* 16-18 → the constellation, → contact */
   ];
   const SUM = LEG.reduce((s, l) => s + l[2], 0), CUM = []; { let a = 0; for (const l of LEG) { CUM.push(a); a += l[2]; } }
   /* two ways to fly the same world (stage.js chooses). The landing: the hero, then the mode selector, and the scroll ends there.
@@ -28,12 +29,13 @@ NK.boot(() => {
   const PLANS = { land: mkPlan("land", [[0, ZSEL, 1.0], [ZSEL, ZSEL, 0.3]]), exp: mkPlan("exp", LEG.slice(1)) };
   let plan = PLANS[NK.entry];
   /* camOv: a camera the stage drives during its transitions (null = the scroll drives it); warp: streaks on the stars; restK: how much of the flight (everything but the hero) is shown */
-  Object.assign(B, { LEG, CUM, SUM, PLANS, plan: plan.name, ZSEL, PUSH, cam: 0, camOv: null, warp: 0, restK: plan.name === "exp" ? 1 : 0, ringVis: 0, contactK: 0, constK: 0 });
+  Object.assign(B, { LEG, CUM, SUM, PLANS, plan: plan.name, ZSEL, PUSH, cam: 0, camOv: null, warp: 0, restK: plan.name === "exp" ? 1 : 0, ringVis: 0, contactK: 0, constK: 0,
+    hubK: 0, sys: ["work", "skills", "hello"].map((key) => ({ key, sx: 0, sy: 0, r: 0, a: 0, zc: -9e3 })), sysHov: null, pan: { x: 0, y: 0 }, fly: null, dolly: 0, dollyT: 0, flyDim: 0 });
 
   const items = $$(".it", world).map((el, i) => {
     const d = el.dataset, pos = (s) => (s || "0,0,-0.5,0").split(",").map(Number), hero = el.matches(".it--nameL,.it--nameR,.it--frame,.it--rows");
     el.classList.toggle("it--h", hero);   /* the hero belongs to the landing (the flat page hides by this class) */
-    return { el, i, z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, hero, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null };
+    return { el, i, z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, hero, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null, hov: 0, g: 1, gT: 1, pdl: el.classList.contains("pdl") };
   });
   $$("[data-art]").forEach((cv) => { const it = items.find((q) => q.el.contains(cv)); if (it) it.art = NK.art(cv, cv.dataset.art); });
   B.items = items;
@@ -91,8 +93,8 @@ NK.boot(() => {
   const SECS = {
     land: [{ key: "nav.index", hash: "top", dock: false, y: () => 0 }, { key: "nav.index", hash: "modes", dock: false, y: () => NK.scroll.max }],
     exp: [
-      { key: "nav.about", hash: "about", dock: true, y: yAt(0, 0.02) }, { key: "nav.work", hash: "work", dock: true, y: yAt(4, 0.02) },
-      { key: "nav.project", hash: "project", dock: false, y: yAt(10, 0.5) }, { key: "nav.skills", hash: "skills", dock: true, y: yAt(12, 0.02) },
+      { key: "nav.about", hash: "about", dock: true, y: yAt(0, 0.02) }, { key: "sys.head", hash: "system", dock: false, y: yAt(4, 0.4) }, { key: "nav.work", hash: "work", dock: true, y: yAt(6, 0.02) },
+      { key: "nav.project", hash: "project", dock: false, y: yAt(12, 0.5) }, { key: "nav.skills", hash: "skills", dock: true, y: yAt(14, 0.02) },
       { key: "nav.contact", hash: "contact", dock: true, y: () => NK.scroll.max }
     ]
   };
@@ -100,6 +102,32 @@ NK.boot(() => {
   B.setPlan = (name) => { plan = PLANS[name]; B.plan = name; NK.sections = SECS[name]; NK.dock.rebuild(); NK.scroll.remeasure(); };
   NK.sections = SECS[plan.name];
   NK.dock();
+
+  /* ───────── flying into a structure of the system: the camera turns toward it, then flies in to its section (the scroll is locked meanwhile) ───────── */
+  const FLY = { work: yAt(12, 0.5), skills: yAt(16, 0.5), hello: () => NK.scroll.max };
+  const camAtY = (y) => camAt({ p: clamp(y / Math.max(1, NK.scroll.max)) });
+  B.flyTo = (key) => {
+    if (B.fly || B.camOv !== null || plan.name !== "exp" || !FLY[key]) return;
+    const y1 = clamp(FLY[key](), 0, NK.scroll.max), cam0 = B.cam, cam1 = camAtY(y1), d = B.sysL()[key], dist = Math.abs(cam1 - cam0);
+    B.fly = { key, y1, cam0, cam1, px: d.x * NK.VW, py: d.y * NK.VH, t0: performance.now(), dur: reduced ? 1 : clamp(1000 + 0.12 * dist, 1500, 2700), end: 0 };
+    html.classList.add("stage-lock"); B.sysHov = null; html.style.cursor = "";
+  };
+  const stepFly = (now) => {
+    const f = B.fly;
+    if (f.end) { if (++f.end > 2) { B.camOv = null; B.fly = null; } return; }   /* the scroll has taken over: give it a frame before letting go of the camera */
+    const e = clamp((now - f.t0) / f.dur), ez = e * e * e * (e * (e * 6 - 15) + 10), turn = smooth(0, 0.22, e) * (1 - smooth(0.42, 0.85, e));
+    B.camOv = lerp(f.cam0, f.cam1, ez); B.pan.x = f.px * turn; B.pan.y = f.py * turn * 0.6;
+    B.warp = 0.9 * Math.sin(Math.PI * clamp((e - 0.08) / 0.9)); B.flyDim = smooth(0.12, 0.3, e) * (1 - smooth(0.72, 0.94, e));
+    if (e >= 1) { B.camOv = f.cam1; B.pan.x = B.pan.y = 0; B.warp = 0; B.flyDim = 0; html.classList.remove("stage-lock"); NK.goto(f.y1, true); f.end = 1; }
+  };
+  /* the camera moves through depth at the ring when a project is chosen (ring.js sets dollyT): one even move from where it is */
+  let dTw = null, dTlast = 0, dVel = 0;
+  const stepDolly = (now, dt) => {
+    if (B.dollyT !== dTlast) { dTlast = B.dollyT; dTw = { a: B.dolly, b: B.dollyT, t0: now, dur: reduced ? 1 : clamp(650 + 0.36 * Math.abs(B.dollyT - B.dolly), 650, 1400) }; }
+    const was = B.dolly;
+    if (dTw) { const e = clamp((now - dTw.t0) / dTw.dur), ez = e * e * e * (e * (e * 6 - 15) + 10); B.dolly = lerp(dTw.a, dTw.b, ez); if (e >= 1) { B.dolly = dTw.b; dTw = null; } }
+    dVel = (B.dolly - was) / Math.max(dt, 1e-3);
+  };
 
   /* ───────── sky: ASCII stars streaming toward the camera, and the red heat the pointer leaves ───────── */
   const sky = $("#sky"), g = sky.getContext("2d"), HC = 8, HR = 14, L = 13000, SP = 6.06;
@@ -172,7 +200,7 @@ NK.boot(() => {
     pick.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) { selCat = -1; selNode = null; return; } const b = e.target.closest("[data-n]"); if (b && nodes[+b.dataset.n]) focusNode(nodes[+b.dataset.n]); });
   }
   /* a click or tap on a point lights and focuses its group, a click on the empty sky lets go; a mouse can also drag the cloud round */
-  const own = (el) => !(el instanceof Element) || el.closest("a,button,.dock,.hud-top,.rdet,.skills__lg,.skills__pick,.sktip");
+  const own = (el) => !(el instanceof Element) || el.closest("a,button,.dock,.hud-top,.pdl,.skills__lg,.skills__pick,.sktip");
   const pickAt = (x, y, r) => { let best = null, bd = r; for (const n of nodes) { if (n.kind === "core" || n.a < 0.3) continue; const d = Math.hypot(n.sx - x, n.sy - y); if (d < bd) { bd = d; best = n; } } return best; };
   const drag = { on: false, x: 0, y: 0, moved: false, mouse: false };
   addEventListener("pointerdown", (e) => { if (B.constK < 0.5 || e.button || own(e.target)) return; drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.moved = false; drag.mouse = e.pointerType === "mouse"; }, { passive: true });
@@ -289,10 +317,58 @@ NK.boot(() => {
     if (tn) { const above = tn.sy - tipH - 18 > 64, X = clamp(tn.sx - tipW / 2, 8, VW - tipW - 8), Y = above ? tn.sy - tipH - 18 : Math.min(tn.sy + 18, VH - 60 - tipH); tip.style.transform = "translate(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px)"; tip.style.opacity = "1"; } else tip.style.opacity = "0";
   };
 
+  /* ───────── the system: the three structures float together; the pointer lights one, a click (or its button) flies into it ───────── */
+  const SYSN = { work: () => [I.t("nav.work"), D.projects.length], skills: () => [I.t("nav.skills"), sk.worked.reduce((a, w) => a + w[1].length, 0)], hello: () => [I.t("footer.cta"), 0] };
+  const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5) continue; const dx = x - s.sx, dy = y - s.sy, q = s.key === "hello" ? Math.hypot(dx / (s.r * 1.12), dy / (s.r * 0.6)) : Math.hypot(dx, dy) / (s.r * 1.06); if (q < bd) { bd = q; best = s.key; } } return best; };
+  addEventListener("click", (e) => { if (B.hubK < 0.5 || B.fly || own(e.target)) return; const k = sysAt(e.clientX, e.clientY); if (k) B.flyTo(k); });
+  world.addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (b) B.flyTo(b.dataset.fly); });
+  const sysBtns = $$("[data-fly]", world);
+  let sysCur = false, sysFA = 0, sysFK = null;
+  const drawMini = (T, s, lit) => {   /* the constellation, small: the same points and lines, turning slowly */
+    let ext = 1; for (const n of nodes) { const e = Math.max(Math.abs(n.x), Math.abs(n.y)); if (e > ext) ext = e; }
+    const k = s.r / (ext + 40), yaw = T * 0.16 + 0.6, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(-0.3), sp = Math.sin(-0.3), al = s.a * (lit ? 1 : 0.85);
+    for (const n of nodes) { const x1 = n.x * cyw + n.z * syw, z1 = -n.x * syw + n.z * cyw, y2 = n.y * cp - z1 * sp, z2 = n.y * sp + z1 * cp; n.mx = s.sx + x1 * k; n.my = s.sy + y2 * k; n.md = clamp(0.62 + z2 / 1500, 0.3, 1); }
+    g.lineWidth = 1; g.setLineDash([]); g.strokeStyle = "rgba(255,255,255," + ((lit ? 0.3 : 0.17) * al).toFixed(3) + ")"; g.beginPath();
+    for (const [a, b] of edges) { g.moveTo(a.mx, a.my); g.lineTo(b.mx, b.my); } g.stroke();
+    for (const n of nodes) {
+      const a = al * n.md;
+      if (n.kind === "core") { g.strokeStyle = "rgba(255,26,26," + (0.8 * a).toFixed(3) + ")"; g.beginPath(); g.arc(n.mx, n.my, 5 + 2 * Math.sin(T * 2.2), 0, 6.283); g.stroke(); }
+      else if (n.kind === "hub") { g.fillStyle = "rgba(255,26,26," + a.toFixed(3) + ")"; g.fillRect(n.mx - 2.5, n.my - 2.5, 5, 5); }
+      else { g.fillStyle = "rgba(255,255,255," + (a * (lit ? 1 : 0.85)).toFixed(3) + ")"; g.fillRect(n.mx - 1.2, n.my - 1.2, 2.4, 2.4); }
+    }
+  };
+  const drawOrbit = (T, s, lit) => {   /* say hello: the wave of the contact, closed into an orbit round its name */
+    const rx = s.r, ry = s.r * 0.36, N = NK.tall ? 56 : 72, al = s.a, beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3;
+    g.font = "400 " + (NK.tall ? 11 : 12) + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let i = 0; i < N; i++) {
+      const th = (i / N) * 6.2832 + T * 0.3, sp = Math.pow(Math.max(0, Math.sin(i * 0.52 + T * 7.3) * Math.sin(i * 0.33 - T * 2.1)), 2) * beat * (lit ? 1.5 : 1);
+      const w = 0.05 * Math.sin(3 * th + T * 0.9) + 0.035 * Math.sin(5 * th - T * 0.6) + 0.22 * sp, front = 0.5 + 0.5 * Math.sin(th);
+      for (let j = 0; j < 3; j++) {
+        const rr = 1 + w - j * 0.085, d = j ? (0.42 - j * 0.12) * (0.6 + 0.4 * hash(i, j, tk)) : 1, a = al * d * (0.3 + 0.7 * front) * (lit ? 1 : 0.85); if (a < 0.03) continue;
+        const hot = !j && (sp > 0.28 || (lit && front > 0.8));
+        g.fillStyle = (hot ? "rgba(255,26,26," : "rgba(255,255,255,") + a.toFixed(3) + ")"; g.fillText(RAMP[Math.min(9, Math.max(1, (d * 9) | 0))], s.sx + Math.cos(th) * rx * rr, s.sy + Math.sin(th) * ry * rr);
+      }
+    }
+  };
+  const drawSysFrame = (T) => {   /* the lit structure: the same red frame and name tag as a lit group of the constellation */
+    const want = B.sysHov && !B.fly ? B.sysHov : null; if (want) sysFK = want; sysFA += ((want ? 1 : 0) - sysFA) * 0.2; if (sysFA < 0.03 || !sysFK) return;
+    const s = B.sys.find((q) => q.key === sysFK), al = sysFA * s.a; if (al < 0.03) return;
+    const hx = s.r * 1.1, hy = s.key === "hello" ? s.r * 0.62 : s.r * 1.1, br = reduced ? 0 : Math.sin(T * 3.2) * 1.6, x0 = s.sx - hx - br, y0 = s.sy - hy - br, x1 = s.sx + hx + br, y1 = s.sy + hy + br, L = Math.min(20, hx / 3, hy / 3);
+    g.fillStyle = "rgba(255,26,26," + (0.04 * al).toFixed(3) + ")"; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    g.strokeStyle = "rgba(255,26,26," + (0.95 * al).toFixed(3) + ")"; g.lineWidth = 2; g.beginPath();
+    g.moveTo(x0, y0 + L); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.moveTo(x1 - L, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + L);
+    g.moveTo(x1, y1 - L); g.lineTo(x1, y1); g.lineTo(x1 - L, y1); g.moveTo(x0 + L, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - L); g.stroke(); g.lineWidth = 1;
+    const [nm, n] = SYSN[sysFK](), txt = nm.toUpperCase() + (n ? "  " + (n < 10 ? "0" : "") + n : ""), fs = NK.tall ? 10 : 11;
+    g.font = "700 " + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "left"; g.textBaseline = "middle";
+    const tw = g.measureText(txt).width + 14, th = fs + 9, tx = clamp(x0, 6, VW - tw - 6), ty = y0 - th - 1 < 60 ? y0 + 2 : y0 - th - 1;
+    g.fillStyle = "rgba(255,26,26," + (0.96 * al).toFixed(3) + ")"; g.fillRect(tx, ty, tw, th); g.fillStyle = "rgba(0,0,0," + al.toFixed(3) + ")"; g.fillText(txt, tx + 7, ty + th / 2 + 0.5);
+  };
+
   /* ───────── frame ───────── */
   const hint = $("#hint");
   NK.onFrame((t, dt) => {
     const S = NK.scroll; if (!S) return; const m = NK.mouse, now = performance.now(), T = reduced ? 0 : t;
+    if (B.fly) stepFly(now); stepDolly(now, dt);
     VW = NK.VW; VH = NK.VH; const cam = B.camOv !== null ? B.camOv : camAt(S), tall = NK.tall; B.cam = cam; if (tall && ((B.fc = (B.fc || 0) + 1) % 90 === 0)) B.measureC();
     /* what is shown: in the landing the hero leaves early and the rest of the flight waits (the stage lets it in when the experience is confirmed); in the experience the hero is not part of it */
     const heroG = plan.name === "land" ? 1 - smooth(0.3, 0.58, S.p) : 0, restG = B.restK;
@@ -304,14 +380,23 @@ NK.boot(() => {
     portrait.ascii = smooth(0.1, 0.85, cam / 1100);
     if (hint) hint.style.opacity = S.y > 40 ? 0 : 1;
     const cx = VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), cy = VH * (0.5 + m.ny * (tall ? 0.012 : 0.03));
+    /* the system: where each structure is on screen (it is a body at its depth, so flying past it makes it grow and slide out), and which one the pointer is on */
+    const dk = B.dolly * B.ringVis;
+    B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * restG;
+    { const Ls = B.sysL(); for (const s of B.sys) { const d = Ls[s.key], zc = Z.hub + d.dz + cam, sc = zc < 860 ? P / (P - zc) : 22; s.zc = zc; s.sx = cx + (VW / 2 + d.x * VW - B.pan.x - cx) * sc; s.sy = cy + (VH / 2 + d.y * VH - B.pan.y - cy) * sc; s.r = B.sysR(d) * sc; s.a = smooth(-1300, -450, zc) * (1 - smooth(160, 560, zc)) * restG; } }
+    {
+      const ptr = B.hubK > 0.5 && !B.fly && !NK.touch && !m.touch && m.moved ? sysAt(m.x, m.y) : null, ae = document.activeElement, fk = B.hubK > 0.5 && !B.fly && ae && ae.dataset && ae.dataset.fly ? ae.dataset.fly : null, sh = ptr || fk;
+      if (sh !== B.sysHov) { B.sysHov = sh; sysBtns.forEach((b) => b.classList.toggle("on", b.dataset.fly === sh)); }
+      if (!!ptr !== sysCur) { sysCur = !!ptr; html.style.cursor = ptr ? "pointer" : ""; }
+    }
     view.style.perspectiveOrigin = (50 + m.nx * (tall ? 2 : 3)).toFixed(2) + "% " + (50 + m.ny * (tall ? 2 : 3)).toFixed(2) + "%";
     /* the sky */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, VW, CH); g.textAlign = "center"; g.textBaseline = "middle";
-    const streak = Math.max(clamp(Math.abs(S.vel) / 8000), B.warp) * 0.2, drift = reduced ? 0 : t * 26;
+    const streak = Math.max(clamp(Math.abs(S.vel) / 8000), B.warp, clamp(Math.abs(dVel) / 2600)) * 0.2, drift = reduced ? 0 : t * 26, camS = cam + dk;
     for (let pass = 0; pass < 2; pass++) {
       g.font = pass ? '700 17px "Space Mono", ui-monospace, monospace' : '400 10px "Space Mono", ui-monospace, monospace';
       for (let i = 0; i < N; i++) {
-        const s = stars[i]; let tt = (s.z0 + cam + drift) % L; if (tt < 0) tt += L; const zc = tt - L + 450, sc = P / (P - zc), x = cx + s.u * (VW / 2) * SP * sc, y = cy + s.v * (VH / 2) * SP * sc;
+        const s = stars[i]; let tt = (s.z0 + camS + drift) % L; if (tt < 0) tt += L; const zc = tt - L + 450, sc = P / (P - zc), x = cx + (s.u * (VW / 2) * SP - B.pan.x) * sc, y = cy + (s.v * (VH / 2) * SP - B.pan.y) * sc;
         if (x < -20 || x > VW + 20 || y < -20 || y > CH + 20) continue;
         const near = clamp(1 + zc / 5200); if ((near > 0.62) !== !!pass) continue;
         const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b); if (a < 0.04) continue;
@@ -323,26 +408,44 @@ NK.boot(() => {
     }
     if (B.constK < 0.03 && (selCat >= 0 || V.yaw || V.pit)) { selCat = -1; selNode = null; V.yaw = V.pit = 0; }
     drawConst(t, cam, cx, cy, ck, dt);
+    if (B.sys[1].a > 0.01) drawMini(T, B.sys[1], B.sysHov === "skills");
+    if (B.sys[2].a > 0.01) drawOrbit(T, B.sys[2], B.sysHov === "hello");
+    drawSysFrame(T);
     if (!reduced && Q.tier < 2) {
       for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
       if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -4; dr <= 4; dr++) for (let dc = -8; dc <= 8; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const dd = Math.hypot(dc / 1.9, dr); if (dd < 4) { const i = r * hcols + c, v = (1 - dd / 4) * (0.6 + 0.4 * hash(c, r, tk)); if (v > heat[i]) heat[i] = v; } } }
       g.font = '400 12px "Space Mono", ui-monospace, monospace'; g.textAlign = "center";
       for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0; g.fillStyle = hv > 0.35 ? "rgba(255,26,26," + Math.min(0.9, hv).toFixed(2) + ")" : "rgba(255,255,255," + (hv * 0.8).toFixed(2) + ")"; g.fillText(RAMP[Math.min(9, (hv * 10) | 0)], (c + 0.5) * HC, (r + 0.5) * HR); }
     }
+    /* the ASCII titles answer the pointer: is it on one? (a tight box round the cells that are drawn, read from the element as it stands; a finger does not count) */
+    let hovIt = null;
+    if (!reduced && !NK.touch && !m.touch && m.moved) {
+      let bd = 1e9;
+      for (const it of items) {
+        if (!it.at || it.hero || !it.vis || +it.el.style.opacity < 0.3) continue;
+        const rc = it.el.getBoundingClientRect(); if (rc.width < 8) continue;
+        const bx = it.at.box, kx = rc.width / it.at.W, ky = rc.height / it.at.H, pad = it.hov > 0.2 ? 34 : 4, l = rc.left + bx.x0 * kx - pad, r = rc.left + bx.x1 * kx + pad, t = rc.top + bx.y0 * ky - pad, b = rc.top + bx.y1 * ky + pad;
+        if (m.x >= l && m.x <= r && m.y >= t && m.y <= b) { const d = Math.hypot(m.x - (l + r) / 2, m.y - (t + b) / 2); if (d < bd) { bd = d; hovIt = it; } }
+      }
+    }
     /* the panels */
     for (const it of items) {
-      const zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam, fi = it.fi, fo = it.fo, op = (it.word ? (1 - smooth(150, 520, zc)) * 0.95 * smooth(-1250, -400, zc) * (1 - B.ringVis) : (1 - smooth(fo, fo + 360, zc)) * smooth(-fi, -fi * 0.333, zc)) * (it.hero ? heroG : restG), vis = op > 0.01 && zc > -5200 && zc < 700;
+      const zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam + dk, fi = it.fi, fo = it.fo; let op = (it.word ? (1 - smooth(150, 520, zc)) * 0.95 * smooth(-1250, -400, zc) * (1 - B.ringVis) : (1 - smooth(fo, fo + 360, zc)) * smooth(-fi, -fi * 0.333, zc)) * (it.hero ? heroG : restG);
+      if (it.pdl) { it.g += (it.gT - it.g) * (1 - Math.exp(-Math.min(dt, 0.05) * 9)); op *= it.g * B.ringVis; }   /* the ring's layers: only at the ring, and only the ones in play */
+      if (B.flyDim) op *= 1 - 0.92 * B.flyDim;
+      const vis = op > 0.01 && zc > -5200 && zc < 700;
       if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
-      if (!vis) continue;
-      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), X = ps[0] * VW, Y = ps[1] * VH + Math.sin(t * 0.6 + it.i * 1.7) * 6 * (it.frame ? 1 : 0.7);
-      it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg)" + (it.k < 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
+      if (!vis) { it.hov = 0; continue; }
+      let hs = 0; if (it.at) { const on = it === hovIt ? 1 : 0; it.hov += (on - it.hov) * (1 - Math.exp(-Math.min(dt, 0.05) * (on ? 10 : 3.4))); hs = it.hov * it.hov * (3 - 2 * it.hov); }   /* quick to answer, slow to let go */
+      const sc = it.k * (1 - 0.38 * hs), ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), X = ps[0] * VW - B.pan.x, Y = ps[1] * VH + Math.sin(t * 0.6 + it.i * 1.7) * 6 * (it.frame ? 1 : 0.7) - B.pan.y;
+      it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg)" + (sc < 0.999 ? " scale(" + sc.toFixed(3) + ")" : "");
       it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 ? "auto" : "none";
       if (it.dc) NK.decode.setGroup(it.el, smooth(-fi * 0.85, -fi * 0.22, zc) * (1 - smooth(60, 380, zc)) * NK.decode.gain);
       if (it.art) it.art.draw(T);
       if (it.at) {
         const p = (it.word ? smooth(-1300, -300, zc) * (1 - smooth(150, 480, zc)) : smooth(-fi * 1.11, -fi * 0.333, zc) * (1 - smooth(60, 400, zc))) * NK.decode.gain; let mc = null, mr = 0;
         if (!reduced && m.moved && now - m.at < 450 && op > 0.3 && Math.abs(zc) < 700) { const rc = it.el.getBoundingClientRect(); if (m.sx >= rc.left && m.sx <= rc.right && m.sy >= rc.top && m.sy <= rc.bottom) { mc = Math.floor(((m.sx - rc.left) / rc.width) * it.at.cols); mr = Math.floor(((m.sy - rc.top) / rc.height) * it.at.rows); } }
-        it.at.tick(p, T, now, mc, mr);
+        it.at.tick(p, T, now, mc, mr, hs);
       }
     }
   });

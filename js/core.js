@@ -351,7 +351,7 @@ NK.sections = [];
 /* where the page opens: the landing (the hero, then the mode selector), or straight into the experience when the address names one of its sections (or asks for it with ?mode=experience) */
 NK.entry = (() => {
   const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase(), m = (location.search.match(/[?&]mode=(\w+)/) || [])[1];
-  return m === "experience" || ["about", "work", "project", "skills", "contact"].includes(h) ? "exp" : "land";
+  return m === "experience" || ["about", "system", "work", "project", "skills", "contact"].includes(h) ? "exp" : "land";
 })();
 NK.dock = () => {
   const dock = $("#dock"), a = $("[data-links]", dock), clock = $("[data-clock]", dock), sc = $("[data-sc]", dock), xy = $("[data-xy]", dock);
