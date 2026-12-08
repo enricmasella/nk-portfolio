@@ -708,6 +708,8 @@ const stringsWorld = {
     "ring.titleTap": "tap a zone",
     "ring.hint": "each segment of the ring is one project. pick one to see what it is and how it is made.",
     "ring.core": "{n} projects",
+    "sys.head": "the system",
+    "sys.go": "fly there",
     "ring.close": "close",
     "ring.aria": "Project details",
     "ring.open": "open {name}",
@@ -751,6 +753,8 @@ const stringsWorld = {
     "ring.titleTap": "toca una zona",
     "ring.hint": "cada segmento del anillo es un proyecto. elige uno para ver qué es y cómo está hecho.",
     "ring.core": "{n} proyectos",
+    "sys.head": "el sistema",
+    "sys.go": "volar allí",
     "ring.close": "cerrar",
     "ring.aria": "Detalles del proyecto",
     "ring.open": "abrir {name}",
@@ -794,6 +798,8 @@ const stringsWorld = {
     "ring.titleTap": "toca una zona",
     "ring.hint": "cada segment de l'anell és un projecte. tria'n un per veure què és i com està fet.",
     "ring.core": "{n} projectes",
+    "sys.head": "el sistema",
+    "sys.go": "volar-hi",
     "ring.close": "tancar",
     "ring.aria": "Detalls del projecte",
     "ring.open": "obrir {name}",
@@ -919,7 +925,9 @@ const stringsStage = {
     "stage.back": "back",
     "stage.soon": "soon",
     "stage.chat.soon": "This mode is not ready yet. For now, pick another one.",
-    "stage.chat.back": "back to the modes"
+    "stage.chat.back": "back to the modes",
+    "stage.home": "start",
+    "stage.home.aria": "Back to the start, to choose how to explore again"
   },
   es: {
     "stage.pick": "elige cómo explorar",
@@ -946,7 +954,9 @@ const stringsStage = {
     "stage.back": "volver",
     "stage.soon": "pronto",
     "stage.chat.soon": "Este modo todavía no está listo. Por ahora, elige otro.",
-    "stage.chat.back": "volver a los modos"
+    "stage.chat.back": "volver a los modos",
+    "stage.home": "inicio",
+    "stage.home.aria": "Volver al inicio, para elegir cómo explorar otra vez"
   },
   ca: {
     "stage.pick": "tria com explorar",
@@ -973,7 +983,9 @@ const stringsStage = {
     "stage.back": "tornar",
     "stage.soon": "aviat",
     "stage.chat.soon": "Aquest mode encara no està llest. De moment, tria'n un altre.",
-    "stage.chat.back": "tornar als modes"
+    "stage.chat.back": "tornar als modes",
+    "stage.home": "inici",
+    "stage.home.aria": "Tornar a l'inici, per triar com explorar un altre cop"
   }
 };
 
