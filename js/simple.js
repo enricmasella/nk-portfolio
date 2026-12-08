@@ -1,5 +1,6 @@
 /* Simple mode: the portfolio as a plain page. It reads the same text (translations.js) and the same data (data.js) as the flight,
-   and only draws what is data: the projects and the skills. No canvas, no loop, nothing moves. */
+   and only draws what is data: the projects and the skills. No canvas, no loop: the little that moves answers what you do
+   (a click on a section, a change of language, the pointer on a project) and tells you where you are (the line under the header, the red mark). */
 (() => {
 "use strict";
 const I = window.NK_I18N, D = window.NK_DATA;
@@ -33,6 +34,21 @@ const render = () => {
   I.applyDom();
   meta();
   $$("[data-full]").forEach((a) => { a.href = "index.html?lang=" + I.getLang() + "&mode=experience"; });   /* you already chose: the full version opens the experience, not the selector */
+  $$("[data-home]").forEach((a) => { a.href = "index.html?lang=" + I.getLang(); });                        /* the way back: the landing, in the language you are reading */
+};
+
+/* ───────── the way back to the start: the page closes with the red scan line going down (simple.css), the landing opens with it ───────── */
+const wireHome = () => {
+  const root = document.documentElement, calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $$("[data-home]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   /* a new tab or window is the browser's business */
+    if (calm() || root.classList.contains("leave")) return;                                               /* reduced motion: the link just goes */
+    e.preventDefault();
+    try { sessionStorage.setItem("nk:home", String(Date.now())); } catch (x) {}
+    root.classList.add("leave");
+    setTimeout(() => { location.href = a.href; }, 1100);
+  }));
+  addEventListener("pageshow", (e) => { if (e.persisted) root.classList.remove("leave"); });          /* back from the landing (the page comes out of the cache): open again */
 };
 
 /* the title and the description of this page are its own (translations.js only knows the flight's) */
@@ -64,15 +80,63 @@ const copy = () => {
     setTimeout(() => { s.dataset.i18n = "common.copy"; s.textContent = I.t("common.copy"); if (live) live.textContent = ""; }, 1800);
   });
 };
+/* where you are: the link of the section in view is marked, one red mark glides to it, and the heading of the section you arrive at draws itself once */
 const spy = () => {
-  const links = $$(".jump a"), secs = links.map((a) => $(a.getAttribute("href"))).filter(Boolean); if (!("IntersectionObserver" in window) || !secs.length) return;
-  const on = (id) => links.forEach((a) => { if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-  const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) on(e.target.id); }); }, { rootMargin: "-25% 0px -65% 0px" });
-  secs.forEach((s) => io.observe(s));
+  const nav = $(".jump"), links = $$(".jump a"), ink = $(".jump__ink"), secs = links.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+  if (!nav || !secs.length) return { place() {} };
+  let cur = null, lock = 0, shown = false, hereT = 0, lockT = 0, busy = false;
+  const place = () => {
+    if (!ink) return;
+    const a = cur && links.find((l) => l.getAttribute("href") === "#" + cur);
+    if (!a) { ink.classList.remove("on"); shown = false; return; }
+    if (!shown) ink.classList.remove("glide");                                 /* the first time it appears it is simply there; it glides from then on */
+    ink.style.setProperty("--x", a.offsetLeft + "px"); ink.style.setProperty("--w", a.offsetWidth + "px"); ink.classList.add("on");
+    if (!shown) { shown = true; void ink.offsetWidth; requestAnimationFrame(() => ink.classList.add("glide")); }
+  };
+  const show = (id) => {
+    cur = id; links.forEach((a) => { if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); place();
+    $$(".sec__h.is-here").forEach((h) => h.classList.remove("is-here")); clearTimeout(hereT);
+    const h = id && $("#" + id + " .sec__h"); if (h) { h.classList.add("is-here"); hereT = setTimeout(() => h.classList.remove("is-here"), 1500); }
+  };
+  /* the section you are in: the last one whose top has passed a line a third of the way down (never above where a link puts a section: the header's own space);
+     at the very end of the page, the last one — it can never be lifted that high */
+  const padTop = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const atEnd = () => scrollY > 2 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const pick = () => {
+    if (atEnd()) return secs[secs.length - 1].id;
+    const line = Math.max(innerHeight * 0.35, padTop() + 12); let id = null;
+    secs.forEach((s) => { if (s.getBoundingClientRect().top <= line) id = s.id; });
+    return id;
+  };
+  const sync = () => { if (!lock) { const id = pick(); if (id !== cur) show(id); } place(); };
+  /* a click is answered at once; while the page is on its way the sections it passes do not take the mark back and forth.
+     When the page has stopped, the section you asked for keeps the mark as long as it is in view — even when the page could not lift it any higher */
+  const settle = () => {
+    lock = 0; const el = cur && $("#" + cur); if (!el) return sync();
+    const r = el.getBoundingClientRect(); if (r.top < innerHeight - 40 && r.bottom > padTop()) return;
+    sync();
+  };
+  nav.addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; lock = 1; clearTimeout(lockT); lockT = setTimeout(settle, 1300); show(a.getAttribute("href").slice(1)); });
+  const tick = () => { if (lock) { clearTimeout(lockT); lockT = setTimeout(settle, 180); } if (busy) return; busy = true; requestAnimationFrame(() => { busy = false; sync(); }); };
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick);
+  if ("ResizeObserver" in window) new ResizeObserver(() => place()).observe(nav);
+  sync();
+  return { place: sync };
 };
 
-mark(); mail(); wireLang(); render(); copy(); spy();
+/* the line under the header: how far down the page you are */
+const progress = () => {
+  const top = $(".top"); if (!top) return; let busy = false;
+  const set = () => { busy = false; const max = document.documentElement.scrollHeight - innerHeight; top.style.setProperty("--read", (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0).toFixed(4)); };
+  const tick = () => { if (!busy) { busy = true; requestAnimationFrame(set); } };
+  addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); set();
+};
+
+/* a change of language swaps all the text at once; it comes in softly */
+const swap = () => { const m = $("main"); if (!m) return; m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap"); setTimeout(() => m.classList.remove("swap"), 420); };
+
+mark(); mail(); wireLang(); render(); wireHome(); copy(); const where = spy(); progress();
 /* the arrival (simple.css) lasts a little over a second; then its layer is taken away */
 if (document.documentElement.classList.contains("arrive")) setTimeout(() => document.documentElement.classList.remove("arrive"), 1700);
-I.onLang(render);
+I.onLang(() => { render(); swap(); requestAnimationFrame(where.place); });
 })();

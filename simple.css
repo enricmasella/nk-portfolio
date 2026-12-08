@@ -36,6 +36,7 @@ main:focus{outline:none}
 .btn{display:inline-flex;align-items:center;gap:.8em;border:1px solid var(--l3);padding:1em 1.3em;font-size:12px;letter-spacing:.14em;text-transform:lowercase;line-height:1;color:#fff;background:transparent;transition:background .2s,color .2s,border-color .2s}
 .btn:hover{background:#fff;color:#000;border-color:#fff}
 .btn:hover .dot{background:#000}
+.btn:active{transform:translateY(1px)}
 .btn--ghost{border-color:var(--l2);color:var(--steel4)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--l2);padding:.5em .85em;font-size:12px;line-height:1.2;color:#fff;letter-spacing:.04em}
@@ -43,14 +44,25 @@ main:focus{outline:none}
 dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--steel5);padding-top:.3em}
 
 /* ───────── top bar ───────── */
-.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.94);border-bottom:1px solid var(--l2);padding-top:env(safe-area-inset-top,0px)}
-.top__in{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:60px;padding-block:8px}
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.97);border-bottom:1px solid var(--l2);padding-top:env(safe-area-inset-top,0px)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.top{background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}   /* what scrolls under the bar is a soft haze, not text you could half read through the buttons */
+.top__in{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-height:60px;padding-block:8px}
 .brand{display:flex;align-items:center;gap:12px;flex:none}
 .brand__mark{height:36px;width:36px;display:block}
 .brand__name{font:700 20px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:#fff}
-.jump{display:flex;gap:4px;margin-left:12px;flex:1;min-width:0}
-.jump a{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--steel4);padding:.95em .8em;border-bottom:1px solid transparent;line-height:1;white-space:nowrap}
-.jump a:hover,.jump a[aria-current=true]{color:#fff;border-bottom-color:var(--red)}
+/* the navigation is one row: the way back to the start first, then this page's sections */
+.top__nav{display:flex;align-items:center;flex:1;min-width:0;margin-left:8px}
+.jump{display:flex;gap:4px;flex:1;min-width:0}
+.jump a,.home{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--steel4);padding:.95em .65em;border-bottom:1px solid transparent;line-height:1;white-space:nowrap}
+.jump a:hover,.jump a[aria-current=true],.home:hover{color:#fff}
+.jump a:hover,.home:hover{border-bottom-color:var(--l3)}
+.jump a:focus-visible,.home:focus-visible{outline-offset:-3px}
+/* the red belongs to where you are: one mark under the current section's link (script places it), and a line under the header that fills as you read */
+.jump{position:relative}
+.jump a[aria-current=true]{border-bottom-color:transparent}
+.jump__ink{position:absolute;left:0;bottom:0;height:1px;width:var(--w,0);transform:translateX(var(--x,0));background:var(--red);opacity:0;pointer-events:none}
+.jump__ink.on{opacity:1}
+.top__read{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red);transform:scaleX(var(--read,0));transform-origin:0 50%;pointer-events:none}
 .top__r{display:flex;align-items:center;gap:12px;margin-left:auto}
 .lang{display:flex;gap:2px}
 .lang button{font-size:11px;letter-spacing:.14em;padding:.8em .8em;color:var(--steel4);text-transform:uppercase;border:1px solid transparent;line-height:1}
@@ -58,6 +70,10 @@ dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
 .lang button[aria-pressed=true]{color:#fff;border-color:var(--l3)}
 .full{font-size:11px;letter-spacing:.14em;text-transform:lowercase;line-height:1;border:1px solid var(--l3);padding:.9em 1.1em;color:#fff;white-space:nowrap;transition:background .2s,color .2s}
 .full:hover{background:#fff;color:#000}
+/* the way back to the start leads the navigation: the site first, then this page's sections */
+.home{position:relative;flex:none;margin-right:8px}
+.home::before{content:"←";margin-right:.55em}
+.home::after{content:"";position:absolute;top:30%;bottom:30%;right:-5px;width:1px;background:var(--l2);pointer-events:none}
 
 /* ───────── intro ───────── */
 .intro{padding:76px 0 8px}
@@ -89,6 +105,9 @@ dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
 
 /* ───────── projects ───────── */
 .pj{position:relative;border:1px solid var(--l2);padding:28px 28px 24px;margin-bottom:22px}
+.pj:focus-within{border-color:var(--l3);background-color:rgba(255,255,255,.018)}
+.pj:focus-within::before,.pj:focus-within::after{width:28px;height:28px}
+@media (hover:hover){.pj:hover{border-color:var(--l3);background-color:rgba(255,255,255,.018)}.pj:hover::before,.pj:hover::after{width:28px;height:28px}}
 .pj::before,.pj::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
 .pj::before{left:-1px;top:-1px;border-left:1px solid #fff;border-top:1px solid #fff}
 .pj::after{right:-1px;bottom:-1px;border-right:1px solid #fff;border-bottom:1px solid #fff}
@@ -133,11 +152,12 @@ dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
 .foot a:hover{color:#fff}
 
 /* ───────── narrower screens ───────── */
-/* up to a small laptop window the section links move to a row of their own, so none of them is ever cut off */
-@media (max-width:900px){
+/* up to a small laptop window the way back and the section links move to a row of their own, so none of them is ever cut off */
+@media (max-width:1020px){
   html{scroll-padding-top:116px}
-  .jump{order:3;flex:0 0 100%;margin:0 -8px;overflow-x:auto;scrollbar-width:none}
-  .jump::-webkit-scrollbar{display:none}
+  .top__nav{order:3;flex:0 0 calc(100% + 16px);margin:0 -8px;overflow-x:auto;scrollbar-width:none}
+  .top__nav::-webkit-scrollbar{display:none}
+  .jump{flex:1 0 auto}
   .top__in{padding-block:6px 0}
 }
 @media (max-width:860px){
@@ -150,7 +170,7 @@ dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
 @media (max-width:640px){
   .brand__name{display:none}
   .jump{justify-content:space-between}
-  .jump a{letter-spacing:.1em;padding:.95em .6em}
+  .jump a,.home{letter-spacing:.1em;padding:.95em .6em}
   .full{font-size:10px;letter-spacing:.08em;padding:.9em .85em}
   .lang button{padding:.8em .6em}
   .top__in{column-gap:8px}
@@ -163,19 +183,45 @@ dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
   .glance>div{grid-template-columns:96px minmax(0,1fr);gap:12px}
 }
 
-@media (max-width:400px){.jump a{letter-spacing:.07em;padding:.95em .45em}}
+/* phones: the row goes edge to edge and its words tighten a step at a time, so the longest language (es, ca) still fits whole */
+@media (max-width:460px){
+  .top__nav{flex-basis:calc(100% + 32px);margin:0 -16px;padding:0 4px}
+  .jump a,.home{letter-spacing:.05em;padding:.95em .4em}
+  .home{margin-right:4px}
+  .home::before{margin-right:.4em}
+  .home::after{right:-3px}
+}
+@media (max-width:390px){.jump a,.home{font-size:10px;letter-spacing:.06em;padding:1.1em .4em}.home::before{margin-right:.3em}}
 @media (max-width:360px){.flow{grid-template-columns:minmax(0,1fr)}.glance>div{grid-template-columns:minmax(0,1fr);gap:2px}}
 /* the narrowest phones: the language and the way back take the first row, the section links keep their own */
 @media (max-width:359px){
   .brand{display:none}
   .top__r{flex:1 1 100%;justify-content:space-between;margin-left:0}
-  .jump a{font-size:10px;letter-spacing:.06em;padding:.95em .5em}
+  .jump a{letter-spacing:.04em;padding:1.1em .35em}
+  .home{padding:1.1em 1.3em}
+  .home::before{margin:0}
+  .home span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+
+/* ───────── the little that moves answers what you do (nothing here runs on its own, except the dots that say "live" and "open") ───────── */
+@media (prefers-reduced-motion:no-preference){
+  .jump__ink.glide{transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+  .pj{transition:border-color .25s ease,background-color .25s ease}
+  .pj::before,.pj::after{transition:width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
+  .sec__h.is-here::after{transform-origin:0 50%;animation:rule-draw 1s cubic-bezier(.2,.7,.2,1) both}
+  .sec__h.is-here h2::before{animation:mark-pop .7s cubic-bezier(.2,.8,.2,1) both}
+  main.swap{animation:swap .38s ease both}
+  .st .dot:not(.dim),.actions .btn .dot{animation:beat 2.6s ease-in-out infinite}
+}
+@keyframes rule-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mark-pop{0%{transform:scale(.35)}55%{transform:scale(1.55)}100%{transform:scale(1)}}
+@keyframes swap{from{opacity:.25}to{opacity:1}}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.3}}
 
 /* ───────── on paper ───────── */
 @media print{
   html,body{background:#fff;color:#000}
-  .top,.skip,.btn,.foot a,[data-copy]{display:none!important}
+  .top,.skip,.btn,.foot a,[data-copy],.top__read{display:none!important}
   .name,.sec__h h2,.pj__name,.pj__stats dt,.lead,.rows,.glance dd,.chip,.flow b,.mail__a,.sk dt,.st{color:#000}
   .pj,.chip,.flow li,.sec__h::after{border-color:#999}
   .dot,.sec__h h2::before{background:#000}
@@ -191,3 +237,12 @@ dt{font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
 @keyframes arrive-cover{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
 @keyframes arrive-line{from{top:0}to{top:100%}}
 @media print{html.arrive::before,html.arrive::after{display:none}}
+
+/* ───────── the way back to the start: this page closes with the same line, going down; the landing opens with it (stage.css) ───────── */
+@media (prefers-reduced-motion:no-preference){
+  html.leave::before{content:"";position:fixed;inset:0;z-index:99;background:#000;pointer-events:none;animation:leave-cover 1s cubic-bezier(.55,.05,.3,1) both}
+  html.leave::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:100;background:#ff1a1a;box-shadow:0 0 18px 2px rgba(255,26,26,.8),0 0 60px 8px rgba(255,26,26,.35);pointer-events:none;animation:leave-line 1s cubic-bezier(.55,.05,.3,1) both}
+}
+@keyframes leave-cover{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes leave-line{from{top:0}to{top:100%}}
+@media print{html.leave::before,html.leave::after{display:none}}

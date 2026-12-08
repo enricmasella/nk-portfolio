@@ -38,17 +38,22 @@
 <header class="top" id="top">
   <div class="top__in wrap">
     <a class="brand" href="#top"><img class="brand__mark" alt="" width="14" height="36"><span class="brand__name">Enric Masella</span></a>
-    <nav class="jump" data-i18n-attr="aria-label:simple.nav">
-      <a href="#about" data-i18n="nav.about">About</a>
-      <a href="#work" data-i18n="nav.work">Work</a>
-      <a href="#skills" data-i18n="nav.skills">Skills</a>
-      <a href="#contact" data-i18n="nav.contact">Contact</a>
-    </nav>
+    <div class="top__nav">
+      <a class="home" href="index.html" data-home data-i18n-attr="aria-label:stage.home.aria"><span data-i18n="stage.home">start</span></a>
+      <nav class="jump" data-i18n-attr="aria-label:simple.nav">
+        <a href="#about" data-i18n="nav.about">About</a>
+        <a href="#work" data-i18n="nav.work">Work</a>
+        <a href="#skills" data-i18n="nav.skills">Skills</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+        <span class="jump__ink" aria-hidden="true"></span>
+      </nav>
+    </div>
     <div class="top__r">
       <div class="lang" data-lang-switch role="group" data-i18n-attr="aria-label:a11y.language"></div>
       <a class="full" href="index.html" data-full data-i18n-attr="aria-label:simple.full.aria"><span data-i18n="simple.full">full experience</span></a>
     </div>
   </div>
+  <div class="top__read" aria-hidden="true"></div>
 </header>
 
 <main id="main" tabindex="-1">
@@ -119,7 +124,7 @@
 <footer class="foot">
   <div class="wrap foot__in">
     <p><span data-i18n="footer.copy">© 2026 Enric Masella. All rights reserved.</span> <span data-i18n="footer.credit">Made in Girona.</span></p>
-    <p><a href="#top" data-i18n="simple.top">back to top</a><a href="index.html" data-full data-i18n="simple.full">full experience</a></p>
+    <p><a href="#top" data-i18n="simple.top">back to top</a><a href="index.html" data-home data-i18n="stage.home" data-i18n-attr="aria-label:stage.home.aria">start</a><a href="index.html" data-full data-i18n="simple.full">full experience</a></p>
   </div>
 </footer>
 <p class="sr" role="status" aria-live="polite" data-live></p>
