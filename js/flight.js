@@ -305,6 +305,7 @@ NK.boot(() => {
         if (LK.a < 0.05 || LK.cat < 0) { LK.x0 = tx0; LK.y0 = ty0; LK.x1 = tx1; LK.y1 = ty1; } else { LK.x0 += (tx0 - LK.x0) * ke; LK.y0 += (ty0 - LK.y0) * ke; LK.x1 += (tx1 - LK.x1) * ke; LK.y1 += (ty1 - LK.y1) * ke; }
         LK.cat = hc; LK.a += (1 - LK.a) * 0.18;
       } else { LK.a *= 0.8; if (LK.a < 0.02) LK.cat = -2; }
+      late.push(() => {   /* (drawn after the bloom: a frame and words) */
       if (LK.a > 0.03 && LK.cat >= 0) {
         const al = LK.a * k, bx0 = LK.x0, by0 = LK.y0, bx1 = LK.x1, by1 = LK.y1, L = Math.max(6, Math.min(RET.L * 1.2, (bx1 - bx0) / 4, (by1 - by0) / 4));
         g.fillStyle = "rgba(255,26,26," + (0.025 * al).toFixed(3) + ")"; g.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
@@ -331,6 +332,7 @@ NK.boot(() => {
           }
         }
       }
+      });
     }
     g.lineWidth = 1;
     for (const [a, b, kind] of edges) {
@@ -351,6 +353,7 @@ NK.boot(() => {
       if (n === sel) { g.strokeStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; g.lineWidth = 1.4; g.beginPath(); g.arc(n.sx, n.sy, (n.kind === "hub" ? 9 : 7.5) * s, 0, 6.283); g.stroke(); g.lineWidth = 1; }
     }
     /* the names: most important first (the pointed point, the hubs, the lit group, then the rest nearest first); a name that would land on another one waits */
+    late.push(() => {   /* the names: written after the bloom, so they never glow */
     const want = [], tag = (n) => (n === sel ? 0 : n.kind === "hub" ? 1 : n.kind === "core" ? 1 : on_(n) ? 2 : 3), on_ = (n) => hc >= 0 && n.cat === hc;
     for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02)) { n.la += (0 - n.la) * 0.3; continue; } want.push(n); }
     want.sort((a, b) => tag(a) - tag(b) || b.zc - a.zc);
@@ -370,11 +373,12 @@ NK.boot(() => {
       g.lineWidth = fs > 10 ? 3.2 : 2.2; g.strokeStyle = "rgba(0,0,0," + Math.min(0.9, a * 0.95).toFixed(3) + ")"; g.strokeText(lbl, tx, ty); g.lineWidth = 1;
       g.fillStyle = "rgba(255,255,255," + Math.min(1, a * (n.kind === "hub" ? 1 : lit || n.kind === "core" ? 1.05 : 0.97)).toFixed(3) + ")"; g.fillText(lbl, tx, ty);
     }
-    B.constPic.names = names;
+    B.constPic.names = names; B.bloom.after += names;
     /* the name tag of the pointed or chosen point */
     const tn = sel && sel.kind === "skill" && B.constK > 0.4 && sel.a > 0.3 ? sel : null;
     if (tn !== tipNode) { tipNode = tn; if (tn) { tip.innerHTML = tipHTML(tn); tipW = tip.offsetWidth; tipH = tip.offsetHeight; } }
     if (tn) { const above = tn.sy - tipH - 18 > 64, X = clamp(tn.sx - tipW / 2, 8, VW - tipW - 8), Y = above ? tn.sy - tipH - 18 : Math.min(tn.sy + 18, VH - 60 - tipH); tip.style.transform = "translate(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px)"; tip.style.opacity = "1"; } else tip.style.opacity = "0";
+    });
   };
 
   /* ───────── the selector of worlds: four structures standing in space (each at its own height and depth), floating; the pointer lights one (and stills them), a click (or its way in) flies into it.
@@ -516,38 +520,61 @@ NK.boot(() => {
     SPR.set(k, e); return e; };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => SPR.clear());
   /* dust: a few big characters right in front of the camera, out of focus; they stream past in a flight and give the space its depth */
-  /* the deep sky: far behind everything, a cloud of faint characters lit by a soft haze, and a few far lights. They barely move (the far moves little), so against them
-     the stars, the dust and the worlds show how near they are; the light falls off toward the edges of the view */
+  /* the far sky: far behind everything, a field of fine points thickening along a band (made once per size). It barely moves (the far moves little), so against it
+     the stars, the dust and the worlds show how near they are. No haze: the space is black, and only what gives light breaks it */
   const noise2 = (x, y, sd) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
     return lerp(lerp(hash(xi, yi, sd), hash(xi + 1, yi, sd), u), lerp(hash(xi, yi + 1, sd), hash(xi + 1, yi + 1, sd), u), v); };
   const fbm = (x, y, sd) => noise2(x, y, sd) * 0.55 + noise2(x * 2.07, y * 2.07, sd + 1) * 0.28 + noise2(x * 4.31, y * 4.31, sd + 2) * 0.17;
-  const HAZE = [[0.5, 0.5, 0.5, 0.05, 0], [0.3, 0.4, 0.42, 0.085, 0], [0.74, 0.6, 0.36, 0.07, 0], [0.56, 0.27, 0.22, 0.045, 1], [0.16, 0.78, 0.24, 0.045, 0], [0.86, 0.18, 0.2, 0.04, 0]];
   let neb = null, nebKey = "", nebT = 0, deepW = "", deepO = "";
   const deep = document.createElement("canvas"); deep.className = "field deep"; deep.setAttribute("aria-hidden", "true"); sky.parentNode.insertBefore(deep, sky);
-  const NEBC = " .,:;'`-~+*";   /* the cloud's grain: small, uneven marks (no grid: each sits a little off its cell) */
   const makeNeb = () => {
     const W = Math.round(VW * 1.7), H = Math.round(VH * 1.7), c = deep; c.width = W; c.height = H; c.style.width = W + "px"; c.style.height = H + "px"; const x = c.getContext("2d"); x.clearRect(0, 0, W, H);
-    for (const [hx, hy, hr, ha, red] of HAZE) { const gr = x.createRadialGradient(hx * W, hy * H, 0, hx * W, hy * H, hr * Math.max(W, H)); gr.addColorStop(0, (red ? "rgba(255,26,26," : "rgba(255,255,255,") + ha + ")"); gr.addColorStop(0.55, (red ? "rgba(255,26,26," : "rgba(255,255,255,") + (ha * 0.3).toFixed(4) + ")"); gr.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gr; x.fillRect(0, 0, W, H); }
-    const asp = H / W, lit = (u, v) => { let l = 0; for (const [hx, hy, hr] of HAZE) l = Math.max(l, 1 - Math.hypot(u - hx, (v - hy) * asp) / (hr * 1.3)); return clamp(l * 1.5); };
-    /* two passes: big soft marks far behind (drawn apart, then blurred once as a whole), then fine grain over them */
-    const pass = (t, cw, ch, fs, amp, sd) => {
-      t.font = "400 " + fs + 'px "Space Mono", ui-monospace, monospace'; t.textAlign = "center"; t.textBaseline = "middle";
-      for (let j = 0; j * ch < H; j++) for (let i = 0; i * cw < W; i++) {
-        const u = (i * cw) / W, v = (j * ch) / H, d = smooth(0.44, 0.82, fbm(u * 3.4, v * 3.4 * asp, sd)) * lit(u, v); if (d < 0.05 || hash(i, j, sd + 3) > 0.35 + d) continue;
-        const ch_ = NEBC[Math.min(NEBC.length - 1, 1 + Math.floor((d * 0.8 + hash(i, j, sd + 4) * 0.5) * (NEBC.length - 2)))];
-        t.fillStyle = (hash(i, j, sd + 5) > 0.985 ? "rgba(255,26,26," : "rgba(255,255,255,") + (0.025 + d * amp).toFixed(3) + ")";
-        t.fillText(ch_, i * cw + cw * hash(i, j, sd + 6), j * ch + ch * hash(i, j, sd + 7));
-      }
-    };
-    const soft = document.createElement("canvas"); soft.width = W; soft.height = H; pass(soft.getContext("2d"), 22, 30, 22, 0.09, 31);
-    if ("filter" in x) x.filter = "blur(2.2px)"; x.drawImage(soft, 0, 0); x.filter = "none";
-    pass(x, 8, 12, 10, 0.17, 17);
+    const n = Math.round((W * H) / 520);
+    for (let i = 0; i < n; i++) {
+      const u = hash(i, 61, 9), v = hash(i, 62, 9), band = Math.exp(-Math.pow((v - (0.28 + 0.44 * u)) / 0.16, 2)), d = band * (0.35 + 0.65 * smooth(0.35, 0.75, fbm(u * 5, v * 5, 71)));
+      if (hash(i, 63, 9) > 0.22 + 0.78 * d) continue;
+      x.fillStyle = "rgba(255,255,255," + (0.05 + 0.2 * hash(i, 64, 9) * (0.4 + 0.6 * d)).toFixed(3) + ")"; x.fillRect(u * W, v * H, 1, 1);
+    }
+    for (let i = 0; i < 34; i++) { const u = hash(i, 65, 9), v = hash(i, 66, 9), a = 0.35 + 0.45 * hash(i, 67, 9); x.fillStyle = (hash(i, 68, 9) > 0.86 ? "rgba(255,60,60," : "rgba(255,255,255,") + a.toFixed(2) + ")"; x.fillRect(u * W - 0.75, v * H - 0.75, 1.5, 1.5); }
     return c;
   };
-  /* far lights: a soft glow each, with a point at its heart */
-  const GLOW = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,0.9)"); gr.addColorStop(0.12, "rgba(255,255,255,0.35)"); gr.addColorStop(0.45, "rgba(255,255,255,0.06)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; })();
-  const GLOWR = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,80,80,0.9)"); gr.addColorStop(0.12, "rgba(255,26,26,0.35)"); gr.addColorStop(0.45, "rgba(255,26,26,0.06)"); gr.addColorStop(1, "rgba(255,26,26,0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; })();
-  const lamps = []; for (let i = 0; i < 11; i++) lamps.push({ u: hash(i, 21, 4) * 2 - 1, v: hash(i, 22, 4) * 2 - 1, d: 0.05 + hash(i, 23, 4) * 0.16, s: 18 + hash(i, 24, 4) * 52, a: 0.22 + hash(i, 25, 4) * 0.34, red: hash(i, 26, 4) > 0.8, tw: hash(i, 27, 4) * 6.28 });
+  /* the light: each world's object is a light. The dust round it shows it: bright near the object, fading away from it, swirling slowly. Part of it holds round the
+     object (the halo); the rest is spread along its depth and streams past as the object or the camera moves through it. Pointed at, a world's light warms (red) */
+  const MSH = { about: [0.62, 1], work: [1, 1], skills: [1.04, 0.72], hello: [1.15, 0.5] }, MN = { about: 150, work: 150, skills: 170, hello: 160 };
+  const motes = []; ["about", "work", "skills", "hello"].forEach((k, w) => { for (let i = 0; i < MN[k]; i++) { const hs = (q) => hash(i, q + w * 11, 5);
+    motes.push({ k, a: hs(31) * 6.2832, rr: 0.5 + 3.1 * Math.pow(hs(32), 1.35), z: hs(33) * 2 - 1, sp: (0.04 + hs(34) * 0.09) * (hs(35) > 0.5 ? 1 : -1), red: hs(36) > 0.42, ph: hs(37) * 6.28, j: hs(38), halo: hs(39) < 0.62, keep: hs(40) }); } });
+  const MSP = new Map(), MSB = 24, MZ = 64, MBL = [0, 0.09, 0.2, 0.36], MCH = [".", ":", "+", "*"];
+  const msprite = (c, red, lv) => { const key = c + (red ? 1 : 0) + lv; let e = MSP.get(key); if (e) return e;
+    e = document.createElement("canvas"); e.width = e.height = MZ; const x = e.getContext("2d");
+    if (canBlur && lv) x.filter = "blur(" + (MBL[lv] * MSB).toFixed(1) + "px)";
+    x.font = "700 " + MSB + 'px "Space Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = red ? "#ff1a1a" : "#fff"; x.fillText(c, MZ / 2, MZ / 2);
+    MSP.set(key, e); return e; };
+  const mwarm = () => { MSP.clear(); for (const c of MCH) for (let lv = 0; lv < 4; lv++) { msprite(c, false, lv); msprite(c, true, lv); } };   /* made up front: a sprite made in a trip would cost that frame */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mwarm); else mwarm();
+  const fall = (u) => { const q = 1 + u * u; return 1 / (q * q); };   /* how the light falls off (u: the distance in the light's own size) */
+  /* the bloom: what shines most gets a soft light round it (only the brightest: a power of the brightness picks them), from small copies of the sky (and the ring)
+     blurred by shrinking; it is added on the sky under the words, and the words of the sky (the names) are written after it */
+  const mkc = () => { const c = document.createElement("canvas"); c.width = c.height = 8; return [c, c.getContext("2d")]; };
+  const [b4, x4] = mkc(), [bt, xt] = mkc(), [b8, x8] = mkc(), [b16, x16] = mkc(), [bo, xo] = mkc(), ringCv = $("#ring"), late = [];
+  B.bloom = { on: false, n: 0, after: 0 }; B.noBloom = false;
+  let dtc0 = 0.016;
+  const bloom = () => {
+    const on = Q.tier < 2 && !B.noBloom; B.bloom.on = on; if (!on) return;
+    const w = Math.max(8, Math.ceil(VW / 4)), h = Math.max(8, Math.ceil(CH / 4));
+    if (b4.width !== w || b4.height !== h) { [[b4, 1], [bt, 1], [bo, 1], [b8, 2], [b16, 4]].forEach(([c, f]) => { c.width = Math.ceil(w / f); c.height = Math.ceil(h / f); }); [xt, x4, x8, x16, xo].forEach((x) => { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "low"; }); }
+    B.bloomK = clamp((B.bloomK === undefined ? 1 : B.bloomK) + (B.fly ? -dtc0 * 6 : dtc0 * 2.5));   /* in a trip the soft light is not worked out (it would cost the trip its even frames): it lets go, and comes back on arrival */
+    if (!B.fly && (B.bloom.n % 3 === 0 || b4.width !== w)) {   /* (worked out every third frame at rest; the layer holds it between) */
+    xt.globalAlpha = 1; xt.globalCompositeOperation = "copy"; xt.drawImage(sky, 0, 0, w, h);
+    if (ringCv && B.obj.work.a > 0.02) { xt.globalCompositeOperation = "source-over"; xt.globalAlpha = 0.45; xt.drawImage(ringCv, 0, 0, w, h); xt.globalAlpha = 1; }   /* (the ring is dense: less of it) */
+    x4.globalAlpha = 1; x4.globalCompositeOperation = "copy"; x4.drawImage(bt, 0, 0); x4.globalCompositeOperation = "lighter"; x4.drawImage(bt, 0, 0); x4.drawImage(bt, 0, 0);   /* ×3 (thin characters shrink to little light at a quarter of the size) */
+    xt.globalCompositeOperation = "copy"; xt.drawImage(b4, 0, 0);
+    x4.globalCompositeOperation = "destination-in"; x4.drawImage(bt, 0, 0);   /* then squared: the dim goes, the bright stays */
+    x8.globalCompositeOperation = "copy"; x8.drawImage(b4, 0, 0, b8.width, b8.height); x16.globalCompositeOperation = "copy"; x16.drawImage(b8, 0, 0, b16.width, b16.height);
+    xo.globalCompositeOperation = "copy"; xo.globalAlpha = 0.55; xo.drawImage(b4, 0, 0); xo.globalCompositeOperation = "lighter"; xo.globalAlpha = 0.8; xo.drawImage(b8, 0, 0, w, h); xo.globalAlpha = 1; xo.drawImage(b16, 0, 0, w, h); xo.globalAlpha = 0.5; xo.drawImage(b16, 0, 0, w, h);
+    }
+    if (B.bloomK > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.8 * B.bloomK; g.imageSmoothingEnabled = true; g.drawImage(bo, 0, 0, w * 4 * dpr, h * 4 * dpr); g.restore(); }   /* laid on the sky, under the words */
+    B.bloom.n++;
+  };
   const dust = []; for (let i = 0; i < 18; i++) dust.push({ u: hash(i, 7, 3) * 2 - 1, v: hash(i, 8, 3) * 2 - 1, z0: hash(i, 9, 3) * 2600, c: RAMP[4 + ((hash(i, 10, 3) * 5) | 0)], hot: hash(i, 11, 3) > 0.82 });
   let perW = "", porW = "";
   NK.onFrame((t, dt) => {
@@ -610,19 +637,13 @@ NK.boot(() => {
     /* the sky */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, VW, CH); g.textAlign = "center"; g.textBaseline = "middle";
     const drift = reduced ? 0 : t * 26, W2 = (VW / 2) * SP, H2 = (VH / 2) * SP, cmx = B.cam3.x, cmy = B.cam3.y;
-    {   /* the deep sky: the cloud (made once per size, a moment after the page is up), then the far lights */
+    {   /* the far sky (made once per size, a moment after the page is up) */
       const key = VW + "x" + VH; if (key !== nebKey && now - nebT > 400) { nebKey = key; nebT = now; setTimeout(() => { neb = makeNeb(); }, neb ? 120 : 700); }
-      const ga = smooth(0.8, 1, restG);   /* the deep sky is the experience's: it opens as you arrive in the space (the landing keeps only its stars) */
+      const ga = smooth(0.8, 1, restG);   /* it is the experience's: it opens as you arrive in the space (the landing keeps only its stars) */
       if (neb) {
         const ox = Math.round(VW / 2 + m.nx * VW * 0.012 - cmx * 0.035), oy = Math.round(VH / 2 + m.ny * VH * 0.012 - cmy * 0.035), tr = "translate3d(" + (ox - (neb.width >> 1)) + "px," + (oy - (neb.height >> 1)) + "px,0)", op = ga.toFixed(2);
         if (tr !== deepW) { deepW = tr; deep.style.transform = tr; } if (op !== deepO) { deepO = op; deep.style.opacity = op; deep.style.visibility = ga > 0.005 ? "visible" : "hidden"; } B.deep = { x: ox, y: oy };
       }
-      if (ga > 0.005) for (const l of lamps) {
-        const zk = 1 + clamp((cam - ZH) * 0.00003 * (1 + l.d * 3), -0.1, 0.5), x = VW / 2 + (l.u * VW * 0.62 - cmx * l.d) * zk + m.nx * VW * 0.03 * l.d * 4, y = VH / 2 + (l.v * VH * 0.62 - cmy * l.d) * zk + m.ny * VH * 0.03 * l.d * 4;
-        const sz = l.s * zk * (1 + l.d * 2), al = l.a * ga * (reduced ? 1 : 0.85 + 0.15 * Math.sin(t * 0.7 + l.tw)); if (x < -sz || x > VW + sz || y < -sz || y > VH + sz) continue;
-        g.globalAlpha = clamp(al); g.drawImage(l.red ? GLOWR : GLOW, x - sz / 2, y - sz / 2, sz, sz);
-      }
-      g.globalAlpha = 1;
     }
     const wrapS = (v, lo, hi) => { const w = hi - lo; return lo + ((((v - lo) % w) + w) % w); }, fv = Math.abs(B.cv.z) + Math.abs(B.cv.x) * 0.3 > 500 ? B.cv : null, MB = 0.02;
     for (let pass = 0; pass < 2; pass++) {
@@ -652,23 +673,48 @@ NK.boot(() => {
       }
       g.globalAlpha = 1;
     }
-    {
-      const lit = (k) => B.sysHov === k && !B.fly && B.hubK > 0.5;
-      g.globalCompositeOperation = "lighter"; let glows = 0;
-      for (const k of B.WORLDS) {
-        const o = B.obj[k]; if (o.a < 0.02) continue; const R = Math.min(Math.min(VW, VH) * 0.45, Math.max(o.r * (k === "skills" ? 1.05 : 1.25), (o.h || 0) * 0.62) * 1.45), hot = lit(k), al = (hot ? 0.13 : 0.075) * o.a * (o.lum || 1);
-        if (R < 4 || o.x + R < 0 || o.x - R > VW || o.y + R < 0 || o.y - R > CH) continue;
-        g.globalAlpha = clamp(al * 2.2); g.drawImage(hot ? GLOWR : GLOW, o.x - R, o.y - R, 2 * R, 2 * R); glows++;
+    const lit = (k) => B.sysHov === k && !B.fly && B.hubK > 0.5, front = [];
+    {   /* the lights (each world's object) and the dust they show */
+      const LT = [], f = B.fly, st = (B.mstat = { nearCam: 0 }), dof = (B.dof = { inF: [0, 0], outF: [0, 0] });
+      for (const k of B.WORLDS) { const o = B.obj[k], q = OB3[k], sh = MSH[k]; if (!q) continue; st[k] = { n: 0, near: 0, mid: 0, far: 0, red: 0, nn: 0, nm: 0, nf: 0, nr: 0 };
+        const rx = Math.max(20, (k === "about" ? q.R * 0.62 : q.R * sh[0])), ry = Math.max(20, k === "about" ? q.H * 0.5 : q.R * sh[1]);
+        LT.push({ k, x: o.x, y: o.y, zc: o.zc, p: o.a * (lit(k) ? 1.35 : 1), X: q.X - B.cam3.x, Y: q.Y - B.cam3.y, Z: q.Z + cam, rx, ry, rz: Math.max(rx, ry), dz: q.Z - (SPC[k] ? SPC[k].Zo : q.Z), hot: lit(k), a: o.a }); }
+      B.lights = LT.map((l) => ({ k: l.k, x: l.x, y: l.y, zc: l.zc, p: l.p })); B.glows = LT.filter((l) => l.p > 0.02).length;
+      /* the focus: on the world pointed at, the one a trip goes to, the one you are in; else on the nearest light */
+      { let tg = null; const by = (k) => LT.find((l) => l.k === k);
+        if (f) tg = f.key !== "hub" && by(f.key) ? by(f.key).zc : null; else if (B.at && B.at !== "hub" && by(B.at)) tg = by(B.at).zc; else if (B.sysHov && by(B.sysHov)) tg = by(B.sysHov).zc;
+        if (tg === null) tg = Math.max(...LT.filter((l) => l.a > 0.3).map((l) => l.zc), -1500);
+        B.focus = B.focus === undefined || !isFinite(B.focus) ? tg : B.focus + (tg - B.focus) * (1 - Math.exp(-dtc * 4)); }
+      const scf = P / (P - Math.min(B.focus, P * 0.8)), tier = Q.tier, tw = reduced ? 0 : t;
+      for (let i = 0; i < motes.length; i++) {
+        const d = motes[i]; if (d.keep > (tier >= 2 ? 0.3 : tier === 1 ? 0.5 : NK.tall ? 0.5 : 0.72)) continue;
+        const L = LT.find((l) => l.k === d.k); if (!L || L.a < 0.01) continue;
+        const an = d.a + tw * d.sp / Math.sqrt(d.rr), ex = Math.cos(an) * d.rr, ey = Math.sin(an) * d.rr;
+        let zr; if (d.halo) zr = d.z * d.rr * L.rz * 0.9; else { const D = L.rz * 4.4; zr = d.z * D - L.dz; zr = -D + ((((zr + D) % (2 * D)) + 2 * D) % (2 * D)); }
+        const mx = L.X + ex * L.rx, my = L.Y + ey * L.ry, mz = L.Z + zr; if (mz > P * 0.82) continue;
+        const sc = P / (P - mz), x = VW / 2 + mx * sc, y = VH / 2 + my * sc; if (x < -60 || x > VW + 60 || y < -60 || y > CH + 60) continue;
+        let I = 0, own = 9; for (const l of LT) { if (l.p < 0.01) continue; const u = Math.hypot((mx - l.X) / l.rx, (my - l.Y) / l.ry, (mz - l.Z) / l.rz); if (l.p > 0.05 && u < own) own = u; I += l.p * fall(u / 1.7); }   /* own: how far the nearest light is */
+        const fog = lerp(1, 0.35, smooth(-1500, -7200, mz)) * smooth(-9800, -6800, mz) * (1 - smooth(520, 720, mz));
+        const al = clamp((0.05 + 1.5 * I) * fog * L.a * (0.8 + 0.2 * Math.sin(tw * 1.7 + d.ph)) * (1 - 0.65 * smooth(-600, 300, mz)));   /* (near the camera: big, soft and faint) */ if (al < 0.012) continue;
+        const coc = Math.abs(sc - scf) / scf, lv = coc < 0.18 ? 0 : coc < 0.45 ? 1 : coc < 0.9 ? 2 : 3, red = L.hot && d.red && I > 0.05;
+        const fs = clamp(20 * sc, 6.5, 46) * (0.75 + 0.5 * d.j), w = (fs * MZ) / MSB, ch = MCH[I < 0.22 ? 0 : I < 0.42 ? 1 : I < 0.68 ? 2 : 3];
+        const S_ = st[d.k]; S_.n++; if (red) S_.nr++; if (own < 1.2) { S_.near += al; S_.nn++; } else if (own > 1.8 && own < 2.6) { S_.mid += al; S_.nm++; } else if (own > 3) { S_.far += al; S_.nf++; }
+        if (mz > -350) st.nearCam++; if (coc < 0.15) { dof.inF[0]++; if (lv <= 1) dof.inF[1]++; } else if (coc > 0.45) { dof.outF[0]++; if (lv >= 2) dof.outF[1]++; }
+        const sp = msprite(ch, red, lv); if (mz > L.Z) front.push([sp, al, x - w / 2, y - w / 2, w]); else { g.globalAlpha = al; g.drawImage(sp, x - w / 2, y - w / 2, w, w); }
       }
-      g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; B.glows = glows;
+      g.globalAlpha = 1;
+      for (const k of B.WORLDS) { const S_ = st[k]; if (!S_) continue; S_.near = S_.nn ? S_.near / S_.nn : 0; S_.mid = S_.nm ? S_.mid / S_.nm : 0; S_.far = S_.nf ? S_.far / S_.nf : 0; S_.red = S_.n ? S_.nr / S_.n : 0; }
     }
     if (B.constK < 0.03 && (selCat >= 0 || V.yaw || V.pit)) { selCat = -1; selNode = null; V.yaw = V.pit = 0; }
     {
-      const O = B.obj, lit = (k) => B.sysHov === k && !B.fly && B.hubK > 0.5, ab = B.at === "about" && !B.fly, os = O.skills, sk = SPC.skills;
+      const O = B.obj, ab = B.at === "about" && !B.fly, os = O.skills, sk = SPC.skills;
       drawConst(t, ck, dt, { ax: os.x + (cx - VW / 2) * ck, ay: os.y + (cy - VH / 2) * ck, base: os.zc, cam: cS, al: os.a * os.lum, lit: lit("skills"), rs: B.constScale, r: os.r });
       if (O.about.a > 0.01) drawHelix(T, O.about, lit("about"), B.hph, ab ? S.p : -1);
       if (O.hello.a > 0.01) drawAudioRing(T, O.hello, lit("hello"), clamp(Math.abs(S.vel) / 2500));
     }
+    for (const [sp, al, x, y, w] of front) { g.globalAlpha = al; g.drawImage(sp, x, y, w, w); } g.globalAlpha = 1;   /* the dust between the camera and its light */
+    dtc0 = dtc; bloom();
+    B.bloom.after = 0; for (const fn of late) fn(); late.length = 0;   /* the words of the sky: after the bloom, so they never glow */
     drawSysFrame(T);
     if (!reduced && Q.tier < 2) {
       for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
