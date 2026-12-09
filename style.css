@@ -442,3 +442,13 @@ html.flat .ruler{display:none}
 .pdl .chip{border:0;padding:0;margin-right:1.4em;color:var(--steel4)}
 html.tall .pdl .rstrip{gap:8px}
 html.tall .pdl .rstrip li,html.tall .pdl .rstrip li:first-child{border:0;padding:10px 0 0}
+
+/* round 14 · say hello stands inside the audio ring: the words in the middle, the mail and the links under the ring's front edge */
+.it--contact{justify-items:center;text-align:center}
+.it--contact .tag{justify-content:center}
+.it--contact .pxs{width:min(60vw,880px)}
+.it--contact .mail{justify-content:center;margin-top:calc(11.4vw - 10px)}
+.it--contact .links{justify-content:center}
+html.short .it--contact .pxs{width:min(54vw,520px)}
+html.short .it--contact .mail{margin-top:calc(6.5vw - 8px)}
+html.tall .it--contact .mail{margin-top:64px}
