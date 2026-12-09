@@ -18,12 +18,12 @@ const up = (k) => T(k).toUpperCase();
 }
 /* the selector of worlds: the four structures in a line-up, left to right in the order of the dock (about = a helix of characters, work = the ring itself, small,
    skills = the constellation, small, hello = the ring of the audio wave), each floating gently in its place; the names and ways in stand under them.
-   at: where each one stands, [x, y] in fractions of the screen from its centre; dz: how much nearer it is (the middle two a little closer); R: [w, h] the radius is min(w·VW, h·VH);
+   at: where each one stands, [x, y] in fractions of the screen from its centre (not in a line: they stand at different heights); dz: how much nearer it is (each at its own depth, so the pointer shows the space between them); R: [w, h] the radius is min(w·VW, h·VH);
    zm: the depth of the line-up; fl: how far they float (fraction of the screen height). One layout for wide screens, one for tall ones (two rows of two), one for phones on their side */
 B.SYS = {
-  w: { at: [[-0.31, -0.05], [-0.105, -0.03], [0.105, -0.03], [0.31, -0.05]], dz: [0, 60, 60, 0], R: [0.078, 0.135], zm: -150, fl: 0.007, spin: 0.55 },
-  t: { at: [[-0.235, -0.2], [0.235, -0.2], [-0.235, 0.12], [0.235, 0.12]], dz: [0, 0, 0, 0], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0 },
-  s: { at: [[-0.33, -0.1], [-0.11, -0.09], [0.11, -0.09], [0.33, -0.1]], dz: [0, 40, 40, 0], R: [0.06, 0.13], zm: -120, fl: 0.006, spin: 0.55 }
+  w: { at: [[-0.33, -0.07], [-0.09, 0.1], [0.17, -0.17], [0.33, 0.13]], dz: [-110, 110, -260, 10], R: [0.078, 0.135], zm: -150, fl: 0.007, spin: 0.55 },
+  t: { at: [[-0.22, -0.25], [0.2, -0.11], [-0.2, 0.06], [0.2, 0.21]], dz: [-60, 50, -110, 20], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0 },
+  s: { at: [[-0.33, -0.07], [-0.11, 0.02], [0.12, -0.17], [0.33, -0.03]], dz: [-60, 70, -150, 10], R: [0.06, 0.13], zm: -120, fl: 0.006, spin: 0.55 }
 };
 B.WORLDS = ["about", "work", "skills", "hello"];
 B.sysL = () => (NK.tall ? B.SYS.t : NK.short ? B.SYS.s : B.SYS.w);
