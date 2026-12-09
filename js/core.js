@@ -63,7 +63,7 @@ const qm = location.search.match(/[?&]q=([0-2])/);
 const Q = (NK.quality = { tier: qm ? +qm[1] : 0, fixed: !!qm, dpr: 1, stars: 600, skip: 2 });
 NK.applyQuality = () => {
   const t = Q.tier, cap = [2, 1.25, 1][t];
-  Q.dpr = Math.min(devicePixelRatio || 1, cap); Q.stars = Math.round((NK.tall ? 260 : 620) * [1, 0.62, 0.36][t]); Q.skip = [2, 2, 3][t];
+  Q.dpr = Math.min(devicePixelRatio || 1, cap); Q.stars = Math.round((NK.tall ? 300 : 820) * [1, 0.62, 0.36][t]); Q.skip = [2, 2, 3][t];
   for (let i = 0; i < qualCbs.length; i++) qualCbs[i](Q);
 };
 NK.onMode(() => NK.applyQuality());
