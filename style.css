@@ -33,13 +33,15 @@ ul,ol{list-style:none}
 .field{position:fixed;left:0;top:0;pointer-events:none;z-index:0}
 #sky{height:var(--ch)}
 .wavecv,.ringcv{z-index:1}
+/* the deep sky: a far cloud of characters lit in the middle, under the sky; the flight only slides it (its parallax) */
+.deep{opacity:0;will-change:transform}
+html.flat .deep{display:none}
 .wavecv{opacity:0}
 #view{position:fixed;left:0;top:0;width:100%;height:var(--vh);overflow:hidden;z-index:2;perspective:900px;perspective-origin:50% 50%}
 #world{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}   /* its own box sits at z=0 and, in 3D, it hid every control that stood at z≈0 (the legend, the contact links) */
 #spacer{position:relative;width:1px;pointer-events:none}
 .fx{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 48%,rgba(0,0,0,.72) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
 /* the camera banks in a flight: the sky, the ring and the world turn together (a hair larger, so no corner shows) */
-#sky,#wave,#ring,#view{transform:rotate(var(--roll,0deg)) scale(var(--rs,1));transform-origin:50% 50%}
 /* nothing shows until the photo, the fonts and the first frame are ready; then it all arrives together */
 #sky,#view,.fx,.hud-top,.dock,.hint{transition:opacity .9s ease .15s}
 html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}

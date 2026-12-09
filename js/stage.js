@@ -150,7 +150,7 @@ const home = () => {
 const renderHome = () => {
   const k = clamp(X), e = W(0, 1, k);
   B.camOv = lerp(hCam0, 0, e);
-  B.warp = 0.9 * Math.sin(Math.PI * W(0.04, 0.96, k)); B.fov = 0.7 * Math.pow(Math.sin(Math.PI * k), 2);
+  B.warp = 0.9 * Math.sin(Math.PI * W(0.04, 0.96, k)); B.fov = 0.25 * Math.pow(Math.sin(Math.PI * k), 2);
   B.flyDim = W(0.04, 0.16, k) * (1 - W(0.84, 0.98, k));   /* the worlds it flies back through pass as space, not as text to read */
   B.restK = 1 - W(0.5, 0.9, k);
 };
@@ -186,7 +186,7 @@ const render = (t, now) => {
         else if (mode === "simple") { cam = b1 + 900 * W(0, 1, C); warp = W(0, 0.75, C); }
         else { cam = b1 + 160 * W(0, 1, C); warp = 0.35 * Math.sin(Math.PI * W(0, 1, C)); }
       }
-      B.camOv = cam; B.warp = warp; B.fov = mode === "experience" && C > 0 ? 0.9 * Math.pow(Math.sin(Math.PI * W(0.02, 1, C)), 2) : 0;
+      B.camOv = cam; B.warp = warp; B.fov = mode === "experience" && C > 0 ? 0.3 * Math.pow(Math.sin(Math.PI * W(0.02, 1, C)), 2) : 0;
     } else { B.camOv = null; B.warp = 0; B.fov = 0; }
     B.restK = mode === "experience" ? W(0.45, 0.95, C) : 0;   /* the worlds come in while the camera flies on, through space, to their selector */
   }
@@ -248,7 +248,7 @@ const init = () => {
   /* coming back to the page from the browser's cache (the back button after simple mode): it is the landing again */
   addEventListener("pageshow", (e) => { if (e.persisted && S.name !== "exp" && S.name !== "landing") leave(); });
   if (S.name === "exp") hideLanding();   /* a deep link into the experience: no landing under it (the way back brings it in) */
-  NK.onFrame((t) => { if (!NK.started) return; step(performance.now()); render(t, performance.now()); });
+  NK.onFrame((t) => { if (!NK.started) return; step(performance.now()); render(t, performance.now()); }, true);   /* before the flight: the camera it asks for is drawn in the same frame */
   ready = true;
 };
 

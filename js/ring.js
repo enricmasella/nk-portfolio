@@ -132,7 +132,7 @@ NK.boot(() => {
     /* the picture of the ring, placed where the object of the work is: scale 1 at its place in the work */
     fit(); const hm = B.ringWP, d = field.dpr || 1, sc = inWork ? 1 : o.r / Math.max(hm.r, 1), px = inWork ? hm.x : o.x, py = inWork ? hm.y : o.y;
     cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, cv.width, cv.height);
-    cx2.globalAlpha = inWork ? 1 : clamp(oa); cx2.setTransform(sc, 0, 0, sc, (px - sc * hm.x) * d, (py - sc * hm.y) * d); cx2.drawImage(off, 0, 0); cx2.globalAlpha = 1;
+    cx2.globalAlpha = inWork ? 1 : clamp(oa * (o.lum || 1)); cx2.setTransform(sc, 0, 0, sc, (px - sc * hm.x) * d, (py - sc * hm.y) * d); cx2.drawImage(off, 0, 0); cx2.globalAlpha = 1;
     B.ringScale = sc;
   });
 });

@@ -28,7 +28,7 @@ NK.boot(() => {
   if (cvs) cvs.style.opacity = "0";
   NK.onFrame(() => {
     const S = NK.scroll; if (!S) return;
-    const zc = B.Z.contact + B.cam, pr = reduced ? 1 : smooth(-950, -300, zc) * (1 - smooth(60, 380, zc)) * (B.wv ? B.wv("hello") : 1);
+    const zc = B.Z.contact + (B.camL ? B.camL("hello") : B.cam), pr = reduced ? 1 : smooth(-950, -300, zc) * (1 - smooth(60, 380, zc)) * (B.wv ? B.wv("hello") : 1);
     if (pr >= 1 && clean) { /* settled */ } else if (Math.abs(pr - pl) > 0.003 || pr < 1) { if (pr > 0 || pl !== 0) svgs.forEach((s) => NK.pixelReveal(s, pr)); pl = pr; clean = pr >= 1; }
   });
 });

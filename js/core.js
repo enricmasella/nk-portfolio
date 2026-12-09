@@ -70,7 +70,7 @@ NK.onMode(() => NK.applyQuality());
 
 /* ───────── frame loop, pointer, touch ───────── */
 const loops = []; let lastT = 0, ema = 0, qn = 0, bad = 0; const boot0 = performance.now();
-NK.onFrame = (fn) => loops.push(fn);
+NK.onFrame = (fn, first) => (first ? loops.unshift(fn) : loops.push(fn));   /* first: runs before the others (the stage decides the camera before the flight draws it) */
 const tick = (now) => {
   const t = now / 1000, dt = Math.min(0.05, Math.max(0.001, t - (lastT || t - 0.016))); lastT = t;
   for (let i = 0; i < loops.length; i++) loops[i](t, dt);
