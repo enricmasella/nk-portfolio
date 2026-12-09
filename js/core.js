@@ -368,7 +368,7 @@ NK.dock = () => {
   };
   NK.dock.rebuild = build; build();
   $$("[data-scr]").forEach(hov);
-  a.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; NK.scramble(b, { duration: 480 }); NK.goto(ypos(links[+b.dataset.i])); });
+  a.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; NK.scramble(b, { duration: 480 }); const l = links[+b.dataset.i]; if (l.go) l.go(); else NK.goto(ypos(l)); });
   const pad = (n, l) => String(Math.round(n)).padStart(l, "0");
   let lastSec = -1, hashAt = 0, hashNow = "";
   NK.onFrame(() => {
@@ -378,8 +378,10 @@ NK.dock = () => {
     if (sec !== lastSec) { lastSec = sec; const off = -d.getTimezoneOffset() / 60; clock.textContent = "gmt" + (off >= 0 ? "+" : "") + off + " " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2) + ":" + pad(sec, 2); }
     /* the section in view: the last one whose start is already behind the middle of the screen */
     let now = 0, nowAll = 0; links.forEach((l, i) => { if (S.y >= ypos(l) - S.vh * 0.45) now = i; }); NK.sections.forEach((s, i) => { if (S.y >= ypos(s) - S.vh * 0.45) nowAll = i; });
+    /* in the experience the dock names worlds: the one you are in (or flying to) is the current one, whatever the scroll */
+    const here = links.findIndex((l) => l.here && l.here()), hereAll = here >= 0 ? NK.sections.indexOf(links[here]) : -1; if (hereAll >= 0) { now = here; nowAll = hereAll; }
     if (now !== cur) { const first = cur < 0; cur = now; btn.forEach((b, i) => { b.classList.toggle("on", i === now); if (i === now) { b.setAttribute("aria-current", "true"); if (!first) NK.scramble(b, { duration: 480 }); } else b.removeAttribute("aria-current"); }); }
-    const h = NK.sections[nowAll].hash, tn = performance.now();
+    const h = NK.sections[nowAll] ? NK.sections[nowAll].hash : "", tn = performance.now();
     if (h !== hashNow && tn - hashAt > 500 && NK.hashReady) { hashAt = tn; hashNow = h; try { history.replaceState(null, "", "#" + h); } catch (e) {} }
   });
 };

@@ -1,5 +1,6 @@
-/* The ring of the work section: when the four cards have flown by, the same four projects become a spinning ring of characters.
-   Click (or tap) a zone and it explains itself: on wide screens in a column on the left, on tall ones in a sheet at the bottom. */
+/* The ring of the world "work": the four projects as a spinning ring of characters. Each project is a layer of words further in;
+   the scroll (or a click on a zone, a label or a tab) moves the camera through them, and the ring turns the zone you are at toward its words.
+   On the selector of worlds it is drawn small, as the structure of "work". */
 (() => {
 "use strict";
 const NK = window.NK, D = NK.DATA, I = NK.I, $ = NK.$, $$ = NK.$$, B = NK.B, esc = NK.esc;
@@ -15,7 +16,7 @@ NK.boot(() => {
   const TH = [], PH = []; for (let a = 0; a < TAU; a += 0.07) TH.push([Math.sin(a), Math.cos(a)]); for (let a = 0; a < TAU; a += 0.025) PH.push(a);
   const D0 = Math.atan2(Math.sin(A0) * Math.sin(B0), Math.cos(B0));            // the phase that faces left, for the tilt the ring has
   const E0 = Math.atan2(Math.sin(A0) * Math.cos(B0), -Math.sin(B0));           // the phase that faces down
-  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, prev = -1, prevT = 0, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, fk = 0, lastHv = -9, open = 0, labW = [], focusTo = -1, mini = false;
+  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, fk = 0, lastHv = -9, open = 0, labW = [], focusTo = -1;
 
   /* ───────── the labels around the ring and its core; the explanation of each project is a layer in the world, one step deeper each (world.js) ───────── */
   const dot = (p) => (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>');
@@ -35,20 +36,22 @@ NK.boot(() => {
     if (pi) { const h = pi.el.offsetHeight || 220; pi.pt[1] = (H - dock - 12 - h / 2 - H / 2) / H; }
     pd.forEach((it) => { if (it) it.pt[1] = (0.37 * H + (H - dock - 10)) / 2 / H - 0.5; });
   };
-  /* choosing a project: the camera moves through depth to its layer (flight.js eases B.dolly); the one you leave stays in play until it is behind you */
-  const select = (k, toggle = true) => {
-    const was = sel; sel = toggle && k === sel ? -1 : k; if (sel === was) return;
-    prev = was; prevT = performance.now();
-    B.dollyT = sel >= 0 ? (sel + 1) * B.PD : 0;
-    its.forEach((it) => { it.gT = it === pi || it === pd[sel] || (prev >= 0 && it === pd[prev]) ? 1 : 0; });
-    labels();
-    if (live) live.textContent = sel >= 0 ? D.projects[sel].name + " \u00b7 " + I.t("proj." + D.projects[sel].id + ".type") : I.t("ring.core", { n: NS });
-    if (sel >= 0) { const e = pd[sel].el, h = $("[data-name]", e), sm = $("[data-sum]", e); if (h) NK.decode.play(h, h.textContent, { duration: 650, delay: 260 }); if (sm) NK.decode.play(sm, sm.textContent, { duration: 950, delay: 380 }); e.scrollTop = 0; }
-    const ae = document.activeElement; focusTo = ae && ae.closest && ae.closest(".pdl") ? (sel >= 0 ? sel : 9) : -1;
+  /* choosing a project: the camera glides through depth to its layer (choosing the one you are at, or Escape, × close: back to the caption) */
+  const select = (k) => {
+    if (B.at !== "work" || B.fly) return;
+    const to = k === B.ringCur ? -1 : k, ae = document.activeElement;
+    focusTo = ae && ae.closest && ae.closest(".pdl") ? (to >= 0 ? to : 9) : -1;
+    B.glideTo(B.workY(to));
   };
-  its.forEach((it) => { it.gT = it === pi ? 1 : 0; it.g = it.gT; });
+  B.workGo = select;
+  /* the project you are at changed (by the scroll or a glide): the labels, the announcement, its name decodes */
+  const became = (k) => {
+    sel = k; labels();
+    if (live) live.textContent = k >= 0 ? D.projects[k].name + " \u00b7 " + I.t("proj." + D.projects[k].id + ".type") : I.t("ring.core", { n: NS });
+    if (k >= 0) { const e = pd[k].el, h = $("[data-name]", e), sm = $("[data-sum]", e); if (h) NK.decode.play(h, h.textContent, { duration: 650, delay: 120 }); if (sm) NK.decode.play(sm, sm.textContent, { duration: 950, delay: 220 }); e.scrollTop = 0; }
+  };
   labels(); placeTall();
-  B.world.addEventListener("click", (e) => { const t = e.target.closest(".pdl .rtab"), x = e.target.closest(".pdl [data-x]"); if (t) select(+t.dataset.k); else if (x) select(-1); });
+  B.world.addEventListener("click", (e) => { const t = e.target.closest(".pdl .rtab"), x = e.target.closest(".pdl [data-x]"); if (t) select(+t.dataset.k); else if (x) B.glideTo(B.workY(-1)); });
   B.world.addEventListener("pointerover", (e) => { const t = e.target.closest(".pdl .rtab"); hovUi = t && e.pointerType !== "touch" ? +t.dataset.k : -1; });
   labs.addEventListener("click", (e) => { const b = e.target.closest(".rlab"); if (b) select(+b.dataset.k); });
   lab.forEach((b) => { b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") hovUi = +b.dataset.k; }); b.addEventListener("pointerleave", () => { hovUi = -1; }); });
@@ -56,7 +59,6 @@ NK.boot(() => {
     if (B.ringVis < 0.6 || !(e.target instanceof Element) || e.target.closest("a,button,.pdl,.dock,.hud-top")) return;
     const k = segAt(e.clientX, e.clientY); if (k >= 0) select(k);
   });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && sel >= 0 && B.ringVis > 0.5) select(-1); });
   I.onLang(() => { labels(); setTimeout(placeTall, 80); });
   NK.onResize(() => { labels(); placeTall(); }); NK.onMode(() => { labels(); setTimeout(placeTall, 80); });
 
@@ -102,8 +104,8 @@ NK.boot(() => {
   };
 
   NK.onFrame((t, dt) => {
-    const vis = B.ringVis, hub = B.sys && B.sys[0], ha = hub ? hub.a : 0, small = vis < 0.01 && ha > 0.01, on = vis > 0.01 || small;
-    if (prev >= 0 && performance.now() - prevT > 1500) { if (pd[prev] && prev !== sel) pd[prev].gT = 0; prev = -1; }
+    const vis = B.ringVis, hub = B.sys && B.sys.find((s) => s.key === "work"), ha = hub ? hub.a : 0, small = vis < 0.01 && ha > 0.01, on = vis > 0.01 || small;
+    if (B.ringCur !== sel) became(B.ringCur);
     if (focusTo >= 0) { const it = focusTo === 9 ? pi : pd[focusTo], f = it && (focusTo === 9 ? $(".rtab", it.el) : $("[data-name]", it.el)); if (!it || !f) focusTo = -1; else if (it.el.style.visibility === "visible") { f.focus({ preventScroll: true }); focusTo = -1; } }
     if (!on) { if (shown) { shown = false; field.clear(); labs.style.opacity = "0"; labs.style.visibility = "hidden"; if (cursorOn) { cursorOn = false; root.style.cursor = ""; } } return; }
     if (!shown) shown = true;

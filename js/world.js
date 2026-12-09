@@ -8,29 +8,24 @@ const B = (NK.B = { ATs: [], world: $("#world"), items: [] });
 const has = (k) => k in I.dict.en;
 const up = (k) => T(k).toUpperCase();
 
-/* depth of every stop on the flight (the camera travels along z).
-   The two big words (WORK, SKILLS) sit far in front of what follows them, so each title is seen on its own before its content appears. */
+/* depth of every place in the experience (the camera travels along z; a camera stop c sees what sits at z = -c).
+   The selector of worlds (the hub) comes first; each world lies further in, in its own stretch of depth, so a flight from one to another goes through space. */
 {
-  const hub = -3700, work = hub - 1300, card0 = work - 1400, ring = -(card0 - 3000) + 900, skillsWord = -(ring + 1300), scap = skillsWord - 1300;
-  B.PD = 620;   /* the depth between two project layers */
-  B.Z = { about: -1400, me: -2500, hub, work, card0, ring, skillsWord, scap, const: scap - 250, contact: scap - 250 - 950 };
+  const hub = -3000, about = -4700, me = about - 1100, ring = 7800, scap = -12400;
+  B.PD = 700;   /* the depth between two project layers in the work */
+  B.Z = { hub, about, me, ring, scap, const: scap - 250, contact: -14000 };
 }
-/* the system: where the three structures float together (work = the ring, skills = the constellation, hello = an orbit of characters).
-   x, y: the centre in fractions of the screen from its middle; dz: depth in front (+) or behind (-) the stop; R: [w, h] the radius is min(w·VW, h·VH);
-   t, b: where its small title and its way in sit ("x,y,anchor"). One layout for wide screens, one for tall ones, one for phones on their side */
+/* the selector of worlds: four structures on one slow, tilted orbit (about = a helix of characters, work = the ring, skills = the constellation, hello = an orbit of characters).
+   rx, ry: the orbit in fractions of the screen; cy: its centre; zm ± za: its depth (front = bottom, nearer); R: [w, h] the radius of a structure is min(w·VW, h·VH);
+   a0: where the first one (about) starts on the orbit; spin: how fast the slow sway round their places goes (radians of phase per second, 0 = still), sw: how far it reaches (radians); lab "h": the names stand beside the structures, not above or below. One layout for wide screens, one for tall ones, one for phones on their side */
 B.SYS = {
-  w: { work: { x: -0.26, y: -0.01, dz: 0, R: [0.115, 0.19], t: "-0.26,-0.27,-0.5", b: "-0.26,0.235,-0.5" },
-       skills: { x: 0.27, y: -0.04, dz: -260, R: [0.15, 0.23], t: "0.27,-0.31,-0.5", b: "0.21,0.205,-0.5" },
-       hello: { x: 0, y: 0.25, dz: 0, R: [0.095, 0.15], t: "0,0.25,-0.5", b: "0,0.37,-0.5" } },
-  t: { work: { x: -0.2, y: -0.25, dz: 0, R: [0.2, 0.1], t: "0.07,-0.29,0", b: "0.07,-0.2,0" },
-       skills: { x: 0.19, y: 0.04, dz: 0, R: [0.25, 0.13], t: "-0.07,0,-1", b: "-0.07,0.09,-1" },
-       hello: { x: 0, y: 0.29, dz: 0, R: [0.3, 0.18], t: "0,0.29,-0.5", b: "0,0.385,-0.5" } },
-  s: { work: { x: -0.32, y: 0, dz: 0, R: [0.1, 0.2], t: "-0.32,-0.3,-0.5", b: "-0.32,0.31,-0.5" },
-       skills: { x: 0.32, y: 0, dz: 0, R: [0.12, 0.24], t: "0.32,-0.3,-0.5", b: "0.32,0.31,-0.5" },
-       hello: { x: 0, y: 0.04, dz: 0, R: [0.09, 0.2], t: "0,0.04,-0.5", b: "0,0.31,-0.5" } }
+  w: { rx: 0.3, ry: 0.215, cy: -0.02, zm: -150, za: 260, R: [0.075, 0.13], a0: 0.75 * Math.PI, spin: 0.35, sw: 0.14 },
+  t: { rx: 0.3, ry: 0.2, cy: -0.01, zm: -110, za: 190, R: [0.17, 0.082], a0: 0.5 * Math.PI, spin: 0 },
+  s: { rx: 0.27, ry: 0.2, cy: 0.02, zm: -120, za: 190, R: [0.068, 0.15], a0: 0.75 * Math.PI, spin: 0.35, sw: 0.14, lab: "h" }
 };
+B.WORLDS = ["about", "work", "skills", "hello"];
 B.sysL = () => (NK.tall ? B.SYS.t : NK.short ? B.SYS.s : B.SYS.w);
-B.sysR = (s) => Math.min(s.R[0] * NK.VW, s.R[1] * NK.VH);
+B.sysR = (o) => Math.min(o.R[0] * NK.VW, o.R[1] * NK.VH);
 
 /* ───────── project explanations (shared by the ring panel, and by the “how it is made” fold on the flat page) ───────── */
 const num = (v) => (typeof v === "number" ? ' data-fmt="' + v + '"' : v && v.k ? ' data-i18n="' + v.k + '"' : "");
@@ -54,10 +49,10 @@ B.live = live;
 /* positions are “x,y,anchor,rotateY”: x and y in fractions of the screen width and height (the flight reads data-pw on wide screens, data-pt on tall ones) */
 const parts = [];
 const add = (cls, inner, z, pw, pt, extra = "") => parts.push('<div class="it ' + cls + '" data-z="' + z + '" data-pw="' + pw + '" data-pt="' + (pt || pw) + '" ' + extra + ">" + inner + "</div>");
-const AT_LINES = { nameL: [["", 0, "ENRIC"]], nameR: [["", 1, "MASELLA"]], about: [["timeline.head1", 0], ["timeline.head2", 1]], me: [["about.me.head1", 0], ["about.me.head2", 1]], work: [["nav.work", 1]], skills: [["nav.skills", 1]], sysWork: [["nav.work", 0]], sysSkills: [["nav.skills", 0]], sysHello: [["footer.cta", 0]] };
+const AT_LINES = { nameL: [["", 0, "ENRIC"]], nameR: [["", 1, "MASELLA"]], about: [["timeline.head1", 0], ["timeline.head2", 1]], me: [["about.me.head1", 0], ["about.me.head2", 1]] };
 /* the ASCII type of an item; the real text sits underneath it (visible only on the flat page) */
 const asc = (key, cls, z, pw, pt, extra = "") => add(cls + " asc", AT_LINES[key].map(([k, g, lit]) => '<span class="lt' + (g ? " g" : "") + '" aria-hidden="true"' + (k ? ' data-i18n="' + k + '"' : "") + ">" + (lit || "") + "</span>").join(""), z, pw, pt, 'data-at="' + key + '" aria-hidden="true" ' + extra);
-const glass = (inner, z, pw, pt, cls = "", extra = "") => add("glass tg bk " + cls, inner, z, pw, pt, extra);
+const glass = (inner, z, pw, pt, cls = "", extra = "") => add("tg " + cls, inner, z, pw, pt, extra);   /* (the name stayed: these were glass panels; now the words float on their own) */
 
 B.build = () => {
   parts.length = 0;
@@ -67,53 +62,44 @@ B.build = () => {
   asc("nameR", "it--nameR", -260, "0.205,-0.18,0,0", "0,0,-1,0", 'data-zt="0" data-ps="0.22,-0.18,0,0"');
   add("it--frame", NK.frameHTML(), 0, "0,-0.085,-0.5,0", "0,0,-0.5,0", 'data-ps="0,0.01,-0.5,0"');
   add("it--rows", '<p class="tag"><i class="dot live"></i><span data-dc data-i18n="world.portfolio"></span><span data-dc data-i18n="common.location"></span></p><ul class="rows"><li><span class="gt">&gt;</span> <span data-dc data-i18n="hero.rowRole"></span></li><li><span class="gt">&gt;</span> <span data-dc data-i18n="hero.rowAi"></span></li><li><span class="gt">&gt;</span> <span data-dc data-i18n="hero.rowSlop"></span></li></ul><a class="btn" href="mailto:' + D.email + '"><i class="dot live"></i><span data-i18n="hero.mail"></span></a>', 60, "0,0.3,-0.5,0", "0,0,-0.5,0", 'data-zt="0" data-ps="0.3,0.19,-0.5,0"');
-  /* about */
+  /* the world "about": the path, then a bit more about me */
+  const AZ = 'data-zt="' + B.Z.about + '" data-zs="' + B.Z.about + '"';
   parts.push('<h2 class="sr"><span data-i18n="timeline.head1"></span> <span data-i18n="timeline.head2"></span></h2>');
-  asc("about", "it--about", -1400, "0,-0.06,-0.5,0", "0,-0.3,-0.5,0", 'data-zt="-1400" data-zs="-1400" data-ps="0,-0.17,-0.5,0"');
-  glass('<p class="tag" data-i18n="timeline.r1.label"></p><p class="big2">daw <span class="mut" data-i18n="timeline.art.now"></span></p><p class="big2 mut">&rarr; dam</p><p class="small" data-i18n="timeline.art.planned"></p>', -1300, "-0.31,0.27,-0.5,0", "-0.07,-0.07,-0.5,0", "it--tg1", 'data-zt="-1400" data-zs="-1400" data-ps="-0.3,0.19,-0.5,0"');
-  glass('<p class="tag" data-i18n="timeline.r7.label"></p><p class="big2" data-i18n="about.internship"></p><p class="small"><i class="dot live"></i>&nbsp; <span data-i18n="hero.mail"></span></p>', -1560, "0.1,0.31,-0.5,0", "0.08,0.1,-0.5,0", "it--tg2", 'data-zt="-1400" data-zs="-1400" data-ps="0.3,0.19,-0.5,0"');
-  glass('<p class="tag" data-i18n="timeline.r3.label"></p><p class="big2">es &middot; ca &middot; en</p><p class="small"><span data-i18n="hero.lv.native"></span> &middot; <span data-i18n="hero.lv.native"></span> &middot; <span data-i18n="hero.lv.c1"></span></p><p class="small" data-i18n="about.langs.more"></p>', -1200, "0.25,-0.27,-0.5,0", "-0.03,0.27,-0.5,0", "it--tg3", 'data-zt="-1400" data-zs="-1400" data-ps="0,0.19,-0.5,0"');
+  asc("about", "it--about", B.Z.about, "0,-0.06,-0.5,0", "0,-0.3,-0.5,0", AZ + ' data-ps="0,-0.17,-0.5,0"');
+  glass('<p class="tag" data-i18n="timeline.r1.label"></p><p class="big2">daw <span class="mut" data-i18n="timeline.art.now"></span></p><p class="big2 mut">&rarr; dam</p><p class="small" data-i18n="timeline.art.planned"></p>', B.Z.about + 100, "-0.31,0.27,-0.5,0", "-0.07,-0.07,-0.5,0", "it--tg1", AZ + ' data-ps="-0.3,0.19,-0.5,0"');
+  glass('<p class="tag" data-i18n="timeline.r7.label"></p><p class="big2" data-i18n="about.internship"></p><p class="small"><i class="dot live"></i>&nbsp; <span data-i18n="hero.mail"></span></p>', B.Z.about - 160, "0.04,0.31,-0.5,0", "0.08,0.1,-0.5,0", "it--tg2", AZ + ' data-ps="0.3,0.19,-0.5,0"');
+  glass('<p class="tag" data-i18n="timeline.r3.label"></p><p class="big2">es &middot; ca &middot; en</p><p class="small"><span data-i18n="hero.lv.native"></span> &middot; <span data-i18n="hero.lv.native"></span> &middot; <span data-i18n="hero.lv.c1"></span></p><p class="small" data-i18n="about.langs.more"></p>', B.Z.about + 120, "0.25,0.25,-0.5,0", "-0.03,0.27,-0.5,0", "it--tg3", AZ + ' data-ps="0,0.19,-0.5,0"');
   /* about, second stop: a bit more about me */
   parts.push('<h2 class="sr"><span data-i18n="about.me.head1"></span> <span data-i18n="about.me.head2"></span></h2>');
   const ME = 'data-fi="720" data-fo="60" data-zt="' + B.Z.me + '" data-zs="' + B.Z.me + '"';
   asc("me", "it--me", B.Z.me, "0,-0.1,-0.5,0", "0,-0.2,-0.5,0", ME + ' data-ps="0,-0.215,-0.5,0"');
   glass('<p class="tag"><i class="dot live"></i><span data-i18n="about.me.label"></span></p><p class="small lead" data-dc data-i18n="about.me.lead"></p>', B.Z.me + 80, "-0.27,0.22,-0.5,0", "0,0.08,-0.5,0", "it--me1", ME + ' data-ps="-0.245,0.11,-0.5,0"');
   glass([1, 2, 3].map((n) => '<div class="mf"><p class="tag" data-i18n="about.me.f' + n + '.label"></p><p class="small" data-i18n="about.me.f' + n + '"></p></div>').join(""), B.Z.me - 80, "0.3,0.23,-0.5,0", "0,0.31,-0.5,0", "it--me2", ME + ' data-ps="0.245,0.11,-0.5,0"');
-  /* the system: the three structures float together (they are drawn on the sky and the ring canvas); here are their small titles and their ways in */
+  /* the selector of worlds: the structures are drawn on the sky and the ring canvas; here are their names and their ways in (the flight hangs them on their structure) */
   parts.push('<h2 class="sr" data-i18n="sys.head"></h2>');
-  const SY = 'data-fi="1300" data-fo="160"', L3 = [B.SYS.w, B.SYS.t, B.SYS.s], at3 = (k, f) => L3.map((L) => L[k][f]);
-  const cnt = { work: D.projects.length, skills: D.skills.worked.reduce((a, w) => a + w[1].length, 0), hello: 0 };
-  [["work", "sysWork", "nav.work"], ["skills", "sysSkills", "nav.skills"], ["hello", "sysHello", "footer.cta"]].forEach(([k, a, lbl]) => {
-    const [tw, tt, ts] = at3(k, "t"), [bw, bt, bs] = at3(k, "b"), z = B.Z.hub + B.SYS.w[k].dz, zt = B.Z.hub + B.SYS.t[k].dz, zb = B.Z.hub;   /* the ways in all sit on the stop's own plane: full size, easy to press */
-    asc(a, "it--sys", z, tw + ",0", tt + ",0", SY + ' data-zt="' + zt + '" data-ps="' + ts + ',0"');
-    add("it--sysb", '<button type="button" class="btn sysb" data-fly="' + k + '"><i class="dot live"></i><span data-i18n="' + lbl + '"></span>' + (cnt[k] ? "<em>" + cnt[k] + "</em>" : "") + '<span class="sr"> &mdash; <span data-i18n="sys.go"></span></span></button>', zb, bw + ",0", bt + ",0", SY + ' data-zt="' + zb + '" data-zs="' + zb + '" data-ps="' + bs + ',0"');
+  [["about", "nav.about"], ["work", "nav.work"], ["skills", "nav.skills"], ["hello", "nav.contact"]].forEach(([k, lbl]) => {
+    add("it--sys", '<p class="sysn" aria-hidden="true" data-i18n="' + (k === "hello" ? "footer.cta" : lbl) + '"></p>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
+    add("it--sysb", '<button type="button" class="sysb" data-fly="' + k + '"><span aria-hidden="true">[</span><span data-i18n="sys.enter"></span><span aria-hidden="true">]</span><span class="sr"> <span data-i18n="' + lbl + '"></span> &mdash; <span data-i18n="sys.go"></span></span></button>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
   });
-  /* work: the word, then the four cards flown through quickly */
+  /* the world "work": the ring's caption, then one layer per project, each a step deeper; the scroll moves the camera through them (ring.js turns the ring to follow) */
   parts.push('<h2 class="sr" data-i18n="nav.work"></h2>');
-  asc("work", "word", B.Z.work, "0,0,-0.5,0", "0,-0.04,-0.5,0");
-  D.projects.forEach((p, i) => add("glass pj bk",
-    '<header class="pj__head"><span class="tag">' + live(p) + '</span><span class="tag" data-i18n="proj.' + p.id + '.type"></span></header>' +
-    '<h3 class="pj__name" data-dc="line">' + esc(p.name) + '</h3><div class="pj__row"><div><p class="pj__sum" data-dc data-i18n="proj.' + p.id + '.blurb"></p><ul class="pj__stack">' + p.stack.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + '</ul><dl class="pj__fig">' + p.fig.map(stat).join("") + '</dl></div><div class="pj__art"><canvas data-art="' + p.art + '" aria-hidden="true"></canvas><span class="ft ft--bl" aria-hidden="true" data-i18n="art.' + p.id + '"></span></div></div>' +
-    '<div class="pj__more"><p class="tag" data-i18n="proj.how"></p>' + B.detailBody(p, false) + "</div>",   /* shown on the flat page only: in the flight the ring tells it */
-    B.Z.card0 - i * 1000, (i % 2 ? 0.05 : -0.05) + ",0,-0.5," + (i % 2 ? -6 : 6), (i % 2 ? 0.02 : -0.02) + ",0,-0.5," + (i % 2 ? -3 : 3), i ? "" : 'data-fi="1100"'));
-  /* the ring's stop: its caption, and one layer per project, each a step deeper. Choosing a project moves the camera through them (ring.js) */
   const tabs = (cur) => '<div class="rtabs" role="group" data-i18n-attr="aria-label:paddock.tabs.label">' + D.projects.map((p, k) => '<button type="button" class="rtab" data-k="' + k + '" aria-pressed="' + (k === cur) + '">' + (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>') + esc(p.name.toLowerCase()) + "</button>").join("") + "</div>";
   const PI = 'data-fi="1350" data-fo="140" data-zt="' + -B.Z.ring + '" data-zs="' + -B.Z.ring + '"';
   add("it--pi pdl", '<p class="tag"><i class="dot live"></i><span data-i18n="nav.work"></span><span data-ncore></span></p><h2 class="rdet__h" data-i18n="' + (NK.touch ? "ring.titleTap" : "ring.title") + '"></h2><p class="rdet__p" data-i18n="ring.hint"></p>' + tabs(-1) + '<p class="tag rdet__hov" data-hov>&nbsp;</p>', -B.Z.ring, "-0.46,0,0,5", "0,0.25,-0.5,0", PI + ' data-ps="-0.46,0,0,5"');
   D.projects.forEach((p, k) => {
-    const z = -B.Z.ring - (k + 1) * B.PD, PZ = 'data-fi="520" data-fo="140" data-zt="' + z + '" data-zs="' + z + '" data-k="' + k + '"';
+    const z = -B.Z.ring - (k + 1) * B.PD, PZ = 'data-fi="560" data-fo="150" data-zt="' + z + '" data-zs="' + z + '" data-k="' + k + '"';
     add("it--pd pdl", '<div class="rdet__top"><p class="tag"><span class="tag__s">' + (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>') + '<span data-st></span></span><span data-i18n="proj.' + p.id + '.type"></span><span data-i18n="proj.' + p.id + '.area"></span></p><button type="button" class="rdet__x" data-x><span aria-hidden="true">&times;</span> <span data-i18n="ring.close"></span></button></div>' +
-      '<h3 class="rdet__h" data-name tabindex="-1">' + esc(p.name) + "</h3>" + tabs(k) + B.detailBody(p, true), z, "-0.46,0,0,5", "0,0.25,-0.5,0", PZ + ' data-ps="-0.46,0,0,5"');
+      '<h3 class="rdet__h" data-name tabindex="-1">' + esc(p.name) + "</h3>" + tabs(k) +
+      '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p><div class="pd__art" aria-hidden="true"><canvas data-art="' + p.art + '"></canvas></div>' + B.detailBody(p, false), z, "-0.43,0.03,0,5", "0,0.25,-0.5,0", PZ + ' data-ps="-0.43,0.03,0,5"');
   });
-  /* skills: the word, then the constellation (drawn on the sky); this caption carries its legend */
+  /* the world "skills": the constellation (drawn on the sky); this caption carries its legend */
   parts.push('<h2 class="sr" data-i18n="nav.skills"></h2>');
-  asc("skills", "word", B.Z.skillsWord, "0,0,-0.5,0", "0,-0.04,-0.5,0");
   add("it--scap", '<div class="scap__top"><p class="tag"><i class="dot"></i><span data-i18n="nav.skills"></span></p><h3 class="big2" data-dc="line" data-i18n="skills.title"></h3></div>' +
     '<div class="scap__bot"><div class="skills__lg" data-lg role="group" data-i18n-attr="aria-label:nav.skills">' + D.skills.worked.map(([k, l], i) => '<button type="button" data-k="' + i + '"><i></i><span data-i18n="' + k + '"></span><em>' + l.length + "</em></button>").join("") + '<button type="button" data-k="' + D.skills.worked.length + '"><i></i><span data-i18n="skills.exploring"></span><em>' + D.skills.exploring.length + '</em></button></div><div class="skills__pick" data-pick data-i18n-attr="aria-label:nav.skills;data-hint:' + (NK.touch ? "skills.tapHint" : "skills.hoverHint") + '"></div>' +
     '<p class="skills__note"><span data-i18n="skills.note.near"></span><br><span data-i18n="skills.note.far"></span><br><span data-i18n="skills.exploringNote"></span></p></div>' +
     '<div class="skills__list">' + D.skills.worked.map(([k, it]) => '<div><h4 data-i18n="' + k + '"></h4><div>' + it.map((s) => '<span class="chip">' + esc(s) + "</span>").join("") + "</div></div>").join("") + '<div><h4><span data-i18n="skills.exploring"></span> &mdash; <span data-i18n="skills.exploringNote"></span></h4><div>' + D.skills.exploring.map((s) => '<span class="chip">' + esc(s) + "</span>").join("") + "</div></div></div>",
     B.Z.scap, "-0.33,0,-0.5,0", "0,0,-0.5,0", 'data-fi="1050" data-ps="-0.3,0,-0.5,0"');
-  /* contact */
+  /* the world "hello": the contact */
   add("it--contact", '<p class="tag"><i class="dot live"></i><span data-i18n="footer.head1"></span> / <span data-i18n="footer.head2"></span></p><h2 class="sr" data-i18n="footer.cta"></h2><div class="pxs" data-px aria-hidden="true"></div><p class="mail"><a class="mail__a" href="mailto:' + D.email + '">' + D.email + '</a><button type="button" class="btn" data-copy data-i18n="common.copy"></button></p><p class="links"><a class="btn" href="' + D.github + '" target="_blank" rel="noopener" data-i18n="footer.social.github"></a><a class="btn" href="' + D.instagram + '" target="_blank" rel="noopener" data-i18n="footer.social.inst"></a></p><p class="foot"><span data-i18n="footer.credit"></span><br><span data-i18n="footer.copy"></span></p>', B.Z.contact, "0,0,-0.5,0", "0,0,-0.5,0", 'data-fi="950"');
   B.world.innerHTML = parts.join("");
   I.applyDom(B.world);
@@ -129,9 +115,6 @@ const S = {
   about: { base: { capVW: 0.068, capVH: 0.13, maxW: 0.56, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.11 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.78, cwMin: 3.6, cwDiv: 105 } },
   work: { base: { capVW: 0.17, capVH: 0.26, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.32, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
   skills: { base: { capVW: 0.16, capVH: 0.23, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.3, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
-  sysWork: { base: { capVW: 0.04, capVH: 0.066, maxW: 0.17, cwDiv: 540, cwMin: 2.6, track: 0.06, alpha: 0.9 }, sh: { capVH: 0.1 }, t: { capVW: 0.1, capVH: 0.05, capMin: 26, capMax: 40, maxW: 0.4, cwMin: 2.2, cwDiv: 180 } },
-  sysSkills: { base: { capVW: 0.04, capVH: 0.066, maxW: 0.17, cwDiv: 540, cwMin: 2.6, track: 0.06, alpha: 0.9 }, sh: { capVH: 0.1 }, t: { capVW: 0.1, capVH: 0.05, capMin: 26, capMax: 40, maxW: 0.4, cwMin: 2.2, cwDiv: 180 } },
-  sysHello: { base: { capVW: 0.03, capVH: 0.05, maxW: 0.15, cwDiv: 540, cwMin: 2.6, track: 0.06, alpha: 0.9 }, sh: { capVH: 0.08 }, t: { capVW: 0.075, capVH: 0.04, capMin: 22, capMax: 32, maxW: 0.44, cwMin: 2.2, cwDiv: 180 } },
   me: { base: { capVW: 0.058, capVH: 0.12, maxW: 0.56, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.1 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.78, cwMin: 3.6, cwDiv: 105 } }
 };
 B.spec = (key) => {

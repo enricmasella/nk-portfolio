@@ -1,8 +1,8 @@
 /* Stage: the way from the landing into a mode.
    landing  the hero, then (scrolling) the selector of three modes: the end of the page
    explain  a mode was chosen: the camera pushes in, the chosen card opens into its explainer, which presents the mode and asks "are you sure?"
-   commit   "yes": the button lights up, then the frame opens out and the flight goes on into the mode
-   exp      the experience (the flight without the hero), chat: its place, simple: the page simple.html (opened with the scan line)
+   commit   "yes": the button lights up, then the explanation flies past the camera and the flight goes on into the mode
+   exp      the experience: the selector of worlds and its four worlds (flight.js), chat: its place, simple: the page simple.html (opened with the scan line)
    home     the way back from the experience: the camera flies back to the hero (the same flight, backwards) and it is the landing again
    Every transition is a pure function of ONE progress, X (0 → 1 = explain, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
    The camera is lent to this file while a transition runs (B.camOv); the scroll is locked then. */
@@ -15,7 +15,7 @@ const S = (NK.stage = { name: NK.entry === "exp" ? "exp" : "landing", mode: null
 root.dataset.stage = S.name;
 
 const SPEED = reduced ? 0 : FLAT ? 0.25 : 1;                           /* the flat page keeps it short, reduced motion has no animation at all */
-const RATE = { pick: 2300, back: 1250, commit: 1700, rewind: 900 };   /* ms per unit of X */
+const RATE = { pick: 2300, back: 1250, commit: 1700, enter: 2700, rewind: 900 };   /* ms per unit of X (enter: the long flight into the experience) */
 const KEYS = {
   simple: { name: "simple.btn", desc: "stage.simple.desc", t: ["stage.simple.t1", "stage.simple.t2", "stage.simple.t3"], kind: "page" },
   experience: { name: "stage.exp.name", desc: "stage.exp.desc", t: ["stage.exp.t1", "stage.exp.t2", "stage.exp.t3"], kind: "tunnel" },
@@ -92,14 +92,14 @@ const yesPressed = () => {
   if (S.name !== "explain" || X < 1 || tw) return;
   yes.classList.add("is-go"); const w = $("span[data-i18n]", yes); if (w) NK.scramble(w, { duration: 460 });
   askTo(0, 240); setName("commit");
-  go(2, RATE.commit, arrive, 300);
+  go(2, S.mode === "experience" ? RATE.enter : RATE.commit, arrive, 300);
 };
 const chatBack = () => { if (S.name !== "chat") return; setName("commit"); go(0, RATE.rewind, leave); };
 /* back at the selector: everything as it was */
 const leave = () => {
   X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null;
-  B.camOv = null; B.warp = 0; B.restK = 0;
-  setMorph(false); inn.style.opacity = ""; yes.classList.remove("is-go");
+  B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0;
+  setMorph(false); inn.style.opacity = ""; inn.style.transform = ""; inn.style.filter = ""; inn.__t = inn.__o = null; yes.classList.remove("is-go");
   setName("landing");
   if (chosen) { try { chosen.focus({ preventScroll: true }); } catch (e) {} }
   chosen = null;
@@ -108,12 +108,12 @@ const leave = () => {
 const arrive = () => {
   const m = S.mode;
   if (m === "experience") {
-    /* the flight goes on without the hero: the plan changes, the scroll starts over, and the camera is exactly where the explainer left it (ABOUT) */
+    /* the flight has reached the selector of worlds: the plan changes, the scroll starts over, and the camera is exactly where the entry left it */
     setName("exp"); root.classList.remove("stage-lock");
-    B.setPlan("exp"); if (FLAT) scrollTo({ top: 0, left: 0, behavior: "auto" }); else NK.goto(0, true);
+    B.setPlan("hub"); if (FLAT) scrollTo({ top: 0, left: 0, behavior: "auto" }); else NK.goto(0, true);
     X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null; chosen = null;
-    B.camOv = null; B.warp = 0; B.restK = 1;
-    setMorph(false); inn.style.opacity = ""; yes.classList.remove("is-go");
+    B.camOv = null; B.warp = 0; B.restK = 1; B.fov = 0;
+    setMorph(false); inn.style.opacity = ""; inn.style.transform = ""; inn.style.filter = ""; inn.__t = inn.__o = null; yes.classList.remove("is-go");
     hideLanding();
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
@@ -129,8 +129,8 @@ const forget = (...els) => els.forEach((e) => { e.__v = e.__o = e.__t = null; e.
 const cleanUrl = () => { try { const u = new URL(location.href); u.searchParams.delete("mode"); u.hash = ""; history.replaceState(null, "", u.pathname + u.search); } catch (e) {} };
 const landed = () => {
   X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null; chosen = null;
-  B.camOv = null; B.warp = 0; B.restK = 0;
-  setMorph(false); inn.style.opacity = ""; yes.classList.remove("is-go");
+  B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0;
+  setMorph(false); inn.style.opacity = ""; inn.style.transform = ""; inn.style.filter = ""; inn.__t = inn.__o = null; yes.classList.remove("is-go");
   forget(sel, xp, chat);
   setName("landing");
   const m = $("#main"); if (m) { try { m.focus({ preventScroll: true }); } catch (e) {} }
@@ -150,7 +150,8 @@ const home = () => {
 const renderHome = () => {
   const k = clamp(X), e = W(0, 1, k);
   B.camOv = lerp(hCam0, 0, e);
-  B.warp = 0.9 * Math.sin(Math.PI * W(0.04, 0.96, k));
+  B.warp = 0.9 * Math.sin(Math.PI * W(0.04, 0.96, k)); B.fov = 0.7 * Math.pow(Math.sin(Math.PI * k), 2);
+  B.flyDim = W(0.04, 0.16, k) * (1 - W(0.84, 0.98, k));   /* the worlds it flies back through pass as space, not as text to read */
   B.restK = 1 - W(0.5, 0.9, k);
 };
 
@@ -181,13 +182,13 @@ const render = (t, now) => {
     if (X > 0) {
       const b1 = cam0 + B.PUSH; let cam = cam0 + B.PUSH * W(0, 0.85, T), warp = 0.6 * Math.sin(Math.PI * W(0, 0.9, T));
       if (C > 0) {
-        if (mode === "experience") { cam = lerp(b1, -B.Z.about, W(0.03, 1, C)); warp = 0.9 * Math.sin(Math.PI * W(0, 1, C)); }
+        if (mode === "experience") { const e = W(0.03, 1, C); cam = lerp(b1, B.HUB, e * e * e * (e * (e * 6 - 15) + 10)); warp = 0.9 * Math.sin(Math.PI * W(0, 1, C)); }
         else if (mode === "simple") { cam = b1 + 900 * W(0, 1, C); warp = W(0, 0.75, C); }
         else { cam = b1 + 160 * W(0, 1, C); warp = 0.35 * Math.sin(Math.PI * W(0, 1, C)); }
       }
-      B.camOv = cam; B.warp = warp;
-    } else { B.camOv = null; B.warp = 0; }
-    B.restK = mode === "experience" ? W(0.18, 0.75, C) : 0;   /* the rest of the flight comes in while the camera flies on towards ABOUT */
+      B.camOv = cam; B.warp = warp; B.fov = mode === "experience" && C > 0 ? 0.9 * Math.pow(Math.sin(Math.PI * W(0.02, 1, C)), 2) : 0;
+    } else { B.camOv = null; B.warp = 0; B.fov = 0; }
+    B.restK = mode === "experience" ? W(0.45, 0.95, C) : 0;   /* the worlds come in while the camera flies on, through space, to their selector */
   }
 
   /* the explainer */
@@ -202,7 +203,10 @@ const render = (t, now) => {
       else { r = mixR(R1, RV, W(0.06, 0.62, C)); fo = mode === "experience" ? 1 - W(0.55, 0.88, C) : 1; ba = mode === "experience" ? 0.88 * (1 - W(0.2, 0.7, C)) : 0.88; }
       frame.style.cssText = "left:" + r[0].toFixed(1) + "px;top:" + r[1].toFixed(1) + "px;width:" + r[2].toFixed(1) + "px;height:" + r[3].toFixed(1) + "px;opacity:" + fo.toFixed(3) + ";--ba:" + ba.toFixed(3);
     } else setMorph(false);
-    put(inn, op(1 - W(0, 0.22, C)));
+    /* no panel: the words come from depth (sharp as they arrive) and, once confirmed, fly past the camera */
+    { const kin = W(0.04, 0.62, T), kout = W(0, 0.5, C), z = C > 0 ? 520 * kout * kout : -300 * (1 - kin), bl = C > 0 ? 6 * kout : 5 * (1 - kin);
+      put(inn, op(1 - W(0.1, 0.42, C)), reduced || FLAT ? "" : Math.abs(z) < 0.5 ? "" : (morphOn ? "translate(-50%,-50%) " : "") + "perspective(900px) translate3d(0,0," + z.toFixed(1) + "px)");
+      const f = reduced || FLAT || bl < 0.15 ? "" : "blur(" + bl.toFixed(2) + "px)"; if (inn.__f !== f) { inn.__f = f; inn.style.filter = f; } }
     const kt = W(0.5, 0.66, T); put(tagEl, op(kt), rise(kt));
     const ka = W(0.4, 0.55, T); put(artEl, op(ka));
     if (ka > 0) xpArt[KEYS[mode].kind].draw(tt, W(0.42, 0.8, T));
