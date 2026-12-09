@@ -1,6 +1,7 @@
 /* The ring of the world "work": the four projects as a spinning ring of characters. Each project is a layer of words further in;
    the scroll (or a click on a zone, a label or a tab) moves the camera through them, and the ring turns the zone you are at toward its words.
-   On the selector of worlds it is drawn small, as the structure of "work". */
+   The ring is always drawn at its own size, where it lives in the work, on a canvas of its own; what is on screen is that picture placed where the world's object is
+   (B.obj.work): small on the selector, growing as you fly into the work, the real thing (scale 1) in it. So the small one is the same ring, not a copy. */
 (() => {
 "use strict";
 const NK = window.NK, D = NK.DATA, I = NK.I, $ = NK.$, $$ = NK.$$, B = NK.B, esc = NK.esc;
@@ -8,8 +9,9 @@ const { clamp, lerp, smooth, hash, FLAT, reduced } = NK;
 
 NK.boot(() => {
   if (FLAT) return;
-  const cv = $("#ring"), labs = $("#rlabs"), root = document.documentElement, Q = NK.quality;
-  const field = new NK.Field(cv, { cw: 8, ch: 14, size: 12 });
+  const cv = $("#ring"), cx2 = cv.getContext("2d"), off = document.createElement("canvas"), labs = $("#rlabs"), root = document.documentElement, Q = NK.quality;
+  const field = new NK.Field(off, { cw: 8, ch: 14, size: 12 });
+  const fit = () => { if (cv.width !== off.width || cv.height !== off.height) { cv.width = off.width; cv.height = off.height; cv.style.width = NK.VW + "px"; cv.style.height = NK.VH + "px"; } };
   const setCells = () => field.set(NK.tall ? { cw: 7, ch: 12, size: 11 } : { cw: 8, ch: 14, size: 12 });
   setCells(); NK.onMode(setCells);
   const NS = D.projects.length, TAU = 6.2832, SEG = TAU / NS, GAP = 0.07, A0 = 1.12, B0 = -0.38;
@@ -70,17 +72,17 @@ NK.boot(() => {
   };
 
   /* ───────── the torus of characters (lit by a light, z-buffered), four segments ───────── */
-  const drawRing = (T, vis, hv, pose) => {
+  /* where the ring lives in the work (wide: on the right; tall: in the middle, shrinking upward when a project is open) */
+  const home = () => { const W = NK.VW, H = NK.VH, tall = NK.tall; return { x: tall ? W * 0.5 : W * 0.7, y: tall ? lerp(H * 0.4, H * 0.215, open) : H * 0.52, r: tall ? lerp(Math.min(W * 0.42, H * 0.27), Math.min(W * 0.3, H * 0.15), open) : Math.min(W * 0.25, H * 0.36) }; };
+  const drawRing = (T, hv, withLabels) => {
     const cols = field.cols, rows = field.rows; if (ZB.length !== cols * rows) { ZB = new Float32Array(cols * rows); SB = new Int8Array(cols * rows); }
     ZB.fill(0); SB.fill(-1); field.D.fill(0); field.Hot.fill(0);
-    const W = NK.VW, H = NK.VH, cw = field.cw, ch = field.ch, e = smooth(0, 1, vis), tall = NK.tall, m = NK.mouse;
-    /* wide: the ring on the right, the text on the left. tall: the ring in the middle; with a project open it shrinks upward and turns that zone toward the sheet */
-    const R0 = tall ? lerp(Math.min(W * 0.42, H * 0.27), Math.min(W * 0.3, H * 0.15), open) : Math.min(W * 0.25, H * 0.36), Rpx = pose ? pose.r : R0 * lerp(0.62, 1, e), K2 = 9, K1 = (Rpx * K2) / 3;
-    const cx = pose ? pose.sx : tall ? W * 0.5 : W * 0.7, cy = pose ? pose.sy : tall ? lerp(H * 0.4, H * 0.215, open) : H * 0.52;
+    const W = NK.VW, H = NK.VH, cw = field.cw, ch = field.ch, tall = NK.tall, m = NK.mouse, hm = home();
+    const Rpx = hm.r, K2 = 9, K1 = (Rpx * K2) / 3, cx = hm.x, cy = hm.y;
     const A = A0 + 0.1 * Math.sin(T * 0.4) + (tall ? 0 : m.ny * 0.14), Bb = B0 + 0.1 * Math.sin(T * 0.31) + (tall ? 0 : m.nx * 0.2), sA = Math.sin(A), cA = Math.cos(A), sB = Math.sin(Bb), cB = Math.cos(Bb), Ls = cB * cA - sA;
     for (let pi = 0; pi < PH.length; pi++) {
       const base = PH[pi], k = Math.floor(base / SEG), fr = base / SEG - k; if (fr < GAP || fr > 1 - GAP) continue;
-      const on = pose ? hv === -2 : k === sel || k === hv, dim = !pose && (sel >= 0 || hv >= 0) && !on, ph = base + spin, sp = Math.sin(ph), cp = Math.cos(ph);
+      const on = hv === -2 || k === sel || k === hv, dim = hv !== -2 && (sel >= 0 || hv >= 0) && !on, ph = base + spin, sp = Math.sin(ph), cp = Math.cos(ph);
       const cpB = cB * cp + sA * sB * sp, spB = sB * cp - sA * cB * sp, zq = cA * sp, Lc = cp * sB - cA * sp - cB * sA * sp;
       for (let ti = 0; ti < TH.length; ti++) {
         const st = TH[ti][0], ct = TH[ti][1], rx = 2.15 + 0.85 * ct, ry = 0.85 * st;
@@ -90,10 +92,8 @@ NK.boot(() => {
         let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.55; if (on) { d = Math.max(d, 0.5); field.Hot[i] = 1; } field.D[i] = d;
       }
     }
-    // it forms and dissolves cell by cell, with the flickering edge
-    if (vis < 1) { const tk = Math.floor(T * 5); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c; if (field.D[i] <= 0) continue; const k = NK.morph(vis, c, r, cols, rows, 2); if (k === 0) field.D[i] = 0; else if (k === 2) { const hh = hash(c, r, tk + 13); field.D[i] = hh > 0.3 ? 0.3 + 0.62 * hash(c, r, tk + 17) : 0; field.Hot[i] = hh > 0.86 ? 1 : 0; } } }
     field.draw(0.92);
-    if (pose) return;
+    if (!withLabels) return;
     // the labels ride on the ring, just outside it; they never leave the screen
     const lay = tall ? (sel >= 0 ? pd[sel] : pi) : null, yMax = lay && lay.el.style.visibility === "visible" ? lay.el.getBoundingClientRect().top - 14 : tall ? H - 190 : H - 64;
     const place = (el, k, ph, R) => { const sp = Math.sin(ph), cp = Math.cos(ph), x = R * (cB * cp + sA * sB * sp), y = R * (sB * cp - sA * cB * sp), z = K2 + cA * R * sp, hw = (labW[k] || 120) / 2 + 8;
@@ -104,25 +104,36 @@ NK.boot(() => {
   };
 
   NK.onFrame((t, dt) => {
-    const vis = B.ringVis, hub = B.sys && B.sys.find((s) => s.key === "work"), ha = hub ? hub.a : 0, small = vis < 0.01 && ha > 0.01, on = vis > 0.01 || small;
+    const vis = B.ringVis, o = B.obj && B.obj.work, oa = o ? o.a : 0, inWork = vis > 0.01 && !B.fly && B.at === "work", on = inWork || oa > 0.01;
+    B.ringWP = home();
     if (B.ringCur !== sel) became(B.ringCur);
     if (focusTo >= 0) { const it = focusTo === 9 ? pi : pd[focusTo], f = it && (focusTo === 9 ? $(".rtab", it.el) : $("[data-name]", it.el)); if (!it || !f) focusTo = -1; else if (it.el.style.visibility === "visible") { f.focus({ preventScroll: true }); focusTo = -1; } }
-    if (!on) { if (shown) { shown = false; field.clear(); labs.style.opacity = "0"; labs.style.visibility = "hidden"; if (cursorOn) { cursorOn = false; root.style.cursor = ""; } } return; }
-    if (!shown) shown = true;
     labs.style.visibility = vis > 0.01 ? "visible" : "hidden"; labs.style.opacity = vis.toFixed(2);
+    if (!on) { B.ringScale = 0; if (shown) { shown = false; cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, cv.width, cv.height); if (cursorOn) { cursorOn = false; root.style.cursor = ""; } } return; }
+    shown = true;
     const T = reduced ? 0 : t, m = NK.mouse;
-    if (small) { if (!reduced) spin += dt * 0.3; if (fk++ % Q.skip) return; drawRing(T, ha, B.sysHov === "work" ? -2 : -1, hub); return; }
-    open += ((sel >= 0 ? 1 : 0) - open) * (1 - Math.exp(-dt * 5));
-    // pointer over the ring (not over a layer or a label): which zone is it? (a phone has no pointer: a tap decides)
-    const overUi = !NK.touch && !!document.querySelector(".pdl:hover"); hovSeg = vis > 0.6 && !overUi && m.moved && !m.touch ? segAt(m.x, m.y) : -1;
-    const hv = hovUi >= 0 ? hovUi : hovSeg, cur = hovSeg >= 0 && vis > 0.6;
-    if (cur !== cursorOn) { cursorOn = cur; root.style.cursor = cur ? "pointer" : ""; }
-    // the ring turns by itself, slower when a zone is under the pointer; with a project open it turns that zone toward its layer (wide) or toward the bottom (tall)
-    if (sel >= 0) { const tg = (NK.tall ? E0 : Math.PI + D0) - (sel + 0.5) * SEG, d = ((((tg - spin) % TAU) + TAU * 1.5) % TAU) - Math.PI; spin += d * (1 - Math.exp(-dt * 4.5)); }
-    else if (!reduced) spin += dt * 0.45 * (hovSeg >= 0 ? 0.25 : 1);
-    if (hv !== lastHv) { lastHv = hv; const h = pi && $("[data-hov]", pi.el); if (h) { const p = D.projects[hv]; h.innerHTML = hv >= 0 ? "&gt; " + esc(p.name.toLowerCase()) + " &middot; " + esc(I.t("proj." + p.id + ".type")) + " &middot; " + esc(p.live ? I.t("hero.p1.live") : I.t("hero.p1.dev")) : "&nbsp;"; } $$(".pdl .rtab").forEach((b) => b.classList.toggle("hov", +b.dataset.k === hv)); }
-    if (fk++ % Q.skip) return;
-    drawRing(T, vis, hv);
+    if (!inWork) {
+      /* the selector (or a flight): the ring turns by itself; lit as a whole when it is pointed at */
+      if (cursorOn) { cursorOn = false; root.style.cursor = ""; }
+      if (!reduced) spin += dt * (B.fly ? 0.45 : 0.3);
+      if (fk++ % Q.skip === 0) drawRing(T, B.sysHov === "work" && !B.fly ? -2 : -1, false);
+    } else {
+      open += ((sel >= 0 ? 1 : 0) - open) * (1 - Math.exp(-dt * 5));
+      // pointer over the ring (not over a layer or a label): which zone is it? (a phone has no pointer: a tap decides)
+      const overUi = !NK.touch && !!document.querySelector(".pdl:hover"); hovSeg = vis > 0.6 && !overUi && m.moved && !m.touch ? segAt(m.x, m.y) : -1;
+      const hv = hovUi >= 0 ? hovUi : hovSeg, cur = hovSeg >= 0 && vis > 0.6;
+      if (cur !== cursorOn) { cursorOn = cur; root.style.cursor = cur ? "pointer" : ""; }
+      // the ring turns by itself, slower when a zone is under the pointer; with a project open it turns that zone toward its layer (wide) or toward the bottom (tall)
+      if (sel >= 0) { const tg = (NK.tall ? E0 : Math.PI + D0) - (sel + 0.5) * SEG, d = ((((tg - spin) % TAU) + TAU * 1.5) % TAU) - Math.PI; spin += d * (1 - Math.exp(-dt * 4.5)); }
+      else if (!reduced) spin += dt * 0.45 * (hovSeg >= 0 ? 0.25 : 1);
+      if (hv !== lastHv) { lastHv = hv; const h = pi && $("[data-hov]", pi.el); if (h) { const p = D.projects[hv]; h.innerHTML = hv >= 0 ? "&gt; " + esc(p.name.toLowerCase()) + " &middot; " + esc(I.t("proj." + p.id + ".type")) + " &middot; " + esc(p.live ? I.t("hero.p1.live") : I.t("hero.p1.dev")) : "&nbsp;"; } $$(".pdl .rtab").forEach((b) => b.classList.toggle("hov", +b.dataset.k === hv)); }
+      if (fk++ % Q.skip === 0) drawRing(T, hv, true);
+    }
+    /* the picture of the ring, placed where the object of the work is: scale 1 at its place in the work */
+    fit(); const hm = B.ringWP, d = field.dpr || 1, sc = inWork ? 1 : o.r / Math.max(hm.r, 1), px = inWork ? hm.x : o.x, py = inWork ? hm.y : o.y;
+    cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, cv.width, cv.height);
+    cx2.globalAlpha = inWork ? 1 : clamp(oa); cx2.setTransform(sc, 0, 0, sc, (px - sc * hm.x) * d, (py - sc * hm.y) * d); cx2.drawImage(off, 0, 0); cx2.globalAlpha = 1;
+    B.ringScale = sc;
   });
 });
 })();

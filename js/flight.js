@@ -13,12 +13,12 @@ NK.boot(() => {
      land: the hero, then the mode selector (the scroll ends there). Then the experience: hub = the selector of worlds (nothing to scroll), and the four worlds,
      each a short flight of its own. ZSEL is where the camera rests at the mode selector; PUSH is how far a chosen mode pushes it (the explainer);
      confirming the experience carries it on, through space, to the hub. */
-  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZM = -Z.me, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
+  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZM = -Z.me, ZM1 = -Z.me1, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
   const mkPlan = (name, legs) => { const cum = []; let a = 0; for (const l of legs) { cum.push(a); a += l[2]; } return { name, legs, cum, sum: a }; };
   const workLegs = [[ZR, ZR, 0.45]]; for (let k = 0; k < NP; k++) workLegs.push([ZR + k * PD, ZR + (k + 1) * PD, 0.6], [ZR + (k + 1) * PD, ZR + (k + 1) * PD, 0.45]);
   const PLANS = {
     land: mkPlan("land", [[0, ZSEL, 1.0], [ZSEL, ZSEL, 0.3]]), hub: mkPlan("hub", [[ZH, ZH, 0.2]]),
-    about: mkPlan("about", [[ZA, ZA, 0.35], [ZA, ZM, 1.0], [ZM, ZM, 0.6]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
+    about: mkPlan("about", [[ZA, ZA, 0.4], [ZA, ZA1, 0.8], [ZA1, ZA1, 0.4], [ZA1, ZM, 0.8], [ZM, ZM, 0.4], [ZM, ZM1, 0.8], [ZM1, ZM1, 0.5]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
   };
   const START = { hub: ZH, about: ZA, work: ZR, skills: ZP, hello: ZE }, HASHW = { system: "hub", about: "about", work: "work", project: "work", skills: "skills", contact: "hello" };
   const h0 = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
@@ -26,12 +26,13 @@ NK.boot(() => {
   /* camOv: a camera that a flight drives (null = the scroll drives it); warp: streaks on the stars; fov: how much wider the lens is (0..1); roll: the bank of the camera, in degrees;
      restK: how much of the experience is shown (the landing only shows the hero and the selector); at: the world the camera is in */
   Object.assign(B, { PLANS, plan: plan.name, at: plan.name === "land" ? null : plan.name, ZSEL, PUSH, HUB: ZH, cam: 0, camOv: null, warp: 0, fov: 0, roll: 0, restK: plan.name === "land" ? 0 : 1, ringVis: 0, contactK: 0, constK: 0, ringCur: -1,
-    hubK: 0, orb: 0, spinK: 1, sys: B.WORLDS.map((key, i) => ({ key, i, sx: 0, sy: 0, r: 0, a: 0, zc: -9e3, sc: 1, th: 0, ox: 0, oy: 0 })), sysHov: null, pan: { x: 0, y: 0 }, fly: null, flyDim: 0 });
+    hubK: 0, orb: 0, spinK: 1, sys: B.WORLDS.map((key, i) => ({ key, i, sx: 0, sy: 0, r: 0, a: 0, zc: -9e3, sc: 1, th: 0, ox: 0, oy: 0 })), sysHov: null, pan: { x: 0, y: 0 }, fly: null, flyDim: 0,
+    obj: Object.fromEntries(B.WORLDS.map((k) => [k, { x: 0, y: 0, r: 0, h: 0, a: 0, ph: 0 }])), hph: 0, ringScale: 0 });
 
   const items = $$(".it", world).map((el, i) => {
     const d = el.dataset, pos = (s) => (s || "0,0,-0.5,0").split(",").map(Number), hero = el.matches(".it--nameL,.it--nameR,.it--frame,.it--rows");
     el.classList.toggle("it--h", hero);   /* the hero belongs to the landing (the flat page hides by this class) */
-    return { el, i, sys: d.sys ? B.WORLDS.indexOf(d.sys) : -1, btn: el.classList.contains("it--sysb"), blur: "", z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, hero, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null, hov: 0, g: 1, gT: 1, pdl: el.classList.contains("pdl") };
+    return { el, i, w: d.w || null, sys: d.sys ? B.WORLDS.indexOf(d.sys) : -1, btn: el.classList.contains("it--sysb"), blur: "", z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, hero, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null, hov: 0, g: 1, gT: 1, pdl: el.classList.contains("pdl") };
   });
   $$("[data-art]").forEach((cv) => { const it = items.find((q) => q.el.contains(cv)); if (it) it.art = NK.art(cv, cv.dataset.art); });
   B.items = items;
@@ -64,7 +65,7 @@ NK.boot(() => {
   /* ───────── the flight ───────── */
   items.forEach((it) => { if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); } });
   /* on a phone the stops that hold several pieces are stacked by their real heights (so no language or font size makes two of them overlap) */
-  const stacks = [[".it--about", ".it--tg1", ".it--tg2", ".it--tg3"], [".it--me", ".it--me1", ".it--me2"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
+  const stacks = [[".it--about", ".it--tg1"], [".it--tg2", ".it--tg3"], [".it--me", ".it--me1"], [".it--me2"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
   const singles = items.filter((it) => it.el.matches(".it--contact"));
   B.stack = () => {
     items.forEach((it) => { it.k = 1; });
@@ -110,13 +111,15 @@ NK.boot(() => {
     if (key === B.at) { if (!instant && key !== "hub") B.glideTo(0); return; }
     if (instant || reduced) { B.camOv = null; B.setPlan(key); NK.goto(0, true); return; }
     const from = B.at, cam0 = B.cam, cam1 = START[key], dist = Math.abs(cam1 - cam0), toHub = key === "hub", body = (from === "hub" || toHub) ? B.sys.find((q) => q.key === (toHub ? from : key)) : null;
-    B.fly = { key, from, cam0, cam1, toHub, px: body ? body.ox : 0, py: body ? body.oy : 0, side: body ? Math.sign(body.ox) || 1 : cam1 > cam0 ? 1 : -1, t0: performance.now(), dur: clamp(1300 + 0.16 * dist, 1700, 3000), end: 0 };
+    B.fly = { key, from, cam0, cam1, toHub, px: body ? body.ox : 0, py: body ? body.oy : 0, side: body ? Math.sign(body.ox) || 1 : cam1 > cam0 ? 1 : -1, t0: performance.now(), dur: clamp(1300 + 0.16 * dist, 1700, 3000), end: 0, e: 0,
+      /* the objects: the one you fly to starts where it is now (on the selector, or far ahead), the one you leave starts where it lives in its world */
+      p0: from === "hub" ? Object.assign({}, B.obj[key]) : { x: NK.VW / 2, y: NK.VH * 0.48, r: 4, h: 7.6, a: 0 }, ws: from !== "hub" && B.obj[from] ? Object.assign({}, B.obj[from]) : null, p1: toHub ? hubPose(from) : null };
     html.classList.add("stage-lock"); B.sysHov = null; html.style.cursor = "";
   };
   const stepFly = (now) => {
     const f = B.fly;
     if (f.end) { if (++f.end > 2) { B.camOv = null; B.fly = null; } return; }   /* the scroll has taken over: give it a frame before letting go of the camera */
-    const e = clamp((now - f.t0) / f.dur), u = f.toHub ? 1 - e : e, turn = smooth(0, 0.22, u) * (1 - smooth(0.42, 0.85, u)), bump = Math.sin(Math.PI * e);
+    const e = clamp((now - f.t0) / f.dur), u = f.toHub ? 1 - e : e; f.e = e; const turn = smooth(0, 0.22, u) * (1 - smooth(0.42, 0.85, u)), bump = Math.sin(Math.PI * e);
     B.camOv = lerp(f.cam0, f.cam1, q5(e)); B.pan.x = f.px * turn; B.pan.y = f.py * turn * 0.6;
     B.fov = 0.9 * bump * bump; B.roll = -f.side * 2.4 * Math.sin(2 * Math.PI * e) * (f.px ? 1 : 0.55);
     B.warp = 0.9 * Math.sin(Math.PI * clamp((e - 0.06) / 0.9)); B.flyDim = smooth(0.1, 0.28, e) * (1 - smooth(0.74, 0.95, e));
@@ -333,50 +336,62 @@ NK.boot(() => {
     if (tn) { const above = tn.sy - tipH - 18 > 64, X = clamp(tn.sx - tipW / 2, 8, VW - tipW - 8), Y = above ? tn.sy - tipH - 18 : Math.min(tn.sy + 18, VH - 60 - tipH); tip.style.transform = "translate(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px)"; tip.style.opacity = "1"; } else tip.style.opacity = "0";
   };
 
-  /* ───────── the selector of worlds: four structures on a slow orbit; the pointer lights one (and stops the orbit), a click (or its way in) flies into it ───────── */
+  /* ───────── the selector of worlds: four structures in a line-up, floating; the pointer lights one (and stills them), a click (or its way in) flies into it.
+     Each structure is the world's own object: flying into a world, it grows into the big thing of that world (and shrinks back on the way out) ───────── */
   const SYSN = { about: () => [I.t("nav.about"), 0], work: () => [I.t("nav.work"), D.projects.length], skills: () => [I.t("nav.skills"), sk.worked.reduce((a, w) => a + w[1].length, 0)], hello: () => [I.t("footer.cta"), 0] };
-  const SHAPE = { about: [0.62, 1.06], hello: [1.12, 0.6] };   /* how far the pointer reaches round a structure: [x, y] times its radius (a circle for the others) */
+  const SHAPE = { about: [0.62, 1.0], hello: [1.15, 0.5] };   /* how far the pointer reaches round a structure: [x, y] times its radius (a circle for the others) */
   const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5) continue; const sh = SHAPE[s.key] || [1.06, 1.06], q = Math.hypot((x - s.sx) / (s.r * sh[0]), (y - s.sy) / (s.r * sh[1])); if (q < bd) { bd = q; best = s.key; } } return best; };
   addEventListener("click", (e) => { if (B.hubK < 0.5 || B.fly || own(e.target)) return; const k = sysAt(e.clientX, e.clientY); if (k) B.travel(k); });
   world.addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (b) B.travel(b.dataset.fly); });
   const sysBtns = $$("[data-fly]", world);
   let sysCur = false, sysFA = 0, sysFK = null;
   const rgba = (red, a) => (red ? "rgba(255,26,26," : "rgba(255,255,255,") + clamp(a).toFixed(3) + ")";
-  const drawHelix = (T, s, lit) => {   /* about: two strands of characters turning round each other, the rungs between them */
-    const N = NK.tall ? 22 : 30, h = s.r * 1.9, w = s.r * 0.5, al = s.a * (lit ? 1 : 0.86), fs = clamp(s.r / 9, 9, 15) | 0;
+  /* about: two strands of characters turning round each other, the rungs between them. o = where and how big (r: its half width is r/2, h: its height); ph = how far it has turned;
+     mark (0..1, or -1): the rung of the stop you are at in the world, in red */
+  const PAIRS = [["A", "T"], ["T", "A"], ["G", "C"], ["C", "G"]];
+  const drawHelix = (T, o, lit, ph, mark) => {
+    const h = o.h || o.r * 1.9, w = o.r * 0.5, al = o.a * (lit ? 1 : 0.9), fs = clamp(o.r / 14, 8, 16) | 0, N = clamp(Math.round(h / (fs * 0.98)), 18, 64), tw = 2.45 * (h / Math.max(w, 1)), mk = mark >= 0 ? Math.round(mark * (N - 1)) : -9;
     g.font = "400 " + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
     for (let i = 0; i < N; i++) {
-      const v = i / (N - 1), y = s.sy - h / 2 + v * h, ph = v * 9.4 + T * 0.9;
+      const v = i / (N - 1), y = o.y - h / 2 + v * h, an = v * tw + ph, on = Math.abs(i - mk) <= 1, ca = Math.cos(an);
+      /* the rung between the two strands: dashes, with the pair of bases at its ends (A–T, G–C); it reads best when the strands are apart */
+      const x0 = o.x + ca * w, x1 = o.x - ca * w, n = Math.max(1, Math.round(Math.abs(x1 - x0) / (fs * 0.62))), ra = al * (on ? 0.95 : 0.12 + 0.22 * Math.abs(ca)), pr = PAIRS[(hash(i, 3, 7) * 4) | 0];
+      if (n > 2) for (let j = 1; j < n; j++) { const end = j === 1 || j === n - 1; g.fillStyle = rgba(on || (lit && i % 4 === 0), ra * (end ? 1.6 : 1)); g.fillText(end && fs >= 10 ? pr[j === 1 ? 0 : 1] : on ? "=" : "-", lerp(x0, x1, j / n), y); }
       for (let k = 0; k < 2; k++) {
-        const a = ph + k * Math.PI, x = s.sx + Math.cos(a) * w, dep = 0.5 + 0.5 * Math.sin(a), lv = 2 + ((dep * 7) | 0);
-        g.fillStyle = rgba(k === 1 && i % 5 === 2, al * (0.28 + 0.72 * dep)); g.fillText(RAMP[Math.min(9, lv)], x, y);
+        const a = an + k * Math.PI, c = Math.cos(a), x = o.x + c * w, dep = 0.5 + 0.5 * Math.sin(a), lv = 3 + ((dep * 6.9) | 0), hot = on || (k === 1 && i % 6 === 2);
+        g.fillStyle = rgba(hot, al * (0.2 + 0.8 * dep)); g.fillText(RAMP[Math.min(9, lv)], x, y);
+        if (dep > 0.45) { g.fillStyle = rgba(hot, al * 0.5 * dep); g.fillText(RAMP[Math.min(9, lv - 2)], x + Math.sign(c || 1) * fs * 0.6, y); }   /* the strand is thicker where it is nearer */
       }
-      if (i % 2 === 0) { const x0 = s.sx + Math.cos(ph) * w, x1 = s.sx + Math.cos(ph + Math.PI) * w, n = Math.max(1, Math.round(Math.abs(x1 - x0) / (fs * 0.75))), ra = al * 0.22 * (0.5 + 0.5 * Math.abs(Math.cos(ph)));
-        g.fillStyle = rgba(lit && i % 4 === 0, ra); for (let j = 1; j < n; j++) g.fillText(i % 4 ? "-" : "·", lerp(x0, x1, j / n), y); }
     }
   };
-  const drawMini = (T, s, lit) => {   /* skills: the constellation, small: the same points and lines, turning slowly */
+  const drawMini = (T, s, lit, am = 1) => {   /* skills: the constellation, small: the same points and lines, turning slowly (am: how much of it, as the real one takes over) */
     let ext = 1; for (const n of nodes) { const e = Math.max(Math.abs(n.x), Math.abs(n.y)); if (e > ext) ext = e; }
-    const k = s.r / (ext + 40), yaw = T * 0.16 + 0.6, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(-0.3), sp = Math.sin(-0.3), al = s.a * (lit ? 1 : 0.85);
-    for (const n of nodes) { const x1 = n.x * cyw + n.z * syw, z1 = -n.x * syw + n.z * cyw, y2 = n.y * cp - z1 * sp, z2 = n.y * sp + z1 * cp; n.mx = s.sx + x1 * k; n.my = s.sy + y2 * k; n.md = clamp(0.62 + z2 / 1500, 0.3, 1); }
+    const k = s.r / (ext + 40), yaw = T * 0.16 + 0.6, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(-0.3), sp = Math.sin(-0.3), al = s.a * am * (lit ? 1 : 0.85); if (al < 0.01) return;
+    for (const n of nodes) { const x1 = n.x * cyw + n.z * syw, z1 = -n.x * syw + n.z * cyw, y2 = n.y * cp - z1 * sp, z2 = n.y * sp + z1 * cp; n.mx = s.x + x1 * k; n.my = s.y + y2 * k; n.md = clamp(0.62 + z2 / 1500, 0.3, 1); }
     g.lineWidth = 1; g.setLineDash([]); g.strokeStyle = rgba(false, (lit ? 0.3 : 0.17) * al); g.beginPath();
     for (const [a, b] of edges) { g.moveTo(a.mx, a.my); g.lineTo(b.mx, b.my); } g.stroke();
     for (const n of nodes) {
       const a = al * n.md;
-      if (n.kind === "core") { g.strokeStyle = rgba(true, 0.8 * a); g.beginPath(); g.arc(n.mx, n.my, 5 + 2 * Math.sin(T * 2.2), 0, 6.283); g.stroke(); }
-      else if (n.kind === "hub") { g.fillStyle = rgba(true, a); g.fillRect(n.mx - 2.5, n.my - 2.5, 5, 5); }
-      else { g.fillStyle = rgba(false, a * (lit ? 1 : 0.85)); g.fillRect(n.mx - 1.2, n.my - 1.2, 2.4, 2.4); }
+      const z = clamp(s.r / 110, 1, 2.6);   /* the points grow with it, so the small one and the big one are the same thing */
+      if (n.kind === "core") { g.strokeStyle = rgba(true, 0.8 * a); g.beginPath(); g.arc(n.mx, n.my, (5 + 2 * Math.sin(T * 2.2)) * z, 0, 6.283); g.stroke(); }
+      else if (n.kind === "hub") { g.fillStyle = rgba(true, a); g.fillRect(n.mx - 2.5 * z, n.my - 2.5 * z, 5 * z, 5 * z); }
+      else { g.fillStyle = rgba(false, a * (lit ? 1 : 0.85)); g.fillRect(n.mx - 1.2 * z, n.my - 1.2 * z, 2.4 * z, 2.4 * z); }
     }
   };
-  const drawOrbit = (T, s, lit) => {   /* say hello: the wave of the contact, closed into an orbit round its name */
-    const rx = s.r, ry = s.r * 0.36, N = NK.tall ? 56 : 72, al = s.a, beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3;
-    g.font = "400 " + (NK.tall ? 11 : 12) + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+  /* say hello: the wave of the contact closed into a ring, seen a little from above; each point of it is a bar of a level meter, standing out from the ring.
+     The same ring is small on the selector and big round SAY HELLO in its world (the characters grow with it); the front half is brighter than the back */
+  const drawAudioRing = (T, o, lit, react) => {
+    const rx = o.r, ry = o.r * (o.t || 0.34), fs = clamp(o.r / 26, 8, 16) | 0, step = fs * 0.92, N = clamp(Math.round((Math.PI * (rx + ry) * 0.9) / step), 56, 240), al = o.a * (lit ? 1 : 0.9), beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3, kk = 72 / N, m = NK.mouse;
+    const big = clamp((o.r - 120) / 380), Lm = 1 + Math.round(5 * big);   /* how tall a bar can get: a few characters on the selector, up to six round the words */
+    g.font = "400 " + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
     for (let i = 0; i < N; i++) {
-      const th = (i / N) * 6.2832 + T * 0.3, sp = Math.pow(Math.max(0, Math.sin(i * 0.52 + T * 7.3) * Math.sin(i * 0.33 - T * 2.1)), 2) * beat * (lit ? 1.5 : 1);
-      const w = 0.05 * Math.sin(3 * th + T * 0.9) + 0.035 * Math.sin(5 * th - T * 0.6) + 0.22 * sp, front = 0.5 + 0.5 * Math.sin(th);
-      for (let j = 0; j < 3; j++) {
-        const rr = 1 + w - j * 0.085, d = j ? (0.42 - j * 0.12) * (0.6 + 0.4 * hash(i, j, tk)) : 1, a = al * d * (0.3 + 0.7 * front) * (lit ? 1 : 0.85); if (a < 0.03) continue;
-        g.fillStyle = rgba(!j && (sp > 0.28 || (lit && front > 0.8)), a); g.fillText(RAMP[Math.min(9, Math.max(1, (d * 9) | 0))], s.sx + Math.cos(th) * rx * rr, s.sy + Math.sin(th) * ry * rr);
+      const th = (i / N) * 6.2832 + T * 0.12, c = Math.cos(th), sn = Math.sin(th), x0 = o.x + c * rx, y0 = o.y + sn * ry;
+      const near = big > 0 ? Math.exp(-Math.pow(Math.hypot(x0 - m.sx, y0 - m.sy) / 240, 2)) : 0;
+      const sp = Math.pow(Math.max(0, Math.sin(i * 0.52 * kk + T * 7.3) * Math.sin(i * 0.131 * kk - T * 2.1)), 2) * beat * (0.6 + 1.1 * near + react) * (lit ? 1.4 : 1);
+      const lvl = clamp(0.24 + 0.09 * Math.sin(3 * th + T * 0.9) + 0.07 * Math.sin(5 * th - T * 0.6) + 0.95 * sp), n = 1 + Math.round(lvl * (Lm - 1)), front = 0.5 + 0.5 * sn;
+      for (let j = 0; j < n; j++) {
+        const rr = 1 + (j * step) / rx, d = j ? (0.75 - (j / (Lm + 1)) * 0.55) * (0.6 + 0.4 * hash(i, j, tk)) : 1, a = al * d * (0.32 + 0.68 * front); if (a < 0.03) continue;
+        g.fillStyle = rgba((!j && (sp > 0.28 || (lit && front > 0.8))) || (j === n - 1 && n > 2 && sp > 0.4), a); g.fillText(RAMP[Math.min(9, Math.max(1, j ? (d * 9) | 0 : 5 + ((lvl * 4.9) | 0)))], o.x + c * rx * rr, o.y + sn * ry * rr);
       }
     }
   };
@@ -388,6 +403,40 @@ NK.boot(() => {
     g.moveTo(x0, y0 + L); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.moveTo(x1 - L, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + L);
     g.moveTo(x1, y1 - L); g.lineTo(x1, y1); g.lineTo(x1 - L, y1); g.moveTo(x0 + L, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - L); g.stroke(); g.lineWidth = 1;
   };
+
+  /* ───────── where each world's object is: on the selector (a body in the line-up), and where it lives in its world ───────── */
+  const P0 = 900, lp = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), r: lerp(a.r, b.r, k), h: lerp(a.h || a.r * 1.9, b.h || b.r * 1.9, k), a: lerp(a.a, b.a, k), t: lerp(a.t || 0.34, b.t || 0.34, k) });
+  /* a body of the line-up seen from the camera at cam (pan: the camera turned aside; cx, cy: the point the view turns round) */
+  const bodyAt = (s, L, cam, cx, cy, pan) => {
+    const at = L.at[s.i], dz = (L.dz && L.dz[s.i]) || 0, base = P0 / (P0 - L.zm), sc0 = P0 / (P0 - L.zm - dz), fl = (L.fl || 0) * Math.sin(B.orb + s.i * 1.9);
+    const ox = (at[0] * NK.VW) / sc0, oy = ((at[1] + fl) * NK.VH) / sc0, zc = Z.hub + L.zm + dz + cam, sc = zc < 860 ? P / (P - zc) : 22;
+    return { ox, oy, zc, sc, sx: cx + (NK.VW / 2 + ox - pan.x - cx) * sc, sy: cy + (NK.VH / 2 + oy - pan.y - cy) * sc, r: B.sysR(L) * (s.key === "skills" ? 1.12 : 1) * (sc / base) };
+  };
+  /* where a body will be when the camera is back on the selector (the end of a flight back) */
+  const hubPose = (k) => { const s = B.sys.find((q) => q.key === k), q = bodyAt(s, B.sysL(), ZH, NK.VW / 2, NK.VH / 2, { x: 0, y: 0 }); return { x: q.sx, y: q.sy, r: q.r, h: q.r * 1.9, a: 1 }; };
+  /* say hello: the ring stands round the pixel words (measured from the layout, so it is known before the camera gets there) */
+  let hw = null, hwAt = 0;
+  const helloWP = (now) => {
+    const it = singles[0], px = it && $("[data-px]", it.el);
+    if (px && (!hw || now - hwAt > 600)) {
+      hwAt = now; const ps = NK.tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, W = it.el.offsetWidth, H = it.el.offsetHeight, k = it.k || 1;
+      const cxI = NK.VW / 2 + ps[0] * NK.VW + (ps[2] + 0.5) * W, cyI = NK.VH / 2 + ps[1] * NK.VH;
+      let ox = 0, oy = 0; for (let e = px; e && e !== it.el; e = e.offsetParent) { ox += e.offsetLeft; oy += e.offsetTop; }
+      hw = { x: cxI + (ox + px.offsetWidth / 2 - W / 2) * k, y: cyI + (oy + px.offsetHeight / 2 - H / 2) * k, w: px.offsetWidth * k };
+    }
+    const c = hw || { x: NK.VW / 2, y: NK.VH * 0.42, w: NK.VW * 0.6 }, r = NK.tall ? NK.VW * 0.58 : NK.short ? Math.max(NK.VW * 0.4, c.w * 0.58) : Math.max(NK.VW * 0.44, c.w * 0.6);
+    return { x: c.x, y: c.y, r, h: r * 1.9, a: 1, t: NK.tall ? 0.5 : NK.short ? 0.28 : 0.34 };
+  };
+  const WP = (k, now, aboutK) => {
+    const vw = NK.VW, vh = NK.VH, t = NK.tall, sh = NK.short;
+    if (k === "about") { const r = t ? vw * 0.36 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.8 : sh ? 0.78 : 0.74), y: vh * (t ? 0.5 : 0.52), r: r * z, h: (t ? vh * 0.6 : r * 1.9) * z, a: 1 }; }
+    if (k === "work") { const w = B.ringWP || { x: vw * (t ? 0.5 : 0.7), y: vh * (t ? 0.4 : 0.52), r: t ? Math.min(vw * 0.42, vh * 0.27) : Math.min(vw * 0.25, vh * 0.36) }; return { x: w.x, y: w.y, r: w.r, h: w.r * 1.9, a: 1 }; }
+    if (k === "skills") { const r = t ? vw * 0.42 : sh ? Math.min(vw * 0.25, vh * 0.42) : Math.min(vw * 0.27, vh * 0.42); return { x: vw * (t ? 0.5 : sh ? 0.66 : 0.63), y: vh * (t ? 0.45 : 0.5), r, h: r * 1.9, a: 1 }; }
+    return helloWP(now);
+  };
+  /* how much a world is shown: the one you are in; in a flight, the one you leave (only at the start) and the one you go to (only at the end). Nothing of the worlds in between */
+  const wv = (k) => { const f = B.fly; if (!f) return B.at === k ? 1 : 0; const e = f.e || 0; return k === f.key ? smooth(0.55, 0.95, e) : k === f.from ? 1 - smooth(0.03, 0.3, e) : 0; };
+  B.wv = wv;
 
   /* ───────── frame ───────── */
   const hint = $("#hint"), canBlur = "filter" in g;
@@ -410,22 +459,36 @@ NK.boot(() => {
     const cam = B.camOv !== null ? B.camOv : camAt(S), tall = NK.tall; B.cam = cam; if (tall && ((B.fc = (B.fc || 0) + 1) % 90 === 0)) B.measureC();
     /* what is shown: in the landing the hero leaves early and the experience waits (the stage lets it in when it is confirmed); in the experience the hero is not part of it */
     const heroG = plan.name === "land" ? 1 - smooth(0.3, 0.58, S.p) : 0, restG = B.restK, ZRe = ZR + NP * PD;
-    B.ringVis = smooth(ZR - 600, ZR - 50, cam) * (1 - smooth(ZRe + 60, ZRe + 520, cam));
-    B.contactK = smooth(-1000, -350, Z.contact + cam);
-    const ck = smooth(ZP - 1100, ZP - 250, cam) * (1 - smooth(ZP + 250, ZP + 900, cam)); B.constK = ck;
+    B.ringVis = smooth(ZR - 600, ZR - 50, cam) * (1 - smooth(ZRe + 60, ZRe + 520, cam)) * wv("work");
+    B.contactK = smooth(-1000, -350, Z.contact + cam) * wv("hello");
+    const ck = smooth(ZP - 1100, ZP - 250, cam) * (1 - smooth(ZP + 250, ZP + 900, cam)) * wv("skills"); B.constK = ck;
     B.ringCur = B.ringVis > 0.5 ? clamp(Math.round((cam - ZR) / PD) - 1, -1, NP - 1) : -1;
     NK.decode.gain = reduced ? 1 : smooth(0, 1, (now - NK.startAt - 500) / 1800);
     portrait.ascii = smooth(0.1, 0.85, cam / 1100);
     if (hint) hint.style.opacity = S.y > 40 || plan.sum < 1 || B.fly ? 0 : 1;
     const cx = VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), cy = VH * (0.5 + m.ny * (tall ? 0.012 : 0.03));
-    /* the selector of worlds: each structure is a body at its depth on the orbit, so flying past it makes it grow and slide out; the orbit stops while one is pointed at */
+    /* the selector of worlds: each structure is a body at its depth in the line-up, so flying past it makes it grow and slide out; they float gently, and still while one is pointed at */
     const L = B.sysL();
-    B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-Math.min(dt, 0.05) * 5)); if (!reduced) B.orb += Math.min(dt, 0.05) * L.spin * B.spinK;   /* the phase of a slow sway: the four keep their places, breathing round them */
+    B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-Math.min(dt, 0.05) * 5)); if (!reduced) B.orb += Math.min(dt, 0.05) * L.spin * B.spinK;
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * restG;
     for (const s of B.sys) {
-      const th = L.a0 + (L.sw || 0) * Math.sin(B.orb) + (s.i * Math.PI) / 2, sn = Math.sin(th); s.th = th; s.ox = Math.cos(th) * L.rx * VW; s.oy = (L.cy + sn * L.ry) * VH;
-      const zc = Z.hub + L.zm + L.za * sn + cam, sc = zc < 860 ? P / (P - zc) : 22; s.zc = zc; s.sc = sc;
-      s.sx = cx + (VW / 2 + s.ox - B.pan.x - cx) * sc; s.sy = cy + (VH / 2 + s.oy - B.pan.y - cy) * sc; s.r = B.sysR(L) * (s.key === "skills" ? 1.12 : 1) * sc; s.hx = s.r * (SHAPE[s.key] || [1, 1])[0]; s.hy = s.r * (SHAPE[s.key] || [1, 1])[1]; s.up = sn < -0.3; s.a = smooth(-1300, -450, zc) * (1 - smooth(160, 560, zc)) * restG;
+      const q = bodyAt(s, L, cam, cx, cy, B.pan); s.th = B.orb + s.i; s.ox = q.ox; s.oy = q.oy; s.zc = q.zc; s.sc = q.sc; s.sx = q.sx; s.sy = q.sy; s.r = q.r;
+      s.hx = s.r * (SHAPE[s.key] || [1, 1])[0]; s.hy = s.r * (SHAPE[s.key] || [1, 1])[1]; s.up = false; s.a = smooth(-1300, -450, q.zc) * (1 - smooth(160, 560, q.zc)) * restG;
+    }
+    /* each world's own object: on the selector it is its body; in its world it is the big thing of the world; in a flight it grows from one to the other (and back) */
+    {
+      const f = B.fly, E = f ? q5(f.e || 0) : 0, aboutK = B.at === "about" && !f ? S.p : 0;
+      if (!B._hy && B._hy !== 0) B._hy = S.y;
+      const inA = B.at === "about" && !f; B.hph += (inA ? ((S.y - B._hy) / VH) * 2.6 : 0) + (reduced ? 0 : dt * (inA ? 0.06 : 0.9)); B._hy = S.y;   /* the helix turns with the scroll in its world, and back when you scroll back */
+      for (const s of B.sys) {
+        const k = s.key, o = B.obj[k], hp = { x: s.sx, y: s.sy, r: s.r, h: s.r * 1.9, a: s.a };
+        let p;
+        if (!f) p = B.at === k ? WP(k, now, aboutK) : hp;
+        else if (f.key === k) p = f.from === "hub" ? lp(f.p0, WP(k, now, 0), E) : Object.assign(lp(f.p0, WP(k, now, 0), E), { a: smooth(0, 0.25, f.e) });
+        else if (f.from === k) p = f.toHub ? lp(f.ws, f.p1, E) : Object.assign({}, f.ws, { r: f.ws.r * (1 + 2.2 * E), h: f.ws.h * (1 + 2.2 * E), a: 1 - smooth(0.05, 0.45, f.e) });
+        else p = hp;
+        o.x = p.x; o.y = p.y; o.r = p.r; o.h = p.h; o.a = clamp(p.a); o.t = p.t || 0.34; o.ph = B.hph;
+      }
     }
     {
       const live = B.hubK > 0.5 && !B.fly, ptr = live && !NK.touch && !m.touch && m.moved ? sysAt(m.x, m.y) : null, ae = document.activeElement, fk = live && ae && ae.dataset && ae.dataset.fly ? ae.dataset.fly : null, sh = ptr || fk;
@@ -462,7 +525,12 @@ NK.boot(() => {
     }
     if (B.constK < 0.03 && (selCat >= 0 || V.yaw || V.pit)) { selCat = -1; selNode = null; V.yaw = V.pit = 0; }
     drawConst(t, cam, cx, cy, ck, dt);
-    for (const s of B.sys) { if (s.a < 0.01) continue; const lit = B.sysHov === s.key; if (s.key === "about") drawHelix(T, s, lit); else if (s.key === "skills") drawMini(T, s, lit); else if (s.key === "hello") drawOrbit(T, s, lit); }
+    {
+      const O = B.obj, lit = (k) => B.sysHov === k && !B.fly && B.hubK > 0.5, ab = B.at === "about" && !B.fly;
+      if (O.about.a > 0.01) drawHelix(T, O.about, lit("about"), B.hph, ab ? S.p : -1);
+      if (O.skills.a > 0.01) drawMini(T, O.skills, lit("skills"), 1 - B.constK);
+      if (O.hello.a > 0.01) drawAudioRing(T, O.hello, lit("hello"), clamp(Math.abs(S.vel) / 2500));
+    }
     drawSysFrame(T);
     if (!reduced && Q.tier < 2) {
       for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
@@ -495,6 +563,7 @@ NK.boot(() => {
       const zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam, fi = it.fi, fo = it.fo;
       let op = (1 - smooth(fo, fo + 360, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : restG);
       if (it.pdl) op *= B.ringVis;   /* the ring's layers: only in the work */
+      if (it.w) op *= wv(it.w);   /* and every piece only in its own world */
       if (B.flyDim) op *= 1 - 0.92 * B.flyDim;
       const vis = op > 0.01 && zc > -5200 && zc < 700;
       if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
