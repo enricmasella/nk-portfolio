@@ -162,6 +162,7 @@ NK.boot(() => {
   const V = { zoom: 1, cx: 0, cy: 0, cz: 0, yaw: 0, pit: 0 };   /* the view: focus zoom, the point it turns around, and what the pointer has dragged */
   const LK = { x0: 0, y0: 0, x1: 0, y1: 0, a: 0, cat: -2 }, LGR = { r: null, cat: -2, n: 0 };   /* the lock: the frame round the lit group, and where its entry sits in the legend */
   B.lock = LK;
+  const RET = { lw: 1, a: 0.55, L: 10 }; B.reticle = RET;   /* the focus corners (subtle) */
   const lg = $$("[data-lg] button"), pick = $("[data-pick]");
   const buildConst = () => {
     C = NK.tall ? CT : CW; nodes = []; edges = [];
@@ -270,10 +271,10 @@ NK.boot(() => {
         LK.cat = hc; LK.a += (1 - LK.a) * 0.18;
       } else { LK.a *= 0.8; if (LK.a < 0.02) LK.cat = -2; }
       if (LK.a > 0.03 && LK.cat >= 0) {
-        const al = LK.a * k, br = reduced ? 0 : Math.sin(t * 3.2) * 1.6, bx0 = LK.x0 - br, by0 = LK.y0 - br, bx1 = LK.x1 + br, by1 = LK.y1 + br, L = Math.max(6, Math.min(20, (bx1 - bx0) / 4, (by1 - by0) / 4));
-        g.fillStyle = "rgba(255,26,26," + (0.045 * al).toFixed(3) + ")"; g.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
-        g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,26,26," + (0.4 * al).toFixed(3) + ")"; g.strokeRect(bx0, by0, bx1 - bx0, by1 - by0); g.setLineDash([]);
-        g.strokeStyle = "rgba(255,26,26," + (0.95 * al).toFixed(3) + ")"; g.lineWidth = 2; g.beginPath();
+        const al = LK.a * k, bx0 = LK.x0, by0 = LK.y0, bx1 = LK.x1, by1 = LK.y1, L = Math.max(6, Math.min(RET.L * 1.2, (bx1 - bx0) / 4, (by1 - by0) / 4));
+        g.fillStyle = "rgba(255,26,26," + (0.025 * al).toFixed(3) + ")"; g.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+        g.setLineDash([2, 6]); g.strokeStyle = "rgba(255,26,26," + (0.18 * al).toFixed(3) + ")"; g.strokeRect(bx0, by0, bx1 - bx0, by1 - by0); g.setLineDash([]);
+        g.strokeStyle = "rgba(255,26,26," + (RET.a * al).toFixed(3) + ")"; g.lineWidth = RET.lw; g.beginPath();
         g.moveTo(bx0, by0 + L); g.lineTo(bx0, by0); g.lineTo(bx0 + L, by0); g.moveTo(bx1 - L, by0); g.lineTo(bx1, by0); g.lineTo(bx1, by0 + L);
         g.moveTo(bx1, by1 - L); g.lineTo(bx1, by1); g.lineTo(bx1 - L, by1); g.moveTo(bx0 + L, by1); g.lineTo(bx0, by1); g.lineTo(bx0, by1 - L); g.stroke(); g.lineWidth = 1;
         /* its name and how many skills it holds */
@@ -336,10 +337,10 @@ NK.boot(() => {
     if (tn) { const above = tn.sy - tipH - 18 > 64, X = clamp(tn.sx - tipW / 2, 8, VW - tipW - 8), Y = above ? tn.sy - tipH - 18 : Math.min(tn.sy + 18, VH - 60 - tipH); tip.style.transform = "translate(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px)"; tip.style.opacity = "1"; } else tip.style.opacity = "0";
   };
 
-  /* ───────── the selector of worlds: four structures in a line-up, floating; the pointer lights one (and stills them), a click (or its way in) flies into it.
+  /* ───────── the selector of worlds: four structures standing in space (each at its own height and depth), floating; the pointer lights one (and stills them), a click (or its way in) flies into it.
      Each structure is the world's own object: flying into a world, it grows into the big thing of that world (and shrinks back on the way out) ───────── */
   const SYSN = { about: () => [I.t("nav.about"), 0], work: () => [I.t("nav.work"), D.projects.length], skills: () => [I.t("nav.skills"), sk.worked.reduce((a, w) => a + w[1].length, 0)], hello: () => [I.t("footer.cta"), 0] };
-  const SHAPE = { about: [0.62, 1.0], hello: [1.15, 0.5] };   /* how far the pointer reaches round a structure: [x, y] times its radius (a circle for the others) */
+  const SHAPE = { about: [0.62, 1.0], hello: [1.15, 0.5], skills: [1.04, 0.72] };   /* how far the pointer reaches round a structure: [x, y] times its radius (a circle for the others) */
   const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5) continue; const sh = SHAPE[s.key] || [1.06, 1.06], q = Math.hypot((x - s.sx) / (s.r * sh[0]), (y - s.sy) / (s.r * sh[1])); if (q < bd) { bd = q; best = s.key; } } return best; };
   addEventListener("click", (e) => { if (B.hubK < 0.5 || B.fly || own(e.target)) return; const k = sysAt(e.clientX, e.clientY); if (k) B.travel(k); });
   world.addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (b) B.travel(b.dataset.fly); });
@@ -364,19 +365,58 @@ NK.boot(() => {
       }
     }
   };
-  const drawMini = (T, s, lit, am = 1) => {   /* skills: the constellation, small: the same points and lines, turning slowly (am: how much of it, as the real one takes over) */
-    let ext = 1; for (const n of nodes) { const e = Math.max(Math.abs(n.x), Math.abs(n.y)); if (e > ext) ext = e; }
-    const k = s.r / (ext + 40), yaw = T * 0.16 + 0.6, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(-0.3), sp = Math.sin(-0.3), al = s.a * am * (lit ? 1 : 0.85); if (al < 0.01) return;
-    for (const n of nodes) { const x1 = n.x * cyw + n.z * syw, z1 = -n.x * syw + n.z * cyw, y2 = n.y * cp - z1 * sp, z2 = n.y * sp + z1 * cp; n.mx = s.x + x1 * k; n.my = s.y + y2 * k; n.md = clamp(0.62 + z2 / 1500, 0.3, 1); }
-    g.lineWidth = 1; g.setLineDash([]); g.strokeStyle = rgba(false, (lit ? 0.3 : 0.17) * al); g.beginPath();
-    for (const [a, b] of edges) { g.moveTo(a.mx, a.my); g.lineTo(b.mx, b.my); } g.stroke();
+  /* skills: the real constellation (its points, lines and names, turning as it turns in its world), only smaller. o.r is the half width it has on the screen;
+     in its world it is the real one at its full size (r = R0), so flying in it simply grows into the live one. am: how much of it, as the live one takes over */
+  const cview = (cxp, cyp) => {   /* where and how big the live constellation stands at rest (as drawConst places it, with no focus) */
+    const tall = NK.tall, sm = NK.short && VW < 760, small = tall || sm, fsm = sm ? Math.min(clamp((VW - 200) / 640, 0.55, 1), clamp((VH - 110) / 470, 0.5, 1)) : 1, ft = tall && fitC.on;
+    const zx = small ? 1 : clamp(VW / 1600, 0.7, 1.25), zy = small ? 1 : Math.min(zx, clamp((VH - 150) / 660, 0.7, 1.25));
+    return { fx: (ft ? fitC.fx : fsm) * zx, fy: (ft ? fitC.fy : fsm) * zy, x: cxp + (sm ? 0.17 : C.cx) * VW, y: ft ? fitC.cy + (cyp - VH / 2) : cyp + C.cy * VH, ls: small ? 1 : clamp(zx, 1, 1.5), small };
+  };
+  let r0Key = "", r0 = 1, r0a = 0.7;   /* r0a: its half height against its half width (a wide cloud on a wide screen, a tall one on a phone) */
+  const constR0 = (v) => {   /* its half width on the screen at full size (the mean over a turn, so it does not breathe) */
+    const key = VW + "x" + VH + ":" + nodes.length + ":" + v.fx.toFixed(3); if (key === r0Key) return r0; r0Key = key;
+    const base = CZ + ZP, cp = Math.cos(-0.18), sp = Math.sin(-0.18); let sum = 0, sy = 0;
+    for (let a = 0; a < 12; a++) { const cyw = Math.cos(a * 0.5236), syw = Math.sin(a * 0.5236); let mx = 0, my = 0; for (const n of nodes) { if (n.exp) continue; const x1 = n.x * cyw + n.z * syw, z1 = -n.x * syw + n.z * cyw, y2 = n.y * cp - z1 * sp, z2 = n.y * sp + z1 * cp, sc = P0 / (P0 - z2 - base); mx = Math.max(mx, Math.abs(x1 * sc)); my = Math.max(my, Math.abs(y2 * sc)); } sum += mx; sy += my; }
+    r0 = Math.max(40, (sum / 12) * v.fx); r0a = clamp(((sy / 12) * v.fy) / r0, 0.4, 2.2); return r0;
+  };
+  const cpx = () => { const m = NK.mouse, tall = NK.tall; return [VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), VH * (0.5 + m.ny * (tall ? 0.012 : 0.03))]; };
+  B.constPic = { names: 0 };
+  const drawConstPic = (t, o, lit, am) => {
+    const c0 = cpx(), v = cview(c0[0], c0[1]), R0 = constR0(v), s = o.r / R0, al0 = o.a * am; if (al0 < 0.01) { B.constPic.names = 0; return; }
+    const m = NK.mouse, tall = NK.tall, base = CZ + ZP, yaw = t * 0.06 + ZP * 0.0003 + (tall ? 0 : m.nx * 0.3), pit = -0.18 + (tall ? 0 : m.ny * 0.1), cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+    const z = clamp(s, 0.5, 1), lk = lit ? 1.25 : 1;   /* the points keep a size you can see when it is small */
     for (const n of nodes) {
-      const a = al * n.md;
-      const z = clamp(s.r / 110, 1, 2.6);   /* the points grow with it, so the small one and the big one are the same thing */
-      if (n.kind === "core") { g.strokeStyle = rgba(true, 0.8 * a); g.beginPath(); g.arc(n.mx, n.my, (5 + 2 * Math.sin(T * 2.2)) * z, 0, 6.283); g.stroke(); }
-      else if (n.kind === "hub") { g.fillStyle = rgba(true, a); g.fillRect(n.mx - 2.5 * z, n.my - 2.5 * z, 5 * z, 5 * z); }
-      else { g.fillStyle = rgba(false, a * (lit ? 1 : 0.85)); g.fillRect(n.mx - 1.2 * z, n.my - 1.2 * z, 2.4 * z, 2.4 * z); }
+      const x1 = n.x * cyw + n.z * syw, z1 = -n.x * syw + n.z * cyw, y2 = n.y * cp - z1 * sp, z2 = n.y * sp + z1 * cp, zc = z2 + base, sc = P0 / (P0 - zc);
+      n.px = o.x + x1 * sc * v.fx * s; n.py = o.y + y2 * sc * v.fy * s; n.psc = sc; n.pz = zc; n.pa = smooth(-4200, -1500, zc) * (1 - smooth(260, 540, zc)) * al0 * smooth(-6, 56, n.px) * smooth(VW + 6, VW - 56, n.px) * smooth(50, 90, n.py) * smooth(VH - 40, VH - 90, n.py);
     }
+    g.lineWidth = 1;
+    for (const [a, b, kind] of edges) {
+      const al = Math.min(a.pa, b.pa); if (al < 0.02) continue;
+      g.setLineDash(kind ? [3 * z, 7 * z] : []); g.strokeStyle = rgba(false, (kind === 2 ? 0.14 : kind === 1 ? 0.2 : 0.3) * al * lk); g.beginPath(); g.moveTo(a.px, a.py); g.lineTo(b.px, b.py); g.stroke();
+    }
+    g.setLineDash([]);
+    const order = nodes.filter((n) => n.pa > 0.02).sort((a, b) => a.pz - b.pz);
+    for (const n of order) {
+      const al = n.pa * (n.exp ? 0.85 : 1), q = clamp(n.psc * v.ls, 0.5, 1.7) * z;
+      if (n.kind === "core") { g.strokeStyle = rgba(true, 0.7 * al); g.beginPath(); g.arc(n.px, n.py, (7 + 3 * Math.sin(t * 2.2)) * q, 0, 6.283); g.stroke(); g.fillStyle = rgba(true, al); g.fillRect(n.px - 2.5 * z, n.py - 2.5 * z, 5 * z, 5 * z); }
+      else if (n.kind === "hub") { g.fillStyle = rgba(true, al * 0.9); g.fillRect(n.px - 3.5 * q, n.py - 3.5 * q, 7 * q, 7 * q); }
+      else { g.fillStyle = rgba(false, al * lk); g.fillRect(n.px - 2.2 * q, n.py - 2.2 * q, 4.4 * q, 4.4 * q); }
+    }
+    /* the names: the groups always (as on the real one); the skills come in as it grows */
+    const kS = smooth(0.5, 0.85, s), rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + 4 && x0 + w > r[0] - 4 && y0 < r[3] + 1 && y0 + h > r[1] - 1) return false; return true; };
+    const want = order.filter((n) => n.kind !== "skill" || kS > 0.02).sort((a, b) => (a.kind === "skill") - (b.kind === "skill") || b.pz - a.pz);
+    let names = 0; g.textBaseline = "middle"; g.lineJoin = "round"; if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
+    for (const n of want) {
+      const hub = n.kind === "hub" || n.kind === "core", q = clamp(n.psc * v.ls, 0.9, 1.25), fs = Math.max(hub ? 8 : 7, Math.round(14 * q * (n.kind === "hub" ? 0.94 : 1) * s)), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
+      const w = lbl.length * fs * 0.6, right = n.px > o.x + R0 * s * 0.55, gap = 9 * Math.max(z, 0.6), x0 = right ? n.px - gap - w : n.px + gap, y0 = n.py - fs * 0.62;
+      if (!fits(x0, y0, w, fs * 1.24)) continue; rects.push([x0, y0, x0 + w, y0 + fs * 1.24]);
+      const a = n.pa * (n.exp ? 0.85 : 1) * (hub ? 1 : kS); if (a < 0.03) continue; names++;
+      g.font = (n.kind === "hub" ? "700 " : "400 ") + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
+      const tx = right ? n.px - gap : n.px + gap;
+      g.lineWidth = fs > 10 ? 3.2 : 2.2; g.strokeStyle = "rgba(0,0,0," + Math.min(0.9, a * 0.95).toFixed(3) + ")"; g.strokeText(lbl, tx, n.py + 0.5); g.lineWidth = 1;
+      g.fillStyle = rgba(false, Math.min(1, a * (lit || hub ? 1 : 0.9))); g.fillText(lbl, tx, n.py + 0.5);
+    }
+    B.constPic.names = names;
   };
   /* say hello: the wave of the contact closed into a ring, seen a little from above; each point of it is a bar of a level meter, standing out from the ring.
      The same ring is small on the selector and big round SAY HELLO in its world (the characters grow with it); the front half is brighter than the back */
@@ -395,11 +435,12 @@ NK.boot(() => {
       }
     }
   };
+  /* the focus corners: thin, faint and short, so they mark without shouting (the same on the selector and round a lit group of the constellation) */
   const drawSysFrame = (T) => {   /* the lit structure: the same red corners as a lit group of the constellation (its name already stands beside it) */
     const want = B.sysHov && !B.fly ? B.sysHov : null; if (want) sysFK = want; sysFA += ((want ? 1 : 0) - sysFA) * 0.2; if (sysFA < 0.03 || !sysFK) return;
     const s = B.sys.find((q) => q.key === sysFK), al = sysFA * s.a; if (al < 0.03) return;
-    const sh = SHAPE[s.key] || [1.1, 1.1], hx = s.r * sh[0], hy = s.r * sh[1], br = reduced ? 0 : Math.sin(T * 3.2) * 1.6, x0 = s.sx - hx - br, y0 = s.sy - hy - br, x1 = s.sx + hx + br, y1 = s.sy + hy + br, L = Math.min(18, hx / 3, hy / 3);
-    g.strokeStyle = rgba(true, 0.95 * al); g.lineWidth = 1.5; g.beginPath();
+    const sh = SHAPE[s.key] || [1.1, 1.1], hx = s.r * sh[0] + 6, hy = s.r * sh[1] + 6, x0 = s.sx - hx, y0 = s.sy - hy, x1 = s.sx + hx, y1 = s.sy + hy, L = Math.min(RET.L, hx / 4, hy / 4);
+    g.strokeStyle = rgba(true, RET.a * al); g.lineWidth = RET.lw; g.beginPath();
     g.moveTo(x0, y0 + L); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.moveTo(x1 - L, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + L);
     g.moveTo(x1, y1 - L); g.lineTo(x1, y1); g.lineTo(x1 - L, y1); g.moveTo(x0 + L, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - L); g.stroke(); g.lineWidth = 1;
   };
@@ -410,7 +451,7 @@ NK.boot(() => {
   const bodyAt = (s, L, cam, cx, cy, pan) => {
     const at = L.at[s.i], dz = (L.dz && L.dz[s.i]) || 0, base = P0 / (P0 - L.zm), sc0 = P0 / (P0 - L.zm - dz), fl = (L.fl || 0) * Math.sin(B.orb + s.i * 1.9);
     const ox = (at[0] * NK.VW) / sc0, oy = ((at[1] + fl) * NK.VH) / sc0, zc = Z.hub + L.zm + dz + cam, sc = zc < 860 ? P / (P - zc) : 22;
-    return { ox, oy, zc, sc, sx: cx + (NK.VW / 2 + ox - pan.x - cx) * sc, sy: cy + (NK.VH / 2 + oy - pan.y - cy) * sc, r: B.sysR(L) * (s.key === "skills" ? 1.12 : 1) * (sc / base) };
+    return { ox, oy, zc, sc, sx: cx + (NK.VW / 2 + ox - pan.x - cx) * sc, sy: cy + (NK.VH / 2 + oy - pan.y - cy) * sc, r: B.sysR(L) * (s.key === "skills" ? 1.12 / Math.max(1, r0a) : 1) * (sc / base) };
   };
   /* where a body will be when the camera is back on the selector (the end of a flight back) */
   const hubPose = (k) => { const s = B.sys.find((q) => q.key === k), q = bodyAt(s, B.sysL(), ZH, NK.VW / 2, NK.VH / 2, { x: 0, y: 0 }); return { x: q.sx, y: q.sy, r: q.r, h: q.r * 1.9, a: 1 }; };
@@ -431,7 +472,7 @@ NK.boot(() => {
     const vw = NK.VW, vh = NK.VH, t = NK.tall, sh = NK.short;
     if (k === "about") { const r = t ? vw * 0.36 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.8 : sh ? 0.78 : 0.74), y: vh * (t ? 0.5 : 0.52), r: r * z, h: (t ? vh * 0.6 : r * 1.9) * z, a: 1 }; }
     if (k === "work") { const w = B.ringWP || { x: vw * (t ? 0.5 : 0.7), y: vh * (t ? 0.4 : 0.52), r: t ? Math.min(vw * 0.42, vh * 0.27) : Math.min(vw * 0.25, vh * 0.36) }; return { x: w.x, y: w.y, r: w.r, h: w.r * 1.9, a: 1 }; }
-    if (k === "skills") { const r = t ? vw * 0.42 : sh ? Math.min(vw * 0.25, vh * 0.42) : Math.min(vw * 0.27, vh * 0.42); return { x: vw * (t ? 0.5 : sh ? 0.66 : 0.63), y: vh * (t ? 0.45 : 0.5), r, h: r * 1.9, a: 1 }; }
+    if (k === "skills") { const c0 = cpx(), v = cview(c0[0], c0[1]), r = constR0(v); return { x: v.x, y: v.y, r, h: r * 1.9, a: 1 }; }   /* exactly where the live one stands */
     return helloWP(now);
   };
   /* how much a world is shown: the one you are in; in a flight, the one you leave (only at the start) and the one you go to (only at the end). Nothing of the worlds in between */
@@ -469,6 +510,7 @@ NK.boot(() => {
     const cx = VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), cy = VH * (0.5 + m.ny * (tall ? 0.012 : 0.03));
     /* the selector of worlds: each structure is a body at its depth in the line-up, so flying past it makes it grow and slide out; they float gently, and still while one is pointed at */
     const L = B.sysL();
+    { const c0 = cpx(); constR0(cview(c0[0], c0[1])); SHAPE.skills[1] = r0a * 1.02; }   /* the constellation is wider than tall on a wide screen, taller on a phone: its name goes under it either way */
     B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-Math.min(dt, 0.05) * 5)); if (!reduced) B.orb += Math.min(dt, 0.05) * L.spin * B.spinK;
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * restG;
     for (const s of B.sys) {
@@ -489,6 +531,7 @@ NK.boot(() => {
         else p = hp;
         o.x = p.x; o.y = p.y; o.r = p.r; o.h = p.h; o.a = clamp(p.a); o.t = p.t || 0.34; o.ph = B.hph;
       }
+      { const c0 = cpx(); B.constScale = B.obj.skills.r / constR0(cview(c0[0], c0[1])); }   /* how big the constellation is against the live one (1 in its world) */
     }
     {
       const live = B.hubK > 0.5 && !B.fly, ptr = live && !NK.touch && !m.touch && m.moved ? sysAt(m.x, m.y) : null, ae = document.activeElement, fk = live && ae && ae.dataset && ae.dataset.fly ? ae.dataset.fly : null, sh = ptr || fk;
@@ -528,7 +571,7 @@ NK.boot(() => {
     {
       const O = B.obj, lit = (k) => B.sysHov === k && !B.fly && B.hubK > 0.5, ab = B.at === "about" && !B.fly;
       if (O.about.a > 0.01) drawHelix(T, O.about, lit("about"), B.hph, ab ? S.p : -1);
-      if (O.skills.a > 0.01) drawMini(T, O.skills, lit("skills"), 1 - B.constK);
+      if (O.skills.a > 0.01) drawConstPic(t, O.skills, lit("skills"), 1 - B.constK); else B.constPic.names = 0;
       if (O.hello.a > 0.01) drawAudioRing(T, O.hello, lit("hello"), clamp(Math.abs(S.vel) / 2500));
     }
     drawSysFrame(T);
