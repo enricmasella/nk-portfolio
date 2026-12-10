@@ -60,7 +60,8 @@ addEventListener("orientationchange", () => { clearTimeout(rzT); rzT = setTimeou
 
 /* ───────── quality: three tiers, chosen by what the device can do (the loop steps down when frames are slow; ?q=0|1|2 pins one) ───────── */
 const qm = location.search.match(/[?&]q=([0-2])/);
-const Q = (NK.quality = { tier: qm ? +qm[1] : 0, fixed: !!qm, dpr: 1, stars: 600, skip: 2 });
+const lowEnd = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;   /* a device that says it is small starts one step down */
+const Q = (NK.quality = { tier: qm ? +qm[1] : lowEnd ? 1 : 0, fixed: !!qm, dpr: 1, stars: 600, skip: 2 });
 NK.applyQuality = () => {
   const t = Q.tier, cap = [2, 1.25, 1][t];
   Q.dpr = Math.min(devicePixelRatio || 1, cap); Q.stars = Math.round((NK.tall ? 300 : 820) * [1, 0.62, 0.36][t]); Q.skip = [2, 2, 3][t];
@@ -69,7 +70,7 @@ NK.applyQuality = () => {
 NK.onMode(() => NK.applyQuality());
 
 /* ───────── frame loop, pointer, touch ───────── */
-const loops = []; let lastT = 0, ema = 0, qn = 0, bad = 0, tv = 0; const boot0 = performance.now();
+const loops = []; let lastT = 0, ema = 0, qn = 0, lastQ = 0, bad = 0, tv = 0;
 /* pause (WCAG 2.2.2): the loops stop, but anything the visitor does (a key, a click, the wheel, a resize) wakes them for a moment, and a flight runs to its end */
 let wakeTo = 0; const wake = () => { wakeTo = performance.now() + 2600; };
 try { NK.paused = sessionStorage.getItem("nk.pause") === "1"; } catch (e) { NK.paused = false; }
@@ -85,8 +86,11 @@ const tick = (now) => {
   if (NK.paused && now > wakeTo && !(NK.B && NK.B.fly)) { requestAnimationFrame(tick); return; }
   tv += dt; for (let i = 0; i < loops.length; i++) loops[i](tv, dt);
   if (!Q.fixed && !document.hidden && NK.started) {
-    ema = ema ? ema * 0.94 + dt * 0.06 : dt;
-    if (now - boot0 > 4500 && ++qn >= 70) { qn = 0; bad = ema > 0.036 ? bad + 1 : Math.max(0, bad - 1); if (bad >= 3 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } }
+    /* frames are counted over each second, from 2s after the page is up: two seconds in a row under 24 fps step the quality down (seconds, not frames, so a slow device is helped soon) */
+    if (!qn) qn = now + 2000;
+    else if (now - lastQ > 400) { qn = Math.max(qn, now); ema = 0; }   /* a gap (paused, hidden, a long stall at a load): start the second again */
+    if (now >= qn) { ema++; if (now - qn >= 1000) { bad = ema * 1000 / (now - qn) < 24 ? bad + 1 : 0; qn = now; ema = 0; if (bad >= 2 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } } }
+    lastQ = now;
   }
   requestAnimationFrame(tick);
 };
