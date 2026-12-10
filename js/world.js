@@ -44,6 +44,7 @@ B.detailBody = (p, withSum) =>
   '<div><p class="tag rstrip__t" data-i18n="proj.' + p.id + '.strip"></p><ul class="rstrip">' + strip(p) + "</ul></div>" +
   '<ul class="rdet__chips">' + p.stack.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + "</ul>" +
   (p.link ? '<p class="rdet__link"><a class="btn" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot live"></i><span data-i18n="paddock.cta"></span></a><small>' + p.link[1] + ' &middot; <span data-i18n="paddock.credit"></span></small></p>'
+    : p.repo ? '<p class="rdet__link"><a class="btn btn--ghost" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a><small>' + p.repo.replace(/^https:\/\//, "") + '</small></p>'
     : '<p class="rdet__link"><small data-i18n="access.private"></small></p>');
 const live = (p) => (p.live ? '<i class="dot live"></i><span data-i18n="hero.p1.live"></span>' : '<i class="dot dim"></i><span data-i18n="hero.p1.dev"></span>');
 B.live = live;

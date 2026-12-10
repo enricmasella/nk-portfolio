@@ -8,11 +8,11 @@ window.NK_DATA = {
   projects: [
     { id: "pkc", name: "Protecsol Karting Cup", live: true, art: "track", stack: ["PHP", "React", "TypeScript", "SEO"], strip: 5,
       fig: [[8, "stat.gp"], [5, "stat.class"]], stats: [[8, "stat.gp"], [5, "stat.class"], [270, "stat.cc"], ["sprint", "stat.format"]], link: ["https://protecsolkartingcup.com", "protecsolkartingcup.com"] },
-    { id: "chess", name: "NK_Chess", live: false, art: "board", stack: ["React", "Vite", "chess.js"], strip: 5,
+    { id: "chess", name: "NK_Chess", live: false, art: "board", stack: ["React", "TypeScript", "Vite", "chess.js", "Stockfish 19"], strip: 5, repo: "https://github.com/enricmasella/NK_Chess",
       fig: [[67, "stat.courses"], [1203, "stat.exercises"]], stats: [[67, "stat.courses"], [181, "stat.chapters"], [286, "stat.lines"], [1203, "stat.exercises"]] },
     { id: "uni", name: "uni", live: false, art: "bars", stack: ["Next.js", "PostgreSQL"], strip: 5,
       fig: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"]], stats: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"], ["Next.js", "stat.framework"], ["PostgreSQL", "stat.database"]] },
-    { id: "snap", name: "SnapRoulette", live: false, art: "wheel", stack: ["Node.js", "Socket.IO"], strip: 4,
+    { id: "snap", name: "SnapRoulette", live: false, art: "wheel", stack: ["React", "TypeScript", "Node.js", "Socket.IO", "Zod", "Docker"], strip: 4, repo: "https://github.com/enricmasella/SnapRoulette",
       fig: [[{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["Socket.IO", "stat.realtime"]], stats: [["Node.js", "stat.runtime"], ["Socket.IO", "stat.realtime"], [{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["MIT", "stat.license"]] }
   ],
   skills: {

@@ -16,6 +16,7 @@ const projects = () => D.projects.map((p) => {
   const stats = p.stats.map(([v, key]) => "<div><dt>" + esc(val(v)) + '</dt><dd data-i18n="' + key + '"></dd></div>').join("");
   const foot = p.link
     ? '<a class="btn" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot"></i><span data-i18n="paddock.cta"></span></a><small>' + esc(p.link[1]) + ' · <span data-i18n="paddock.credit"></span></small>'
+    : p.repo ? '<a class="btn btn--ghost" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a><small>' + esc(p.repo.replace(/^https:\/\//, "")) + '</small>'
     : '<small data-i18n="access.private"></small>';
   return '<article class="pj" aria-labelledby="pj-' + p.id + '"><header><p class="pj__tags"><span class="st"><i class="dot' + (p.live ? "" : " dim") + '"></i><span data-i18n="' + (p.live ? "hero.p1.live" : "hero.p1.dev") + '"></span></span><span class="type" data-i18n="' + k + 'type"></span></p>' +
     '<h3 class="pj__name" id="pj-' + p.id + '">' + esc(p.name) + '</h3></header><div class="pj__b"><div class="pj__main"><p class="pj__sum" data-i18n="' + k + 'summary"></p>' +

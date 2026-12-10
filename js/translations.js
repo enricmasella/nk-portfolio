@@ -141,7 +141,8 @@ const strings = {
     "common.location": "Girona, Catalonia",
     "status.live": "live, {year}",
     "status.dev": "in development",
-    "access.private": "private repo, no demo yet"
+    "access.private": "private repo, no demo yet",
+    "proj.code": "see the code"
   },
   es: {
     "meta.title": "Enric Masella — Desarrollador Full-Stack en formación",
@@ -159,7 +160,8 @@ const strings = {
     "common.location": "Girona, Cataluña",
     "status.live": "publicado, {year}",
     "status.dev": "en desarrollo",
-    "access.private": "repo privado, sin demo por ahora"
+    "access.private": "repo privado, sin demo por ahora",
+    "proj.code": "ver el código"
   },
   ca: {
     "meta.title": "Enric Masella — Desenvolupador Full-Stack en formació",
@@ -177,7 +179,8 @@ const strings = {
     "common.location": "Girona, Catalunya",
     "status.live": "publicat, {year}",
     "status.dev": "en desenvolupament",
-    "access.private": "repo privat, sense demo de moment"
+    "access.private": "repo privat, sense demo de moment",
+    "proj.code": "veure el codi"
   }
 };
 
