@@ -445,7 +445,7 @@ NK.boot(() => {
   /* ───────── the selector's scene (round 18, after NK's reference): a portal ring of characters, tilted, in the middle; a thin red beam through it and a sight at its
      centre; the edge of a planet low on the left; the worlds as red points round it. Drawn in characters on the sky, behind everything; it goes as you leave the selector ───────── */
   const PC = document.createElement("canvas"), px = PC.getContext("2d"), PL = document.createElement("canvas"), plx = PL.getContext("2d");
-  let pcK = "", pcT = 0, plK = "";
+  let plK = "";
   const portalGeo = () => { const L = B.sysL(), pr = L.pr || [0.5, 0.27, 0.4, 0.2], rx = pr[1] * VW, ry = rx * pr[2]; return { x: VW / 2, y: pr[0] * VH, rx, ry, tilt: pr[3], inc: Math.acos(pr[2]) }; };
   /* the magic circle in the portal's plane: fine rings, ticks, a hexagram and a ring of runes (the site's own words) turning slowly; seen through the same tilt as the ring */
   const RUNES = " NK · ENRIC MASELLA · FULL-STACK · GIRONA · CODE · CRAFT · ";
@@ -455,6 +455,7 @@ NK.boot(() => {
     const ring = (r, a, dash) => { x.setLineDash(dash || []); x.strokeStyle = W1 + a + ")"; x.lineWidth = lw; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke(); };
     ring(R * 0.8, 0.34); ring(R * 0.71, 0.26); ring(R * 1.3, 0.12, [2, 7]); ring(R * 0.22, 0.3); ring(R * 0.16, 0.18, [1, 4]);
     x.setLineDash([]);
+    if (!reduced) for (let q = 0; q < 3; q++) { const f = (T * 0.16 + q / 3) % 1, a = Math.sin(f * Math.PI) * 0.22; x.strokeStyle = (q === 1 ? R1 : W1) + a.toFixed(3) + ")"; x.beginPath(); x.arc(0, 0, R * (0.23 + 0.5 * f), 0, Math.PI * 2); x.stroke(); }   /* ripples running out from the heart */
     /* ticks on the outer ring and between the two inner ones */
     x.beginPath(); for (let k = 0; k < 72; k++) { const a = (k / 72) * Math.PI * 2 + rot * 0.5, r0 = R * (k % 6 ? 1.27 : 1.24), r1 = R * 1.3; x.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); x.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); }
     x.strokeStyle = W1 + "0.16)"; x.stroke();
@@ -476,33 +477,74 @@ NK.boot(() => {
   const vnoise = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
     const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), e = hash(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
   const contrast = (v) => clamp(Math.pow(clamp((v - 0.5) * 1.4 + 0.5), 1.15));
-  const drawPortalChars = (P, T) => {   /* a torus of rock seen from above its plane, lit from the beam above, with loose rocks round it; sampled finely onto a dense grid of cells */
-    const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, A = NK.glyphs(fs), cw = A.cw, ch = A.ch, R = P.rx, W = Math.ceil(R * 2.7), H = W, d = Q.dpr, key = W + "x" + H + "x" + d + "x" + fs + "x" + P.tilt;
-    if (key === pcK) return; pcK = key; PC.width = Math.round(W * d); PC.height = Math.round(H * d);   /* the rock is drawn once per size (tens of thousands of characters); the magic round it is what moves */
-    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), Z = new Float32Array(cols * rows).fill(-1e9), D = new Float32Array(cols * rows), HOT = new Uint8Array(cols * rows);
-    const tr = R * 0.12, ci = Math.cos(P.inc), si = Math.sin(P.inc), ct = Math.cos(P.tilt), st = Math.sin(P.tilt), ox = W / 2, oy = H / 2, spin = 0.4, lx = 0.15, ly = -0.75, lz = 0.64;
-    const put = (x, y, z, nx, ny, nz, tex, h1, boost) => {
-      const y2 = y * ci - z * si, z2 = y * si + z * ci, ny2 = ny * ci - nz * si, nz2 = ny * si + nz * ci;
-      const X = x * ct - y2 * st, Y = x * st + y2 * ct, NX = nx * ct - ny2 * st, NY = nx * st + ny2 * ct;
-      const c = ((ox + X) / cw) | 0, r = ((oy + Y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) return;
-      const i = r * cols + c; if (z2 <= Z[i]) return; Z[i] = z2;
-      const lam = Math.max(0, NX * lx + NY * ly + nz2 * lz), near = 1 - smooth(0, R * 0.5, Math.abs(X));   /* the beam lights the rocks round it */
-      D[i] = contrast((0.04 + 0.9 * Math.pow(lam, 1.35) * tex + 0.2 * near * (Y < 0 ? 1 : 0.45)) * boost); HOT[i] = near > 0.82 && lam > 0.5 && tex > 0.78 && hash(h1, i, 17) > 0.6 ? 1 : 0;
-    };
-    const step = Math.min(cw, ch) * 0.42, NT = Math.min(2600, Math.ceil((Math.PI * 2 * (R + tr)) / step)), NP = Math.min(64, Math.ceil((Math.PI * 2 * tr * 1.5) / step));
+  /* the portal is a real ring (round 18, NK: "tiene que ser real, no 2d, moverse, animaciones, profundidad"): a torus of rock sampled once per size into points
+     (position, normal, texture, place on the ring), then every redraw turned round its own axis, leaned by the pointer and breathing, seen in perspective,
+     lit from the beam, with pulses of red running round it and loose rocks orbiting (the inner ones faster). The cells behind the beam's plane go to one canvas,
+     those in front to another, so the beam and the magic pass through the ring */
+  const PC2 = document.createElement("canvas"), PCH = 3;   /* two canvases: one shown while the other is being drawn; a redraw takes PCH frames */
+  let PG = null, pgK = "", pcLast = -1e9, pInc = null, pTilt = null, pcPh = 0, pcFront = PC;
+  const portalGeom = (R, fs) => {
+    const key = Math.round(R) + "x" + fs + "x" + Q.tier + (NK.tall ? "t" : ""); if (key === pgK) return PG; pgK = key;
+    const A = NK.glyphs(fs), tr = R * 0.12, step = Math.min(A.cw, A.ch) * (Q.tier >= 1 ? 0.55 : 0.42);
+    const NT = Math.min(Q.tier >= 1 ? 1800 : 2600, Math.ceil((Math.PI * 2 * (R + tr)) / step)), NP = Math.min(Q.tier >= 1 ? 40 : 56, Math.ceil((Math.PI * 2 * tr * 1.3) / step)), N = NT * NP;
+    const X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), NX = new Float32Array(N), NY = new Float32Array(N), NZ = new Float32Array(N), TX = new Float32Array(N), TH = new Float32Array(N);
+    let i = 0;
     for (let a = 0; a < NT; a++) {
-      const th = (a / NT) * Math.PI * 2, u = th * 18, rock = 0.55 + 0.5 * vnoise(u * 0.35, 0.5, 11) + 0.28 * vnoise(u * 1.3, 2.5, 12) + 0.1 * Math.sin(th * 9), cth = Math.cos(th + spin), sth = Math.sin(th + spin);
-      for (let b = 0; b < NP; b++) {
-        const ph = (b / NP) * Math.PI * 2, cp = Math.cos(ph), sp = Math.sin(ph), w = ph * 3, tex = 0.55 + 0.3 * vnoise(u, w, 3) + 0.15 * vnoise(u * 3.1, w * 3.1, 4), rr = tr * rock * (0.86 + 0.28 * vnoise(u * 2, w * 2, 7));
-        put((R + rr * cp) * cth, (R + rr * cp) * sth, rr * sp * 0.8, cp * cth, cp * sth, sp, tex, a, 1);
+      const th = (a / NT) * Math.PI * 2, u = th * 18, rock = 0.55 + 0.5 * vnoise(u * 0.35, 0.5, 11) + 0.28 * vnoise(u * 1.3, 2.5, 12) + 0.1 * Math.sin(th * 9), cth = Math.cos(th), sth = Math.sin(th);
+      for (let b = 0; b < NP; b++, i++) {
+        const ph = (b / NP) * Math.PI * 2, cp = Math.cos(ph), sp = Math.sin(ph), w = ph * 3, rr = tr * rock * (0.86 + 0.28 * vnoise(u * 2, w * 2, 7));
+        X[i] = (R + rr * cp) * cth; Y[i] = (R + rr * cp) * sth; Z[i] = rr * sp * 0.8; NX[i] = cp * cth; NY[i] = cp * sth; NZ[i] = sp;
+        TX[i] = 0.55 + 0.3 * vnoise(u, w, 3) + 0.15 * vnoise(u * 3.1, w * 3.1, 4); TH[i] = th;
       }
     }
-    for (let k = 0; k < (NK.tall ? 500 : 1200); k++) {   /* loose rocks: a belt round the ring, thicker near it; the bigger ones are small clusters of cells */
-      const th = hash(k, 1, 31) * Math.PI * 2 + spin * (0.8 + 0.4 * hash(k, 2, 31)), off = (hash(k, 3, 31) - 0.5) * 2, rad = R * (1 + off * Math.abs(off) * 0.45), z = (hash(k, 4, 31) - 0.5) * tr * 3.4;
-      const big = hash(k, 7, 31) > 0.86 ? 2 : 1, nx = hash(k, 5, 31) - 0.5, ny = hash(k, 6, 31) - 0.5;
-      for (let q = 0; q < big * big; q++) put(rad * Math.cos(th) + (q % big) * cw, rad * Math.sin(th) + ((q / big) | 0) * ch, z, nx, ny, 0.6, 0.6 + 0.4 * hash(k, q, 33), k, 0.9);
+    const NR = NK.tall ? 420 : Q.tier >= 1 ? 700 : 1100, rk = [];
+    for (let k = 0; k < NR; k++) { const off = (hash(k, 3, 31) - 0.5) * 2, rad = R * (1 + off * Math.abs(off) * 0.45); rk.push({ th: hash(k, 1, 31) * Math.PI * 2, rad, z: (hash(k, 4, 31) - 0.5) * tr * 3.4, v: 0.16 * Math.pow(R / rad, 1.5) * (0.85 + 0.3 * hash(k, 2, 31)), big: hash(k, 7, 31) > 0.86 ? 2 : 1, tx: 0.6 + 0.4 * hash(k, 8, 31), nx: hash(k, 5, 31) - 0.5, ny: hash(k, 6, 31) - 0.5 }); }
+    return (PG = { A, N, X, Y, Z, NX, NY, NZ, TX, TH, rk, tr });
+  };
+  const portalBox = (R) => [2 * Math.ceil(R * 1.52), 2 * Math.ceil(R * 1.08)];
+  const drawPortalChars = (P, T, now, spin, inc, tilt) => {   /* the ring in one canvas: its far rock under the beam, its near rock over it */
+    const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, R = P.rx, G = portalGeom(R, fs), A = G.A, cw = A.cw, ch = A.ch, [W, H] = portalBox(R), d = Q.dpr;
+    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), n = cols * rows;
+    if (PC.width !== Math.round(W * d) || PC.height !== Math.round(H * d)) { for (const c of [PC, PC2]) { c.width = Math.round(W * d); c.height = Math.round(H * d); } pcLast = -1e9; pcPh = 0; }
+    /* a redraw is spread over a few frames (so no frame carries all of it): the first works out the ring, the next ones stamp a band of rows each into the hidden
+       canvas, the last makes the near rock solid and shows it */
+    if (pcPh > 0) {
+      const back = pcFront === PC ? PC2 : PC, bx2 = back.getContext("2d"), rpc = Math.ceil(rows / PCH), r0 = (pcPh - 1) * rpc, r1 = Math.min(rows, r0 + rpc);
+      if (pcPh === 1) { bx2.setTransform(1, 0, 0, 1, 0, 0); bx2.clearRect(0, 0, back.width, back.height); }
+      bx2.setTransform(d, 0, 0, d, G.gx0 * d, r0 * ch * d); if (r1 > r0) NK.stamp(bx2, A, G.DB.subarray(r0 * cols, r1 * cols), G.HB.subarray(r0 * cols, r1 * cols), cols, r1 - r0);
+      if (++pcPh > PCH) { bx2.setTransform(d, 0, 0, d, G.gx0 * d, 0); bx2.globalCompositeOperation = "destination-over"; bx2.fillStyle = "#000"; bx2.beginPath();
+        for (let k = 0; k < n; k++) if (G.Zb[k] > 0 && G.V[k] > 0.04) bx2.rect((k % cols) * cw, ((k / cols) | 0) * ch, cw, ch); bx2.fill(); bx2.globalCompositeOperation = "source-over";   /* the near rock is solid: it hides the beam behind it */
+        pcFront = back; pcPh = 0; G.yF = G.nyF; G.yN = G.nyN; }
+      return;
     }
-    px.setTransform(d, 0, 0, d, 0, 0); px.clearRect(0, 0, W, H); NK.stamp(px, A, D, HOT, cols, rows);
+    const iv = Q.tier >= 2 ? 90 : Q.tier >= 1 ? 66 : 48; if (now - pcLast < iv) return; pcLast = now; pcPh = 1;   /* (the ring turns slowly, under a cell per redraw: 11–20 redraws a second are plenty) */
+    if (!G.Zb || G.Zb.length !== n) { G.Zb = new Float32Array(n); G.DB = new Float32Array(n); G.DF = new Float32Array(n); G.HB = new Uint8Array(n); G.HF = new Uint8Array(n); G.V = new Float32Array(n); G.HT = new Uint8Array(n); }
+    const Zb = G.Zb, V = G.V, HT = G.HT; Zb.fill(-1e9); V.fill(0); HT.fill(0);
+    const cs = Math.cos(spin), ss = Math.sin(spin), ci = Math.cos(inc), si = Math.sin(inc), ct = Math.cos(tilt), st = Math.sin(tilt), F = R * 5, ox = W / 2, oy = H / 2, lx = 0.15, ly = -0.75, lz = 0.64;
+    const cb = Math.floor((ox + 0.5) / cw), gx0 = ox + 0.5 - (cb + 0.5) * cw;   /* the grid is shifted so one column of cells is centred on the beam */
+    const pulse = reduced ? -9 : T * 0.55, X0 = G.X, Y0 = G.Y, Z0 = G.Z, NX0 = G.NX, NY0 = G.NY, NZ0 = G.NZ, TX = G.TX, TH = G.TH, TWO = Math.PI * 2;
+    for (let i = 0; i < G.N; i++) {
+      const nx1 = NX0[i] * cs - NY0[i] * ss, ny1 = NX0[i] * ss + NY0[i] * cs, ny2 = ny1 * ci - NZ0[i] * si, nz2 = ny1 * si + NZ0[i] * ci; if (nz2 < -0.35) continue;   /* facing away */
+      const x1 = X0[i] * cs - Y0[i] * ss, y1 = X0[i] * ss + Y0[i] * cs, y2 = y1 * ci - Z0[i] * si, z2 = y1 * si + Z0[i] * ci, pz = F / (F - z2);
+      const sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz, c = Math.floor((ox + sx - gx0) / cw), r = ((oy + sy) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
+      const k = r * cols + c; if (z2 <= Zb[k]) continue; Zb[k] = z2;
+      const NXs = nx1 * ct - ny2 * st, NYs = nx1 * st + ny2 * ct, lam = Math.max(0, NXs * lx + NYs * ly + nz2 * lz), near = 1 - smooth(0, R * 0.5, Math.abs(sx));
+      let pp = (TH[i] + spin - pulse) * (3 / TWO); pp -= Math.floor(pp); const hot = pp < 0.025 ? 1 : 0;   /* three pulses of red running round the ring, faster than it turns */
+      V[k] = contrast((0.04 + 0.9 * Math.pow(lam, 1.35) * TX[i] + 0.2 * near * (sy < 0 ? 1 : 0.45) + 0.5 * hot) * (0.88 + 0.12 * pz));
+      HT[k] = hot || (near > 0.82 && lam > 0.5 && TX[i] > 0.78 && hash(i, k, 17) > 0.6) ? 1 : 0;
+    }
+    for (let q = 0; q < G.rk.length; q++) {   /* the loose rocks orbit: the inner ones faster */
+      const o = G.rk[q], th = o.th + (reduced ? 0 : T * o.v), x1 = o.rad * Math.cos(th), y1 = o.rad * Math.sin(th), y2 = y1 * ci - o.z * si, z2 = y1 * si + o.z * ci, pz = F / (F - z2);
+      const sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz, lam = clamp(0.55 + o.nx * 0.5 - o.ny * 0.6);
+      for (let e = 0; e < o.big * o.big; e++) { const c = Math.floor((ox + sx - gx0) / cw + (e % o.big)), r = ((oy + sy) / ch + ((e / o.big) | 0)) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
+        const k = r * cols + c; if (z2 <= Zb[k]) continue; Zb[k] = z2; V[k] = contrast((0.1 + 0.75 * lam * o.tx) * (0.8 + 0.2 * pz) * 0.9); HT[k] = 0; }
+    }
+    /* one pass: the near rock where there is any; else, in the beam's column, the beam itself (a red bar, so it runs over the far rock); else the far rock */
+    const BAR = (NK.HRAMP.indexOf("|") + 0.5) / A.n, D = G.DB, HO = G.HB, half = (H / 2) | 0;
+    for (let k = 0; k < n; k++) { const f = Zb[k] > 0; if (f) { D[k] = V[k]; HO[k] = HT[k]; } else if (k % cols === cb) { const ry = Math.abs(((k / cols) | 0) * ch - oy) / half; D[k] = ry < 1 && V[k] > 0.04 ? BAR : 0; HO[k] = 1; } else { D[k] = V[k]; HO[k] = HT[k]; } }
+    G.gx0 = gx0;
+    { let bf = 1e9, bn = 1e9; for (let q = 0; q < 720; q++) { const th = (q / 720) * TWO, x1 = R * Math.cos(th), y1 = R * Math.sin(th), zt = G.tr * 0.5, y2 = y1 * ci - zt * si, z2 = y1 * si + zt * ci, pz = F / (F - z2), sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz;
+        if (z2 > 0 && Math.abs(sx) < bn) { bn = Math.abs(sx); G.nyN = sy; } if (z2 < 0 && Math.abs(sx) < bf) { bf = Math.abs(sx); G.nyF = sy; } } }   /* where the ring's upper face (the side you see) crosses the beam, far and near */
   };
   const drawPlanet = () => {   /* a planet's edge, low on the left: dense shaded characters with bands and craters, a thin lit limb; drawn once per size */
     const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (key === plK) return; plK = key;
@@ -520,22 +562,27 @@ NK.boot(() => {
   };
   const drawHub = (T, now) => {
     const k = (B.restK || 0) * (B.hubP || 0), P = portalGeo(), m = NK.mouse, gx = reduced ? 0 : m.nx * 6, gy = reduced ? 0 : m.ny * 4, bx = Math.round(P.x + gx) + 0.5;
-    B.portal = { x: P.x, y: P.y, rx: P.rx, ry: P.ry, tilt: P.tilt, a: k, bx };
+    /* the ring breathes and leans toward the pointer (eased), and turns round its own axis */
+    { const ti = P.inc + (reduced ? 0 : 0.05 * Math.sin(T * 0.27) - m.ny * 0.16), tt = P.tilt + (reduced ? 0 : 0.035 * Math.sin(T * 0.19) + m.nx * 0.07);
+      if (pInc === null || reduced) { pInc = ti; pTilt = tt; } else { pInc += (ti - pInc) * 0.06; pTilt += (tt - pTilt) * 0.06; } }
+    const spin = reduced ? 0 : T * 0.14, grow = 1 + 0.35 * (1 - k), cyw = (y) => P.y + gy + y * grow;
+    B.portal = { x: P.x, y: P.y, rx: P.rx, ry: P.ry, tilt: P.tilt, a: k, bx, spin, inc: pInc, near: 1, yF: PG && PG.yF != null ? cyw(PG.yF) : P.y - P.ry, yN: PG && PG.yN != null ? cyw(PG.yN) : P.y + P.ry };
     if (k < 0.01) return;
-    const grow = 1 + 0.35 * (1 - k), sx = P.x + gx, sy = P.y + gy;   /* leaving, the portal comes at you and fades */
+    const sx = P.x + gx, sy = P.y + gy;   /* leaving, the portal comes at you and fades (grow) */
     drawPlanet(); g.globalAlpha = k; g.drawImage(PL, -gx * 1.6, -gy * 1.6, VW, VH);
     /* fine lines: from each world's point to the sight, and the dotted orbit they stand on */
     g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
     for (const s of B.sys) if (s.a > 0.01) { g.moveTo(s.sx, s.sy); g.lineTo(sx, sy); } g.stroke(); g.setLineDash([]);
-    drawPortalChars(P, T);   /* (only redrawn when the size changes) */
-    g.globalAlpha = k * 0.95; drawMagic(g, P.rx * grow, T, Math.cos(P.inc), P.tilt, sx, sy);
-    const pw = PC.width / Q.dpr, phh = PC.height / Q.dpr; g.globalAlpha = k; g.drawImage(PC, sx - (pw * grow) / 2, sy - (phh * grow) / 2, pw * grow, phh * grow);
-    /* the beam: one thin red line, strongest at the centre */
+    /* the beam across the whole screen and the sparks rising along it, then the portal over them (it carries its own piece of the beam, between its far and near halves) */
     const grd = g.createLinearGradient(0, 0, 0, VH); grd.addColorStop(0, "rgba(255,26,26,0.14)"); grd.addColorStop(clamp(sy / VH - 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(clamp(sy / VH), "rgba(255,26,26,0.85)"); grd.addColorStop(clamp(sy / VH + 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(1, "rgba(255,26,26,0.14)");
-    g.strokeStyle = grd; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, VH); g.stroke();
-    /* the sight */
-    g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 0.8; g.beginPath(); g.arc(sx, sy, 11, 0, Math.PI * 2);
+    g.globalAlpha = k; g.strokeStyle = grd; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, VH); g.stroke();
+    if (!reduced) for (let q = 0; q < 26; q++) { const sp = 40 + 70 * hash(q, 1, 61), yy = sy + VH * 0.45 - ((T * sp + hash(q, 2, 61) * VH) % VH), dd = Math.abs(yy - sy) / (VH * 0.5), al = k * (1 - dd) * (0.35 + 0.5 * hash(q, 3, 61));
+      if (al < 0.04) continue; g.globalAlpha = 1; g.fillStyle = (hash(q, 4, 61) > 0.7 ? "rgba(255,255,255," : "rgba(255,40,40,") + al.toFixed(2) + ")"; g.fillRect(bx - 0.5 + Math.sin(T * 2 + q) * 2.5 * dd, yy, 1, 1 + 2 * hash(q, 5, 61)); }
+    g.globalAlpha = k * 0.95; drawMagic(g, P.rx * grow, T, Math.cos(pInc), pTilt, sx, sy);   /* the magic in the ring's plane, and the sight at its heart */
+    g.globalAlpha = k; g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 0.8; g.beginPath(); g.arc(sx, sy, 11, 0, Math.PI * 2);
     for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(sx + ax * 15, sy + ay * 15); g.lineTo(sx + ax * 22, sy + ay * 22); } g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; g.fillRect(sx - 1, sy - 1, 2, 2);
+    { const cx = Math.round(sx), cy = Math.round(sy), [W, H] = portalBox(P.rx); drawPortalChars(P, T, now, spin, pInc, pTilt);
+      g.globalAlpha = k; g.drawImage(pcFront, cx - (W * grow) / 2, cy - (H * grow) / 2, W * grow, H * grow); }
     /* the worlds' points, each in its own small magic circle (it turns; faster and brighter when pointed at) */
     for (const s of B.sys) { if (s.a < 0.01) continue; const on = B.sysHov === s.key && !B.fly, r = on ? 4 : 3, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a;
       g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.3) + ")"; g.beginPath(); g.arc(s.sx, s.sy, 15, 0, Math.PI * 2); g.stroke();
