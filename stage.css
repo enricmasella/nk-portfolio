@@ -57,13 +57,38 @@ html.stage-lock{overflow:hidden}
 @keyframes go-ring{to{transform:scale(46);opacity:0}}
 
 /* ───────── chat mode: only its place for now ───────── */
-#chat{padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px)}
+#chat{padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px);grid-template:minmax(0,1fr)/minmax(0,1fr)}
 #chat.is-live{pointer-events:auto}
-.chatx__box{width:min(560px,100%);padding:26px 28px 28px;display:grid;gap:14px;justify-items:start;opacity:0}
+.chatx__box>*{flex-shrink:0}
+.chatx__box{width:min(560px,100%);max-height:100%;min-height:0;padding:26px 28px 28px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;opacity:0}   /* as tall as its words, never taller than the screen: the log gives way */
 .chatx__h{font:600 clamp(44px,6vw,76px)/.95 var(--disp);text-transform:uppercase}
 .chatx__p{color:#c9cad0;font-size:13px;line-height:1.7;max-width:46ch}
 .chatx__term{font-size:13px;color:#fff;display:flex;align-items:center;gap:.6em}
 .chatx__cur{display:inline-block;width:8px;height:15px;background:var(--red);animation:blink 1s steps(2,end) infinite}
+/* the conversation: a log that scrolls inside the box, suggested questions, the question line */
+.chatx__log{list-style:none;margin:0;padding:0 4px 0 0;width:100%;flex:0 1 auto;min-height:64px;max-height:min(40vh,340px);overflow-y:auto;display:grid;gap:12px;align-content:start;scrollbar-width:thin;scrollbar-color:var(--l3) transparent;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px);padding-top:14px}   /* older lines fade out under the heading */
+.chatx__m{display:grid;grid-template-columns:3.2em 1fr;gap:10px;font-size:13px;line-height:1.6;color:#c9cad0}
+.chatx__who{font-size:11px;letter-spacing:.14em;color:var(--steel4);padding-top:.2em;text-transform:lowercase}
+.chatx__m--me .chatx__who{color:var(--red)}
+.chatx__m--you .chatx__t{color:#fff}
+.chatx__t{min-width:0;overflow-wrap:anywhere}
+.chatx__t p{margin:0 0 .4em}
+.chatx__t ul{margin:.2em 0 .5em;padding:0 0 0 1.1em}
+.chatx__t li{margin:0 0 .25em}
+.chatx__links{display:flex;flex-wrap:wrap;gap:6px 14px}
+.chatx__links a{color:#fff;text-decoration:underline;text-decoration-color:var(--l3);text-underline-offset:3px;padding:.2em 0}
+.chatx__links a:hover{text-decoration-color:#fff}
+.chatx__note{font-size:12px;color:var(--steel4)}
+.chatx__sug{flex:none;display:flex;flex-wrap:wrap;gap:6px}
+.chatx__sug .chip{font-size:12px;padding:.55em .8em;border:1px solid var(--l2);color:var(--steel4);background:rgba(0,0,0,.5);cursor:pointer;line-height:1.2;min-height:28px}
+.chatx__sug .chip:hover{color:#fff;border-color:#fff}
+.chatx__form{flex:none;display:flex;align-items:center;gap:10px;width:100%;border-top:1px solid var(--l2);padding-top:12px}
+.chatx__form .gt{color:var(--red);font-size:14px}
+.chatx__form input{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid var(--l3);color:#fff;font:inherit;font-size:14px;padding:.55em 0;outline:none}
+.chatx__form input:focus-visible{border-bottom-color:#fff}
+.chatx__form input::placeholder{color:var(--steel5)}
+.chatx__form.is-busy button{opacity:.5}
+.chatx__form .btn{flex:none}
 @keyframes blink{50%{opacity:0}}
 
 /* ───────── the scan line that closes the landing when simple mode is chosen (simple.css opens the page with the same line) ───────── */
@@ -108,6 +133,9 @@ html.tall.hs .xp__art{aspect-ratio:3.4}
 html.tall.hs .xp__d{font-size:12px;line-height:1.5}
 html.tall.hxs .xp__art{display:none}
 html.tall .chatx__box{padding:20px 20px 22px}
+html.tall .chatx__h{font-size:clamp(34px,10vw,48px)}
+html.tall .chatx__sug .chip{padding:.45em .7em}
+html.tall .chatx__log{max-height:none}
 
 /* ───────── short landscape (a phone on its side) ───────── */
 html.short #sel,html.short #xp,html.short #chat{padding:58px max(56px,var(--padr)) calc(var(--dock) + 8px) max(56px,var(--pad))}
@@ -129,6 +157,10 @@ html.short .xp__btns .btn{min-height:40px;padding:.7em 1em}
 html.short .chatx__box{padding:16px 20px 18px;gap:8px}
 html.short .chatx__h{font-size:clamp(34px,8vw,52px)}
 html.short .chatx__p{font-size:12px;line-height:1.5}
+html.short .chatx__log{max-height:28vh;min-height:40px}
+html.short #chat .chatx__p,html.short #chat .tag{display:none}   /* a short screen keeps the conversation, the question line and the way back */
+html.short .chatx__sug .chip{padding:.4em .7em;min-height:24px}
+html.short .chatx__h{display:none}
 
 /* ───────── flat page (reduced motion, or ?flat): the selector closes the landing page in the flow; the explainer is a plain overlay ───────── */
 html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity:1;min-height:var(--vh);padding-top:96px}

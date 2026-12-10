@@ -118,7 +118,7 @@ const arrive = () => {
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = "simple.html?lang=" + I.getLang();
-  } else { setName("chat"); X = 2; if (!reduced) { const b = $('[data-act="chat-back"]', chat); if (b) b.focus({ preventScroll: true }); } }
+  } else { setName("chat"); X = 2; const q = $("#chat-q", chat) || $('[data-act="chat-back"]', chat); if (q) q.focus({ preventScroll: true }); }   /* into the question box */
 };
 
 /* ───────── the way back: the experience → the hero ─────────

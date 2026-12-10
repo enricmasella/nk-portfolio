@@ -38,12 +38,14 @@
 <script defer src="js/translations.js"></script>
 <script defer src="js/data.js"></script>
 <script defer src="js/core.js"></script>
+<script defer src="js/tools.js"></script>
 <script defer src="js/world.js"></script>
 <script defer src="js/flight.js"></script>
 <script defer src="js/ring.js"></script>
 <script defer src="js/contact.js"></script>
 <script defer src="js/logo.js"></script>
 <script defer src="js/stage.js"></script>
+<script defer src="js/chat.js"></script>
 <script defer src="js/main.js"></script>
 </head>
 <body>
@@ -83,7 +85,7 @@
       <li><button type="button" class="sel__card glass bk" data-mode="chat" aria-describedby="sel-d-chat">
         <span class="sel__art"><canvas data-kind="chat" aria-hidden="true"></canvas></span>
         <span class="sel__name" data-i18n="stage.chat.name">chat mode</span>
-        <span class="sel__d" id="sel-d-chat" data-i18n="stage.chat.hint">Ask what you want to know. Coming soon.</span>
+        <span class="sel__d" id="sel-d-chat" data-i18n="stage.chat.hint">Ask what you want to know.</span>
         <span class="sel__go tag"><i class="dot"></i><span data-i18n="stage.enter">enter</span></span>
       </button></li>
     </ul>
@@ -118,13 +120,20 @@
   </div>
 </section>
 
-<!-- chat mode: only its place for now -->
+<!-- chat mode: questions answered from the site's own data (js/tools.js, js/chat.js) -->
 <section class="chatx" id="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h" aria-hidden="true">
   <div class="chatx__box glass bk">
     <p class="tag"><i class="dot live"></i><span data-i18n="stage.chat.name">chat mode</span></p>
-    <h2 class="chatx__h" id="chat-h" data-i18n="stage.soon">soon</h2>
-    <p class="chatx__p" data-i18n="stage.chat.soon">This mode is not ready yet. For now, pick another one.</p>
-    <p class="chatx__term" aria-hidden="true"><span class="gt">&gt;</span> <span class="chatx__cur"></span></p>
+    <h2 class="chatx__h" id="chat-h" data-i18n="chat.h">ask me</h2>
+    <ol class="chatx__log" data-chat-log role="log" aria-live="polite" aria-relevant="additions" data-i18n-attr="aria-label:chat.logLabel"></ol>
+    <div class="chatx__sug" data-chat-sug role="group" data-i18n-attr="aria-label:chat.sugLabel"></div>
+    <form class="chatx__form" data-chat-form autocomplete="off">
+      <label class="sr" for="chat-q" data-i18n="chat.label">your question</label>
+      <span class="gt" aria-hidden="true">&gt;</span>
+      <input id="chat-q" name="q" type="text" maxlength="300" enterkeyhint="send" data-i18n-attr="placeholder:chat.ph">
+      <button type="submit" class="btn" data-i18n="chat.send">ask</button>
+    </form>
+    <p class="chatx__p" data-i18n="chat.privacy">Answers come from this site's data. What you type stays in your browser.</p>
     <button type="button" class="btn" data-act="chat-back"><i class="dot"></i><span data-i18n="stage.chat.back">back to the modes</span></button>
   </div>
 </section>
