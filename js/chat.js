@@ -34,7 +34,7 @@ const a = (label, href, dl) => ({ label, href, dl: !!dl });
 const answer = (it) => {
   switch (it.kind) {
     case "projects": { const L = NK.tool("list_projects");
-      return { p: [t("chat.r.projects", { n: L.length })], list: L.map((p) => p.name + " (" + p.status + "): " + p.summary), links: L.filter((p) => p.site || p.repo).map((p) => a(p.name + (p.site ? "" : " · " + t("proj.code")), p.site || p.repo)) }; }
+      return { p: [t("chat.r.projects", { n: L.length, live: D.projects.filter((q) => q.live).length })], list: L.map((p) => p.name + " (" + p.status + "): " + p.summary), links: L.filter((p) => p.site || p.repo).map((p) => a(p.name + (p.site ? "" : " · " + t("proj.code")), p.site || p.repo)) }; }
     case "project": { const p = NK.tool("get_project", { id: it.id });
       return { p: [p.name + " (" + p.status + ", " + p.type + "). " + p.summary], list: p.stats.map((s) => s.value + " " + s.label).concat([p.stack.join(", ")]), links: [p.site && a(t("paddock.cta"), p.site), p.repo && a(t("proj.code"), p.repo)].filter(Boolean), note: p.access }; }
     case "skills": { const s = NK.tool("get_skills");

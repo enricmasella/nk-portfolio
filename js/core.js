@@ -86,10 +86,10 @@ const tick = (now) => {
   if (NK.paused && now > wakeTo && !(NK.B && NK.B.fly)) { requestAnimationFrame(tick); return; }
   tv += dt; for (let i = 0; i < loops.length; i++) loops[i](tv, dt);
   if (!Q.fixed && !document.hidden && NK.started) {
-    /* frames are counted over each second, from 2s after the page is up: two seconds in a row under 24 fps step the quality down (seconds, not frames, so a slow device is helped soon) */
-    if (!qn) qn = now + 2000;
+    /* frames are counted over each second, from 3s after the page is up (the load itself stutters): three seconds in a row under 24 fps step the quality down (seconds, not frames, so a slow device is helped soon) */
+    if (!qn) qn = now + 3000;
     else if (now - lastQ > 400) { qn = Math.max(qn, now); ema = 0; }   /* a gap (paused, hidden, a long stall at a load): start the second again */
-    if (now >= qn) { ema++; if (now - qn >= 1000) { bad = ema * 1000 / (now - qn) < 24 ? bad + 1 : 0; qn = now; ema = 0; if (bad >= 2 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } } }
+    if (now >= qn) { ema++; if (now - qn >= 1000) { bad = ema * 1000 / (now - qn) < 24 ? bad + 1 : 0; qn = now; ema = 0; if (bad >= 3 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } } }
     lastQ = now;
   }
   requestAnimationFrame(tick);
@@ -463,7 +463,7 @@ NK.Portrait = class {
       m[i] = v > 0 ? v * 0.42 * (0.6 + 0.4 * hash(c, r, 6)) : hash(c, r, 9) > 0.9 ? 0.1 + 0.08 * hash(c, r, 10) : 0;
     }
   }
-  visible() { const r = this.el.getBoundingClientRect(); return r.bottom > -40 && r.top < NK.VH + 40 && r.right > -40 && r.left < NK.VW + 40; }
+  visible() { const it = this.it || (this.it = this.el.closest(".it") || this.el); if (it.style.visibility === "hidden") return false; const r = this.el.getBoundingClientRect();   /* hidden by the flight (the experience, the worlds): nothing to draw */ return r.bottom > -40 && r.top < NK.VH + 40 && r.right > -40 && r.left < NK.VW + 40; }
   frame(t) {
     if (!NK.started || !this.w || !this.visible()) return;
     const now = performance.now(); if (this.t0 === null) this.t0 = now;
