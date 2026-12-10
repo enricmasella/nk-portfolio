@@ -23,6 +23,23 @@ const wireSimple = () => {
   });
 };
 
+/* The mode menu (round 19): the top bar's button opens a small list of the three modes; Escape, a click outside or a choice closes it */
+const wireMode = () => {
+  const btn = $("[data-mode-btn]"), list = $("[data-mode-list]"); if (!btn || !list) return;
+  const items = () => $$('[role="menuitem"]', list), chat = $("[data-mode-chat]", list);
+  const syncChat = () => { if (chat) chat.href = "index.html?lang=" + I.getLang() + "&mode=chat"; }; syncChat(); I.onLang(syncChat);
+  const set = (on, focus) => { if (on === !list.hidden) return; list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on && focus) { const it = items()[0]; if (it) it.focus(); } else if (!on && focus) btn.focus(); };
+  btn.addEventListener("click", () => set(list.hidden, true));
+  const exp = $("[data-mode-exp]", list); if (exp) exp.addEventListener("click", (e) => { e.preventDefault(); set(false, true); });
+  document.addEventListener("keydown", (e) => {
+    if (list.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); set(false, true); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const its = items(), i = its.indexOf(document.activeElement); its[(i + (e.key === "ArrowDown" ? 1 : its.length - 1) + its.length) % its.length].focus(); }
+    if (e.key === "Tab") set(false, false);
+  }, true);
+  document.addEventListener("pointerdown", (e) => { if (!list.hidden && !e.target.closest("[data-mode-menu]")) set(false, false); }, true);
+};
+
 /* The way back to the start (shown only in the experience, see stage.css): the camera flies back to the hero, and the landing, with its selector, is whole again. */
 const wireHome = () => $$("[data-home]").forEach((b) => {
   b.addEventListener("click", (e) => { e.preventDefault(); NK.stage.home(); });
@@ -37,7 +54,7 @@ const wireHome = () => $$("[data-home]").forEach((b) => {
   if (!NK.FLAT) NK.decode.init();
   for (const f of NK.boots) { try { await f(); } catch (e) { console.error(e); } }
   I.onLang(() => { B.fmtNums(); if (!NK.FLAT) NK.decode.refresh(); });
-  wireLang(); wireSimple(); wireHome(); NK.stage.init();
+  wireLang(); wireSimple(); wireHome(); wireMode(); NK.stage.init();
   /* the logo goes to the start: in the landing, the hero; in the experience, the way back to the landing (the camera flies there); in the middle of a transition it does nothing */
   const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); const n = NK.stage.name; if (n === "landing") NK.goto(0); else if (n === "exp") NK.stage.home(); else if (n === "explain") NK.stage.back(); });
   NK.openHash();

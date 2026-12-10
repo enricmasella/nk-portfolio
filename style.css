@@ -90,12 +90,20 @@ html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
 .logo__cv{position:fixed;left:0;top:0;pointer-events:none}
 main:focus{outline:none}
 .hud-r{display:flex;align-items:center;gap:12px}
+/* the way back to the worlds (round 19): beside the logo, only inside a world */
+.back-w{position:absolute;left:calc(var(--pad) + 52px);top:max(18px,env(safe-area-inset-top,0px));display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:0 .9em;background:rgba(0,0,0,.55);border:1px solid var(--l3);color:#fff;font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:lowercase;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s,border-color .2s,color .2s}
+.back-w>span[aria-hidden]{color:var(--red)}
+.back-w>span[aria-hidden]:nth-child(2){transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.back-w:hover,.back-w:focus-visible{border-color:var(--red)}
+.back-w:hover>span[aria-hidden]:nth-child(2){transform:translateX(-4px)}
+html.tall .back-w,html.short .back-w{top:calc(max(14px,env(safe-area-inset-top,0px)) + 40px)}   /* phones: under the row of the top bar */
+html.in-world .back-w{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,border-color .2s,color .2s}
 .lang{display:flex;gap:2px}
 .lang button{font-size:12px;letter-spacing:.14em;padding:.7em .75em;color:var(--steel4);text-transform:uppercase;border:1px solid transparent;line-height:1}
 .lang button:hover{color:#fff}
 .lang button[aria-pressed=true]{color:#fff;border-color:var(--l3)}
-.hud-gh,.hud-simple,.hud-home{font-size:11px;letter-spacing:.16em;color:var(--steel4);border:1px solid var(--l2);padding:.7em .85em;background:rgba(0,0,0,.6);text-transform:lowercase;line-height:1}
-.hud-gh:hover,.hud-simple:hover,.hud-home:hover{color:#fff;border-color:#fff}
+.hud-gh,.hud-home{font-size:11px;letter-spacing:.16em;color:var(--steel4);border:1px solid var(--l2);padding:.7em .85em;background:rgba(0,0,0,.6);text-transform:lowercase;line-height:1}
+.hud-gh:hover,.hud-home:hover{color:#fff;border-color:#fff}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;height:var(--dock);padding:0 var(--padr) env(safe-area-inset-bottom,0px) var(--pad);font-size:11px;letter-spacing:.14em;color:var(--steel4);border-top:1px solid var(--l1);background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .dock__l,.dock__r{display:flex;gap:18px;align-items:center;white-space:nowrap}
 .dock__r{justify-content:flex-end}
@@ -103,13 +111,38 @@ main:focus{outline:none}
 .dock__c button{font-size:11px;letter-spacing:.16em;padding:.9em .9em;color:var(--steel4);text-transform:lowercase;position:relative;line-height:1}
 .dock__c button:hover,.dock__c button.on{color:#fff}
 .dock__c button.on::before{content:"";position:absolute;left:.1em;top:50%;width:5px;height:5px;margin-top:-2.5px;background:var(--red);transform:translateX(-4px)}
-.hint{position:fixed;right:max(24px,3vw);bottom:calc(var(--dock) + 18px);z-index:6;transition:opacity .6s;pointer-events:none}
+/* the scroll hint (round 19): a button at the bottom centre; three characters fall in turn to show the way down; pressing it flies you on */
+.hint{position:fixed;left:50%;bottom:max(0px,calc((var(--dock) - 44px) / 2));z-index:8;transform:translateX(-50%);display:flex;flex-direction:row;align-items:center;gap:10px;padding:6px 16px;min-height:44px;white-space:nowrap;background:none;border:0;color:var(--steel4);font:400 11px/1 var(--mono);letter-spacing:.22em;text-transform:lowercase;cursor:pointer;transition:opacity .6s,color .2s}
+.hint:hover,.hint:focus-visible{color:#fff}
+.hint__ch{display:flex;flex-direction:column;align-items:center;line-height:.62;font-size:12px;color:var(--red)}
+.hint__ch i{font-style:normal;opacity:.15;animation:hintFall 1.6s infinite}
+.hint__ch i:nth-child(2){animation-delay:.18s}.hint__ch i:nth-child(3){animation-delay:.36s}
+html[data-stage=exp] .hint{left:auto;right:max(24px,3vw);transform:none;bottom:calc(var(--dock) + 14px)}   /* inside the worlds the dock's centre holds their links */
+@keyframes hintFall{0%,100%{opacity:.15}30%{opacity:1}60%{opacity:.15}}
 
 /* ───────── the experience's own links in the top bar: the way back to the start, and simple mode (the landing offers both through its own flow) ───────── */
 /* they hang to the left of the language switch, out of the flow, so the switch and GitHub never move when they appear (stage.css shows them only in the experience) */
 .hud-r{position:relative}
 .hud-x{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px;display:flex;gap:8px;white-space:nowrap;opacity:1;visibility:visible;transition:opacity .45s ease .1s,visibility 0s}
 .hud-simple,.hud-home{cursor:pointer;transition:color .2s,border-color .2s}
+/* the mode menu (round 19): a small panel that drops from its button, a terminal list of the three modes */
+.hud-mode{position:relative}
+.hud-modeb{display:inline-flex;align-items:center;gap:.6em;font-size:11px;letter-spacing:.16em;color:var(--steel4);border:1px solid var(--l2);padding:.7em .85em;background:rgba(0,0,0,.6);text-transform:lowercase;line-height:1;cursor:pointer;transition:color .2s,border-color .2s}
+.hud-modeb:hover,.hud-modeb:focus-visible,.hud-modeb[aria-expanded=true]{color:#fff;border-color:#fff}
+.hud-modeb__c{color:var(--red);font-size:10px;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.hud-modeb[aria-expanded=true] .hud-modeb__c{transform:rotate(180deg)}
+.hud-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:9;width:224px;padding:10px 0 6px;background:rgba(0,0,0,.92);border:1px solid var(--l3);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 18px 40px rgba(0,0,0,.6);font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:lowercase;transform-origin:top right;animation:menuIn .28s cubic-bezier(.16,1,.3,1)}
+.hud-menu[hidden]{display:none}
+.hud-menu::before{content:"";position:absolute;right:16px;top:-5px;width:8px;height:8px;background:#000;border-left:1px solid var(--l3);border-top:1px solid var(--l3);transform:rotate(45deg)}
+.hud-menu__h{margin:0 14px 6px;color:var(--steel4);font-size:11px}.hud-menu__h span:first-child{color:var(--red)}
+.hud-menu__i{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:baseline;min-height:44px;padding:9px 14px;color:#fff;border-left:2px solid transparent;transition:background .2s,border-color .2s,color .2s}
+.hud-menu__i:hover,.hud-menu__i:focus-visible{background:rgba(255,26,26,.08);border-left-color:var(--red);outline:none}
+.hud-menu__k{grid-row:span 2;color:var(--red);font-size:10px}
+.hud-menu__s{color:var(--steel4);font-size:11px;letter-spacing:.1em}
+.hud-menu__i.is-cur{color:var(--red)}.hud-menu__i.is-cur .hud-menu__k::before{content:"> "}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px) scaleY(.92)}to{opacity:1;transform:none}}
+html.tall .hud-menu{right:auto;left:50%;transform-origin:top center;margin-left:-112px}
+html.tall .hud-menu::before{right:auto;left:50%;margin-left:-4px}
 
 /* ───────── items ───────── */
 .it{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden;pointer-events:none}
@@ -169,6 +202,7 @@ html.flat .ctas{justify-content:flex-start}
 .sysb:hover>span[aria-hidden]:first-child,.sysb.on>span[aria-hidden]:first-child{transform:translateX(-5px)}
 .sysb:hover>span[aria-hidden]:nth-child(3),.sysb.on>span[aria-hidden]:nth-child(3){transform:translateX(5px)}
 .it--sys,.it--sysb{will-change:transform,opacity}
+.sysn,.sysb{text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px rgba(0,0,0,.9)}   /* (round 19: the worlds orbit over the portal's rock; a dark halo keeps their words clear) */
 /* the names of the worlds: the display face, crisp and white; the structures carry the ASCII */
 .sysn{margin:0;font:400 clamp(24px,2vw,32px)/1 var(--disp);letter-spacing:.02em;text-transform:lowercase;white-space:nowrap;color:#fff;text-shadow:0 0 18px #000,0 0 6px #000}
 html.tall .sysn{font-size:24px}
@@ -319,7 +353,7 @@ html.tall .dock__c button{white-space:nowrap}
 @media (max-width:379px){html.tall .dock__c button{padding:.9em .34em;letter-spacing:.03em}}
 @media (max-width:339px){html.tall .dock__c button{padding:.9em .26em;font-size:11px;letter-spacing:0}}
 html.tall .ruler{display:none}
-html.tall .hint{right:0;left:0;justify-content:center}
+html.tall .hint{letter-spacing:.14em}
 html.tall .it--nameL{left:calc(var(--vw)/2 - var(--fw)/2);top:calc(66px + var(--cap)/2 + var(--hy))}
 html.tall .it--frame{width:var(--fw);top:calc(83px + var(--sg) + var(--cap) + var(--fw)*.625 + var(--hy))}
 html.tall .it--nameR{left:calc(var(--vw)/2 + var(--fw)/2);top:calc(99.5px + 2.5*var(--sg) + 1.5*var(--cap) + 1.25*var(--fw) + var(--hy))}
@@ -428,8 +462,10 @@ html.flat .dock__l,html.flat .dock__r{display:none}
 html.flat .ruler{display:none}
 
 @media (prefers-reduced-motion:reduce){
+  .hint__ch i{animation:none;opacity:.6}
 .dot.live{animation:none}
   #sky,#view,.fx,.hud-top,.dock,.hint,.hud-simple{transition:none}
+  .hud-menu{animation:none}
 }
 @media (max-width:420px){.lang button{padding:.7em .55em}}
 
@@ -452,11 +488,11 @@ html.tall .pdl .rstrip li,html.tall .pdl .rstrip li:first-child{border:0;padding
 .it--contact{justify-items:center;text-align:center}
 .it--contact .tag{justify-content:center}
 .it--contact .pxs{width:min(60vw,880px)}
-.it--contact .mail{justify-content:center;margin-top:calc(11.4vw - 10px)}
+.it--contact .mail{justify-content:center;margin-top:calc(14.6vw - 6px)}   /* (round 19: under the ring, not on it) */
 .it--contact .links{justify-content:center}
 html.short .it--contact .pxs{width:min(54vw,520px)}
-html.short .it--contact .mail{margin-top:calc(6.5vw - 8px)}
-html.tall .it--contact .mail{margin-top:64px}
+html.short .it--contact .mail{margin-top:calc(8.6vw - 4px)}
+html.tall .it--contact .mail{margin-top:106px}
 /* laptops (less height): the project layer packs closer so all of it stays on screen */
 @media (max-height:820px){html:not(.tall):not(.short) .pdl{gap:9px}html:not(.tall):not(.short) .pd__art{width:min(160px,45%)}html:not(.tall):not(.short) .rdet__p{line-height:1.55}html:not(.tall):not(.short) .rtab{min-height:28px}html:not(.tall):not(.short) .rdet__h{font-size:clamp(26px,2.4vw,38px)}}
 /* phones: while a project is open its tabs do the ring's job, so the ring's names and caption step aside */

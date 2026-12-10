@@ -83,7 +83,8 @@ const pick = (mode, card) => {
   setName("explain"); A = 0; aw = null;
   go(1, RATE.pick, settle);
 };
-const settle = () => { measure(); setMorph(false); askTo(1, 450, 350); };       /* the presentation is over: a beat, and then the question */
+let autoYes = false;   /* round 19: ?mode=chat (from the mode menu) goes through the chat's own explainer and confirms it */
+const settle = () => { measure(); setMorph(false); askTo(1, 450, 350); if (autoYes) { autoYes = false; setTimeout(yesPressed, 700); } };       /* the presentation is over: a beat, and then the question */
 const back = () => {
   if (S.name !== "explain" || !(X > 0)) return;
   askTo(0, 200); go(0, RATE.back, leave);
@@ -166,12 +167,13 @@ const render = (t, now) => {
   /* the selector: it comes in with the end of the scroll, and goes out as the chosen card opens */
   const landK = FLAT ? 1 : W(0.36, 0.5, p), idle = S.name === "landing" && X === 0 && !tw;   /* the box: it only wakes up; the cards do the showing */
   if (!FLAT) { vis(sel, landK > 0.01); put(sel, opx(landK)); }
-  cls(sel, "is-live", idle && (FLAT || W(0.5, 0.9, p) > 0.6)); if (sel.inert !== !idle) sel.inert = !idle;
+  cls(sel, "is-live", idle && (FLAT || landK > 0.5)); if (sel.inert !== !idle) sel.inert = !idle;   /* (round 19: a card can be picked as soon as it shows, not only at the very end of the scroll) */
   const ci = cards.indexOf(chosen);
   cards.forEach((c, i) => {
     const k = FLAT ? 1 : W(0.4 + 0.05 * i, 0.8 + 0.05 * i, p); let o = k, x = 0, s = 0.97 + 0.03 * k;
     if (X > 0) { if (c === chosen) o = 1 - W(0, 0.1, T); else { const ex = W(0, 0.42, T); o = k * (1 - ex); x = (i < ci ? -1 : 1) * ex * 70; s *= 1 - 0.04 * ex; } }
     put(c, op(o), k >= 0.999 && X === 0 ? "" : "translate3d(" + x.toFixed(1) + "px," + ((1 - k) * 34).toFixed(1) + "px,0) scale(" + s.toFixed(3) + ")");
+    const pe = k > 0.4 ? "" : "none"; if (c.style.pointerEvents !== pe) c.style.pointerEvents = pe;
   });
   put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
   let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
@@ -250,6 +252,10 @@ const init = () => {
   if (S.name === "exp") hideLanding();   /* a deep link into the experience: no landing under it (the way back brings it in) */
   NK.onFrame((t) => { if (!NK.started) return; step(performance.now()); render(t, performance.now()); }, true);   /* before the flight: the camera it asks for is drawn in the same frame */
   ready = true;
+  if ((location.search.match(/[?&]mode=(\w+)/) || [])[1] === "chat" && S.name === "landing") {
+    autoYes = true; cleanUrl(); NK.goto(NK.scroll.max, true);
+    setTimeout(() => { const c = cards.find((q) => q.dataset.mode === "chat"); if (c) pick("chat", c); }, 500);
+  }
 };
 
 Object.assign(NK.stage, { init, pick, back, confirm: yesPressed, chatBack, home });

@@ -63,7 +63,7 @@
 
 <div class="rlabs" id="rlabs"></div>
 
-<p class="hint tag" id="hint"><i class="dot live"></i><span data-i18n="hint.scroll">scroll</span></p>
+<button type="button" class="hint" id="hint" data-i18n-attr="aria-label:hint.aria" aria-label="scroll down, or press to fly on"><span class="hint__ch" aria-hidden="true"><i>v</i><i>v</i><i>v</i></span><span class="hint__t" data-i18n="hint.scroll">scroll</span></button>
 
 <!-- the end of the landing: three ways in. Choosing one opens its explainer (#xp), and confirming it leads into the mode -->
 <section class="sel" id="sel" aria-labelledby="sel-h">
@@ -143,11 +143,20 @@
 
 <header class="hud-top">
   <a class="logo" href="#top" data-i18n-attr="aria-label:hero.logoLabel"><canvas class="logo__cv" aria-hidden="true"></canvas></a>
+  <button type="button" class="back-w" data-back-worlds data-i18n-attr="aria-label:back.worlds.aria" aria-label="back to the worlds"><span aria-hidden="true">[</span><span aria-hidden="true">&lt;</span><span data-i18n="sys.head">worlds</span><span aria-hidden="true">]</span></button>
   <div class="hud-r">
     <div class="lang" data-lang-switch role="group" data-i18n-attr="aria-label:a11y.language"></div>
     <div class="hud-x">
       <button type="button" class="hud-home" data-home data-i18n-attr="aria-label:stage.home.aria;title:stage.home.aria"><span data-i18n="stage.home">start</span></button>
-      <a class="hud-simple" href="simple.html" data-simple data-i18n-attr="aria-label:simple.aria;title:simple.aria"><span data-i18n="simple.hud">simple</span></a>
+      <div class="hud-mode" data-mode-menu>
+        <button type="button" class="hud-modeb" data-mode-btn aria-haspopup="menu" aria-expanded="false" aria-controls="mode-list" data-i18n-attr="aria-label:mode.aria"><span data-i18n="mode.btn">mode</span><span class="hud-modeb__c" aria-hidden="true">v</span></button>
+        <div class="hud-menu" id="mode-list" role="menu" data-mode-list hidden>
+          <p class="hud-menu__h" aria-hidden="true"><span>//</span> <span data-i18n="mode.head">pick a mode</span></p>
+          <a role="menuitem" class="hud-menu__i is-cur" href="#system" aria-current="true" data-mode-exp><span class="hud-menu__k" aria-hidden="true">01</span><span data-i18n="mode.exp">experience</span><span class="hud-menu__s" data-i18n="mode.here">you are here</span></a>
+          <a role="menuitem" class="hud-menu__i hud-simple" href="simple.html" data-simple><span class="hud-menu__k" aria-hidden="true">02</span><span data-i18n="mode.simple">simple</span><span class="hud-menu__s" data-i18n="mode.simple.s">one plain page</span></a>
+          <a role="menuitem" class="hud-menu__i" href="index.html?mode=chat" data-mode-chat><span class="hud-menu__k" aria-hidden="true">03</span><span data-i18n="mode.chat">chat</span><span class="hud-menu__s" data-i18n="mode.chat.s">ask me</span></a>
+        </div>
+      </div>
     </div>
     <a class="hud-gh" href="https://github.com/enricmasella" rel="noopener" data-scr data-i18n="nav.github">GitHub</a>
   </div>
