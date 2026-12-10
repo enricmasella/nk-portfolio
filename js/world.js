@@ -112,12 +112,12 @@ B.fmtNums = (scope = document) => $$("[data-fmt]", scope).forEach((el) => { el.t
 /* ───────── the ASCII type: a word is rasterised once into cells; each frame decides, cell by cell, what it shows ───────── */
 /* look of every word: base + one set for wide screens and one for tall ones */
 const S = {
-  nameL: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.36, cwDiv: 275, track: 0.05, alpha: 0.8 }, sh: { maxW: 0.29 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.9, cwMin: 3.4, cwDiv: 110 } },
-  nameR: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.38, cwDiv: 275, track: 0.05, alpha: 0.8 }, sh: { maxW: 0.3 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.92, cwMin: 3.4, cwDiv: 110 } },
-  about: { base: { capVW: 0.06, capVH: 0.12, maxW: 0.46, cwDiv: 295, track: 0.045, alpha: 0.8 }, sh: { capVH: 0.11, maxW: 0.44 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } },
+  nameL: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.36, cwDiv: 275, track: 0.05, alpha: 0.92 }, sh: { maxW: 0.29 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.9, cwMin: 3.4, cwDiv: 110 } },
+  nameR: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.38, cwDiv: 275, track: 0.05, alpha: 0.92 }, sh: { maxW: 0.3 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.92, cwMin: 3.4, cwDiv: 110 } },
+  about: { base: { capVW: 0.06, capVH: 0.12, maxW: 0.46, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.11, maxW: 0.44 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } },
   work: { base: { capVW: 0.17, capVH: 0.26, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.32, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
   skills: { base: { capVW: 0.16, capVH: 0.23, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.3, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
-  me: { base: { capVW: 0.052, capVH: 0.11, maxW: 0.42, cwDiv: 295, track: 0.045, alpha: 0.8 }, sh: { capVH: 0.1, maxW: 0.42 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } }
+  me: { base: { capVW: 0.052, capVH: 0.11, maxW: 0.42, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.1, maxW: 0.42 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } }
 };
 B.spec = (key) => {
   const s = S[key], o = Object.assign({}, s.base, NK.tall ? s.t : NK.short ? s.sh : null);
@@ -141,10 +141,9 @@ B.AT_ = class {
     this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.cv.style.width = this.W + "px"; this.cv.style.height = this.H + "px";
     this.x.setTransform(d, 0, 0, d, 0, 0); this.x.font = "400 " + (ch * 0.86).toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; this.x.textBaseline = "middle"; this.x.textAlign = "center";
     off.width = cols * SX; off.height = rows * SY; const k = SX / cw, cov = (this.cov = new Float32Array(N)), sty = (this.sty = new Uint8Array(N));
-    const glyphs = (this.glyphs = []); this.fs = fs;
     s.lines.forEach(([t, ghost], li) => {
       ox.clearRect(0, 0, off.width, off.height); ox.fillStyle = "#fff"; ox.textBaseline = "alphabetic"; ox.font = FONT(fs * k);
-      { let xx = padX * k; const yy = (padY + cap + li * cap * (1 + gap)) * k; for (const c of t) { ox.fillText(c, xx, yy); glyphs.push([c, xx / k, yy / k, ghost ? 1 : 0]); xx += ox.measureText(c).width + tr * fs * k; } }
+      { let xx = padX * k; const yy = (padY + cap + li * cap * (1 + gap)) * k; for (const c of t) { ox.fillText(c, xx, yy); xx += ox.measureText(c).width + tr * fs * k; } }
       const px = ox.getImageData(0, 0, off.width, off.height).data;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         let sum = 0; for (let yy = 0; yy < SY; yy++) { let o = ((r * SY + yy) * off.width + c * SX) * 4 + 3; for (let xx = 0; xx < SX; xx++, o += 4) sum += px[o]; }
@@ -156,7 +155,6 @@ B.AT_ = class {
     const edge = (this.edge = new Uint8Array(N)), halo = (this.halo = new Uint8Array(N)), list = [], at = (c, r) => (c < 0 || c >= cols || r < 0 || r >= rows ? 0 : cov[r * cols + c]);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const i = r * cols + c; if (cov[i] > 0 && (!at(c - 1, r) || !at(c + 1, r) || !at(c, r - 1) || !at(c, r + 1))) edge[i] = 1;
-      else if (cov[i] > 0 && (!at(c - 2, r) || !at(c + 2, r) || !at(c, r - 2) || !at(c, r + 2) || !at(c - 1, r - 1) || !at(c + 1, r - 1) || !at(c - 1, r + 1) || !at(c + 1, r + 1))) edge[i] = 2;
       let h = cov[i] > 0; for (let dy = -1; dy <= 1 && !h; dy++) for (let dx = -1; dx <= 1; dx++) if (at(c + dx, r + dy) > 0) { h = true; break; }
       if (h) { halo[i] = 1; list.push(i); }
     }
@@ -177,17 +175,12 @@ B.AT_ = class {
     for (let j = 0; j < list.length; j++) heat[list[j]] *= 0.87;
     if (mc !== null) { this.hotUntil = now + 500; for (let dr = -4; dr <= 4; dr++) for (let dc = -8; dc <= 8; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= cols || r < 0 || r >= rows || !this.halo[r * cols + c]) continue; const dd = Math.hypot(dc / 1.9, dr); if (dd < 4) { const v = (1 - dd / 4) * (0.6 + 0.4 * hash(c, r, tk)), i = r * cols + c; if (v > heat[i]) heat[i] = v; } } }
     x.clearRect(0, 0, W, H); let cur = "";
-    /* under the characters, the letters themselves, faint: the eye reads the word, the characters give it its grain */
-    { const f = p >= 1 ? 1 : p <= 0.5 ? 0 : (p - 0.5) / 0.5; if (f > 0.01) { x.save(); x.font = FONT(this.fs); x.textAlign = "left"; x.textBaseline = "alphabetic"; x.lineJoin = "round";
-      for (const [ch, gx, gy, gh] of this.glyphs) { if (gh) { x.fillStyle = "rgba(255,255,255," + (0.03 * f).toFixed(3) + ")"; x.fillText(ch, gx, gy); x.strokeStyle = "rgba(255,255,255," + (0.3 * f).toFixed(3) + ")"; x.lineWidth = Math.max(1.4, this.fs / (NK.tall ? 30 : 42)); x.strokeText(ch, gx, gy); } else { x.fillStyle = "rgba(255,255,255," + ((NK.tall ? 0.12 : 0.08) * f).toFixed(3) + ")"; x.fillText(ch, gx, gy); } }
-      x.restore(); } }
     for (let j = 0; j < list.length; j++) {
       const i = list[j], c = i % cols, r = (i / cols) | 0, k = p >= 1 ? 1 : p <= 0 ? 0 : NK.morph(p, c, r, cols, rows, 2); let d = 0, hot = 0;
       if (k === 2) { const hh = hash(c, r, tk + 13); d = hh > 0.3 ? 0.3 + 0.62 * hash(c, r, tk + 17) : 0; hot = hh > 0.86 ? 1 : 0; }
       else if (k === 1 && cov[i] > 0) {
-        /* the letters must read: the body is solid and even (only its soft edge follows the coverage); the outlined word has a two-cell rim and a faint, even inside */
-        d = sty[i] ? (edge[i] ? 0.62 + 0.38 * cov[i] : 0.24 + 0.06 * hash(c, r, 5)) : cov[i] > 0.42 ? 0.86 + 0.14 * cov[i] : cov[i] * 0.95;
-        if (d > 0.3) { d *= 0.96 + 0.04 * hash(c, r, tk); if (fl > 0.01) d *= 1 + 0.3 * fl * Math.sin(Tm * 5 + c * 0.35 + r * 0.6); let sw = (c / cols) * 0.8 + (r / rows) * 0.45 + sw0; sw -= Math.floor(sw); if (sw < band || hash(c, r, 41) > 0.993) hot = 1; }
+        d = sty[i] ? (edge[i] ? 0.55 + 0.45 * cov[i] : hash(c, r, tk >> 1) > 0.45 ? 0.17 + 0.1 * hash(c, r, 5) : 0) : cov[i];
+        if (d > 0.3) { d *= 0.9 + 0.1 * hash(c, r, tk); if (fl > 0.01) d *= 1 + 0.3 * fl * Math.sin(Tm * 5 + c * 0.35 + r * 0.6); let sw = (c / cols) * 0.8 + (r / rows) * 0.45 + sw0; sw -= Math.floor(sw); if (sw < band || hash(c, r, 41) > 0.993) hot = 1; }
       }
       const hv = heat[i]; if (hv > 0.05) { if (hv * 0.9 > d) d = hv * 0.9; if (hv > 0.35) hot = 1; }
       if (d <= 0.04) continue; const lv = Math.min(9, (d * 10) | 0); if (lv < 1) continue;
