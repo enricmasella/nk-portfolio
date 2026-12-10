@@ -579,7 +579,8 @@ NK.boot(() => {
     B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-dtc * 5)); if (!reduced) B.orb += dtc * L.spin * B.spinK;
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * (1 - smooth(260, 900, Math.hypot(B.cam3.x - B.par.x, B.cam3.y - B.par.y))) * restG;
     { const f = B.fly, lt = !f ? (B.at === "hub" ? 1 : 0) : f.key === "hub" ? smooth(0.75, 0.98, f.k) : 0; B.labK += (lt - B.labK) * (1 - Math.exp(-dtc * (lt > B.labK ? 6 : 16))); }
-    { const ft = !B.fly && B.at && B.at !== "hub" ? 1 : 0; B.focusDim += (ft - B.focusDim) * (1 - Math.exp(-dtc * 4)); }
+    /* in a world you are alone with it: heading into one, the other worlds fade out at the start of the trip (round 18); heading back to the selector they return as you arrive */
+    { const f = B.fly, ft = f ? (f.key === "hub" ? 1 - smooth(0.3, 0.8, f.k) : 1) : B.at && B.at !== "hub" ? 1 : 0; B.focusDim += (ft - B.focusDim) * (1 - Math.exp(-dtc * (ft > B.focusDim ? 9 : 5))); }
     /* each world's object: one body at its place in the space, seen from the camera; the near ones grow fast as you come, the far ones slowly */
     {
       const f = B.fly, aboutK = B.at === "about" && !f ? S.p : 0;
@@ -588,9 +589,9 @@ NK.boot(() => {
       const R0h = B.sysR(L);
       for (const s of B.sys) {
         const k = s.key, o = B.obj[k], q = place3(k, s.i, now, aboutK, L); OB3[k] = q;
-        const zc = q.Z + cam, sc = zc < P * 0.95 ? P / (P - zc) : 20, mine = !f ? B.at === k : k === f.from || k === f.key, ty = (SPC[k] && SPC[k].t) || 0.34;
+        const zc = q.Z + cam, sc = zc < P * 0.95 ? P / (P - zc) : 20, mine = !f ? B.at === k : k === f.key || (k === f.from && f.key === "hub"), leave = f && k === f.from && f.key !== "hub" ? 1 - smooth(0.05, 0.3, f.k) : -1, ty = (SPC[k] && SPC[k].t) || 0.34;
         o.x = VW / 2 + (q.X - B.cam3.x) * sc; o.y = VH / 2 + (q.Y - B.cam3.y) * sc; o.r = q.R * sc; o.h = q.H * sc; o.zc = zc; o.sc = sc; o.t = ty; o.ph = B.hph;
-        o.a = restG * (1 - smooth(140, 560, zc)) * (mine ? 1 : 1 - B.focusDim); o.lum = lerp(1, 0.42, smooth(-1500, -7200, zc));
+        o.a = restG * (1 - smooth(140, 560, zc)) * (mine ? 1 : leave >= 0 ? leave : 1 - B.focusDim);   /* (the world you leave for another fades as you set off) */ o.lum = lerp(1, 0.42, smooth(-1500, -7200, zc));
         s.th = B.orb + s.i; s.zc = zc; s.sc = o.r / R0h; s.sx = o.x; s.sy = o.y; s.r = o.r; s.a = o.a;
         s.hx = s.r * (SHAPE[k] || [1, 1])[0]; s.hy = s.r * (SHAPE[k] || [1, 1])[1]; s.up = false;
       }
