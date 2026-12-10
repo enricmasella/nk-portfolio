@@ -936,7 +936,10 @@ const stringsStage = {
     "stage.chat.soon": "This mode is not ready yet. For now, pick another one.",
     "stage.chat.back": "back to the modes",
     "stage.home": "start",
-    "stage.home.aria": "Back to the start, to choose how to explore again"
+    "stage.home.aria": "Back to the start, to choose how to explore again",
+    "stage.pause": "pause",
+    "stage.play": "play",
+    "stage.pause.aria": "Pause the animations"
   },
   es: {
     "stage.pick": "elige cómo explorar",
@@ -965,7 +968,10 @@ const stringsStage = {
     "stage.chat.soon": "Este modo todavía no está listo. Por ahora, elige otro.",
     "stage.chat.back": "volver a los modos",
     "stage.home": "inicio",
-    "stage.home.aria": "Volver al inicio, para elegir cómo explorar otra vez"
+    "stage.home.aria": "Volver al inicio, para elegir cómo explorar otra vez",
+    "stage.pause": "pausa",
+    "stage.play": "seguir",
+    "stage.pause.aria": "Pausar las animaciones"
   },
   ca: {
     "stage.pick": "tria com explorar",
@@ -994,7 +1000,10 @@ const stringsStage = {
     "stage.chat.soon": "Aquest mode encara no està llest. De moment, tria'n un altre.",
     "stage.chat.back": "tornar als modes",
     "stage.home": "inici",
-    "stage.home.aria": "Tornar a l'inici, per triar com explorar un altre cop"
+    "stage.home.aria": "Tornar a l'inici, per triar com explorar un altre cop",
+    "stage.pause": "pausa",
+    "stage.play": "seguir",
+    "stage.pause.aria": "Pausar les animacions"
   }
 };
 

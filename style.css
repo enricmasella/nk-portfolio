@@ -93,8 +93,8 @@ main:focus{outline:none}
 .lang button{font-size:12px;letter-spacing:.14em;padding:.7em .75em;color:var(--steel4);text-transform:uppercase;border:1px solid transparent;line-height:1}
 .lang button:hover{color:#fff}
 .lang button[aria-pressed=true]{color:#fff;border-color:var(--l3)}
-.hud-gh,.hud-simple,.hud-home{font-size:11px;letter-spacing:.16em;color:var(--steel4);border:1px solid var(--l2);padding:.7em .85em;background:rgba(0,0,0,.6);text-transform:lowercase;line-height:1}
-.hud-gh:hover,.hud-simple:hover,.hud-home:hover{color:#fff;border-color:#fff}
+.hud-gh,.hud-simple,.hud-home,.hud-pause{font-size:11px;letter-spacing:.16em;color:var(--steel4);border:1px solid var(--l2);padding:.7em .85em;background:rgba(0,0,0,.6);text-transform:lowercase;line-height:1}
+.hud-gh:hover,.hud-simple:hover,.hud-home:hover,.hud-pause:hover{color:#fff;border-color:#fff}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;height:var(--dock);padding:0 var(--padr) env(safe-area-inset-bottom,0px) var(--pad);font-size:11px;letter-spacing:.14em;color:var(--steel4);border-top:1px solid var(--l1);background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .dock__l,.dock__r{display:flex;gap:18px;align-items:center;white-space:nowrap}
 .dock__r{justify-content:flex-end}
@@ -108,7 +108,9 @@ main:focus{outline:none}
 /* they hang to the left of the language switch, out of the flow, so the switch and GitHub never move when they appear (stage.css shows them only in the experience) */
 .hud-r{position:relative}
 .hud-x{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px;display:flex;gap:8px;white-space:nowrap;opacity:1;visibility:visible;transition:opacity .45s ease .1s,visibility 0s}
-.hud-simple,.hud-home{cursor:pointer;transition:color .2s,border-color .2s}
+.hud-simple,.hud-home,.hud-pause{cursor:pointer;transition:color .2s,border-color .2s}
+.hud-pause[aria-pressed=true]{color:#fff;border-color:var(--l3)}
+.hud-pause[aria-pressed=true] .hud-pause__off,.hud-pause[aria-pressed=false] .hud-pause__on{display:none}
 
 /* ───────── items ───────── */
 .it{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden;pointer-events:none}
@@ -430,7 +432,11 @@ html.flat .ruler{display:none}
 .dot.live{animation:none}
   #sky,#view,.fx,.hud-top,.dock,.hint,.hud-simple{transition:none}
 }
-@media (max-width:420px){.lang button{padding:.7em .55em}}
+@media (max-width:420px){.lang button{padding:.7em .55em}
+  .hud-pause{padding:.7em .8em}   /* narrow: the pause is an icon (two bars, a triangle when paused); its name stays in aria-label */
+  .hud-pause span{display:none!important}
+  .hud-pause::before{content:"";display:block;width:8px;height:11px;box-sizing:border-box;border-left:3px solid currentColor;border-right:3px solid currentColor}
+  .hud-pause[aria-pressed=true]::before{border:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}}
 
 /* round 13 · the work without boxes: the ring's labels, the tabs, the steps and the stack are words in space.
    State is ink (steel → white, the dot turns red), never a frame; the targets keep their size. */

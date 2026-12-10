@@ -69,11 +69,21 @@ NK.applyQuality = () => {
 NK.onMode(() => NK.applyQuality());
 
 /* ───────── frame loop, pointer, touch ───────── */
-const loops = []; let lastT = 0, ema = 0, qn = 0, bad = 0; const boot0 = performance.now();
+const loops = []; let lastT = 0, ema = 0, qn = 0, bad = 0, tv = 0; const boot0 = performance.now();
+/* pause (WCAG 2.2.2): the loops stop, but anything the visitor does (a key, a click, the wheel, a resize) wakes them for a moment, and a flight runs to its end */
+let wakeTo = 0; const wake = () => { wakeTo = performance.now() + 2600; };
+try { NK.paused = sessionStorage.getItem("nk.pause") === "1"; } catch (e) { NK.paused = false; }
+NK.setPaused = (on) => { NK.paused = !!on; wake(); try { sessionStorage.setItem("nk.pause", on ? "1" : "0"); } catch (e) {} document.querySelectorAll("[data-pause]").forEach((b) => b.setAttribute("aria-pressed", on ? "true" : "false")); };
+for (const ev of ["pointerdown", "keydown", "wheel", "touchstart", "resize"]) addEventListener(ev, wake, { passive: true });
+wake();
+addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-pause]"); if (b) NK.setPaused(!NK.paused); });
+const syncPause = () => document.querySelectorAll("[data-pause]").forEach((b) => b.setAttribute("aria-pressed", NK.paused ? "true" : "false"));
+document.readyState === "loading" ? addEventListener("DOMContentLoaded", syncPause) : syncPause();
 NK.onFrame = (fn, first) => (first ? loops.unshift(fn) : loops.push(fn));   /* first: runs before the others (the stage decides the camera before the flight draws it) */
 const tick = (now) => {
   const t = now / 1000, dt = Math.min(0.05, Math.max(0.001, t - (lastT || t - 0.016))); lastT = t;
-  for (let i = 0; i < loops.length; i++) loops[i](t, dt);
+  if (NK.paused && now > wakeTo && !(NK.B && NK.B.fly)) { requestAnimationFrame(tick); return; }
+  tv += dt; for (let i = 0; i < loops.length; i++) loops[i](tv, dt);
   if (!Q.fixed && !document.hidden && NK.started) {
     ema = ema ? ema * 0.94 + dt * 0.06 : dt;
     if (now - boot0 > 4500 && ++qn >= 70) { qn = 0; bad = ema > 0.036 ? bad + 1 : Math.max(0, bad - 1); if (bad >= 3 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } }
