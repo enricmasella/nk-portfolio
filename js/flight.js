@@ -186,9 +186,9 @@ NK.boot(() => {
   /* ───────── the constellation of skills (world coordinates around its own centre); one layout for wide screens, one for tall ones ───────── */
   const CW = { hx: 390, hy: 250, hoff: 60, hz: 160, sr: 125, sv: 85, skx: 1.25, sky: 0.9, skz: 1.2, ex: 270, ey: 175, ez: -720, ey0: -40, cx: 0.13, cy: 0 };
   const CT = { hx: 150, hy: 215, hoff: 34, hz: 130, sr: 48, sv: 44, skx: 1.2, sky: 1, skz: 1.2, ex: 150, ey: 150, ez: -720, ey0: -30, cx: 0, cy: -0.045 };
-  const html = document.documentElement;
+  const html = document.documentElement, CDZ = 0.32;
   let nodes = [], edges = [], CZ = B.Z.const, C = CW, selCat = -1, selNode = null, hoverCat = -1, hoverNode = null, chipNode = null;
-  const V = { zoom: 1, cx: 0, cy: 0, cz: 0, yaw: 0, pit: 0 };   /* the view: focus zoom, the point it turns around, and what the pointer has dragged */
+  const V = { zoom: 1, cx: 0, cy: 0, cz: 0, yaw: 0, pit: 0, spin: 0, turn: 1, fit: 1, fk: "", fr: 1 }; B.constV = V;   /* the view: focus zoom, the point it turns around, and what the pointer has dragged */
   const LK = { x0: 0, y0: 0, x1: 0, y1: 0, a: 0, cat: -2 }, LGR = { r: null, cat: -2, n: 0 };   /* the lock: the frame round the lit group, and where its entry sits in the legend */
   B.lock = LK;
   const RET = { lw: 0.6, a: 0.45, L: 6 }; B.reticle = RET;   /* the focus corners (subtle) */
@@ -196,15 +196,17 @@ NK.boot(() => {
   const buildConst = () => {
     C = NK.tall ? CT : CW; nodes = []; edges = [];
     const core = { label: "enric", x: 0, y: 0, z: 0, kind: "core", cat: -1, la: 0, use: [] }; nodes.push(core);
-    const hubs = sk.worked.map(([key, list], k) => {
-      const a = (k * Math.PI * 2) / 6 + 0.3, hub = { label: I.t(key).toLowerCase(), x: Math.cos(a) * C.hx, y: Math.sin(a) * C.hy + (k % 2 ? C.hoff : -C.hoff), z: Math.sin(a * 1.7) * C.hz, kind: "hub", cat: k, key, la: 0, use: [] }; nodes.push(hub); edges.push([core, hub, 0]);
-      /* the skills of a group sit evenly on a sphere around their hub, so their names do not pile up */
-      list.forEach((s, j) => { const yy = 1 - ((j + 0.5) / list.length) * 2, rr = Math.sqrt(1 - yy * yy), ph = j * 2.39996 + k * 1.3, r = C.sr + hash(k, j, 43) * C.sv; const n = { label: s, x: hub.x + Math.cos(ph) * rr * r * C.skx, y: hub.y + yy * r * C.sky, z: hub.z + Math.sin(ph) * rr * r * C.skz, kind: "skill", cat: k, la: 0, use: D.projects.filter((p) => p.stack.some((q) => q.toLowerCase() === s.toLowerCase())).map((p) => p.name) }; nodes.push(n); edges.push([hub, n, 0]); });
+    /* round 19: the categories stand on a slow spiral round the vertical axis, each at its own height, so as the cloud turns no two names ever meet; the skills of a
+       category sit on a small sphere round it and only show when it is chosen */
+    const cats = sk.worked.map(([key, list], k) => ({ key, list, k, exp: false })).concat([{ key: "skills.exploring", list: sk.exploring, k: 6, exp: true }]), NC = cats.length;
+    const hubs = cats.map(({ key, list, k, exp }, q) => {
+      const v = NC > 1 ? q / (NC - 1) : 0.5, y = (v * 2 - 1) * C.hy * (NK.tall ? 1 : 1.2), a = q * 2.39996 + 0.4, rr = C.hx * (0.62 + 0.16 * Math.sin(q * 1.3 + 0.5));
+      const hub = { label: I.t(key).toLowerCase(), x: Math.cos(a) * rr, y, z: Math.sin(a) * rr, kind: "hub", cat: k, key, exp, la: 0, use: [] }; nodes.push(hub); edges.push([core, hub, exp ? 2 : 0]);
+      list.forEach((s, j) => { const yy = 1 - ((j + 0.5) / list.length) * 2, r2 = Math.sqrt(1 - yy * yy), ph = j * 2.39996 + k * 1.3, r = C.sr * 0.8 + hash(k, j, 43) * C.sv * 0.6;
+        const n = { label: s, x: hub.x + Math.cos(ph) * r2 * r * C.skx, y: hub.y + yy * r * C.sky, z: hub.z + Math.sin(ph) * r2 * r * C.skz, kind: "skill", cat: k, exp, la: 0, vis: 0, use: D.projects.filter((p) => p.stack.some((q) => q.toLowerCase() === s.toLowerCase())).map((p) => p.name) }; nodes.push(n); edges.push([hub, n, exp ? 2 : 0]); });
       return hub;
     });
-    hubs.forEach((h, i) => edges.push([h, hubs[(i + 1) % hubs.length], 1]));
-    const ex = { label: I.t("skills.exploring").toLowerCase(), x: 0, y: C.ey0, z: C.ez, kind: "hub", cat: 6, exp: true, key: "skills.exploring", la: 0, use: [] }; nodes.push(ex); edges.push([core, ex, 2]);
-    sk.exploring.forEach((s, j) => { const a = (j * Math.PI * 2) / 5, n = { label: s, x: Math.cos(a) * C.ex, y: Math.sin(a) * C.ey + C.ey0, z: C.ez + Math.sin(a * 2) * 120, kind: "skill", cat: 6, exp: true, la: 0, use: D.projects.filter((p) => p.stack.some((q) => q.toLowerCase() === s.toLowerCase())).map((p) => p.name) }; nodes.push(n); edges.push([ex, n, 2]); });
+    hubs.forEach((h, i) => { if (i) edges.push([hubs[i - 1], h, 1]); });   /* the spiral itself, faint */
     selNode = null; hoverNode = null; chipNode = null; pickCat = -2;
   };
   let pickCat = -2;
@@ -274,19 +276,38 @@ NK.boot(() => {
     /* focus: the view eases to the chosen group (zoom, and the point the cloud turns around) */
     const foc = selCat >= 0, hubF = foc ? hubOf(selCat) : null, ek = 1 - Math.pow(0.9, Math.min(dt || 0.016, 0.05) * 60);
     V.zoom += ((foc ? (tall ? 1.3 : sm ? 1.2 : 1.42) : 1) - V.zoom) * ek; V.cx += ((hubF ? hubF.x : 0) - V.cx) * ek; V.cy += ((hubF ? hubF.y : 0) - V.cy) * ek; V.cz += ((hubF ? hubF.z : 0) - V.cz) * ek;
-    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom, fy = (ft ? fitC.fy : fsm) * zy * V.zoom, cyy = o.ay;
-    const yaw = t * 0.06 + ZP * 0.0003 + (o.cam - ZP) * 0.00008 + V.yaw + (tall ? 0 : m.nx * 0.3), cyw = Math.cos(yaw), syw = Math.sin(yaw), pit = -0.18 + V.pit + (tall ? 0 : m.ny * 0.1), cp = Math.cos(pit), sp = Math.sin(pit), ox = o.ax;
+    /* round 19: it turns while nothing is chosen, and stands still once a category is (its skills show then) */
+    V.turn += ((foc || reduced ? 0 : 1) - V.turn) * ek; V.spin += Math.min(dt || 0.016, 0.05) * 0.06 * V.turn;
+    const yaw = V.spin + ZP * 0.0003 + (o.cam - ZP) * 0.00008 + V.yaw + (tall ? 0 : m.nx * 0.3), cyw = Math.cos(yaw), syw = Math.sin(yaw), pit = -0.08 + V.pit + (tall ? 0 : m.ny * 0.04), cp = Math.cos(pit), sp = Math.sin(pit), ox = o.ax;   /* (round 19: seen nearly level, so the categories' heights keep their names apart) */
+    B.constYaw = yaw;
     let near = null, nd = 30; const le = 0.17 * VW + 150 + (NK.short ? 26 : 0), lsm = 0.04 * VW + Math.min(280, 0.34 * VW) + 10;   /* where the legend ends: wide screens / a phone on its side */
+    /* it never leaves the screen: the room it has (right of the legend, clear of the bars; a phone: its free band), and the scale at which every name it shows fits there,
+       over a whole turn while it turns (so it does not breathe), for the view it stands in once a category is chosen */
+    {
+      const rL = small ? (ft ? 8 : sm ? lsm + 46 : 8) : le + 90, rR = VW - 14, rT = ft ? fitC.a + 44 : sm ? 90 : 96, rB = ft ? fitC.b - 44 : sm ? VH - 96 : VH - 100, fsN = small ? 12 : 15;   /* (inside where it fades out near the legend and the bars) */
+      const fx0 = (ft ? fitC.fx : fsm) * zx * V.zoom, fy0 = (ft ? fitC.fy : fsm) * zy * V.zoom;
+      const ext = (ys, pt, list) => { let xr = 1, xl = 1, yt = 1, yb = 1; const c2 = Math.cos(pt), s2 = Math.sin(pt);
+        for (const y0 of ys) { const c1 = Math.cos(y0), s1 = Math.sin(y0); for (const n of list) { const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * c1 + dz * s1, z1 = -dx * s1 + dz * c1, y2 = dy * c2 - z1 * s2, zc = dy * s2 + z1 * c2 + base;
+          if (zc > 480) continue; const sc = P / (P - (base + (zc - base) * CDZ)), X = x1 * sc * fx0, Y = y2 * sc * fy0, w = n.label.length * fsN * 0.62 * Math.min(1.25, sc) + 14;
+          xr = Math.max(xr, X + w); xl = Math.max(xl, -X + 10); yt = Math.max(yt, -Y + fsN); yb = Math.max(yb, Y + fsN); } }
+        return Math.min(1.2, (rR - ox) / xr, (ox - rL) / xl, (cyy - rT) / yt, (rB - cyy) / yb); };
+      const cyy = o.ay; let tgt;
+      if (!foc) { const key = VW + "x" + VH + ":" + Math.round(base / 40) + ":" + fx0.toFixed(2) + ":" + nodes.length + ":" + V.pit.toFixed(2); if (key !== V.fk) { V.fk = key; const ys = []; for (let q = 0; q < 24; q++) ys.push((q / 24) * Math.PI * 2); V.fr = Math.min(ext(ys, -0.12, nodes.filter((n) => n.kind !== "skill")), ext(ys, -0.04, nodes.filter((n) => n.kind !== "skill"))); } tgt = V.fr; }
+      else tgt = ext([yaw], pit, nodes.filter((n) => n.cat === selCat));
+      V.fit += (Math.max(0.3, tgt) - V.fit) * (V.fit > tgt ? 0.35 : ek);
+    }
+    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * V.fit, fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = o.ay;
     for (const n of nodes) {
       const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * cyw + dz * syw, z1 = -dx * syw + dz * cyw, y2 = dy * cp - z1 * sp, z2 = dy * sp + z1 * cp, zc = z2 + base;
       n.zc = zc; if (zc > 560) { n.sx = 1e5; n.a = 0; continue; }
-      const sc = P / (P - zc); n.sc = sc; n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;
+      const sc = P / (P - (base + z2 * CDZ)); n.sc = sc; n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;   /* (round 19: a gentler perspective, so the categories' heights stay in order) */
       n.a = smooth(-9800, -7000, zc) * (1 - smooth(260, 540, zc)) * o.al * (k > 0.5 || !o.lit ? 1 : 1.15) * (k > 0.5 ? 1 : 0.88) * smooth(-6, 56, n.sx) * smooth(VW + 6, VW - 56, n.sx);
       let mk = 1;   /* in its world, where its legend and the bars are, it keeps clear (the selector has no legend) */
       if (!small) mk = smooth(le - 10, le + 90, n.sx) * smooth(40, 96, n.sy) * smooth(VH, VH - 100, n.sy);   /* nothing under the legend, the bar or the dock */
       else if (ft) mk = smooth(fitC.a - 6, fitC.a + 44, n.sy) * smooth(fitC.b + 6, fitC.b - 44, n.sy);   /* a phone: only inside the free band */
       else if (sm) mk = smooth(lsm - 14, lsm + 46, n.sx) * smooth(44, 90, n.sy) * smooth(VH - 36, VH - 96, n.sy);   /* a phone on its side: right of the legend, clear of the bar and the dock */
       n.a *= lerp(1, mk, k);
+      if (n.kind === "skill") { n.vis += ((selCat === n.cat ? 1 : 0) - n.vis) * ek; n.a *= n.vis; }   /* a category's skills show only once it is chosen */
       if (!tall && !drag.moved && k > 0.5) { const d = Math.hypot(n.sx - m.x, n.sy - m.y); if (d < nd && n.a > 0.3 && n.kind !== "core") { nd = d; near = n; } }
     }
     hoverNode = chipNode || near;
@@ -354,8 +375,8 @@ NK.boot(() => {
     }
     /* the names: most important first (the pointed point, the hubs, the lit group, then the rest nearest first); a name that would land on another one waits */
     late.push(() => {   /* the names: written over the objects */
-    const want = [], tag = (n) => (n === sel ? 0 : n.kind === "hub" ? 1 : n.kind === "core" ? 1 : on_(n) ? 2 : 3), on_ = (n) => hc >= 0 && n.cat === hc;
-    for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02)) { n.la += (0 - n.la) * 0.3; continue; } want.push(n); }
+    const want = [], tag = (n) => (n === sel ? 0 : on_(n) ? 1 : n.kind === "hub" ? 2 : 3), on_ = (n) => hc >= 0 && n.cat === hc;   /* (round 19: the chosen category's names first, then the other categories) */
+    for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "core" || (foc && n.kind === "hub" && n.cat === selCat) || (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02))) { n.la += (0 - n.la) * 0.3; continue; } want.push(n); }   /* (a chosen category is named on its frame) */
     want.sort((a, b) => tag(a) - tag(b) || b.zc - a.zc);
     const px_ = mini ? 3 : 5, py_ = mini ? 0 : 2, rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + px_ && x0 + w > r[0] - px_ && y0 < r[3] + py_ && y0 + h > r[1] - py_) return false; return true; };
     g.textBaseline = "middle"; g.lineJoin = "round"; let names = 0; const shownNames = [];
@@ -365,7 +386,7 @@ NK.boot(() => {
       const fs = Math.round(mini ? Math.max(n.kind === "skill" ? 7 : 8, fs0 * o.rs) : fs0), s = mini ? Math.max(0.6, o.rs) : s0;
       const w = lbl.length * fs * 0.6, y0 = n.sy - fs * 0.62;
       let right = mini ? n.sx > ox + o.r * 0.55 : n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + 10 + w > VW - 14), x0 = right ? n.sx - 9 * s - w : n.sx + 9 * s, ok = fits(x0, y0, w, fs * 1.24) || n === sel;
-      if (!ok && mini) { const x1 = right ? n.sx + 9 * s : n.sx - 9 * s - w; if (fits(x1, y0, w, fs * 1.24)) { right = !right; x0 = x1; ok = true; } }   /* small and far: a name that does not fit on its side tries the other one */
+      if (!ok) { const x1 = right ? n.sx + 9 * s : n.sx - 9 * s - w; if (fits(x1, y0, w, fs * 1.24) && (mini || (x1 > 14 && x1 + w < VW - 14))) { right = !right; x0 = x1; ok = true; } }   /* a name that does not fit on its side tries the other one */   /* small and far: a name that does not fit on its side tries the other one */
       if (ok) rects.push([x0, y0, x0 + w, y0 + fs * 1.24]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
       let a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
       if (!mini && !dim) { if (a < 0.16) { names--; continue; } a = Math.max(a, 0.5 * Math.min(1, n.la * 1.6)); }   /* a name is either readable (far ones dim, never below a readable grey) or not there: no half-seen ghosts */
@@ -388,9 +409,10 @@ NK.boot(() => {
      Each structure is the world's own object: flying into a world, it grows into the big thing of that world (and shrinks back on the way out) ───────── */
   const SYSN = { about: () => [I.t("nav.about"), 0], work: () => [I.t("nav.work"), D.projects.length], skills: () => [I.t("nav.skills"), sk.worked.reduce((a, w) => a + w[1].length, 0)], hello: () => [I.t("footer.cta"), 0] };
   const SHAPE = { about: [0.62, 1.0], hello: [1.15, 0.5], skills: [1.04, 0.72] };   /* how far the pointer reaches round a structure: [x, y] times its radius (a circle for the others) */
-  const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5) continue; const q = Math.hypot(x - s.sx, y - s.sy) / 30; if (q < bd) { bd = q; best = s.key; } if (!best && s.lb && x >= s.lb[0] && x <= s.lb[2] && y >= s.lb[1] && y <= s.lb[3]) best = s.key; } return best; };   /* the point (30 px round it) or its name */
+  const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5 || (s.ov || 0) > 0.5) continue; const q = Math.hypot(x - s.sx, y - s.sy) / 30; if (q < bd) { bd = q; best = s.key; } if (!best && s.lb && x >= s.lb[0] && x <= s.lb[2] && y >= s.lb[1] && y <= s.lb[3]) best = s.key; } return best; };   /* the point (30 px round it) or its name */
   addEventListener("click", (e) => { if (B.hubK < 0.5 || B.fly || own(e.target)) return; const k = sysAt(e.clientX, e.clientY); if (k) B.travel(k); });
   world.addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (b) B.travel(b.dataset.fly); });
+  { const bw = $("[data-back-worlds]"); if (bw) bw.addEventListener("click", () => { if (B.at !== "hub" || B.fly) B.travel("hub"); }); }
   const sysBtns = $$("[data-fly]", world);
   let sysCur = false, sysFA = 0, sysFK = null;
   const rgba = (red, a) => (red ? "rgba(255,26,26," : "rgba(255,255,255,") + clamp(a).toFixed(3) + ")";
@@ -421,7 +443,7 @@ NK.boot(() => {
   let r0Key = "", r0 = 1, r0a = 0.7;   /* r0a: its half height against its half width (a wide cloud on a wide screen, a tall one on a phone) */
   const constR0 = (v) => {   /* its half width on the screen at full size (the mean over a turn, so it does not breathe) */
     const key = VW + "x" + VH + ":" + nodes.length + ":" + v.fx.toFixed(3); if (key === r0Key) return r0; r0Key = key;
-    const base = CZ + ZP, cp = Math.cos(-0.18), sp = Math.sin(-0.18); let sum = 0, sy = 0;
+    const base = CZ + ZP, cp = Math.cos(-0.18), sp = Math.sin(-0.18); let sum = 0, sy = 0;   /* (the size its world gives it: kept as it was, so the worlds keep their depths in the space) */
     for (let a = 0; a < 12; a++) { const cyw = Math.cos(a * 0.5236), syw = Math.sin(a * 0.5236); let mx = 0, my = 0; for (const n of nodes) { if (n.exp) continue; const x1 = n.x * cyw + n.z * syw, z1 = -n.x * syw + n.z * cyw, y2 = n.y * cp - z1 * sp, z2 = n.y * sp + z1 * cp, sc = P0 / (P0 - z2 - base); mx = Math.max(mx, Math.abs(x1 * sc)); my = Math.max(my, Math.abs(y2 * sc)); } sum += mx; sy += my; }
     r0 = Math.max(40, (sum / 12) * v.fx); r0a = clamp(((sy / 12) * v.fy) / r0, 0.4, 2.2); return r0;
   };
@@ -482,7 +504,7 @@ NK.boot(() => {
      lit from the beam, with pulses of red running round it and loose rocks orbiting (the inner ones faster). The cells behind the beam's plane go to one canvas,
      those in front to another, so the beam and the magic pass through the ring */
   const PC2 = document.createElement("canvas"), PCH = 3;   /* two canvases: one shown while the other is being drawn; a redraw takes PCH frames */
-  let PG = null, pgK = "", pcLast = -1e9, pInc = null, pTilt = null, pcPh = 0, pcFront = PC;
+  let PG = null, pgK = "", pcLast = -1e9, pInc = null, pTilt = null, pcPh = 0, pcFront = PC, pcCost = 0, pcN = 0, pcTry = 0;
   const portalGeom = (R, fs) => {
     const key = Math.round(R) + "x" + fs + "x" + Q.tier + (NK.tall ? "t" : ""); if (key === pgK) return PG; pgK = key;
     const A = NK.glyphs(fs), tr = R * 0.12, step = Math.min(A.cw, A.ch) * (Q.tier >= 1 ? 0.55 : 0.42);
@@ -517,7 +539,10 @@ NK.boot(() => {
         pcFront = back; pcPh = 0; G.yF = G.nyF; G.yN = G.nyN; }
       return;
     }
-    const iv = Q.tier >= 2 ? 90 : Q.tier >= 1 ? 66 : 48; if (now - pcLast < iv) return; pcLast = now; pcPh = 1;   /* (the ring turns slowly, under a cell per redraw: 11–20 redraws a second are plenty) */
+    /* round 19 (NK: "se nota lageado"): where a whole redraw is cheap (a fast machine), the ring is redrawn whole every frame; else it is spread as above */
+    if (Q.tier === 0 && pcCost >= 7 && now - pcTry > 4000 && pcPh === 0) { pcTry = now; pcCost = 0; pcN = 0; }   /* every few seconds a slow machine tries again (the first frames are slow everywhere) */
+    const fast = Q.tier === 0 && pcCost < 7, t0 = performance.now();
+    const iv = fast ? 0 : Q.tier >= 2 ? 90 : Q.tier >= 1 ? 66 : 48; if (now - pcLast < iv) return; pcLast = now; pcPh = 1;   /* (the ring turns slowly, under a cell per redraw: 11–20 redraws a second are plenty) */
     if (!G.Zb || G.Zb.length !== n) { G.Zb = new Float32Array(n); G.DB = new Float32Array(n); G.DF = new Float32Array(n); G.HB = new Uint8Array(n); G.HF = new Uint8Array(n); G.V = new Float32Array(n); G.HT = new Uint8Array(n); }
     const Zb = G.Zb, V = G.V, HT = G.HT; Zb.fill(-1e9); V.fill(0); HT.fill(0);
     const cs = Math.cos(spin), ss = Math.sin(spin), ci = Math.cos(inc), si = Math.sin(inc), ct = Math.cos(tilt), st = Math.sin(tilt), F = R * 5, ox = W / 2, oy = H / 2, lx = 0.15, ly = -0.75, lz = 0.64;
@@ -545,6 +570,11 @@ NK.boot(() => {
     G.gx0 = gx0;
     { let bf = 1e9, bn = 1e9; for (let q = 0; q < 720; q++) { const th = (q / 720) * TWO, x1 = R * Math.cos(th), y1 = R * Math.sin(th), zt = G.tr * 0.5, y2 = y1 * ci - zt * si, z2 = y1 * si + zt * ci, pz = F / (F - z2), sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz;
         if (z2 > 0 && Math.abs(sx) < bn) { bn = Math.abs(sx); G.nyN = sy; } if (z2 < 0 && Math.abs(sx) < bf) { bf = Math.abs(sx); G.nyF = sy; } } }   /* where the ring's upper face (the side you see) crosses the beam, far and near */
+    if (fast) { pcPh = 0; const back = pcFront === PC ? PC2 : PC, bx2 = back.getContext("2d");
+      bx2.setTransform(1, 0, 0, 1, 0, 0); bx2.clearRect(0, 0, back.width, back.height); bx2.setTransform(d, 0, 0, d, gx0 * d, 0); NK.stamp(bx2, A, G.DB, G.HB, cols, rows);
+      bx2.globalCompositeOperation = "destination-over"; bx2.fillStyle = "#000"; bx2.beginPath(); for (let k = 0; k < n; k++) if (Zb[k] > 0 && V[k] > 0.04) bx2.rect((k % cols) * cw, ((k / cols) | 0) * ch, cw, ch); bx2.fill(); bx2.globalCompositeOperation = "source-over";
+      pcFront = back; G.yF = G.nyF; G.yN = G.nyN;
+      const dt = performance.now() - t0; pcCost = pcN++ ? pcCost * 0.8 + dt * 0.2 : dt; }   /* (a slow machine finds out within a few frames and goes back to the spread redraw) */
   };
   const drawPlanet = () => {   /* a planet's edge, low on the left: dense shaded characters with bands and craters, a thin lit limb; drawn once per size */
     const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (key === plK) return; plK = key;
@@ -566,13 +596,21 @@ NK.boot(() => {
     { const ti = P.inc + (reduced ? 0 : 0.05 * Math.sin(T * 0.27) - m.ny * 0.16), tt = P.tilt + (reduced ? 0 : 0.035 * Math.sin(T * 0.19) + m.nx * 0.07);
       if (pInc === null || reduced) { pInc = ti; pTilt = tt; } else { pInc += (ti - pInc) * 0.06; pTilt += (tt - pTilt) * 0.06; } }
     const spin = reduced ? 0 : T * 0.14, grow = 1 + 0.35 * (1 - k), cyw = (y) => P.y + gy + y * grow;
-    B.portal = { x: P.x, y: P.y, rx: P.rx, ry: P.ry, tilt: P.tilt, a: k, bx, spin, inc: pInc, near: 1, yF: PG && PG.yF != null ? cyw(PG.yF) : P.y - P.ry, yN: PG && PG.yN != null ? cyw(PG.yN) : P.y + P.ry };
+    B.portal = { x: P.x, y: P.y, rx: P.rx, ry: P.ry, tilt: P.tilt, a: k, bx, spin, inc: pInc, near: 1, every: Q.tier === 0 && pcCost < 7, cost: pcCost, yF: PG && PG.yF != null ? cyw(PG.yF) : P.y - P.ry, yN: PG && PG.yN != null ? cyw(PG.yN) : P.y + P.ry };
     if (k < 0.01) return;
     const sx = P.x + gx, sy = P.y + gy;   /* leaving, the portal comes at you and fades (grow) */
     drawPlanet(); g.globalAlpha = k; g.drawImage(PL, -gx * 1.6, -gy * 1.6, VW, VH);
     /* fine lines: from each world's point to the sight, and the dotted orbit they stand on */
     g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
     for (const s of B.sys) if (s.a > 0.01) { g.moveTo(s.sx, s.sy); g.lineTo(sx, sy); } g.stroke(); g.setLineDash([]);
+    /* the worlds' points, each in its own small magic circle (it turns; faster and brighter when pointed at) */
+    const pts = (back) => { for (const s of B.sys) { if (s.a < 0.01 || ((s.oz || 0) < 0) !== back) continue; const on = B.sysHov === s.key && !B.fly, r = on ? 4 : 3, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a * (back ? 0.55 : 1);
+      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.3) + ")"; g.beginPath(); g.arc(s.sx, s.sy, 15, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255,26,26," + (on ? 0.7 : 0.4) + ")"; g.setLineDash([1.5, 3]); g.beginPath(); g.arc(s.sx, s.sy, 10, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      g.beginPath(); for (let q = 0; q < 8; q++) { const a = rot + (q * Math.PI) / 4, r0 = q % 2 ? 15 : 13; g.moveTo(s.sx + Math.cos(a) * r0, s.sy + Math.sin(a) * r0); g.lineTo(s.sx + Math.cos(a) * 19, s.sy + Math.sin(a) * 19); }
+      g.strokeStyle = "rgba(255,255,255," + (on ? 0.55 : 0.25) + ")"; g.stroke();
+      g.fillStyle = "#ff1a1a"; g.beginPath(); g.arc(s.sx, s.sy, r, 0, Math.PI * 2); g.fill(); } };
+    pts(true);   /* the worlds behind the portal: under it */
     /* the beam across the whole screen and the sparks rising along it, then the portal over them (it carries its own piece of the beam, between its far and near halves) */
     const grd = g.createLinearGradient(0, 0, 0, VH); grd.addColorStop(0, "rgba(255,26,26,0.14)"); grd.addColorStop(clamp(sy / VH - 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(clamp(sy / VH), "rgba(255,26,26,0.85)"); grd.addColorStop(clamp(sy / VH + 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(1, "rgba(255,26,26,0.14)");
     g.globalAlpha = k; g.strokeStyle = grd; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, VH); g.stroke();
@@ -583,13 +621,7 @@ NK.boot(() => {
     for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(sx + ax * 15, sy + ay * 15); g.lineTo(sx + ax * 22, sy + ay * 22); } g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; g.fillRect(sx - 1, sy - 1, 2, 2);
     { const cx = Math.round(sx), cy = Math.round(sy), [W, H] = portalBox(P.rx); drawPortalChars(P, T, now, spin, pInc, pTilt);
       g.globalAlpha = k; g.drawImage(pcFront, cx - (W * grow) / 2, cy - (H * grow) / 2, W * grow, H * grow); }
-    /* the worlds' points, each in its own small magic circle (it turns; faster and brighter when pointed at) */
-    for (const s of B.sys) { if (s.a < 0.01) continue; const on = B.sysHov === s.key && !B.fly, r = on ? 4 : 3, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a;
-      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.3) + ")"; g.beginPath(); g.arc(s.sx, s.sy, 15, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(255,26,26," + (on ? 0.7 : 0.4) + ")"; g.setLineDash([1.5, 3]); g.beginPath(); g.arc(s.sx, s.sy, 10, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
-      g.beginPath(); for (let q = 0; q < 8; q++) { const a = rot + (q * Math.PI) / 4, r0 = q % 2 ? 15 : 13; g.moveTo(s.sx + Math.cos(a) * r0, s.sy + Math.sin(a) * r0); g.lineTo(s.sx + Math.cos(a) * 19, s.sy + Math.sin(a) * 19); }
-      g.strokeStyle = "rgba(255,255,255," + (on ? 0.55 : 0.25) + ")"; g.stroke();
-      g.fillStyle = "#ff1a1a"; g.beginPath(); g.arc(s.sx, s.sy, r, 0, Math.PI * 2); g.fill(); }
+    pts(false);   /* and the ones in front of it */
     g.globalAlpha = 1; g.lineWidth = 1;
   };
   /* the focus corners: thin, faint and short, so they mark without shouting (the same on the selector and round a lit group of the constellation) */
@@ -629,7 +661,7 @@ NK.boot(() => {
   };
   const WP = (k, now, aboutK) => {
     const vw = NK.VW, vh = NK.VH, t = NK.tall, sh = NK.short;
-    if (k === "about") { const r = t ? vw * 0.36 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.8 : sh ? 0.78 : 0.74), y: vh * (t ? 0.5 : 0.52), r: r * z, h: (t ? vh * 0.6 : r * 1.9) * z, a: 1 }; }
+    if (k === "about") { const r = t ? vw * 0.36 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.8 : sh ? 0.78 : 0.74), y: vh * 0.5, r: r * z, h: vh * 1.08, a: 1 }; }   /* (round 19: the DNA runs the whole height of the screen, off both edges) */
     if (k === "work") { const w = B.ringWP || { x: vw * (t ? 0.5 : 0.7), y: vh * (t ? 0.4 : 0.52), r: t ? Math.min(vw * 0.42, vh * 0.27) : Math.min(vw * 0.25, vh * 0.36) }; return { x: w.x, y: w.y, r: w.r, h: w.r * 1.9, a: 1 }; }
     if (k === "skills") { const v = cview(vw / 2, vh / 2), r = constR0(v); return { x: v.x, y: v.y, r, h: r * 1.9, a: 1 }; }   /* exactly where the live one stands (the pointer's lean is added where it is drawn) */
     return helloWP(now);
@@ -642,7 +674,7 @@ NK.boot(() => {
       const w = WPn(k, now), zw = k === "skills" ? CZ + ZP : 0, scw = P0 / (P0 - zw);
       const R = w.r / scw, H = (w.h || w.r * 1.9) / scw, X = (w.x - VW / 2) / scw, Y = (w.y - VH / 2) / scw;
       const rh = R0h * ((L.sz && L.sz[i]) || 1) * (k === "skills" ? 1.12 / Math.max(1, r0a) : 1), sch = Math.min(0.92, rh / R), zch = P0 - P0 / sch;
-      const Xg = (L.at[i][0] * VW) / sch, Yg = (L.at[i][1] * VH) / sch, Zo = zch - ZH, vz = zw - Zo;
+      const oa = B.orbAt(L, i), Xg = (oa[0] * VW) / sch, Yg = (oa[1] * VH) / sch, Zo = zch - ZH, vz = zw - Zo;
       SPC[k] = { Xg, Yg, Zo, R, H, t: w.t, zw, scw, sch, rh, vx: Xg - X, vy: Yg - Y, vz, wx: Xg - X, wy: Yg - Y, wz: vz - START[k] };
     });
   };
@@ -662,6 +694,10 @@ NK.boot(() => {
 
   /* ───────── frame ───────── */
   const hint = $("#hint"), canBlur = "filter" in g;
+  /* the hint flies you on: on the landing to the selector at its end, inside a world to its next stop */
+  if (hint) hint.addEventListener("click", () => { const S = NK.scroll; if (!S) return; const P = B.at && B.PLANS[B.at], vh = S.vh;
+    let to = S.max; if (P && B.at !== "hub" && NK.stage && NK.stage.name === "exp") { const stops = P.legs.map((l, i) => (l[0] === l[1] ? (P.cum[i] + l[2] / 2) * vh : -1)).filter((y) => y > S.y + 20); to = stops.length ? stops[0] : S.max; }
+    NK.goto(Math.min(S.max, to)); });
   /* the dust is drawn from small pre-blurred sprites: a canvas blur per glyph per frame costs a whole layer each time */
   const SPR = new Map(), SPB = 64, SPZ = 160, BL = [0.06, 0.1, 0.18];
   const sprite = (c, hot, lv) => { const k = c + (hot ? 1 : 0) + lv; let e = SPR.get(k); if (e) return e;
@@ -721,10 +757,12 @@ NK.boot(() => {
     B.ringCur = B.ringVis > 0.5 ? clamp(Math.round((cW - ZR) / PD) - 1, -1, NP - 1) : -1;
     NK.decode.gain = reduced ? 1 : smooth(0, 1, (now - NK.startAt - 500) / 1800);
     portrait.ascii = smooth(0.1, 0.85, cam / 1100);
-    if (hint) hint.style.opacity = S.y > 40 || plan.sum < 1 || B.fly ? 0 : 1;
+    { const inW = NK.stage && NK.stage.name === "exp" && !FLAT && (B.fly ? B.fly.key !== "hub" : B.at && B.at !== "hub"); if (inW !== B.inWorld) { B.inWorld = inW; html.classList.toggle("in-world", inW); } }   /* the way back to the worlds shows inside one */
+    if (hint) { const on = !(S.y > 40 || plan.sum < 1 || B.fly); if (hint._on !== on) { hint._on = on; hint.style.opacity = on ? 1 : 0; hint.style.pointerEvents = on ? "" : "none"; hint.tabIndex = on ? 0 : -1; } }
     const cx = VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), cy = VH * (0.5 + m.ny * (tall ? 0.012 : 0.03));
     /* the selector: how present it is (the camera at its place), its float (stilled while one is pointed at), its names (gone at once when a trip leaves it, back at the end of one to it) */
     B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-dtc * 5)); if (!reduced) B.orb += dtc * L.spin * B.spinK;
+    if (!reduced && B.at === "hub" && !B.fly) B.orbT = (B.orbT || 0) + dtc * B.spinK;   /* the worlds fly their orbits on the selector; they hold still while one is pointed at, and during a trip */
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * (1 - smooth(260, 900, Math.hypot(B.cam3.x - B.par.x, B.cam3.y - B.par.y))) * restG;
     { const f = B.fly, lt = !f ? (B.at === "hub" ? 1 : 0) : f.key === "hub" ? smooth(0.75, 0.98, f.k) : 0; B.labK += (lt - B.labK) * (1 - Math.exp(-dtc * (lt > B.labK ? 6 : 16))); }
     /* round 18: the selector shows the worlds as points round a portal; a world's own object shows only as you fly into it (and in it), alone */
@@ -742,7 +780,7 @@ NK.boot(() => {
         o.x = VW / 2 + (q.X - B.cam3.x) * sc; o.y = VH / 2 + (q.Y - B.cam3.y) * sc; o.r = q.R * sc; o.h = q.H * sc; o.zc = zc; o.sc = sc; o.t = ty; o.ph = B.hph;
         o.a = restG * (1 - smooth(140, 560, zc)) * objShow(k); o.lum = lerp(1, 0.42, smooth(-1500, -7200, zc));
         s.th = B.orb + s.i; s.zc = zc; s.sc = o.r / R0h; s.sx = o.x; s.sy = o.y; s.r = o.r; s.a = restG * B.hubP;   /* s: the world's point on the selector */
-        s.hx = s.hy = 6; s.up = false;   /* the point's own size */
+        s.hx = s.hy = 6; s.up = false; s.oz = B.orbAt(L, s.i)[2];   /* the point's own size; how near it is on its orbit */
       }
       const sk = SPC.skills; B.constScale = sk ? B.obj.skills.sc / sk.scw : 0;   /* how big the constellation is against itself in its world (1 there) */
     }
@@ -813,11 +851,16 @@ NK.boot(() => {
         for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0, hot = hv > 0.35, row = (hot ? 4 : 0) + (hv < 0.3 ? 0 : hv < 0.55 ? 1 : hv < 0.8 ? 2 : 3);
           g.drawImage(A.c, Math.min(n - 1, (hv * n) | 0) * A.gw, row * A.gh, A.gw, A.gh, c * HC, r * HR, dw, dh); } }
     }
+    /* the worlds' words while they orbit: behind the portal a little dimmer; when two meet, the one further back steps aside (fades, can't be pressed) until they part */
+    { const ov = (a, c) => a && c && a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1];
+      for (const s of B.sys) s.ovT = 0;
+      for (let i = 0; i < B.sys.length; i++) for (let j = i + 1; j < B.sys.length; j++) { const a = B.sys[i], c = B.sys[j]; if (ov(a.lb, c.lb)) ((a.oz || 0) < (c.oz || 0) ? a : c).ovT = 1; }
+      for (const s of B.sys) s.ov = (s.ov || 0) + (s.ovT - (s.ov || 0)) * (1 - Math.exp(-dtc * 9)); }
     /* the pieces: each at its depth; what is far from the plane in focus goes soft (depth of field); everything within reading distance of a stop stays sharp */
     const dof = !reduced && Q.tier < 2;
     for (const it of items) {
       if (it.sys >= 0) {   /* the names and ways in of the worlds ride on their structure */
-        const b = B.sys[it.sys], op = b.a * b.a * B.labK * (1 - 0.92 * B.flyDim), vis = op > 0.01;
+        const b = B.sys[it.sys], op = b.a * b.a * B.labK * (1 - 0.92 * B.flyDim) * (1 - 0.85 * (b.ov || 0)) * (0.8 + 0.2 * clamp(1 + (b.oz || 0) * 2)), vis = op > 0.01;
         if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
         if (!vis) continue;
         /* the name and the way in stand on the outer side of their structure, the name always first: above it for the upper ones and below it for the others,
@@ -825,17 +868,20 @@ NK.boot(() => {
         const ss = 1;
         const dim = (q) => { if (!q.hh || now - q.hht > 500) { q.hh = q.el.offsetHeight; q.ww = q.el.offsetWidth; q.hht = now; } return q; };
         const tIt = dim(it.btn ? B.items[it.pair] : it), bIt = it.btn ? dim(it) : null, tH = tIt.hh * ss, tW = tIt.ww * ss, bW = bIt ? bIt.ww : 104, bH = 44;
-        const G = 16, dx = G + (it.btn ? bW : tW) / 2, dy = it.btn ? tH / 2 + bH / 2 - 6 : 0;
-        if (!it.btn) b.lb = [b.sx + G - 4, b.sy - tH / 2 - 4, b.sx + G + tW + 4, b.sy + tH / 2 + bH];
+        /* round 19: the worlds orbit, so their words go where there is room: on phones under the point, centred; elsewhere on the outer side of it */
+        const G = 16, side = tall ? 0 : b.sx < VW / 2 ? -1 : 1, gw = Math.max(tW, bW), w0 = it.btn ? bW : tW;
+        const dx = tall ? 0 : side * (G + w0 / 2) + (side < 0 ? -(gw - w0) * 0 : 0), dy = tall ? G + tH / 2 + (it.btn ? tH / 2 + bH / 2 - 6 : 0) : it.btn ? tH / 2 + bH / 2 - 6 : 0;
+        if (!it.btn) b.lb = tall ? [b.sx - gw / 2 - 4, b.sy + G - 4, b.sx + gw / 2 + 4, b.sy + G + tH + bH] : side > 0 ? [b.sx + G - 4, b.sy - tH / 2 - 4, b.sx + G + gw + 4, b.sy + tH / 2 + bH] : [b.sx - G - gw - 4, b.sy - tH / 2 - 4, b.sx - G + 4, b.sy + tH / 2 + bH];
+        it.el.style.textAlign = side < 0 ? "right" : "";
         /* whole pixels and a stepped scale: the words stay crisp and a pointer can land on a way in while the orbit drifts; the way in itself keeps its size */
         it.el.style.transform = "translate(-50%,-50%) translate3d(" + Math.round(b.sx - VW / 2 + dx) + "px," + Math.round(b.sy - VH / 2 + dy) + "px,0)" + (it.btn ? "" : " scale(" + ss.toFixed(2) + ")");
-        it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && !B.fly ? "auto" : "none";
+        it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.45 && (b.ov || 0) < 0.5 && !B.fly ? "auto" : "none";
         if (it.at) it.at.tick(b.a * NK.decode.gain, T, now, null, 0, 0);
         continue;
       }
       const wo = it.w && SPC[it.w] ? SPC[it.w] : SPC.hub, zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam - wo.wz, fi = it.fi, fo = it.fo;
       let op = (1 - smooth(fo, fo + 360, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : restG);
-      if (it.pdl) op *= B.ringVis;   /* the ring's layers: only in the work */
+      if (it.pdl) op *= B.ringVis * (B.pdFade === undefined ? 1 : B.pdFade);   /* the ring's layers: only in the work (and fading in after a jump to a project) */
       if (it.w) op *= wv(it.w);   /* and every piece only in its own world */
       if (B.flyDim) op *= 1 - 0.92 * B.flyDim;
       const vis = op > 0.01 && zc > -5200 && zc < 700;

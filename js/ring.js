@@ -43,7 +43,8 @@ NK.boot(() => {
     if (B.at !== "work" || B.fly) return;
     const to = k === B.ringCur ? -1 : k, ae = document.activeElement;
     focusTo = ae && ae.closest && ae.closest(".pdl") ? (to >= 0 ? to : 9) : -1;
-    B.glideTo(B.workY(to));
+    /* round 19 (NK: "al ir cambiando de work que no aparezcan los otros"): the camera jumps straight to the chosen layer, which fades in while the ring turns it toward you */
+    B.pdFade = 0; NK.goto(B.workY(to), true);
   };
   B.workGo = select;
   /* the project you are at changed (by the scroll or a glide): the labels, the announcement, its name decodes */
@@ -89,7 +90,7 @@ NK.boot(() => {
         const x = rx * cpB - ry * cA * sB, y = rx * spB + ry * cA * cB, z = K2 + rx * zq + ry * sA, ooz = 1 / z;
         const c = ((cx + K1 * ooz * x) / cw) | 0, r = ((cy - K1 * ooz * y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
         const i = r * cols + c; if (ooz <= ZB[i]) continue; ZB[i] = ooz; SB[i] = k;
-        let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.55; if (on) { d = Math.max(d, 0.5); if (k === sel) field.Hot[i] = 1; }   /* the pointer only brightens; red is for the open project */ field.D[i] = d;
+        let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.72; if (on) { d = k === sel ? Math.max(d, 0.5) : Math.min(1, d * 1.1 + 0.07); if (k === sel) field.Hot[i] = 1; }   /* the pointer only lifts it a little (round 19: subtler); red is for the open project */ field.D[i] = d;
       }
     }
     field.draw(0.92);
@@ -103,9 +104,13 @@ NK.boot(() => {
     core.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0) translate(-50%,-50%)";
   };
 
+  /* round 19 (NK: "el anillo de work también lagueado"): a fast machine draws it every frame; one where a drawing costs more goes back to every other frame */
+  let rCost = 0, rN = 0;
+  const skipN = () => (Q.tier === 0 && rCost < 6 ? 1 : Q.skip);
+  const timed = (f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; rCost = rN++ ? rCost * 0.85 + d * 0.15 : d; B.ringCost = rCost; };
   NK.onFrame((t, dt) => {
     const vis = B.ringVis, o = B.obj && B.obj.work, oa = o ? o.a : 0, inWork = vis > 0.01 && !B.fly && B.at === "work", on = inWork || oa > 0.01;
-    B.ringWP = home();
+    B.ringWP = home(); if (B.pdFade !== undefined && B.pdFade < 1) B.pdFade = Math.min(1, B.pdFade + Math.min(dt, 0.05) * 4.5);
     if (B.ringCur !== sel) became(B.ringCur);
     if (focusTo >= 0) { const it = focusTo === 9 ? pi : pd[focusTo], f = it && (focusTo === 9 ? $(".rtab", it.el) : $("[data-name]", it.el)); if (!it || !f) focusTo = -1; else if (it.el.style.visibility === "visible") { f.focus({ preventScroll: true }); focusTo = -1; } }
     labs.style.visibility = vis > 0.01 ? "visible" : "hidden"; labs.style.opacity = vis.toFixed(2);
@@ -116,7 +121,7 @@ NK.boot(() => {
       /* the selector (or a flight): the ring turns by itself; lit as a whole when it is pointed at */
       if (cursorOn) { cursorOn = false; root.style.cursor = ""; }
       if (!reduced) spin += dt * (B.fly ? 0.45 : 0.3);
-      if (fk++ % Q.skip === 0) drawRing(T, B.sysHov === "work" && !B.fly ? -2 : -1, false);
+      if (fk++ % skipN() === 0) timed(() => drawRing(T, B.sysHov === "work" && !B.fly ? -2 : -1, false));
     } else {
       open += ((sel >= 0 ? 1 : 0) - open) * (1 - Math.exp(-dt * 5));
       // pointer over the ring (not over a layer or a label): which zone is it? (a phone has no pointer: a tap decides)
@@ -127,7 +132,7 @@ NK.boot(() => {
       if (sel >= 0) { const tg = (NK.tall ? E0 : Math.PI + D0) - (sel + 0.5) * SEG, d = ((((tg - spin) % TAU) + TAU * 1.5) % TAU) - Math.PI; spin += d * (1 - Math.exp(-dt * 4.5)); }
       else if (!reduced) spin += dt * 0.45 * (hovSeg >= 0 ? 0.25 : 1);
       if (hv !== lastHv) { lastHv = hv; const h = pi && $("[data-hov]", pi.el); if (h) { const p = D.projects[hv]; h.innerHTML = hv >= 0 ? "&gt; " + esc(p.name.toLowerCase()) + " &middot; " + esc(I.t("proj." + p.id + ".type")) + " &middot; " + esc(p.live ? I.t("hero.p1.live") : I.t("hero.p1.dev")) : "&nbsp;"; } $$(".pdl .rtab").forEach((b) => b.classList.toggle("hov", +b.dataset.k === hv)); }
-      if (fk++ % Q.skip === 0) drawRing(T, hv, true);
+      if (fk++ % skipN() === 0) timed(() => drawRing(T, hv, true));
     }
     /* the picture of the ring, placed where the object of the work is: scale 1 at its place in the work */
     fit(); const hm = B.ringWP, d = field.dpr || 1, sc = inWork ? 1 : o.r / Math.max(hm.r, 1), px = inWork ? hm.x : o.x, py = inWork ? hm.y : o.y;
