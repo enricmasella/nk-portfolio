@@ -1,15 +1,16 @@
 /* Enric Masella — simple mode. The same black, white and one red as the flight, and none of its effects:
-   one column, real text, everything visible at once. Small type is mono, big type is Oswald. */
-@font-face{font-family:"Oswald";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/Oswald-700.woff2) format("woff2")}
-@font-face{font-family:"Oswald";font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/Oswald-500.woff2) format("woff2")}
-@font-face{font-family:"Space Mono";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/SpaceMono-400.woff2) format("woff2")}
-@font-face{font-family:"Space Mono";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/SpaceMono-700.woff2) format("woff2")}
+   one column, real text, everything visible at once. Small type is mono, big type is Tektur. */
+@font-face{font-family:"Tektur";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-400.woff2) format("woff2")}
+@font-face{font-family:"Tektur";font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-500.woff2) format("woff2")}
+@font-face{font-family:"Tektur";font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-600.woff2) format("woff2")}
+@font-face{font-family:"Tektur";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-700.woff2) format("woff2")}
+@font-face{font-family:"Share Tech Mono";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/ShareTechMono-400.woff2) format("woff2")}
 
 :root{
   --w:#fff;--ink:#d6d8de;--steel4:#b4b6bd;--steel5:#a3a5ac;--red:#ff1a1a;
   --l1:rgba(255,255,255,.09);--l2:rgba(255,255,255,.18);--l3:rgba(255,255,255,.42);
-  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --disp:"Oswald","Arial Narrow",Impact,sans-serif;
+  --mono:"Share Tech Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --disp:"Tektur","Arial Narrow",Impact,sans-serif;
   --pad:max(20px,env(safe-area-inset-left,0px));--padr:max(20px,env(safe-area-inset-right,0px));
   color-scheme:dark;
 }

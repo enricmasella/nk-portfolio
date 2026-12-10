@@ -1,16 +1,16 @@
-/* Enric Masella — portfolio. Black, white, one red. Small type is mono, big type is Oswald drawn in characters.
+/* Enric Masella — portfolio. Black, white, one red. Small type is mono, big type is Tektur drawn in characters (Share Tech Mono for the rest).
    Three ways to show it: wide flight (default), tall flight (phones: html.tall), flat page (reduced motion: html.flat). */
-@font-face{font-family:"Oswald";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/Oswald-400.woff2) format("woff2")}
-@font-face{font-family:"Oswald";font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/Oswald-500.woff2) format("woff2")}
-@font-face{font-family:"Oswald";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/Oswald-700.woff2) format("woff2")}
-@font-face{font-family:"Space Mono";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/SpaceMono-400.woff2) format("woff2")}
-@font-face{font-family:"Space Mono";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/SpaceMono-700.woff2) format("woff2")}
+@font-face{font-family:"Tektur";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-400.woff2) format("woff2")}
+@font-face{font-family:"Tektur";font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-500.woff2) format("woff2")}
+@font-face{font-family:"Tektur";font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-600.woff2) format("woff2")}
+@font-face{font-family:"Tektur";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/Tektur-700.woff2) format("woff2")}
+@font-face{font-family:"Share Tech Mono";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/ShareTechMono-400.woff2) format("woff2")}
 
 :root{
   --void:#000;--steel4:#b4b6bd;--steel5:#a3a5ac;--steel6:#5d5f66;--w:#fff;--red:#ff1a1a;
   --l1:rgba(255,255,255,.08);--l2:rgba(255,255,255,.16);--l3:rgba(255,255,255,.4);
-  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --disp:"Oswald","Arial Narrow",Impact,sans-serif;
+  --mono:"Share Tech Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --disp:"Tektur","Arial Narrow",Impact,sans-serif;
   --pad:max(16px,env(safe-area-inset-left,0px));--padr:max(16px,env(safe-area-inset-right,0px));
   --dock:calc(44px + env(safe-area-inset-bottom,0px));
   --vh:100svh;--vw:100vw;--ch:100lvh;
@@ -65,7 +65,8 @@ html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
 .chip{display:inline-block;border:1px solid var(--l2);padding:.3em .65em;font-size:12px;line-height:1.2;letter-spacing:.06em;color:var(--steel4)}
 .mut{color:var(--steel4)}.gt{color:var(--red)}
 .px{display:block;width:100%;height:auto;overflow:visible;shape-rendering:crispEdges}
-.px rect{fill:#fff}
+.px rect{fill:url(#pxa)}
+.pxa{font:400 2.9px/1 var(--mono);fill:#fff;letter-spacing:-.02px}
 .pxl{display:block;aspect-ratio:var(--ar,8)}
 .pxs{display:grid;gap:.45em}
 
@@ -154,7 +155,7 @@ html.flat .ctas{justify-content:flex-start}
 
 /* the ring: the explanation is on the left, the ring of characters on the right */
 .rlabs{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;visibility:hidden}
-.rlab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.7em;font:400 12px/1 var(--mono);letter-spacing:.12em;color:#fff;padding:.55em .8em;border:1px solid var(--l3);background:rgba(0,0,0,.74);white-space:nowrap;pointer-events:auto;cursor:pointer;will-change:transform,opacity;text-transform:lowercase;transition:border-color .2s,background .2s}
+.rlab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.7em;font:400 12px/1 var(--mono);letter-spacing:.12em;color:#fff;padding:.55em .8em;border:1px solid var(--l3);background:rgba(0,0,0,.86);white-space:nowrap;pointer-events:auto;cursor:pointer;will-change:transform,opacity;text-transform:lowercase;transition:border-color .2s,background .2s}
 .rlab:hover,.rlab.on{border-color:var(--red);background:rgba(40,0,0,.86)}
 .rcore{position:absolute;left:0;top:0;display:grid;place-items:center;gap:6px;text-align:center;pointer-events:none;will-change:transform}
 .rcore b{font:600 clamp(26px,2.8vw,42px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
