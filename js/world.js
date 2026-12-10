@@ -118,14 +118,14 @@ const S = {
   about: { base: { capVW: 0.06, capVH: 0.12, maxW: 0.46, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.11, maxW: 0.44 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } },
   work: { base: { capVW: 0.17, capVH: 0.26, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.32, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
   skills: { base: { capVW: 0.16, capVH: 0.23, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.3, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
-  me: { base: { capVW: 0.052, capVH: 0.11, maxW: 0.42, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.1, maxW: 0.42 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } }
+  me: { base: { capVW: 0.052, capVH: 0.11, maxW: 0.4, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.1, maxW: 0.35 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.63, cwMin: 3.6, cwDiv: 105 } }
 };
 B.spec = (key) => {
   const s = S[key], o = Object.assign({}, s.base, NK.tall ? s.t : NK.short ? s.sh : null);
   o.lines = AT_LINES[key].map(([k, g, lit]) => [(k ? up(k) : lit), g]);
   return o;
 };
-const FONT = (s) => "700 " + s + 'px Oswald, "Arial Narrow", Impact, sans-serif';
+const FONT = (s) => "700 " + s + 'px Tektur, "Arial Narrow", Impact, sans-serif';
 B.AT_ = class {
   constructor(el, key) { this.el = el; this.key = key; this.cv = document.createElement("canvas"); this.cv.setAttribute("aria-hidden", "true"); el.appendChild(this.cv); this.x = this.cv.getContext("2d"); this.last = 0; this.pl = -1; this.dirty = true; this.hotUntil = 0; this.flow = 0; this.fx = 0; this.lastNow = 0; this.ph = hash(+el.dataset.z | 0, 7); this.layout(); }
   layout() {
@@ -135,12 +135,12 @@ B.AT_ = class {
     const gap = 0.16, n = s.lines.length;
     let capTarget = Math.min(s.capVW * VW, s.capVH * VH); if (s.capMin) capTarget = clamp(capTarget, s.capMin, s.capMax);
     const fs = Math.min((capTarget / cap100) * 100, ((s.maxW * VW) / w100) * 100);
-    const cap = (cap100 * fs) / 100, cw = clamp(VW / s.cwDiv, s.cwMin || 4.6, 12), ch = cw * 1.75, padX = cw * 1.5, padY = ch * 1.2;
+    const cap = (cap100 * fs) / 100, cw = clamp(VW / (s.cwDiv * (NK.quality.tier >= 1 ? 1.3 : 1.75)), (s.cwMin || 4.6) * (NK.quality.tier >= 1 ? 0.75 : 0.58), 8), ch = cw * 1.9, padX = cw * 2.5, padY = ch * 1.6;   /* dense cells (round 18): each character nearly a pixel */
     const bw = (w100 * fs) / 100 + 2 * padX, bh = n * cap + (n - 1) * gap * cap + 2 * padY, cols = Math.ceil(bw / cw), rows = Math.ceil(bh / ch), SX = 4, SY = 7, N = cols * rows;
     Object.assign(this, { cols, rows, cw, ch, W: cols * cw, H: rows * ch });
     const d = (this.dpr = NK.quality.dpr);
     this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.cv.style.width = this.W + "px"; this.cv.style.height = this.H + "px";
-    this.x.setTransform(d, 0, 0, d, 0, 0); this.x.font = "400 " + (ch * 0.86).toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; this.x.textBaseline = "middle"; this.x.textAlign = "center";
+    this.x.setTransform(d, 0, 0, d, 0, 0); this.A = NK.glyphs(ch * 0.95);
     off.width = cols * SX; off.height = rows * SY; const k = SX / cw, cov = (this.cov = new Float32Array(N)), sty = (this.sty = new Uint8Array(N));
     s.lines.forEach(([t, ghost], li) => {
       ox.clearRect(0, 0, off.width, off.height); ox.fillStyle = "#fff"; ox.textBaseline = "alphabetic"; ox.font = FONT(fs * k);
@@ -165,7 +165,8 @@ B.AT_ = class {
   tick(p, Tm, now, mc, mr, fl = 0) {
     this.flow = fl;
     const liveNow = mc !== null || this.hotUntil > now, gap = fl > 0.01 ? (NK.quality.tier < 2 ? 16 : 40) : liveNow ? 45 : p > 0.004 && p < 0.996 ? 50 : 125;
-    if (!this.dirty && now - this.last < gap && Math.abs(p - this.pl) < 0.012) return;
+    const floor = NK.quality.tier >= 1 && this.flow < 0.01 ? (p > 0.004 && p < 0.996 ? 80 : 50) : 0;   /* a slower device: at most 12–20 redraws a second, even while scrolling */
+    if (!this.dirty && (now - this.last < floor || (now - this.last < gap && Math.abs(p - this.pl) < 0.012))) return;
     this.last = now; this.pl = p; this.dirty = false; this.draw(p, Tm, mc, mr, now);
   }
   draw(p, Tm, mc, mr, now) {
@@ -174,8 +175,8 @@ B.AT_ = class {
     { const dtp = this.lastNow ? Math.min(0.1, (now - this.lastNow) / 1000) : 0; this.lastNow = now; this.fx += dtp * 0.55 * fl; }
     const sw0 = this.ph - Tm * 0.14 - this.fx, band = 0.016 + 0.07 * fl;
     for (let j = 0; j < list.length; j++) heat[list[j]] *= 0.87;
-    if (mc !== null) { this.hotUntil = now + 500; for (let dr = -4; dr <= 4; dr++) for (let dc = -8; dc <= 8; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= cols || r < 0 || r >= rows || !this.halo[r * cols + c]) continue; const dd = Math.hypot(dc / 1.9, dr); if (dd < 4) { const v = (1 - dd / 4) * (0.6 + 0.4 * hash(c, r, tk)), i = r * cols + c; if (v > heat[i]) heat[i] = v; } } }
-    x.clearRect(0, 0, W, H); let cur = "";
+    if (mc !== null) { this.hotUntil = now + 500; for (let dr = -7; dr <= 7; dr++) for (let dc = -14; dc <= 14; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= cols || r < 0 || r >= rows || !this.halo[r * cols + c]) continue; const dd = Math.hypot(dc / 1.9, dr) * 0.57; if (dd < 4) { const v = (1 - dd / 4) * (0.6 + 0.4 * hash(c, r, tk)), i = r * cols + c; if (v > heat[i]) heat[i] = v; } } }
+    x.clearRect(0, 0, W, H); const A = this.A, n = A.n, gw = A.gw, gh = A.gh, dw = gw / A.d * (cw / A.cw), dh = gh / A.d * (ch / A.ch), ow = (dw - cw) / 2, oh = (dh - ch) / 2;
     for (let j = 0; j < list.length; j++) {
       const i = list[j], c = i % cols, r = (i / cols) | 0, k = p >= 1 ? 1 : p <= 0 ? 0 : NK.morph(p, c, r, cols, rows, 2); let d = 0, hot = 0;
       if (k === 2) { const hh = hash(c, r, tk + 13); d = hh > 0.3 ? 0.3 + 0.62 * hash(c, r, tk + 17) : 0; hot = hh > 0.86 ? 1 : 0; }
@@ -184,12 +185,11 @@ B.AT_ = class {
         if (d > 0.3) { d *= 0.9 + 0.1 * hash(c, r, tk); if (fl > 0.01) d *= 1 + 0.3 * fl * Math.sin(Tm * 5 + c * 0.35 + r * 0.6); let sw = (c / cols) * 0.8 + (r / rows) * 0.45 + sw0; sw -= Math.floor(sw); if (sw < band || hash(c, r, 41) > 0.993) hot = 1; }
       }
       const hv = heat[i]; if (hv > 0.05) { if (hv * 0.9 > d) d = hv * 0.9; if (hv > 0.35) hot = 1; }
-      if (d <= 0.04) continue; const lv = Math.min(9, (d * 10) | 0); if (lv < 1) continue;
-      const a = Math.min(ma, 0.05 + d * ma), col = hot ? "255,26,26" : "255,255,255", key = col + "|" + ((a * 24) | 0);
-      if (key !== cur) { cur = key; x.fillStyle = "rgba(" + col + "," + (((a * 24) | 0) / 24).toFixed(3) + ")"; }
-      let px = c * cw + cw * 0.5, py = r * ch + ch * 0.5;
+      if (d <= 0.06) continue;
+      const a = Math.min(ma, 0.05 + d * ma), gk = Math.min(n - 1, (d * n) | 0), row = (hot ? 4 : 0) + (a < 0.35 ? 0 : a < 0.6 ? 1 : a < 0.82 ? 2 : 3);
+      let px = c * cw, py = r * ch;
       if (fl > 0.01) { px += Math.sin(Tm * 3.4 + r * 0.5 + c * 0.07) * cw * 0.6 * fl; py += Math.sin(Tm * 2.6 + c * 0.38 - r * 0.2) * ch * 0.3 * fl; }   /* the type flows like a liquid */
-      x.fillText(RAMP[lv], px, py);
+      x.drawImage(A.c, gk * gw, row * gh, gw, gh, px - ow, py - oh, dw, dh);
     }
   }
 };

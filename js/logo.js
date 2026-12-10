@@ -121,7 +121,7 @@ const LAYERS = [
 
 /* ───────── the stage: a small canvas fixed to the corner, the size of the emblem plus the fire around it ───────── */
 const st = { k: 0.066, cv: null, g: null, halo: null, dots: null, dpr: 1, rx: 0, ry: 0, w: 0, h: 0, cw: 4, ch: 7, W: 0, H: 0, n: 0, t0: 0, L: [] };
-const FONT = (px) => "700 " + px.toFixed(1) + 'px "Space Mono", ui-monospace, monospace';
+const FONT = (px) => "700 " + px.toFixed(1) + 'px "Share Tech Mono", ui-monospace, monospace';
 
 const bake = () => {   /* the emblem itself never changes: a dark silhouette (so the fire does not eat it) and the white dots, drawn once */
   const mk = (k) => { const c = st[k] || (st[k] = document.createElement("canvas")); c.width = st.cv.width; c.height = st.cv.height; const e = c.getContext("2d"); e.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); e.clearRect(0, 0, st.W, st.H); return e; };
@@ -138,7 +138,7 @@ const layout = () => {
   const a = $(".logo"), cv = st.cv; if (!a || !cv) return;
   const r = a.getBoundingClientRect(), h = r.height || 64, w = r.width || h * 0.3975, cx = r.left + w / 2, yb = r.top + h * 0.97;
   st.rx = r.left; st.ry = r.top; st.w = w; st.h = h; st.dpr = Q.dpr;
-  st.cw = clamp(h * st.k, 3.1, 6); st.ch = st.cw * 1.75;
+  st.cw = clamp(h * st.k * 0.62, 2.2, 4); st.ch = st.cw * 1.85;   /* dense fire (round 18) */
   st.W = Math.ceil(cx + w * LAYERS[0].hw + 3); st.H = Math.ceil(r.top + h * 1.07);
   cv.width = Math.round(st.W * st.dpr); cv.height = Math.round(st.H * st.dpr); cv.style.width = st.W + "px"; cv.style.height = st.H + "px";
   st.L = LAYERS.map((L) => {   /* the cells of each layer that its flame-shaped bed reaches, with how strong the bed is there */

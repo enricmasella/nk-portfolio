@@ -60,7 +60,7 @@ addEventListener("orientationchange", () => { clearTimeout(rzT); rzT = setTimeou
 
 /* ───────── quality: three tiers, chosen by what the device can do (the loop steps down when frames are slow; ?q=0|1|2 pins one) ───────── */
 const qm = location.search.match(/[?&]q=([0-2])/);
-const lowEnd = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;   /* a device that says it is small starts one step down */
+const lowEnd = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2 || matchMedia("(hover: none) and (pointer: coarse)").matches;   /* a device that says it is small, or a touch phone (dense ASCII is heavy there), starts one step down */
 const Q = (NK.quality = { tier: qm ? +qm[1] : lowEnd ? 1 : 0, fixed: !!qm, dpr: 1, stars: 600, skip: 2 });
 NK.applyQuality = () => {
   const t = Q.tier, cap = [2, 1.25, 1][t];
@@ -104,7 +104,7 @@ NK.img = {};
 NK.ready = (async () => {
   const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   if (NK.DATA.portrait) NK.img.portrait = await load(NK.DATA.portrait);
-  try { await Promise.all([document.fonts.load('700 100px Oswald'), document.fonts.load('500 40px Oswald'), document.fonts.load('400 13px "Space Mono"'), document.fonts.load('700 13px "Space Mono"')]); } catch (e) {}
+  try { await Promise.all([document.fonts.load('700 100px Tektur'), document.fonts.load('500 40px Tektur'), document.fonts.load('400 13px "Share Tech Mono"'), document.fonts.load('700 13px "Share Tech Mono"')]); } catch (e) {}
   if (document.fonts && document.fonts.ready) { try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) {} }
   return NK;
 })();
@@ -138,22 +138,46 @@ NK.flatScroll = () => {
 /* ───────── ASCII field: a canvas of glyphs whose density the caller fills in ───────── */
 const RAMP = " .:-=+*#%@";
 NK.RAMP = RAMP;
+/* ───────── high-density ASCII (round 18, NK: "cada carácter casi como un píxel"): a long ramp, a tiny mono font, every glyph pre-drawn once into an atlas
+   (four brightness bands, white and red) and stamped with drawImage, so tens of thousands of characters stay cheap. NK.glyphs(fs) gives the atlas and the
+   glyphs' own cell (taller than wide); NK.stamp draws a grid of brightness (0..1) and red marks into any cell size ───────── */
+const HRAMP = ".'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+NK.HRAMP = HRAMP;
+const GLY = {};
+NK.glyphs = (fs) => {
+  fs = Math.round(fs * 2) / 2; const d = Q.dpr, key = fs + "@" + d; if (GLY[key]) return GLY[key];
+  const c = document.createElement("canvas"), x = c.getContext("2d"), font = "400 " + fs + 'px "Share Tech Mono", ui-monospace, monospace'; x.font = font;
+  const cw = Math.max(1.6, Math.round(x.measureText("M").width * 0.95 * 10) / 10), ch = Math.round(fs * 0.98 * 10) / 10, n = HRAMP.length, LV = [0.3, 0.5, 0.72, 0.95], gw = Math.ceil(cw * d) + 1, gh = Math.ceil(ch * d) + 1;
+  c.width = gw * n; c.height = gh * LV.length * 2; x.font = font; x.setTransform(d, 0, 0, d, 0, 0); x.textAlign = "center"; x.textBaseline = "middle";
+  for (let col = 0; col < 2; col++) LV.forEach((a, l) => { x.fillStyle = (col ? "rgba(255,26,26," : "rgba(255,255,255,") + a + ")"; for (let k = 0; k < n; k++) x.fillText(HRAMP[k], (k * gw + gw / 2) / d, ((col * 4 + l) * gh + gh / 2) / d); });
+  const A = { c, cw, ch, gw, gh, n, d, fs }; if (!document.fonts || document.fonts.check(font)) GLY[key] = A;   /* kept only once the font is in (until then it is drawn again next time) */
+  return A;
+};
+/* D: brightness per cell (0..1); HOT: red marks (or null); cw, ch: the cell size it is drawn at (the atlas's own by default); cut: below it nothing is drawn */
+NK.stamp = (x, A, D, HOT, cols, rows, cw = A.cw, ch = A.ch, cut = 0.04) => {
+  const n = A.n, gw = A.gw, gh = A.gh, dw = gw / A.d * (cw / A.cw), dh = gh / A.d * (ch / A.ch), ow = (dw - cw) / 2, oh = (dh - ch) / 2;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, v = D[i]; if (v < cut) continue;
+    const k = Math.min(n - 1, (v * n) | 0), row = (HOT && HOT[i] > 0.5 ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3);
+    x.drawImage(A.c, k * gw, row * gh, gw, gh, c * cw - ow, r * ch - oh, dw, dh); }
+};
 NK.Field = class {
-  constructor(canvas, { cw = 9, ch = 16, size = 13, ink = "255,255,255", hot = "255,26,26" } = {}) {
-    this.c = canvas; this.x = canvas.getContext("2d"); this.cw = cw; this.ch = ch; this.size = size; this.ink = ink; this.hot = hot;
+  constructor(canvas, { cw = 9, ch = 16, size = 13, ink = "255,255,255", hot = "255,26,26", fs = 0 } = {}) {
+    this.c = canvas; this.x = canvas.getContext("2d"); this.cw = cw; this.ch = ch; this.size = size; this.ink = ink; this.hot = hot; this.fs = fs;
     this.resize(); NK.onResize(() => this.resize()); NK.onQuality(() => this.resize());
   }
   set(o) { Object.assign(this, o); this.resize(); }
   resize() {
     const w = NK.VW, h = NK.VH, d = (this.dpr = Q.dpr); this.W = w; this.H = h;
     this.c.width = Math.round(w * d); this.c.height = Math.round(h * d); this.c.style.width = w + "px"; this.c.style.height = h + "px";
+    if (this.fs) { this.A = NK.glyphs(this.fs); this.cw = this.A.cw; this.ch = this.A.ch; }   /* dense: the cell is the glyph's own */
     this.cols = Math.ceil(w / this.cw); this.rows = Math.ceil(h / this.ch);
     this.D = new Float32Array(this.cols * this.rows); this.Hot = new Float32Array(this.cols * this.rows);
-    this.x.setTransform(d, 0, 0, d, 0, 0); this.x.font = "400 " + this.size + 'px "Space Mono", ui-monospace, monospace'; this.x.textBaseline = "middle"; this.x.textAlign = "center";
+    this.x.setTransform(d, 0, 0, d, 0, 0); this.x.font = "400 " + this.size + 'px "Share Tech Mono", ui-monospace, monospace'; this.x.textBaseline = "middle"; this.x.textAlign = "center";
   }
   /* D[i] = density 0..1, Hot[i] = how red 0..1 (the caller fills both, then calls draw) */
   draw(maxAlpha = 0.5) {
     const x = this.x, { cols, rows, cw, ch, D, Hot } = this; x.clearRect(0, 0, this.W, this.H);
+    if (this.A) { if (maxAlpha < 0.9) for (let i = 0; i < D.length; i++) D[i] *= maxAlpha / 0.92; NK.stamp(x, this.A, D, Hot, cols, rows); return; }
     let cur = "";
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const i = r * cols + c, d = D[i]; if (d <= 0.04) continue;
@@ -272,7 +296,9 @@ NK.pixelText = (text, { track = 3.4, fill = 0.8 } = {}) => {
     x0 += w + track;
   }
   const W = Math.max(1, x0 - track) * pitch, H = 7 * pitch;
-  let s = '<svg class="px" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true" focusable="false" preserveAspectRatio="xMinYMid meet">';
+  /* each block is filled with dense characters (round 18): a pattern of tiny mono glyphs, so the pixel word is ASCII up close */
+  let pat = ""; for (let r = 0; r < 7; r++) { let line = ""; for (let c = 0; c < 14; c++) line += "MW&8%B@$#*Qd0"[(hash(c, r, 77) * 13) | 0]; pat += '<text x="0" y="' + (2.5 + r * 2.86).toFixed(2) + '">' + line + "</text>"; }
+  let s = '<svg class="px" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true" focusable="false" preserveAspectRatio="xMinYMid meet"><defs><pattern id="pxa" width="20" height="20" patternUnits="userSpaceOnUse"><g class="pxa">' + pat + "</g></pattern></defs>";
   rects.forEach((q) => { s += '<rect x="' + q.x.toFixed(1) + '" y="' + q.y.toFixed(1) + '" width="' + size + '" height="' + size + '" data-k="' + q.k.toFixed(3) + '"/>'; });
   return { html: s + "</svg>", W, H, rects: rects.length };
 };
@@ -295,9 +321,10 @@ NK.morph = (m, c, r, cols, rows, dir = 2) => {
 };
 
 /* ───────── little ASCII plates, one per project (a track, a board, bars, a wheel), drawn live ───────── */
-NK.art = (canvas, kind, { cols = 46, rows = 17 } = {}) => {
-  const x = canvas.getContext("2d"); let W = 0, H = 0, cw = 0, ch = 0, d = Q.dpr;
-  const size = () => { d = Q.dpr; W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); cw = W / cols; ch = H / rows; x.setTransform(d, 0, 0, d, 0, 0); };
+NK.art = (canvas, kind, opt = {}) => {
+  const x = canvas.getContext("2d"); let W = 0, H = 0, cw = 0, ch = 0, d = Q.dpr, cols = 46, rows = 17, A = null, D = null, HT = null;
+  const size = () => { d = Q.dpr; W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
+    A = NK.glyphs(Q.tier >= 2 ? 6 : 5); cols = Math.max(20, Math.round(W / A.cw)); rows = Math.max(8, Math.round(H / A.ch)); cw = W / cols; ch = H / rows; D = new Float32Array(cols * rows); HT = new Uint8Array(cols * rows); x.setTransform(d, 0, 0, d, 0, 0); };
   if (window.ResizeObserver) new ResizeObserver(size).observe(canvas); size(); NK.onQuality(size);
   const sm = (a, b, v) => smooth(a, b, v);
   const fns = {
@@ -337,11 +364,12 @@ NK.art = (canvas, kind, { cols = 46, rows = 17 } = {}) => {
   const fn = fns[kind] || fns.track;
   /* m (0..1): how formed the plate is, cell by cell (the explainer builds it as it opens); 1 = all of it */
   return { draw(t, m = 1) {
-    if (!W) return; const A = W / H, tk = Math.floor(t * 8); x.clearRect(0, 0, W, H); x.font = "400 " + (ch * 0.92).toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle";
+    if (!W) return; const AR = W / H, tk = Math.floor(t * 8); x.clearRect(0, 0, W, H); D.fill(0); HT.fill(0);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      let [dn, hot] = fn((c + 0.5) / cols, (r + 0.5) / rows, t, A, c, r, cols, rows);
+      let [dn, hot] = fn((c + 0.5) / cols, (r + 0.5) / rows, t, AR, c, r, cols, rows);
       if (m < 1) { const k = NK.morph(m, c, r, cols, rows, 2); if (k === 0) continue; if (k === 2) { const hh = hash(c, r, tk); dn = hh > 0.35 ? 0.3 + 0.6 * hash(c, r, tk + 5) : 0; hot = hh > 0.86 ? 1 : 0; } }
-      if (dn < 0.08) continue; const lv = Math.min(9, 1 + ((dn * 9) | 0)); x.fillStyle = hot ? "rgba(255,26,26," + (0.55 + dn * 0.45).toFixed(2) + ")" : "rgba(255,255,255," + (0.18 + dn * 0.7).toFixed(2) + ")"; x.fillText(RAMP[lv], (c + 0.5) * cw, (r + 0.5) * ch); }
+      if (dn < 0.08) continue; const i = r * cols + c; D[i] = clamp(0.12 + dn * 0.85); HT[i] = hot ? 1 : 0; }
+    NK.stamp(x, A, D, HT, cols, rows, cw, ch);
   } };
 };
 
@@ -414,7 +442,7 @@ NK.Portrait = class {
     const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const d = (this.dpr = Q.dpr);
     this.w = w; this.h = h; for (const c of [this.cv, this.layer, this.panel]) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
     this.cv.style.width = w + "px"; this.cv.style.height = h + "px";
-    this.cols = NK.tall ? 46 : 66; this.cw = w / this.cols; this.chh = this.cw * 2; this.rows = Math.ceil(h / this.chh); this.heat = new Float32Array(this.cols * this.rows);
+    this.cols = (NK.tall ? 84 : 120) * (Q.tier >= 1 ? 0.75 : 1) | 0; this.cw = w / this.cols; this.chh = this.cw * 2; this.A = NK.glyphs(this.chh * 0.95); this.D = new Float32Array(this.cols * Math.ceil(h / this.chh)); this.HT = new Uint8Array(this.D.length);   /* dense (round 18) */ this.rows = Math.ceil(h / this.chh); this.heat = new Float32Array(this.cols * this.rows);
     this.makePanel(); this.makeMap();
   }
   makePanel() {
@@ -436,9 +464,9 @@ NK.Portrait = class {
       const px = x.getImageData(0, 0, cols, rows).data; for (let i = 0; i < m.length; i++) m[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
       return;
     }
-    /* the monogram is set in the same face as the big ASCII words (Oswald), measured into cells like they are */
+    /* the monogram is set in the same face as the big ASCII words (Tektur), measured into cells like they are */
     const SX = 4, SY = 8, k = SX / this.cw, off = document.createElement("canvas"); off.width = cols * SX; off.height = rows * SY;
-    const ox = off.getContext("2d", { willReadFrequently: true }), FT = (px) => "700 " + px + 'px Oswald, "Arial Narrow", Impact, sans-serif';
+    const ox = off.getContext("2d", { willReadFrequently: true }), FT = (px) => "700 " + px + 'px Tektur, "Arial Narrow", Impact, sans-serif';
     ox.font = FT(100); const cap100 = ox.measureText("H").actualBoundingBoxAscent || 78, wN = ox.measureText("N").width, wK = ox.measureText("K").width, tr = 5;
     const fs = ((0.64 * w) / (wN + wK + tr)) * 100, cap = (cap100 * fs) / 100, x0 = (w - ((wN + wK + tr) * fs) / 100) / 2, y0 = h * 0.5 + cap / 2;
     ox.fillStyle = "#fff"; ox.textBaseline = "alphabetic"; ox.font = FT(fs * k); ox.fillText("N", x0 * k, y0 * k); ox.fillText("K", (x0 + ((wN + tr) * fs) / 100) * k, y0 * k);
@@ -456,6 +484,7 @@ NK.Portrait = class {
   visible() { const it = this.it || (this.it = this.el.closest(".it") || this.el); if (it.style.visibility === "hidden") return false; const r = this.el.getBoundingClientRect();   /* hidden by the flight (the experience, the worlds): nothing to draw */ return r.bottom > -40 && r.top < NK.VH + 40 && r.right > -40 && r.left < NK.VW + 40; }
   frame(t) {
     if (!NK.started || !this.w || !this.visible()) return;
+    if (Q.tier >= 1 && (this.fk = (this.fk || 0) + 1) % 3) return;   /* a slower device: one frame in three */
     const now = performance.now(); if (this.t0 === null) this.t0 = now;
     if (this.intro < 1) this.intro = Math.min(1, (now - this.t0) / this.o.introMs);
     const { cx, w, h, cols, rows, cw, chh, heat } = this, d = this.dpr;
@@ -463,7 +492,7 @@ NK.Portrait = class {
     for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
     if (this.hover && !reduced) {
       const pc = (this.pos.x / cw) | 0, pr = (this.pos.y / chh) | 0, tk = Math.floor(t * 5);
-      for (let dr = -4; dr <= 4; dr++) for (let dc = -8; dc <= 8; dc++) { const c = pc + dc, r = pr + dr; if (c < 0 || c >= cols || r < 0 || r >= rows) continue; const dd = Math.hypot(dc / 1.9, dr); if (dd < 4) { const v = (1 - dd / 4) * (0.6 + 0.4 * hash(c, r, tk)), i = r * cols + c; if (v > heat[i]) heat[i] = v; } }
+      for (let dr = -7; dr <= 7; dr++) for (let dc = -14; dc <= 14; dc++) { const c = pc + dc, r = pr + dr; if (c < 0 || c >= cols || r < 0 || r >= rows) continue; const dd = Math.hypot(dc / 1.9, dr) * 0.57; if (dd < 4) { const v = (1 - dd / 4) * (0.6 + 0.4 * hash(c, r, tk)), i = r * cols + c; if (v > heat[i]) heat[i] = v; } }
     }
     if (this.img) this.drawPhoto(cx, t); else this.drawMono(cx, t);
     if (this.rt) { const on = this.hover; this.rt.style.opacity = on ? 1 : 0; if (on) this.rt.style.transform = "translate3d(" + (this.pos.x - 14).toFixed(1) + "px," + (this.pos.y - 14).toFixed(1) + "px,0)"; }
@@ -471,18 +500,16 @@ NK.Portrait = class {
   }
   drawMono(cx, t) {
     const { cols, rows, cw, chh, map, heat, intro } = this, tk = reduced ? 0 : Math.floor(t * 6), sweep = reduced ? -99 : ((t * 0.09) % 1.7) * (rows + 10) - 5; let cur = "";
-    cx.font = "700 " + (cw * 1.55).toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; cx.textAlign = "center"; cx.textBaseline = "middle";
+    const D = this.D, HT = this.HT; D.fill(0); HT.fill(0);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const i = r * cols + c, k = intro >= 1 ? 1 : NK.morph(intro, c, r, cols, rows, 2); let dn = map[i], hot = 0;
       if (k === 0) dn = 0;
       else if (k === 2) { const hh = hash(c, r, tk + 13); dn = hh > 0.3 ? 0.3 + 0.62 * hash(c, r, tk + 17) : 0; hot = hh > 0.86 ? 1 : 0; }
       else { if (dn > 0.3) { dn *= 0.9 + 0.1 * hash(c, r, tk); if (hash(c, r, 41) > 0.985) hot = 1; } const ds = Math.abs(r - sweep); if (ds < 0.9 && dn > 0.05) { dn = Math.max(dn, 0.7); hot = 1; } }
       const hv = heat[i]; if (hv > 0.05) { if (hv * 0.9 > dn) dn = hv * 0.9; if (hv > 0.35) hot = 1; }
-      if (dn <= 0.04) continue; const lv = Math.min(9, (dn * 10) | 0); if (lv < 1) continue;
-      const a = Math.min(0.95, 0.1 + dn * 0.85), col = hot ? "255,26,26" : "255,255,255", key = col + "|" + ((a * 24) | 0);
-      if (key !== cur) { cur = key; cx.fillStyle = "rgba(" + col + "," + (((a * 24) | 0) / 24).toFixed(3) + ")"; }
-      cx.fillText(RAMP[lv], c * cw + cw * 0.5, r * chh + chh * 0.5);
+      if (dn <= 0.04) continue; D[r * cols + c] = Math.min(0.97, 0.1 + dn * 0.9); HT[r * cols + c] = hot;
     }
+    NK.stamp(cx, this.A, D, HT, cols, rows, cw, chh);
   }
   drawPhoto(cx, t) {
     const { w, h, cols, rows, cw, chh, map, lx, intro, ascii: A } = this, d = this.dpr, im = this.img, m = NK.mouse, s = Math.max(w / im.width, h / im.height) * 1.04, dw = im.width * s, dh = im.height * s;
@@ -501,7 +528,7 @@ NK.Portrait = class {
     }
     cx.drawImage(this.layer, 0, 0, w, h);
     if (out.length) {
-      cx.save(); cx.font = "700 " + (cw * 1.55).toFixed(1) + 'px "Space Mono", monospace'; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.save(); cx.font = "700 " + (cw * 1.55).toFixed(1) + 'px "Share Tech Mono", monospace'; cx.textAlign = "center"; cx.textBaseline = "middle";
       for (let i = 0; i < out.length; i += 5) { const lv = out[i + 2], L = out[i + 3]; cx.fillStyle = out[i + 4] ? "rgba(255,26,26," + (0.5 + L * 0.5).toFixed(2) + ")" : "rgba(255,255,255," + (0.22 + L * 0.78).toFixed(2) + ")"; cx.fillText(RAMP[lv], out[i], out[i + 1]); }
       cx.restore();
     }

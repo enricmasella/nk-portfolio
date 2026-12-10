@@ -10,12 +10,12 @@ const { clamp, lerp, smooth, hash, FLAT, reduced } = NK;
 NK.boot(() => {
   if (FLAT) return;
   const cv = $("#ring"), cx2 = cv.getContext("2d"), off = document.createElement("canvas"), labs = $("#rlabs"), root = document.documentElement, Q = NK.quality;
-  const field = new NK.Field(off, { cw: 8, ch: 14, size: 12 });
+  const field = new NK.Field(off, { fs: 6 });   /* dense characters (round 18) */
   const fit = () => { if (cv.width !== off.width || cv.height !== off.height) { cv.width = off.width; cv.height = off.height; cv.style.width = NK.VW + "px"; cv.style.height = NK.VH + "px"; } };
   const setCells = () => field.set(NK.tall ? { cw: 7, ch: 12, size: 11 } : { cw: 8, ch: 14, size: 12 });
   setCells(); NK.onMode(setCells);
   const NS = D.projects.length, TAU = 6.2832, SEG = TAU / NS, GAP = 0.07, A0 = 1.12, B0 = -0.38;
-  const TH = [], PH = []; for (let a = 0; a < TAU; a += 0.07) TH.push([Math.sin(a), Math.cos(a)]); for (let a = 0; a < TAU; a += 0.025) PH.push(a);
+  const TH = [], PH = []; for (let a = 0; a < TAU; a += 0.04) TH.push([Math.sin(a), Math.cos(a)]); for (let a = 0; a < TAU; a += 0.0135) PH.push(a);   /* finer sampling for the dense grid */
   const D0 = Math.atan2(Math.sin(A0) * Math.sin(B0), Math.cos(B0));            // the phase that faces left, for the tilt the ring has
   const E0 = Math.atan2(Math.sin(A0) * Math.cos(B0), -Math.sin(B0));           // the phase that faces down
   let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, fk = 0, lastHv = -9, open = 0, labW = [], focusTo = -1;
@@ -66,7 +66,7 @@ NK.boot(() => {
 
   /* the point of the ring under a position: the segment recorded in the cells that were drawn */
   const segAt = (px, py) => {
-    const cols = field.cols, rows = field.rows, cw = field.cw, ch = field.ch, c0 = (px / cw) | 0, r0 = (py / ch) | 0, rad = NK.touch ? 3 : 1, lim = NK.touch ? ch * 3.2 : ch * 1.3; let best = -1, bd = 1e9;
+    const cols = field.cols, rows = field.rows, cw = field.cw, ch = field.ch, c0 = (px / cw) | 0, r0 = (py / ch) | 0, rad = NK.touch ? 7 : 3, lim = NK.touch ? 22 : 9;   /* (in px: the cells are small now) */ let best = -1, bd = 1e9;
     for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) { const c = c0 + dc, r = r0 + dr; if (c < 0 || c >= cols || r < 0 || r >= rows) continue; const i = r * cols + c; if (SB[i] < 0) continue; const d = Math.hypot((c + 0.5) * cw - px, (r + 0.5) * ch - py); if (d < bd) { bd = d; best = SB[i]; } }
     return bd < lim ? best : -1;
   };

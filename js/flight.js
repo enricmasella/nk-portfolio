@@ -172,7 +172,7 @@ NK.boot(() => {
   addEventListener("keydown", (e) => { if (/^(Arrow|Page|Home|End)/.test(e.key) || e.key === " ") glide = null; });
 
   /* ───────── sky: ASCII stars streaming toward the camera, and the red heat the pointer leaves ───────── */
-  const sky = $("#sky"), g = sky.getContext("2d"), HC = 8, HR = 14, L_ = 13000, SP = 6.06;
+  const sky = $("#sky"), g = sky.getContext("2d"), HC = 4, HR = 8, L_ = 13000, SP = 6.06;
   let VW = 0, VH = 0, CH = 0, dpr = 1, hcols = 0, hrows = 0, heat = new Float32Array(1), N = 0, stars = [];
   const FW = [], FR = []; for (let a = 0; a <= 12; a++) { FW.push("rgba(255,255,255," + (a / 12).toFixed(2) + ")"); FR.push("rgba(255,26,26," + (a / 12).toFixed(2) + ")"); }
   const sizeSky = () => {
@@ -315,7 +315,7 @@ NK.boot(() => {
         g.moveTo(bx1, by1 - L); g.lineTo(bx1, by1); g.lineTo(bx1 - L, by1); g.moveTo(bx0 + L, by1); g.lineTo(bx0, by1); g.lineTo(bx0, by1 - L); g.stroke(); g.lineWidth = 1;
         /* its name and how many skills it holds */
         const hubN = hubOf(LK.cat), cnt = LK.cat === 6 ? sk.exploring.length : sk.worked[LK.cat] ? sk.worked[LK.cat][1].length : 0, txt = (hubN ? hubN.label : "").toUpperCase() + "  " + (cnt < 10 ? "0" : "") + cnt, tfs = small ? 10 : 11;
-        g.font = "700 " + tfs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "left"; g.textBaseline = "middle";
+        g.font = "700 " + tfs + 'px "Share Tech Mono", ui-monospace, monospace'; g.textAlign = "left"; g.textBaseline = "middle";
         const tw = g.measureText(txt).width + 14, th = tfs + 9, tx = clamp(bx0, 6, Math.max(6, VW - tw - 6)), ty = by0 - th - 1 < 62 ? by0 + 2 : by0 - th - 1;   /* above the frame, or just inside its corner when there is no room above */
         g.fillStyle = "rgba(255,26,26," + (0.96 * al).toFixed(3) + ")"; g.fillRect(tx, ty, tw, th); g.fillStyle = "rgba(0,0,0," + al.toFixed(3) + ")"; g.fillText(txt, tx + 7, ty + th / 2 + 0.5);
         /* the line from its entry in the legend (the row beside it, the chip below it on a phone) */
@@ -369,7 +369,7 @@ NK.boot(() => {
       if (ok) rects.push([x0, y0, x0 + w, y0 + fs * 1.24]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
       let a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
       if (!mini && !dim) { if (a < 0.16) { names--; continue; } a = Math.max(a, 0.5 * Math.min(1, n.la * 1.6)); }   /* a name is either readable (far ones dim, never below a readable grey) or not there: no half-seen ghosts */
-      g.font = (n.kind === "hub" || n === sel ? "700 " : "400 ") + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
+      g.font = (n.kind === "hub" || n === sel ? "700 " : "400 ") + fs + 'px "Share Tech Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
       /* the name stays on screen, clear of the top bar and the dock (a point near an edge keeps its name inside) */
       const sx = mini ? n.sx : clamp(n.sx + (right ? -9 : 9) * s, right ? 14 + w : 14, right ? VW - 14 : VW - 14 - w), tx = mini ? n.sx + (right ? -9 : 9) * s : sx, ty = mini ? n.sy + 0.5 : clamp(n.sy + 0.5, 72, VH - (NK.dockH || 64) - fs);
       if (!mini) shownNames.push([right ? tx - w : tx, ty - fs * 0.62, right ? tx : tx + w, ty + fs * 0.62, +a.toFixed(2), lbl]);
@@ -397,19 +397,18 @@ NK.boot(() => {
   /* about: two strands of characters turning round each other, the rungs between them. o = where and how big (r: its half width is r/2, h: its height); ph = how far it has turned;
      mark (0..1, or -1): the rung of the stop you are at in the world, in red */
   const PAIRS = [["A", "T"], ["T", "A"], ["G", "C"], ["C", "G"]];
-  const drawHelix = (T, o, lit, ph, mark) => {
-    const h = o.h || o.r * 1.9, w = o.r * 0.5, al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), fs = clamp(o.r / 14, 8, 16) | 0, N = clamp(Math.round(h / (fs * 0.98)), 18, 64), tw = 2.45 * (h / Math.max(w, 1)), mk = mark >= 0 ? Math.round(mark * (N - 1)) : -9;
-    g.font = "400 " + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+  /* one dense character (round 18), centred at x, y: v = how bright (0..1), picks both the glyph of the long ramp and its band */
+  const gl = (A, v, hot, x, y) => { if (v < 0.04) return; const n = A.n, k = Math.min(n - 1, (v * n) | 0), row = (hot ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3), w = A.gw / A.d, h = A.gh / A.d; g.drawImage(A.c, k * A.gw, row * A.gh, A.gw, A.gh, x - w / 2, y - h / 2, w, h); };
+  const drawHelix = (T, o, lit, ph, mark) => {   /* the DNA in dense characters: two tubes (shaded across, brighter where nearer) and the rungs between them, back to front */
+    const h = o.h || o.r * 1.9, w = o.r * 0.5, al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), fs = Q.tier >= 2 ? 8 : clamp(o.r / 30, 5, 8), A = NK.glyphs(fs), cw = A.cw, N = clamp(Math.round(h / A.ch), 24, 260), tw = 2.45 * (h / Math.max(w, 1)), mk = mark >= 0 ? Math.round(mark * (N - 1)) : -9;
+    const TW = Math.max(2, Math.round(o.r * 0.045 / cw));   /* the tube's half width, in characters */
     for (let i = 0; i < N; i++) {
-      const v = i / (N - 1), y = o.y - h / 2 + v * h, an = v * tw + ph, on = Math.abs(i - mk) <= 1, ca = Math.cos(an);
-      /* the rung between the two strands: dashes, with the pair of bases at its ends (A–T, G–C); it reads best when the strands are apart */
-      const x0 = o.x + ca * w, x1 = o.x - ca * w, n = Math.max(1, Math.round(Math.abs(x1 - x0) / (fs * 0.62))), ra = al * (on ? 0.95 : 0.12 + 0.22 * Math.abs(ca)), pr = PAIRS[(hash(i, 3, 7) * 4) | 0];
-      if (n > 2) for (let j = 1; j < n; j++) { const end = j === 1 || j === n - 1; g.fillStyle = rgba(on || (lit && i % 4 === 0), ra * (end ? 1.6 : 1)); g.fillText(end && fs >= 10 ? pr[j === 1 ? 0 : 1] : on ? "=" : "-", lerp(x0, x1, j / n), y); }
-      for (let k = 0; k < 2; k++) {
-        const a = an + k * Math.PI, c = Math.cos(a), x = o.x + c * w, dep = 0.5 + 0.5 * Math.sin(a), lv = 3 + ((dep * 6.9) | 0), hot = on || (k === 1 && i % 6 === 2);
-        g.fillStyle = rgba(hot, al * (0.2 + 0.8 * dep)); g.fillText(RAMP[Math.min(9, lv)], x, y);
-        if (dep > 0.45) { g.fillStyle = rgba(hot, al * 0.5 * dep); g.fillText(RAMP[Math.min(9, lv - 2)], x + Math.sign(c || 1) * fs * 0.6, y); }   /* the strand is thicker where it is nearer */
-      }
+      const v = i / (N - 1), y = o.y - h / 2 + v * h, an = v * tw + ph, on = Math.abs(i - mk) <= 2, ca = Math.cos(an), rung = i % 3 === 0;
+      const st = [0, 1].map((k) => { const a = an + k * Math.PI; return { k, x: o.x + Math.cos(a) * w, dep: 0.5 + 0.5 * Math.sin(a) }; }).sort((p, q) => p.dep - q.dep);
+      const tube = (s0) => { const hot = on || (s0.k === 1 && (i % 18) < 3); for (let t = -TW; t <= TW; t++) { const q = t / (TW + 0.5), sh = Math.sqrt(Math.max(0, 1 - q * q)); gl(A, al * (0.12 + 0.85 * s0.dep) * (0.35 + 0.65 * sh) * (0.9 + 0.1 * hash(i, t, 7)), hot, s0.x + t * cw, y); } };
+      tube(st[0]);
+      if (rung) { const x0 = st[0].x, x1 = st[1].x, n = Math.max(1, Math.round(Math.abs(x1 - x0) / cw)); if (n > TW * 2) for (let j = TW + 1; j < n - TW; j++) gl(A, al * (on ? 0.9 : 0.14 + 0.3 * Math.abs(ca)) * (0.85 + 0.15 * hash(i, j, 3)), on || (lit && i % 12 === 0), lerp(x0, x1, j / n), y); }
+      tube(st[1]);
     }
   };
   /* skills: the real constellation (its points, lines and names, turning as it turns in its world), only smaller. o.r is the half width it has on the screen;
@@ -430,9 +429,8 @@ NK.boot(() => {
   /* say hello: the wave of the contact closed into a ring, seen a little from above; each point of it is a bar of a level meter, standing out from the ring.
      The same ring is small on the selector and big round SAY HELLO in its world (the characters grow with it); the front half is brighter than the back */
   const drawAudioRing = (T, o, lit, react) => {
-    const rx = o.r, ry = o.r * (o.t || 0.34), fs = clamp(o.r / 26, 8, 16) | 0, step = fs * 0.92, N = clamp(Math.round((Math.PI * (rx + ry) * 0.9) / step), 56, 240), al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3, kk = 72 / N, m = NK.mouse;
-    const big = clamp((o.r - 120) / 380), Lm = 1 + Math.round(5 * big);   /* how tall a bar can get: a few characters on the selector, up to six round the words */
-    g.font = "400 " + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+    const rx = o.r, ry = o.r * (o.t || 0.34), fs = Q.tier >= 2 ? 8 : clamp(o.r / 44, 5, 9), A = NK.glyphs(fs), step = A.ch * 0.9, N = clamp(Math.round((Math.PI * (rx + ry) * 1.6) / step), 90, Q.tier >= 2 ? 300 : 620), al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3, kk = 72 / N, m = NK.mouse;
+    const big = clamp((o.r - 120) / 380), Lm = 1 + Math.round(11 * big);   /* how tall a bar can get: a few characters on the selector, up to twelve (dense ones) round the words */
     for (let i = 0; i < N; i++) {
       const th = (i / N) * 6.2832 + T * 0.12, c = Math.cos(th), sn = Math.sin(th), x0 = o.x + c * rx, y0 = o.y + sn * ry;
       const near = big > 0 ? Math.exp(-Math.pow(Math.hypot(x0 - m.sx, y0 - m.sy) / 240, 2)) : 0;
@@ -440,7 +438,7 @@ NK.boot(() => {
       const lvl = clamp(0.24 + 0.09 * Math.sin(3 * th + T * 0.9) + 0.07 * Math.sin(5 * th - T * 0.6) + 0.95 * sp), n = 1 + Math.round(lvl * (Lm - 1)), front = 0.5 + 0.5 * sn;
       for (let j = 0; j < n; j++) {
         const rr = 1 + (j * step) / rx, d = j ? (0.75 - (j / (Lm + 1)) * 0.55) * (0.6 + 0.4 * hash(i, j, tk)) : 1, a = al * d * (0.32 + 0.68 * front); if (a < 0.03) continue;
-        g.fillStyle = rgba((!j && (sp > 0.28 || (lit && front > 0.8))) || (j === n - 1 && n > 2 && sp > 0.4), a); g.fillText(RAMP[Math.min(9, Math.max(1, j ? (d * 9) | 0 : 5 + ((lvl * 4.9) | 0)))], o.x + c * rx * rr, o.y + sn * ry * rr);
+        gl(A, Math.min(1, a * (j ? 1 : 0.7 + 0.3 * lvl)), (!j && (sp > 0.28 || (lit && front > 0.8))) || (j === n - 1 && n > 2 && sp > 0.4), o.x + c * rx * rr, o.y + sn * ry * rr);
       }
     }
   };
@@ -467,34 +465,19 @@ NK.boot(() => {
     x.beginPath(); for (let k = 0; k < 12; k++) { const a = rot * 1.4 + (k * Math.PI) / 6; x.moveTo(Math.cos(a) * R * 0.23, Math.sin(a) * R * 0.23); x.lineTo(Math.cos(a) * R * (k % 3 ? 0.34 : 0.46), Math.sin(a) * R * (k % 3 ? 0.34 : 0.46)); } x.strokeStyle = R1 + "0.3)"; x.stroke();
     /* the ring of runes between the inner rings */
     const rr = R * 0.755, n = Math.floor((Math.PI * 2 * rr) / 11), fs = Math.max(8, Math.min(12, R * 0.03));
-    x.font = "400 " + fs.toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "400 " + fs.toFixed(1) + 'px "Share Tech Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle";
     for (let k = 0; k < n; k++) { const a = rot + (k / n) * Math.PI * 2, ch = RUNES[k % RUNES.length]; if (ch === " ") continue;
       x.save(); x.translate(Math.cos(a) * rr, Math.sin(a) * rr); x.rotate(a + Math.PI / 2); x.fillStyle = ch === "·" ? R1 + "0.7)" : W1 + "0.42)"; x.fillText(ch, 0, 0); x.restore(); }
     x.restore();
   };
   /* high-density ASCII (round 18, NK: "cada carácter casi como un píxel"): a long ramp, a tiny mono font, glyphs pre-drawn once into an atlas (by brightness band and
      colour) and stamped with drawImage, so tens of thousands of characters stay cheap; cells keep the glyphs' own aspect (taller than wide) */
-  const HRAMP = ".'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
-  const ATL = {};
-  const atlas = (fs) => {
-    const d = Q.dpr, key = fs + "@" + d; if (ATL[key]) return ATL[key];
-    const c = document.createElement("canvas"), x = c.getContext("2d"), font = "400 " + fs + 'px "Space Mono", ui-monospace, monospace'; x.font = font;
-    const cw = Math.max(2, Math.round(x.measureText("M").width * 0.92 * 10) / 10), ch = Math.round(fs * 0.98 * 10) / 10, n = HRAMP.length, LV = [0.3, 0.5, 0.72, 0.95], gw = Math.ceil(cw * d) + 1, gh = Math.ceil(ch * d) + 1;
-    c.width = gw * n; c.height = gh * LV.length * 2; x.font = font; x.setTransform(d, 0, 0, d, 0, 0); x.textAlign = "center"; x.textBaseline = "middle";
-    for (let col = 0; col < 2; col++) LV.forEach((a, l) => { x.fillStyle = (col ? "rgba(255,26,26," : "rgba(255,255,255,") + a + ")"; for (let k = 0; k < n; k++) x.fillText(HRAMP[k], (k * gw + gw / 2) / d, ((col * 4 + l) * gh + gh / 2) / d); });
-    return (ATL[key] = { c, cw, ch, gw, gh, n });
-  };
-  /* stamp a brightness grid (0..1, with a red mask) as characters */
-  const stamp = (x, A, D, HOT, cols, rows) => {
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, v = D[i]; if (v < 0.04) continue;
-      const k = Math.min(A.n - 1, (v * A.n) | 0), l = v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3, row = (HOT[i] ? 4 : 0) + l;
-      x.drawImage(A.c, k * A.gw, row * A.gh, A.gw, A.gh, c * A.cw, r * A.ch, A.gw / Q.dpr, A.gh / Q.dpr); }
-  };
+  /* (the dense characters come from NK.glyphs / NK.stamp, in core.js) */
   const vnoise = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
     const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), e = hash(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
   const contrast = (v) => clamp(Math.pow(clamp((v - 0.5) * 1.4 + 0.5), 1.15));
   const drawPortalChars = (P, T) => {   /* a torus of rock seen from above its plane, lit from the beam above, with loose rocks round it; sampled finely onto a dense grid of cells */
-    const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, A = atlas(fs), cw = A.cw, ch = A.ch, R = P.rx, W = Math.ceil(R * 2.7), H = W, d = Q.dpr, key = W + "x" + H + "x" + d + "x" + fs + "x" + P.tilt;
+    const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, A = NK.glyphs(fs), cw = A.cw, ch = A.ch, R = P.rx, W = Math.ceil(R * 2.7), H = W, d = Q.dpr, key = W + "x" + H + "x" + d + "x" + fs + "x" + P.tilt;
     if (key === pcK) return; pcK = key; PC.width = Math.round(W * d); PC.height = Math.round(H * d);   /* the rock is drawn once per size (tens of thousands of characters); the magic round it is what moves */
     const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), Z = new Float32Array(cols * rows).fill(-1e9), D = new Float32Array(cols * rows), HOT = new Uint8Array(cols * rows);
     const tr = R * 0.12, ci = Math.cos(P.inc), si = Math.sin(P.inc), ct = Math.cos(P.tilt), st = Math.sin(P.tilt), ox = W / 2, oy = H / 2, spin = 0.4, lx = 0.15, ly = -0.75, lz = 0.64;
@@ -519,11 +502,11 @@ NK.boot(() => {
       const big = hash(k, 7, 31) > 0.86 ? 2 : 1, nx = hash(k, 5, 31) - 0.5, ny = hash(k, 6, 31) - 0.5;
       for (let q = 0; q < big * big; q++) put(rad * Math.cos(th) + (q % big) * cw, rad * Math.sin(th) + ((q / big) | 0) * ch, z, nx, ny, 0.6, 0.6 + 0.4 * hash(k, q, 33), k, 0.9);
     }
-    px.setTransform(d, 0, 0, d, 0, 0); px.clearRect(0, 0, W, H); stamp(px, A, D, HOT, cols, rows);
+    px.setTransform(d, 0, 0, d, 0, 0); px.clearRect(0, 0, W, H); NK.stamp(px, A, D, HOT, cols, rows);
   };
   const drawPlanet = () => {   /* a planet's edge, low on the left: dense shaded characters with bands and craters, a thin lit limb; drawn once per size */
     const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (key === plK) return; plK = key;
-    const d = Q.dpr, W = VW, H = VH, A = atlas(NK.tall ? 5 : 6); PL.width = Math.round(W * d); PL.height = Math.round(H * d); plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, W, H);
+    const d = Q.dpr, W = VW, H = VH, A = NK.glyphs(NK.tall ? 5 : 6); PL.width = Math.round(W * d); PL.height = Math.round(H * d); plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, W, H);
     const cxp = NK.tall ? -W * 0.3 : -W * 0.14, cyp = NK.tall ? H * 1.25 : H * 1.67, R = NK.tall ? W * 0.95 : W * 0.6, cols = Math.ceil(W / A.cw), rows = Math.ceil(H / A.ch), D = new Float32Array(cols * rows), HOT = new Uint8Array(cols * rows);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const x = (c + 0.5) * A.cw, y = (r + 0.5) * A.ch, dx = (x - cxp) / R, dy = (y - cyp) / R, r2 = dx * dx + dy * dy; if (r2 > 1) continue;
@@ -531,7 +514,7 @@ NK.boot(() => {
       const sx = dx / (dz + 0.35), sy = dy / (dz + 0.35), band = 0.72 + 0.18 * Math.sin(sy * 26 + vnoise(sx * 4, sy * 4, 21) * 3) + 0.1 * vnoise(sx * 18, sy * 18, 22), crater = smooth(0.62, 0.7, vnoise(sx * 7, sy * 7, 23)) * 0.25;
       D[r * cols + c] = contrast((0.02 + 0.72 * Math.pow(lam, 1.9) * (band - crater) + 0.4 * rim * lam) * 0.85);
     }
-    stamp(plx, A, D, HOT, cols, rows);
+    NK.stamp(plx, A, D, HOT, cols, rows);
     plx.strokeStyle = "rgba(255,255,255,0.3)"; plx.lineWidth = 0.6; plx.beginPath(); plx.arc(cxp, cyp, R + 2, -Math.PI / 2, 0); plx.stroke();   /* the thin lit limb */
     plx.strokeStyle = "rgba(255,26,26,0.16)"; plx.beginPath(); plx.arc(cxp, cyp, R + 8, -Math.PI / 2, -Math.PI / 4); plx.stroke();
   };
@@ -637,7 +620,7 @@ NK.boot(() => {
   const sprite = (c, hot, lv) => { const k = c + (hot ? 1 : 0) + lv; let e = SPR.get(k); if (e) return e;
     e = document.createElement("canvas"); e.width = e.height = SPZ; const x = e.getContext("2d");
     if (canBlur) x.filter = "blur(" + (BL[lv] * SPB).toFixed(1) + "px)";
-    x.font = "400 " + SPB + 'px "Space Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = hot ? "#ff1a1a" : "#fff"; x.fillText(c, SPZ / 2, SPZ / 2);
+    x.font = "400 " + SPB + 'px "Share Tech Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = hot ? "#ff1a1a" : "#fff"; x.fillText(c, SPZ / 2, SPZ / 2);
     SPR.set(k, e); return e; };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => SPR.clear());
   /* dust: a few big characters right in front of the camera, out of focus; they stream past in a flight and give the space its depth */
@@ -735,7 +718,7 @@ NK.boot(() => {
     }
     const wrapS = (v, lo, hi) => { const w = hi - lo; return lo + ((((v - lo) % w) + w) % w); }, fv = Math.abs(B.cv.z) + Math.abs(B.cv.x) * 0.3 > 500 ? B.cv : null, MB = 0.02;
     for (let pass = 0; pass < 2; pass++) {
-      g.font = pass ? '700 17px "Space Mono", ui-monospace, monospace' : '400 10px "Space Mono", ui-monospace, monospace';
+      g.font = pass ? '700 17px "Share Tech Mono", ui-monospace, monospace' : '400 10px "Share Tech Mono", ui-monospace, monospace';
       for (let i = 0; i < N; i++) {
         const s = stars[i]; let tt = (s.z0 + cam + drift) % L_; if (tt < 0) tt += L_; const zc = tt - L_ + 450, sc = P / (P - zc), lx = s.u * W2 - cmx * 0.3, ly = s.v * H2 - cmy * 0.3, x = cx + lx * sc, y = cy + ly * sc;
         if (x < -20 || x > VW + 20 || y < -20 || y > CH + 20) continue;
@@ -778,9 +761,10 @@ NK.boot(() => {
     drawSysFrame(T);
     if (!reduced && Q.tier < 2) {
       for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
-      if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -4; dr <= 4; dr++) for (let dc = -8; dc <= 8; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const d = Math.hypot(dc / 8, dr / 4); if (d > 1) continue; const i = r * hcols + c; heat[i] = Math.max(heat[i], (1 - d) * (0.5 + 0.5 * hash(c, r, tk))); } }
-      g.font = '400 12px "Space Mono", ui-monospace, monospace'; g.textAlign = "center";
-      for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0; g.fillStyle = hv > 0.35 ? "rgba(255,26,26," + Math.min(0.9, hv).toFixed(2) + ")" : "rgba(255,255,255," + (hv * 0.8).toFixed(2) + ")"; g.fillText(RAMP[Math.min(9, 2 + ((hv * 8) | 0))], c * HC + HC / 2, r * HR + HR / 2); }
+      if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -7; dr <= 7; dr++) for (let dc = -14; dc <= 14; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const d = Math.hypot(dc / 14, dr / 7); if (d > 1) continue; const i = r * hcols + c; heat[i] = Math.max(heat[i], (1 - d) * (0.5 + 0.5 * hash(c, r, tk))); } }
+      { const A = NK.glyphs(7.5), n = A.n, dw = A.gw / A.d * (HC / A.cw), dh = A.gh / A.d * (HR / A.ch);   /* the pointer's trail, in dense characters */
+        for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0, hot = hv > 0.35, row = (hot ? 4 : 0) + (hv < 0.3 ? 0 : hv < 0.55 ? 1 : hv < 0.8 ? 2 : 3);
+          g.drawImage(A.c, Math.min(n - 1, (hv * n) | 0) * A.gw, row * A.gh, A.gw, A.gh, c * HC, r * HR, dw, dh); } }
     }
     /* the pieces: each at its depth; what is far from the plane in focus goes soft (depth of field); everything within reading distance of a stop stays sharp */
     const dof = !reduced && Q.tier < 2;
