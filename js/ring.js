@@ -30,7 +30,7 @@ NK.boot(() => {
   const labels = () => {
     $$("[data-ncore]").forEach((e) => { e.textContent = I.t("ring.core", { n: NS }); });
     pd.forEach((it, k) => { const e = it && $("[data-st]", it.el); if (e) e.textContent = status(D.projects[k]); });
-    lab.forEach((b, k) => { b.setAttribute("aria-label", I.t("ring.open", { name: D.projects[k].name })); b.classList.toggle("on", k === sel); b.setAttribute("aria-pressed", String(k === sel)); }); labW = lab.map((b) => b.offsetWidth || 120);
+    labs.classList.toggle("is-pick", sel >= 0); lab.forEach((b, k) => { b.setAttribute("aria-label", I.t("ring.open", { name: D.projects[k].name })); b.classList.toggle("on", k === sel); b.setAttribute("aria-pressed", String(k === sel)); }); labW = lab.map((b) => b.offsetWidth || 120);
   };
   /* on a phone the layers sit under the ring: the caption at the bottom, a project between the (smaller) ring and the dock */
   const placeTall = () => {

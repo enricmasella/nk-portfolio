@@ -159,7 +159,7 @@ html.flat .ctas{justify-content:flex-start}
 .rcore{position:absolute;left:0;top:0;display:grid;place-items:center;gap:6px;text-align:center;pointer-events:none;will-change:transform}
 .rcore b{font:600 clamp(26px,2.8vw,42px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
 .rcore span{font-size:12px;letter-spacing:.16em;color:var(--steel4);text-transform:lowercase}
-.pdl{width:min(36vw,500px);max-height:calc(var(--vh) - 150px);overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-content:center;padding:14px 34px 14px 0;overscroll-behavior:contain}
+.pdl{width:min(40vw,560px);max-height:calc(var(--vh) - 150px);overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:center;padding:14px 34px 14px 0;overscroll-behavior:contain}
 .pdl::-webkit-scrollbar{display:none}
 .sysb{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;min-width:9.5em;padding:0 1em;white-space:nowrap;font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:lowercase;color:#fff;transition:color .2s}
 .sysb>span[aria-hidden]{color:var(--red);transition:transform .35s cubic-bezier(.16,1,.3,1)}
@@ -173,9 +173,9 @@ html.flat .ctas{justify-content:flex-start}
 html.tall .sysn{font-size:24px}
 html.short .sysn{font-size:22px}
 /* the ASCII animation of a project, inside its words (no frame round it) */
-.pd__art{width:min(300px,78%);aspect-ratio:2.6;position:relative;margin:-2px 0 2px}
+.pd__art{width:min(220px,60%);aspect-ratio:2.6;position:relative;margin:-2px 0 2px}
 .pd__art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.rdet__h{font:600 clamp(30px,3.6vw,56px)/.95 var(--disp);text-transform:uppercase;letter-spacing:.005em}
+.rdet__h{font:600 clamp(28px,2.7vw,44px)/.95 var(--disp);text-transform:uppercase;letter-spacing:.005em}
 .rdet__p{color:#c9cad0;line-height:1.7;font-size:13px;max-width:56ch}
 .rdet__top{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .rdet__top .tag{gap:.4em 1.4em;flex-wrap:wrap;white-space:normal;line-height:1.5}
@@ -186,14 +186,14 @@ html.short .sysn{font-size:22px}
 .rtab{display:inline-flex;align-items:center;gap:.6em;border:1px solid var(--l2);padding:.55em .8em;font-size:12px;letter-spacing:.1em;text-transform:lowercase;color:var(--steel4);background:rgba(0,0,0,.5);transition:color .2s,border-color .2s;white-space:nowrap}
 .rtab:hover,.rtab.hov{color:#fff;border-color:#fff}
 .rtab[aria-pressed=true]{color:#fff;border-color:var(--red)}
-.rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.rstats dt{font:500 clamp(24px,2.4vw,34px)/1 var(--disp);overflow-wrap:anywhere}
-.rstats dd{font-size:12px;letter-spacing:.12em;color:var(--steel4);margin-top:6px;line-height:1.4;text-transform:lowercase}
+.rstats{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:12px 22px}
+.rstats dt{font:500 clamp(24px,2.2vw,32px)/1 var(--disp);overflow-wrap:break-word}
+.rstats dd{font-size:12px;letter-spacing:.05em;color:var(--steel4);margin-top:6px;line-height:1.4;text-transform:lowercase}
 .rstrip__t{margin-bottom:8px}
 .rstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--l2);background:rgba(0,0,0,.45)}
-.rstrip li{padding:8px 9px 9px;border-left:1px solid var(--l1);min-width:0;overflow-wrap:anywhere}
+.rstrip li{padding:8px 9px 9px;border-left:1px solid var(--l1);min-width:0;overflow-wrap:break-word}
 .rstrip li:first-child{border-left:0}
-.rstrip small{display:block;font-size:12px;letter-spacing:.12em;color:var(--steel5);line-height:1.3}
+.rstrip small{display:block;font-size:12px;letter-spacing:.05em;color:var(--steel5);line-height:1.3}
 .rstrip b{display:block;font-weight:400;font-size:12px;color:#fff;margin:4px 0;line-height:1.25}
 .rdet__chips{display:flex;flex-wrap:wrap;gap:6px}
 .rdet__link{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -313,10 +313,10 @@ html.tall .logo{--lh:58px}
 html.tall .dock{grid-template-columns:1fr;justify-items:center}
 html.tall .dock__l,html.tall .dock__r{display:none}
 html.tall .dock__c{gap:0}
-html.tall .dock__c button{padding:.9em .62em;font-size:11px;letter-spacing:.1em}
+html.tall .dock__c button{padding:.9em .45em;font-size:11px;letter-spacing:.05em}
 html.tall .dock__c button{white-space:nowrap}
-@media (max-width:379px){html.tall .dock__c button{padding:.9em .5em;letter-spacing:.08em}}
-@media (max-width:339px){html.tall .dock__c button{padding:.9em .36em;font-size:11px;letter-spacing:.05em}}
+@media (max-width:379px){html.tall .dock__c button{padding:.9em .34em;letter-spacing:.03em}}
+@media (max-width:339px){html.tall .dock__c button{padding:.9em .26em;font-size:11px;letter-spacing:0}}
 html.tall .ruler{display:none}
 html.tall .hint{right:0;left:0;justify-content:center}
 html.tall .it--nameL{left:calc(var(--vw)/2 - var(--fw)/2);top:calc(66px + var(--cap)/2 + var(--hy))}
@@ -440,11 +440,11 @@ html.flat .ruler{display:none}
 .rtab,.rtab:hover,.rtab.hov,.rtab[aria-pressed=true]{border-color:transparent;background:none}
 .rtab{min-height:32px;padding-left:0;padding-right:1.1em}
 .rtab[aria-pressed=true] .dot{background:var(--red)}
-.pdl .rstrip{border:0;background:none;gap:18px}
+.pdl .rstrip{border:0;background:none;gap:8px 14px;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 .pdl .rstrip li,.pdl .rstrip li:first-child{border:0;padding:12px 0 0;position:relative}
 .pdl .rstrip li::before{content:"";position:absolute;left:0;top:0;width:14px;height:1px;background:var(--red)}
 .pdl .chip{border:0;padding:0;margin-right:1.4em;color:var(--steel4)}
-html.tall .pdl .rstrip{gap:8px}
+html.tall .pdl .rstrip{gap:8px;grid-template-columns:none}
 html.tall .pdl .rstrip li,html.tall .pdl .rstrip li:first-child{border:0;padding:10px 0 0}
 
 /* round 14 · say hello stands inside the audio ring: the words in the middle, the mail and the links under the ring's front edge */
@@ -456,3 +456,7 @@ html.tall .pdl .rstrip li,html.tall .pdl .rstrip li:first-child{border:0;padding
 html.short .it--contact .pxs{width:min(54vw,520px)}
 html.short .it--contact .mail{margin-top:calc(6.5vw - 8px)}
 html.tall .it--contact .mail{margin-top:64px}
+/* laptops (less height): the project layer packs closer so all of it stays on screen */
+@media (max-height:820px){html:not(.tall):not(.short) .pdl{gap:9px}html:not(.tall):not(.short) .pd__art{width:min(160px,45%)}html:not(.tall):not(.short) .rdet__p{line-height:1.55}html:not(.tall):not(.short) .rtab{min-height:28px}html:not(.tall):not(.short) .rdet__h{font-size:clamp(26px,2.4vw,38px)}}
+/* phones: while a project is open its tabs do the ring's job, so the ring's names and caption step aside */
+html.tall .rlabs.is-pick .rlab,html.tall .rlabs.is-pick .rcore{visibility:hidden!important}

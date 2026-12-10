@@ -358,7 +358,7 @@ NK.boot(() => {
     for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02)) { n.la += (0 - n.la) * 0.3; continue; } want.push(n); }
     want.sort((a, b) => tag(a) - tag(b) || b.zc - a.zc);
     const px_ = mini ? 3 : 5, py_ = mini ? 0 : 2, rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + px_ && x0 + w > r[0] - px_ && y0 < r[3] + py_ && y0 + h > r[1] - py_) return false; return true; };
-    g.textBaseline = "middle"; g.lineJoin = "round"; let names = 0;
+    g.textBaseline = "middle"; g.lineJoin = "round"; let names = 0; const shownNames = [];
     for (const n of want) {
       const lit = on_(n) || n === sel, dim = hc >= 0 && !lit && n.kind !== "core" && n.kind !== "hub", s0 = clamp(n.sc * (small ? 1 : ls), 0.9, 1.25), fs0 = (small ? 12 * clamp(s0, 0.85, 1.3) * (ft ? clamp(fy * 1.3, 0.82, 1) : 1) : 14 * s0) * (n.kind === "hub" ? 0.94 : 1), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
       /* far away (on the selector) its names keep a size you can read, and step aside from each other */
@@ -367,13 +367,16 @@ NK.boot(() => {
       let right = mini ? n.sx > ox + o.r * 0.55 : n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + 10 + w > VW - 14), x0 = right ? n.sx - 9 * s - w : n.sx + 9 * s, ok = fits(x0, y0, w, fs * 1.24) || n === sel;
       if (!ok && mini) { const x1 = right ? n.sx + 9 * s : n.sx - 9 * s - w; if (fits(x1, y0, w, fs * 1.24)) { right = !right; x0 = x1; ok = true; } }   /* small and far: a name that does not fit on its side tries the other one */
       if (ok) rects.push([x0, y0, x0 + w, y0 + fs * 1.24]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
-      const a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
+      let a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
+      if (!mini && !dim) { if (a < 0.16) { names--; continue; } a = Math.max(a, 0.5 * Math.min(1, n.la * 1.6)); }   /* a name is either readable (far ones dim, never below a readable grey) or not there: no half-seen ghosts */
       g.font = (n.kind === "hub" || n === sel ? "700 " : "400 ") + fs + 'px "Space Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
-      const tx = n.sx + (right ? -9 : 9) * s, ty = n.sy + 0.5;
+      /* the name stays on screen, clear of the top bar and the dock (a point near an edge keeps its name inside) */
+      const sx = mini ? n.sx : clamp(n.sx + (right ? -9 : 9) * s, right ? 14 + w : 14, right ? VW - 14 : VW - 14 - w), tx = mini ? n.sx + (right ? -9 : 9) * s : sx, ty = mini ? n.sy + 0.5 : clamp(n.sy + 0.5, 72, VH - (NK.dockH || 64) - fs);
+      if (!mini) shownNames.push([right ? tx - w : tx, ty - fs * 0.62, right ? tx : tx + w, ty + fs * 0.62, +a.toFixed(2), lbl]);
       g.lineWidth = fs > 10 ? 3.2 : 2.2; g.strokeStyle = "rgba(0,0,0," + Math.min(0.9, a * 0.95).toFixed(3) + ")"; g.strokeText(lbl, tx, ty); g.lineWidth = 1;
       g.fillStyle = "rgba(255,255,255," + Math.min(1, a * (n.kind === "hub" ? 1 : lit || n.kind === "core" ? 1.05 : 0.97)).toFixed(3) + ")"; g.fillText(lbl, tx, ty);
     }
-    B.constPic.names = names;
+    B.constPic.names = names; B.constPic.rects = shownNames;
     /* the name tag of the pointed or chosen point */
     const tn = sel && sel.kind === "skill" && B.constK > 0.4 && sel.a > 0.3 ? sel : null;
     if (tn !== tipNode) { tipNode = tn; if (tn) { tip.innerHTML = tipHTML(tn); tipW = tip.offsetWidth; tipH = tip.offsetHeight; } }
