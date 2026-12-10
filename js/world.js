@@ -21,10 +21,11 @@ const up = (k) => T(k).toUpperCase();
    at: where each one stands, [x, y] in fractions of the screen from its centre (not in a line: they stand at different heights); sz: how big it looks from the selector (× the radius).
    The flight places each world in one space from this: a world whose object looks small here, but is big in its world, stands far away (so the pointer shows the space between them); R: [w, h] the radius is min(w·VW, h·VH);
    zm: the depth of the line-up; fl: how far they float (fraction of the screen height). One layout for wide screens, one for tall ones (two rows of two), one for phones on their side */
-B.SYS = {
-  w: { at: [[-0.33, -0.07], [-0.09, 0.1], [0.17, -0.17], [0.33, 0.13]], sz: [0.95, 1.22, 0.92, 0.74], R: [0.078, 0.135], zm: -150, fl: 0.007, spin: 0.55 },
-  t: { at: [[-0.22, -0.25], [0.2, -0.11], [-0.2, 0.06], [0.2, 0.21]], sz: [0.94, 1.12, 0.9, 0.78], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0 },
-  s: { at: [[-0.33, -0.07], [-0.11, 0.02], [0.12, -0.17], [0.33, -0.03]], sz: [0.95, 1.18, 0.9, 0.76], R: [0.06, 0.13], zm: -120, fl: 0.006, spin: 0.55 }
+B.SYS = {   /* the selector (round 18, after NK's reference): the worlds as points round a portal, about and work on the left, skills and say hello on the right; at = where each point
+                stands (from the centre, in screen fractions), sz = how big its object would look here (so how far away it stands in the space), pr = the portal [centre y, half width, half height / half width, tilt] */
+  w: { at: [[-0.38, -0.12], [-0.32, 0.22], [0.3, -0.04], [0.22, 0.26]], sz: [0.95, 1.22, 0.92, 0.74], R: [0.078, 0.135], zm: -150, fl: 0.004, spin: 0.55, pr: [0.5, 0.235, 0.5, 0.22] },
+  t: { at: [[-0.4, -0.27], [-0.4, 0.2], [0.08, -0.2], [0.06, 0.3]], sz: [0.94, 1.12, 0.9, 0.78], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0, pr: [0.52, 0.38, 0.5, 0.22] },
+  s: { at: [[-0.38, -0.27], [-0.38, 0.1], [0.22, -0.27], [0.2, 0.1]], sz: [0.95, 1.18, 0.9, 0.76], R: [0.06, 0.13], zm: -120, fl: 0.003, spin: 0.55, pr: [0.5, 0.2, 0.45, 0.2] }
 };
 B.WORLDS = ["about", "work", "skills", "hello"];
 B.sysL = () => (NK.tall ? B.SYS.t : NK.short ? B.SYS.s : B.SYS.w);
@@ -81,7 +82,7 @@ B.build = () => {
   parts.push('<h2 class="sr" data-head="hub" tabindex="-1" data-i18n="sys.head"></h2>');
   [["about", "nav.about"], ["work", "nav.work"], ["skills", "nav.skills"], ["hello", "nav.contact"]].forEach(([k, lbl]) => {
     add("it--sys", '<p class="sysn" aria-hidden="true" data-i18n="' + (k === "hello" ? "footer.cta" : lbl) + '"></p>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
-    add("it--sysb", '<button type="button" class="sysb" data-fly="' + k + '"><span aria-hidden="true">[</span><span data-i18n="sys.enter"></span><span aria-hidden="true">]</span><span class="sr"> <span data-i18n="' + lbl + '"></span> &mdash; <span data-i18n="sys.go"></span></span></button>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
+    add("it--sysb", '<button type="button" class="sysb" data-fly="' + k + '"><span aria-hidden="true">[</span><span data-i18n="sys.enter"></span><span aria-hidden="true">&gt;</span><span class="sr"> <span data-i18n="' + lbl + '"></span> &mdash; <span data-i18n="sys.go"></span></span></button>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
   });
   /* the world "work": the ring's caption, then one layer per project, each a step deeper; the scroll moves the camera through them (ring.js turns the ring to follow) */
   parts.push('<h2 class="sr" data-head="work" tabindex="-1" data-i18n="nav.work"></h2>');

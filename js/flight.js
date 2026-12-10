@@ -191,7 +191,7 @@ NK.boot(() => {
   const V = { zoom: 1, cx: 0, cy: 0, cz: 0, yaw: 0, pit: 0 };   /* the view: focus zoom, the point it turns around, and what the pointer has dragged */
   const LK = { x0: 0, y0: 0, x1: 0, y1: 0, a: 0, cat: -2 }, LGR = { r: null, cat: -2, n: 0 };   /* the lock: the frame round the lit group, and where its entry sits in the legend */
   B.lock = LK;
-  const RET = { lw: 1, a: 0.55, L: 10 }; B.reticle = RET;   /* the focus corners (subtle) */
+  const RET = { lw: 0.6, a: 0.45, L: 6 }; B.reticle = RET;   /* the focus corners (subtle) */
   const lg = $$("[data-lg] button"), pick = $("[data-pick]");
   const buildConst = () => {
     C = NK.tall ? CT : CW; nodes = []; edges = [];
@@ -388,7 +388,7 @@ NK.boot(() => {
      Each structure is the world's own object: flying into a world, it grows into the big thing of that world (and shrinks back on the way out) ───────── */
   const SYSN = { about: () => [I.t("nav.about"), 0], work: () => [I.t("nav.work"), D.projects.length], skills: () => [I.t("nav.skills"), sk.worked.reduce((a, w) => a + w[1].length, 0)], hello: () => [I.t("footer.cta"), 0] };
   const SHAPE = { about: [0.62, 1.0], hello: [1.15, 0.5], skills: [1.04, 0.72] };   /* how far the pointer reaches round a structure: [x, y] times its radius (a circle for the others) */
-  const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5) continue; const sh = SHAPE[s.key] || [1.06, 1.06], q = Math.hypot((x - s.sx) / (s.r * sh[0]), (y - s.sy) / (s.r * sh[1])); if (q < bd) { bd = q; best = s.key; } } return best; };
+  const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5) continue; const q = Math.hypot(x - s.sx, y - s.sy) / 30; if (q < bd) { bd = q; best = s.key; } if (!best && s.lb && x >= s.lb[0] && x <= s.lb[2] && y >= s.lb[1] && y <= s.lb[3]) best = s.key; } return best; };   /* the point (30 px round it) or its name */
   addEventListener("click", (e) => { if (B.hubK < 0.5 || B.fly || own(e.target)) return; const k = sysAt(e.clientX, e.clientY); if (k) B.travel(k); });
   world.addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (b) B.travel(b.dataset.fly); });
   const sysBtns = $$("[data-fly]", world);
@@ -444,11 +444,129 @@ NK.boot(() => {
       }
     }
   };
+  /* ───────── the selector's scene (round 18, after NK's reference): a portal ring of characters, tilted, in the middle; a thin red beam through it and a sight at its
+     centre; the edge of a planet low on the left; the worlds as red points round it. Drawn in characters on the sky, behind everything; it goes as you leave the selector ───────── */
+  const PC = document.createElement("canvas"), px = PC.getContext("2d"), PL = document.createElement("canvas"), plx = PL.getContext("2d");
+  let pcK = "", pcT = 0, plK = "";
+  const portalGeo = () => { const L = B.sysL(), pr = L.pr || [0.5, 0.27, 0.4, 0.2], rx = pr[1] * VW, ry = rx * pr[2]; return { x: VW / 2, y: pr[0] * VH, rx, ry, tilt: pr[3], inc: Math.acos(pr[2]) }; };
+  /* the magic circle in the portal's plane: fine rings, ticks, a hexagram and a ring of runes (the site's own words) turning slowly; seen through the same tilt as the ring */
+  const RUNES = " NK · ENRIC MASELLA · FULL-STACK · GIRONA · CODE · CRAFT · ";
+  const drawMagic = (x, R, T, ci, tilt, ox, oy) => {
+    x.save(); x.translate(ox, oy); x.rotate(tilt); x.scale(1, ci);
+    const lw = 0.7, rot = T * 0.05, W1 = "rgba(255,255,255,", R1 = "rgba(255,26,26,";
+    const ring = (r, a, dash) => { x.setLineDash(dash || []); x.strokeStyle = W1 + a + ")"; x.lineWidth = lw; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke(); };
+    ring(R * 0.8, 0.34); ring(R * 0.71, 0.26); ring(R * 1.3, 0.12, [2, 7]); ring(R * 0.22, 0.3); ring(R * 0.16, 0.18, [1, 4]);
+    x.setLineDash([]);
+    /* ticks on the outer ring and between the two inner ones */
+    x.beginPath(); for (let k = 0; k < 72; k++) { const a = (k / 72) * Math.PI * 2 + rot * 0.5, r0 = R * (k % 6 ? 1.27 : 1.24), r1 = R * 1.3; x.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); x.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); }
+    x.strokeStyle = W1 + "0.16)"; x.stroke();
+    /* the hexagram, turning the other way */
+    x.beginPath(); for (let t = 0; t < 2; t++) for (let k = 0; k <= 3; k++) { const a = -rot * 0.8 + t * Math.PI / 3 + (k * Math.PI * 2) / 3 - Math.PI / 2, px2 = Math.cos(a) * R * 0.7, py2 = Math.sin(a) * R * 0.7; k ? x.lineTo(px2, py2) : x.moveTo(px2, py2); }
+    x.strokeStyle = W1 + "0.15)"; x.stroke();
+    /* spokes from the inner circle */
+    x.beginPath(); for (let k = 0; k < 12; k++) { const a = rot * 1.4 + (k * Math.PI) / 6; x.moveTo(Math.cos(a) * R * 0.23, Math.sin(a) * R * 0.23); x.lineTo(Math.cos(a) * R * (k % 3 ? 0.34 : 0.46), Math.sin(a) * R * (k % 3 ? 0.34 : 0.46)); } x.strokeStyle = R1 + "0.3)"; x.stroke();
+    /* the ring of runes between the inner rings */
+    const rr = R * 0.755, n = Math.floor((Math.PI * 2 * rr) / 11), fs = Math.max(8, Math.min(12, R * 0.03));
+    x.font = "400 " + fs.toFixed(1) + 'px "Space Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle";
+    for (let k = 0; k < n; k++) { const a = rot + (k / n) * Math.PI * 2, ch = RUNES[k % RUNES.length]; if (ch === " ") continue;
+      x.save(); x.translate(Math.cos(a) * rr, Math.sin(a) * rr); x.rotate(a + Math.PI / 2); x.fillStyle = ch === "·" ? R1 + "0.7)" : W1 + "0.42)"; x.fillText(ch, 0, 0); x.restore(); }
+    x.restore();
+  };
+  /* high-density ASCII (round 18, NK: "cada carácter casi como un píxel"): a long ramp, a tiny mono font, glyphs pre-drawn once into an atlas (by brightness band and
+     colour) and stamped with drawImage, so tens of thousands of characters stay cheap; cells keep the glyphs' own aspect (taller than wide) */
+  const HRAMP = ".'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+  const ATL = {};
+  const atlas = (fs) => {
+    const d = Q.dpr, key = fs + "@" + d; if (ATL[key]) return ATL[key];
+    const c = document.createElement("canvas"), x = c.getContext("2d"), font = "400 " + fs + 'px "Space Mono", ui-monospace, monospace'; x.font = font;
+    const cw = Math.max(2, Math.round(x.measureText("M").width * 0.92 * 10) / 10), ch = Math.round(fs * 0.98 * 10) / 10, n = HRAMP.length, LV = [0.3, 0.5, 0.72, 0.95], gw = Math.ceil(cw * d) + 1, gh = Math.ceil(ch * d) + 1;
+    c.width = gw * n; c.height = gh * LV.length * 2; x.font = font; x.setTransform(d, 0, 0, d, 0, 0); x.textAlign = "center"; x.textBaseline = "middle";
+    for (let col = 0; col < 2; col++) LV.forEach((a, l) => { x.fillStyle = (col ? "rgba(255,26,26," : "rgba(255,255,255,") + a + ")"; for (let k = 0; k < n; k++) x.fillText(HRAMP[k], (k * gw + gw / 2) / d, ((col * 4 + l) * gh + gh / 2) / d); });
+    return (ATL[key] = { c, cw, ch, gw, gh, n });
+  };
+  /* stamp a brightness grid (0..1, with a red mask) as characters */
+  const stamp = (x, A, D, HOT, cols, rows) => {
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, v = D[i]; if (v < 0.04) continue;
+      const k = Math.min(A.n - 1, (v * A.n) | 0), l = v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3, row = (HOT[i] ? 4 : 0) + l;
+      x.drawImage(A.c, k * A.gw, row * A.gh, A.gw, A.gh, c * A.cw, r * A.ch, A.gw / Q.dpr, A.gh / Q.dpr); }
+  };
+  const vnoise = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), e = hash(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
+  const contrast = (v) => clamp(Math.pow(clamp((v - 0.5) * 1.4 + 0.5), 1.15));
+  const drawPortalChars = (P, T) => {   /* a torus of rock seen from above its plane, lit from the beam above, with loose rocks round it; sampled finely onto a dense grid of cells */
+    const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, A = atlas(fs), cw = A.cw, ch = A.ch, R = P.rx, W = Math.ceil(R * 2.7), H = W, d = Q.dpr, key = W + "x" + H + "x" + d + "x" + fs + "x" + P.tilt;
+    if (key === pcK) return; pcK = key; PC.width = Math.round(W * d); PC.height = Math.round(H * d);   /* the rock is drawn once per size (tens of thousands of characters); the magic round it is what moves */
+    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), Z = new Float32Array(cols * rows).fill(-1e9), D = new Float32Array(cols * rows), HOT = new Uint8Array(cols * rows);
+    const tr = R * 0.12, ci = Math.cos(P.inc), si = Math.sin(P.inc), ct = Math.cos(P.tilt), st = Math.sin(P.tilt), ox = W / 2, oy = H / 2, spin = 0.4, lx = 0.15, ly = -0.75, lz = 0.64;
+    const put = (x, y, z, nx, ny, nz, tex, h1, boost) => {
+      const y2 = y * ci - z * si, z2 = y * si + z * ci, ny2 = ny * ci - nz * si, nz2 = ny * si + nz * ci;
+      const X = x * ct - y2 * st, Y = x * st + y2 * ct, NX = nx * ct - ny2 * st, NY = nx * st + ny2 * ct;
+      const c = ((ox + X) / cw) | 0, r = ((oy + Y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) return;
+      const i = r * cols + c; if (z2 <= Z[i]) return; Z[i] = z2;
+      const lam = Math.max(0, NX * lx + NY * ly + nz2 * lz), near = 1 - smooth(0, R * 0.5, Math.abs(X));   /* the beam lights the rocks round it */
+      D[i] = contrast((0.04 + 0.9 * Math.pow(lam, 1.35) * tex + 0.2 * near * (Y < 0 ? 1 : 0.45)) * boost); HOT[i] = near > 0.82 && lam > 0.5 && tex > 0.78 && hash(h1, i, 17) > 0.6 ? 1 : 0;
+    };
+    const step = Math.min(cw, ch) * 0.42, NT = Math.min(2600, Math.ceil((Math.PI * 2 * (R + tr)) / step)), NP = Math.min(64, Math.ceil((Math.PI * 2 * tr * 1.5) / step));
+    for (let a = 0; a < NT; a++) {
+      const th = (a / NT) * Math.PI * 2, u = th * 18, rock = 0.55 + 0.5 * vnoise(u * 0.35, 0.5, 11) + 0.28 * vnoise(u * 1.3, 2.5, 12) + 0.1 * Math.sin(th * 9), cth = Math.cos(th + spin), sth = Math.sin(th + spin);
+      for (let b = 0; b < NP; b++) {
+        const ph = (b / NP) * Math.PI * 2, cp = Math.cos(ph), sp = Math.sin(ph), w = ph * 3, tex = 0.55 + 0.3 * vnoise(u, w, 3) + 0.15 * vnoise(u * 3.1, w * 3.1, 4), rr = tr * rock * (0.86 + 0.28 * vnoise(u * 2, w * 2, 7));
+        put((R + rr * cp) * cth, (R + rr * cp) * sth, rr * sp * 0.8, cp * cth, cp * sth, sp, tex, a, 1);
+      }
+    }
+    for (let k = 0; k < (NK.tall ? 500 : 1200); k++) {   /* loose rocks: a belt round the ring, thicker near it; the bigger ones are small clusters of cells */
+      const th = hash(k, 1, 31) * Math.PI * 2 + spin * (0.8 + 0.4 * hash(k, 2, 31)), off = (hash(k, 3, 31) - 0.5) * 2, rad = R * (1 + off * Math.abs(off) * 0.45), z = (hash(k, 4, 31) - 0.5) * tr * 3.4;
+      const big = hash(k, 7, 31) > 0.86 ? 2 : 1, nx = hash(k, 5, 31) - 0.5, ny = hash(k, 6, 31) - 0.5;
+      for (let q = 0; q < big * big; q++) put(rad * Math.cos(th) + (q % big) * cw, rad * Math.sin(th) + ((q / big) | 0) * ch, z, nx, ny, 0.6, 0.6 + 0.4 * hash(k, q, 33), k, 0.9);
+    }
+    px.setTransform(d, 0, 0, d, 0, 0); px.clearRect(0, 0, W, H); stamp(px, A, D, HOT, cols, rows);
+  };
+  const drawPlanet = () => {   /* a planet's edge, low on the left: dense shaded characters with bands and craters, a thin lit limb; drawn once per size */
+    const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (key === plK) return; plK = key;
+    const d = Q.dpr, W = VW, H = VH, A = atlas(NK.tall ? 5 : 6); PL.width = Math.round(W * d); PL.height = Math.round(H * d); plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, W, H);
+    const cxp = NK.tall ? -W * 0.3 : -W * 0.14, cyp = NK.tall ? H * 1.25 : H * 1.67, R = NK.tall ? W * 0.95 : W * 0.6, cols = Math.ceil(W / A.cw), rows = Math.ceil(H / A.ch), D = new Float32Array(cols * rows), HOT = new Uint8Array(cols * rows);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = (c + 0.5) * A.cw, y = (r + 0.5) * A.ch, dx = (x - cxp) / R, dy = (y - cyp) / R, r2 = dx * dx + dy * dy; if (r2 > 1) continue;
+      const dz = Math.sqrt(1 - r2), lam = Math.max(0, dx * 0.55 - dy * 0.62 + dz * 0.56), rim = smooth(0.93, 1, Math.sqrt(r2));
+      const sx = dx / (dz + 0.35), sy = dy / (dz + 0.35), band = 0.72 + 0.18 * Math.sin(sy * 26 + vnoise(sx * 4, sy * 4, 21) * 3) + 0.1 * vnoise(sx * 18, sy * 18, 22), crater = smooth(0.62, 0.7, vnoise(sx * 7, sy * 7, 23)) * 0.25;
+      D[r * cols + c] = contrast((0.02 + 0.72 * Math.pow(lam, 1.9) * (band - crater) + 0.4 * rim * lam) * 0.85);
+    }
+    stamp(plx, A, D, HOT, cols, rows);
+    plx.strokeStyle = "rgba(255,255,255,0.3)"; plx.lineWidth = 0.6; plx.beginPath(); plx.arc(cxp, cyp, R + 2, -Math.PI / 2, 0); plx.stroke();   /* the thin lit limb */
+    plx.strokeStyle = "rgba(255,26,26,0.16)"; plx.beginPath(); plx.arc(cxp, cyp, R + 8, -Math.PI / 2, -Math.PI / 4); plx.stroke();
+  };
+  const drawHub = (T, now) => {
+    const k = (B.restK || 0) * (B.hubP || 0), P = portalGeo(), m = NK.mouse, gx = reduced ? 0 : m.nx * 6, gy = reduced ? 0 : m.ny * 4, bx = Math.round(P.x + gx) + 0.5;
+    B.portal = { x: P.x, y: P.y, rx: P.rx, ry: P.ry, tilt: P.tilt, a: k, bx };
+    if (k < 0.01) return;
+    const grow = 1 + 0.35 * (1 - k), sx = P.x + gx, sy = P.y + gy;   /* leaving, the portal comes at you and fades */
+    drawPlanet(); g.globalAlpha = k; g.drawImage(PL, -gx * 1.6, -gy * 1.6, VW, VH);
+    /* fine lines: from each world's point to the sight, and the dotted orbit they stand on */
+    g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
+    for (const s of B.sys) if (s.a > 0.01) { g.moveTo(s.sx, s.sy); g.lineTo(sx, sy); } g.stroke(); g.setLineDash([]);
+    drawPortalChars(P, T);   /* (only redrawn when the size changes) */
+    g.globalAlpha = k * 0.95; drawMagic(g, P.rx * grow, T, Math.cos(P.inc), P.tilt, sx, sy);
+    const pw = PC.width / Q.dpr, phh = PC.height / Q.dpr; g.globalAlpha = k; g.drawImage(PC, sx - (pw * grow) / 2, sy - (phh * grow) / 2, pw * grow, phh * grow);
+    /* the beam: one thin red line, strongest at the centre */
+    const grd = g.createLinearGradient(0, 0, 0, VH); grd.addColorStop(0, "rgba(255,26,26,0.14)"); grd.addColorStop(clamp(sy / VH - 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(clamp(sy / VH), "rgba(255,26,26,0.85)"); grd.addColorStop(clamp(sy / VH + 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(1, "rgba(255,26,26,0.14)");
+    g.strokeStyle = grd; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, VH); g.stroke();
+    /* the sight */
+    g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 0.8; g.beginPath(); g.arc(sx, sy, 11, 0, Math.PI * 2);
+    for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(sx + ax * 15, sy + ay * 15); g.lineTo(sx + ax * 22, sy + ay * 22); } g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; g.fillRect(sx - 1, sy - 1, 2, 2);
+    /* the worlds' points, each in its own small magic circle (it turns; faster and brighter when pointed at) */
+    for (const s of B.sys) { if (s.a < 0.01) continue; const on = B.sysHov === s.key && !B.fly, r = on ? 4 : 3, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a;
+      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.3) + ")"; g.beginPath(); g.arc(s.sx, s.sy, 15, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255,26,26," + (on ? 0.7 : 0.4) + ")"; g.setLineDash([1.5, 3]); g.beginPath(); g.arc(s.sx, s.sy, 10, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      g.beginPath(); for (let q = 0; q < 8; q++) { const a = rot + (q * Math.PI) / 4, r0 = q % 2 ? 15 : 13; g.moveTo(s.sx + Math.cos(a) * r0, s.sy + Math.sin(a) * r0); g.lineTo(s.sx + Math.cos(a) * 19, s.sy + Math.sin(a) * 19); }
+      g.strokeStyle = "rgba(255,255,255," + (on ? 0.55 : 0.25) + ")"; g.stroke();
+      g.fillStyle = "#ff1a1a"; g.beginPath(); g.arc(s.sx, s.sy, r, 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1; g.lineWidth = 1;
+  };
   /* the focus corners: thin, faint and short, so they mark without shouting (the same on the selector and round a lit group of the constellation) */
   const drawSysFrame = (T) => {   /* the lit structure: the same red corners as a lit group of the constellation (its name already stands beside it) */
     const want = B.sysHov && !B.fly ? B.sysHov : null; if (want) sysFK = want; sysFA += ((want ? 1 : 0) - sysFA) * 0.2; if (sysFA < 0.03 || !sysFK) return;
     const s = B.sys.find((q) => q.key === sysFK), al = sysFA * s.a; if (al < 0.03) return;
-    const sh = SHAPE[s.key] || [1.1, 1.1], hx = s.r * sh[0] + 6, hy = s.r * sh[1] + 6, x0 = s.sx - hx, y0 = s.sy - hy, x1 = s.sx + hx, y1 = s.sy + hy, L = Math.min(RET.L, hx / 4, hy / 4);
+    const hx = 12, hy = 12, x0 = s.sx - hx, y0 = s.sy - hy, x1 = s.sx + hx, y1 = s.sy + hy, L = RET.L;   /* round the point */
     g.strokeStyle = rgba(true, RET.a * al); g.lineWidth = RET.lw; g.beginPath();
     g.moveTo(x0, y0 + L); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.moveTo(x1 - L, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + L);
     g.moveTo(x1, y1 - L); g.lineTo(x1, y1); g.lineTo(x1 - L, y1); g.moveTo(x0 + L, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - L); g.stroke(); g.lineWidth = 1;
@@ -579,8 +697,9 @@ NK.boot(() => {
     B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-dtc * 5)); if (!reduced) B.orb += dtc * L.spin * B.spinK;
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * (1 - smooth(260, 900, Math.hypot(B.cam3.x - B.par.x, B.cam3.y - B.par.y))) * restG;
     { const f = B.fly, lt = !f ? (B.at === "hub" ? 1 : 0) : f.key === "hub" ? smooth(0.75, 0.98, f.k) : 0; B.labK += (lt - B.labK) * (1 - Math.exp(-dtc * (lt > B.labK ? 6 : 16))); }
-    /* in a world you are alone with it: heading into one, the other worlds fade out at the start of the trip (round 18); heading back to the selector they return as you arrive */
-    { const f = B.fly, ft = f ? (f.key === "hub" ? 1 - smooth(0.3, 0.8, f.k) : 1) : B.at && B.at !== "hub" ? 1 : 0; B.focusDim += (ft - B.focusDim) * (1 - Math.exp(-dtc * (ft > B.focusDim ? 9 : 5))); }
+    /* round 18: the selector shows the worlds as points round a portal; a world's own object shows only as you fly into it (and in it), alone */
+    { const f = B.fly; B.hubP = f ? (f.key === "hub" ? smooth(0.45, 0.95, f.k) : f.from === "hub" ? 1 - smooth(0.04, 0.4, f.k) : 0) : B.at === "hub" ? 1 : 0; }
+    const objShow = (k) => { const f = B.fly; if (!f) return B.at === k ? 1 : 0; if (k === f.key) return f.from === "hub" ? smooth(0.06, 0.42, f.k) : smooth(0.25, 0.65, f.k); if (k === f.from) return f.key === "hub" ? 1 - smooth(0.35, 0.8, f.k) : 1 - smooth(0.05, 0.3, f.k); return 0; };
     /* each world's object: one body at its place in the space, seen from the camera; the near ones grow fast as you come, the far ones slowly */
     {
       const f = B.fly, aboutK = B.at === "about" && !f ? S.p : 0;
@@ -589,11 +708,11 @@ NK.boot(() => {
       const R0h = B.sysR(L);
       for (const s of B.sys) {
         const k = s.key, o = B.obj[k], q = place3(k, s.i, now, aboutK, L); OB3[k] = q;
-        const zc = q.Z + cam, sc = zc < P * 0.95 ? P / (P - zc) : 20, mine = !f ? B.at === k : k === f.key || (k === f.from && f.key === "hub"), leave = f && k === f.from && f.key !== "hub" ? 1 - smooth(0.05, 0.3, f.k) : -1, ty = (SPC[k] && SPC[k].t) || 0.34;
+        const zc = q.Z + cam, sc = zc < P * 0.95 ? P / (P - zc) : 20,  ty = (SPC[k] && SPC[k].t) || 0.34;
         o.x = VW / 2 + (q.X - B.cam3.x) * sc; o.y = VH / 2 + (q.Y - B.cam3.y) * sc; o.r = q.R * sc; o.h = q.H * sc; o.zc = zc; o.sc = sc; o.t = ty; o.ph = B.hph;
-        o.a = restG * (1 - smooth(140, 560, zc)) * (mine ? 1 : leave >= 0 ? leave : 1 - B.focusDim);   /* (the world you leave for another fades as you set off) */ o.lum = lerp(1, 0.42, smooth(-1500, -7200, zc));
-        s.th = B.orb + s.i; s.zc = zc; s.sc = o.r / R0h; s.sx = o.x; s.sy = o.y; s.r = o.r; s.a = o.a;
-        s.hx = s.r * (SHAPE[k] || [1, 1])[0]; s.hy = s.r * (SHAPE[k] || [1, 1])[1]; s.up = false;
+        o.a = restG * (1 - smooth(140, 560, zc)) * objShow(k); o.lum = lerp(1, 0.42, smooth(-1500, -7200, zc));
+        s.th = B.orb + s.i; s.zc = zc; s.sc = o.r / R0h; s.sx = o.x; s.sy = o.y; s.r = o.r; s.a = restG * B.hubP;   /* s: the world's point on the selector */
+        s.hx = s.hy = 6; s.up = false;   /* the point's own size */
       }
       const sk = SPC.skills; B.constScale = sk ? B.obj.skills.sc / sk.scw : 0;   /* how big the constellation is against itself in its world (1 there) */
     }
@@ -643,6 +762,7 @@ NK.boot(() => {
       g.globalAlpha = 1;
     }
     const lit = (k) => B.sysHov === k && !B.fly && B.hubK > 0.5;
+    drawHub(T, now);
     {   /* each world's object (where it is, how present) */
       const LT = []; for (const k of B.WORLDS) { const o = B.obj[k]; if (OB3[k]) LT.push({ k, x: o.x, y: o.y, zc: o.zc, p: o.a }); }
       B.lights = LT; B.glows = LT.filter((l) => l.p > 0.02).length;
@@ -671,13 +791,11 @@ NK.boot(() => {
         if (!vis) continue;
         /* the name and the way in stand on the outer side of their structure, the name always first: above it for the upper ones and below it for the others,
            or (phones on their side, short of height) beside it, to the left of the left ones and to the right of the right ones */
-        const sc = clamp(Math.sqrt(b.sc), 0.72, 1.4), ss = Math.round(sc * 50) / 50, gap = NK.short ? 6 : 8;
+        const ss = 1;
         const dim = (q) => { if (!q.hh || now - q.hht > 500) { q.hh = q.el.offsetHeight; q.ww = q.el.offsetWidth; q.hht = now; } return q; };
         const tIt = dim(it.btn ? B.items[it.pair] : it), bIt = it.btn ? dim(it) : null, tH = tIt.hh * ss, tW = tIt.ww * ss, bW = bIt ? bIt.ww : 104, bH = 44;
-        let dx = 0, dy;
-        if (B.sysL().lab === "h") { const side = b.sx < VW / 2 ? -1 : 1, w = Math.max(tW, bW), h = tH + 2 + bH; dx = side * (b.hx + gap + w / 2); dy = it.btn ? h / 2 - bH / 2 : -h / 2 + tH / 2; }
-        else if (b.up) dy = it.btn ? -(b.hy + gap + bH / 2) : -(b.hy + gap + bH + 2 + tH / 2);
-        else dy = it.btn ? b.hy + gap + tH + 2 + bH / 2 : b.hy + gap + tH / 2;
+        const G = 16, dx = G + (it.btn ? bW : tW) / 2, dy = it.btn ? tH / 2 + bH / 2 - 6 : 0;
+        if (!it.btn) b.lb = [b.sx + G - 4, b.sy - tH / 2 - 4, b.sx + G + tW + 4, b.sy + tH / 2 + bH];
         /* whole pixels and a stepped scale: the words stay crisp and a pointer can land on a way in while the orbit drifts; the way in itself keeps its size */
         it.el.style.transform = "translate(-50%,-50%) translate3d(" + Math.round(b.sx - VW / 2 + dx) + "px," + Math.round(b.sy - VH / 2 + dy) + "px,0)" + (it.btn ? "" : " scale(" + ss.toFixed(2) + ")");
         it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && !B.fly ? "auto" : "none";
