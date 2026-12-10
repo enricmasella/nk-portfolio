@@ -175,6 +175,7 @@ NK.boot(() => {
   const sky = $("#sky"), g = sky.getContext("2d"), HC = 4, HR = 8, L_ = 13000, SP = 6.06;
   let VW = 0, VH = 0, CH = 0, dpr = 1, hcols = 0, hrows = 0, heat = new Float32Array(1), N = 0, stars = [];
   const FW = [], FR = []; for (let a = 0; a <= 12; a++) { FW.push("rgba(255,255,255," + (a / 12).toFixed(2) + ")"); FR.push("rgba(255,26,26," + (a / 12).toFixed(2) + ")"); }
+  const FST = FW.concat(FR);   /* the stars' 26 inks (white then red, 13 strengths each), for their atlas */
   const sizeSky = () => {
     VW = NK.VW; VH = NK.VH; CH = NK.CH; dpr = Q.dpr;
     sky.width = Math.round(VW * dpr); sky.height = Math.round(CH * dpr); sky.style.width = VW + "px"; sky.style.height = CH + "px";
@@ -471,6 +472,7 @@ NK.boot(() => {
   const portalGeo = () => { const L = B.sysL(), pr = L.pr || [0.5, 0.27, 0.4, 0.2], rx = pr[1] * VW, ry = rx * pr[2]; return { x: VW / 2, y: pr[0] * VH, rx, ry, tilt: pr[3], inc: Math.acos(pr[2]) }; };
   /* the magic circle in the portal's plane: fine rings, ticks, a hexagram and a ring of runes (the site's own words) turning slowly; seen through the same tilt as the ring */
   const RUNES = " NK · ENRIC MASELLA · FULL-STACK · GIRONA · CODE · CRAFT · ";
+  const RC = document.createElement("canvas"); let runeK = "";
   const drawMagic = (x, R, T, ci, tilt, ox, oy) => {
     x.save(); x.translate(ox, oy); x.rotate(tilt); x.scale(1, ci);
     const lw = 0.7, rot = T * 0.05, W1 = "rgba(255,255,255,", R1 = "rgba(255,26,26,";
@@ -488,9 +490,14 @@ NK.boot(() => {
     x.beginPath(); for (let k = 0; k < 12; k++) { const a = rot * 1.4 + (k * Math.PI) / 6; x.moveTo(Math.cos(a) * R * 0.23, Math.sin(a) * R * 0.23); x.lineTo(Math.cos(a) * R * (k % 3 ? 0.34 : 0.46), Math.sin(a) * R * (k % 3 ? 0.34 : 0.46)); } x.strokeStyle = R1 + "0.3)"; x.stroke();
     /* the ring of runes between the inner rings */
     const rr = R * 0.755, n = Math.floor((Math.PI * 2 * rr) / 11), fs = Math.max(8, Math.min(12, R * 0.03));
-    x.font = "400 " + fs.toFixed(1) + 'px "Share Tech Mono", ui-monospace, monospace'; x.textAlign = "center"; x.textBaseline = "middle";
-    for (let k = 0; k < n; k++) { const a = rot + (k / n) * Math.PI * 2, ch = RUNES[k % RUNES.length]; if (ch === " ") continue;
-      x.save(); x.translate(Math.cos(a) * rr, Math.sin(a) * rr); x.rotate(a + Math.PI / 2); x.fillStyle = ch === "·" ? R1 + "0.7)" : W1 + "0.42)"; x.fillText(ch, 0, 0); x.restore(); }
+    {   /* (drawn once into its own canvas and turned as one: ~110 rotated fillText a frame weighed on the selector, round 19) */
+      const hs = Math.ceil(rr + fs * 1.5), d = Q.dpr, key = n + "|" + rr.toFixed(1) + "|" + fs.toFixed(1) + "|" + d + "|" + (!document.fonts || document.fonts.check("10px \"Share Tech Mono\""));
+      if (key !== runeK) { runeK = key; RC.width = RC.height = Math.ceil(hs * 2 * d); const r = RC.getContext("2d"); r.setTransform(d, 0, 0, d, hs * d, hs * d);
+        r.font = "400 " + fs.toFixed(1) + 'px "Share Tech Mono", ui-monospace, monospace'; r.textAlign = "center"; r.textBaseline = "middle";
+        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, ch = RUNES[k % RUNES.length]; if (ch === " ") continue;
+          r.save(); r.translate(Math.cos(a) * rr, Math.sin(a) * rr); r.rotate(a + Math.PI / 2); r.fillStyle = ch === "·" ? R1 + "0.7)" : W1 + "0.42)"; r.fillText(ch, 0, 0); r.restore(); } }
+      x.rotate(rot); x.drawImage(RC, -hs, -hs, hs * 2, hs * 2);
+    }
     x.restore();
   };
   /* high-density ASCII (round 18, NK: "cada carácter casi como un píxel"): a long ramp, a tiny mono font, glyphs pre-drawn once into an atlas (by brightness band and
@@ -499,6 +506,9 @@ NK.boot(() => {
   const vnoise = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
     const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), e = hash(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
   const contrast = (v) => clamp(Math.pow(clamp((v - 0.5) * 1.4 + 0.5), 1.15));
+  /* (round 19: tables for the per-point curves of the portal, which runs them on ~100 000 points a frame) */
+  const LP = new Float32Array(257), LC = new Float32Array(1025); for (let i = 0; i <= 256; i++) LP[i] = Math.pow(i / 256, 1.35); for (let i = 0; i <= 1024; i++) LC[i] = contrast(i / 512);
+  const lp = (v) => LP[(v * 256) | 0], lc = (v) => LC[v <= 0 ? 0 : v >= 2 ? 1024 : (v * 512) | 0];
   /* the portal is a real ring (round 18, NK: "tiene que ser real, no 2d, moverse, animaciones, profundidad"): a torus of rock sampled once per size into points
      (position, normal, texture, place on the ring), then every redraw turned round its own axis, leaned by the pointer and breathing, seen in perspective,
      lit from the beam, with pulses of red running round it and loose rocks orbiting (the inner ones faster). The cells behind the beam's plane go to one canvas,
@@ -507,7 +517,7 @@ NK.boot(() => {
   let PG = null, pgK = "", pcLast = -1e9, pInc = null, pTilt = null, pcPh = 0, pcFront = PC, pcCost = 0, pcN = 0, pcTry = 0;
   const portalGeom = (R, fs) => {
     const key = Math.round(R) + "x" + fs + "x" + Q.tier + (NK.tall ? "t" : ""); if (key === pgK) return PG; pgK = key;
-    const A = NK.glyphs(fs), tr = R * 0.12, step = Math.min(A.cw, A.ch) * (Q.tier >= 1 ? 0.55 : 0.42);
+    const A = NK.glyphs(fs), tr = R * 0.12, step = Math.min(A.cw, A.ch) * (Q.tier >= 1 ? 0.6 : 0.5);
     const NT = Math.min(Q.tier >= 1 ? 1800 : 2600, Math.ceil((Math.PI * 2 * (R + tr)) / step)), NP = Math.min(Q.tier >= 1 ? 40 : 56, Math.ceil((Math.PI * 2 * tr * 1.3) / step)), N = NT * NP;
     const X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), NX = new Float32Array(N), NY = new Float32Array(N), NZ = new Float32Array(N), TX = new Float32Array(N), TH = new Float32Array(N);
     let i = 0;
@@ -524,7 +534,7 @@ NK.boot(() => {
     return (PG = { A, N, X, Y, Z, NX, NY, NZ, TX, TH, rk, tr });
   };
   const portalBox = (R) => [2 * Math.ceil(R * 1.52), 2 * Math.ceil(R * 1.08)];
-  const drawPortalChars = (P, T, now, spin, inc, tilt) => {   /* the ring in one canvas: its far rock under the beam, its near rock over it */
+  const drawPortalChars = (P, T, now, spin, inc, tilt, to) => {   /* the ring in one canvas: its far rock under the beam, its near rock over it */
     const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, R = P.rx, G = portalGeom(R, fs), A = G.A, cw = A.cw, ch = A.ch, [W, H] = portalBox(R), d = Q.dpr;
     const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), n = cols * rows;
     if (PC.width !== Math.round(W * d) || PC.height !== Math.round(H * d)) { for (const c of [PC, PC2]) { c.width = Math.round(W * d); c.height = Math.round(H * d); } pcLast = -1e9; pcPh = 0; }
@@ -533,9 +543,8 @@ NK.boot(() => {
     if (pcPh > 0) {
       const back = pcFront === PC ? PC2 : PC, bx2 = back.getContext("2d"), rpc = Math.ceil(rows / PCH), r0 = (pcPh - 1) * rpc, r1 = Math.min(rows, r0 + rpc);
       if (pcPh === 1) { bx2.setTransform(1, 0, 0, 1, 0, 0); bx2.clearRect(0, 0, back.width, back.height); }
-      bx2.setTransform(d, 0, 0, d, G.gx0 * d, r0 * ch * d); if (r1 > r0) NK.stamp(bx2, A, G.DB.subarray(r0 * cols, r1 * cols), G.HB.subarray(r0 * cols, r1 * cols), cols, r1 - r0);
-      if (++pcPh > PCH) { bx2.setTransform(d, 0, 0, d, G.gx0 * d, 0); bx2.globalCompositeOperation = "destination-over"; bx2.fillStyle = "#000"; bx2.beginPath();
-        for (let k = 0; k < n; k++) if (G.Zb[k] > 0 && G.V[k] > 0.04) bx2.rect((k % cols) * cw, ((k / cols) | 0) * ch, cw, ch); bx2.fill(); bx2.globalCompositeOperation = "source-over";   /* the near rock is solid: it hides the beam behind it */
+      bx2.setTransform(d, 0, 0, d, G.gx0 * d, r0 * ch * d); if (r1 > r0) NK.stamp(bx2, A, G.DB.subarray(r0 * cols, r1 * cols), G.HB.subarray(r0 * cols, r1 * cols), cols, r1 - r0, cw, ch, 0.04, G.BK.subarray(r0 * cols, r1 * cols));   /* (the near rock is solid: black behind its characters hides the beam) */
+      if (++pcPh > PCH) {
         pcFront = back; pcPh = 0; G.yF = G.nyF; G.yN = G.nyN; }
       return;
     }
@@ -549,13 +558,13 @@ NK.boot(() => {
     const cb = Math.floor((ox + 0.5) / cw), gx0 = ox + 0.5 - (cb + 0.5) * cw;   /* the grid is shifted so one column of cells is centred on the beam */
     const pulse = reduced ? -9 : T * 0.55, X0 = G.X, Y0 = G.Y, Z0 = G.Z, NX0 = G.NX, NY0 = G.NY, NZ0 = G.NZ, TX = G.TX, TH = G.TH, TWO = Math.PI * 2;
     for (let i = 0; i < G.N; i++) {
-      const nx1 = NX0[i] * cs - NY0[i] * ss, ny1 = NX0[i] * ss + NY0[i] * cs, ny2 = ny1 * ci - NZ0[i] * si, nz2 = ny1 * si + NZ0[i] * ci; if (nz2 < -0.35) continue;   /* facing away */
+      const nx1 = NX0[i] * cs - NY0[i] * ss, ny1 = NX0[i] * ss + NY0[i] * cs, ny2 = ny1 * ci - NZ0[i] * si, nz2 = ny1 * si + NZ0[i] * ci; if (nz2 < -0.2) continue;   /* facing away */
       const x1 = X0[i] * cs - Y0[i] * ss, y1 = X0[i] * ss + Y0[i] * cs, y2 = y1 * ci - Z0[i] * si, z2 = y1 * si + Z0[i] * ci, pz = F / (F - z2);
       const sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz, c = Math.floor((ox + sx - gx0) / cw), r = ((oy + sy) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
       const k = r * cols + c; if (z2 <= Zb[k]) continue; Zb[k] = z2;
       const NXs = nx1 * ct - ny2 * st, NYs = nx1 * st + ny2 * ct, lam = Math.max(0, NXs * lx + NYs * ly + nz2 * lz), near = 1 - smooth(0, R * 0.5, Math.abs(sx));
       let pp = (TH[i] + spin - pulse) * (3 / TWO); pp -= Math.floor(pp); const hot = pp < 0.025 ? 1 : 0;   /* three pulses of red running round the ring, faster than it turns */
-      V[k] = contrast((0.04 + 0.9 * Math.pow(lam, 1.35) * TX[i] + 0.2 * near * (sy < 0 ? 1 : 0.45) + 0.5 * hot) * (0.88 + 0.12 * pz));
+      V[k] = lc((0.04 + 0.9 * lp(lam > 1 ? 1 : lam) * TX[i] + 0.2 * near * (sy < 0 ? 1 : 0.45) + 0.5 * hot) * (0.88 + 0.12 * pz));
       HT[k] = hot || (near > 0.82 && lam > 0.5 && TX[i] > 0.78 && hash(i, k, 17) > 0.6) ? 1 : 0;
     }
     for (let q = 0; q < G.rk.length; q++) {   /* the loose rocks orbit: the inner ones faster */
@@ -565,16 +574,17 @@ NK.boot(() => {
         const k = r * cols + c; if (z2 <= Zb[k]) continue; Zb[k] = z2; V[k] = contrast((0.1 + 0.75 * lam * o.tx) * (0.8 + 0.2 * pz) * 0.9); HT[k] = 0; }
     }
     /* one pass: the near rock where there is any; else, in the beam's column, the beam itself (a red bar, so it runs over the far rock); else the far rock */
-    const BAR = (NK.HRAMP.indexOf("|") + 0.5) / A.n, D = G.DB, HO = G.HB, half = (H / 2) | 0;
-    for (let k = 0; k < n; k++) { const f = Zb[k] > 0; if (f) { D[k] = V[k]; HO[k] = HT[k]; } else if (k % cols === cb) { const ry = Math.abs(((k / cols) | 0) * ch - oy) / half; D[k] = ry < 1 && V[k] > 0.04 ? BAR : 0; HO[k] = 1; } else { D[k] = V[k]; HO[k] = HT[k]; } }
+    if (!G.BK || G.BK.length !== n) G.BK = new Uint8Array(n);
+    const BAR = (NK.HRAMP.indexOf("|") + 0.5) / A.n, D = G.DB, HO = G.HB, BK = G.BK, half = (H / 2) | 0;
+    for (let k = 0; k < n; k++) { const f = Zb[k] > 0; BK[k] = f && V[k] > 0.04 ? 1 : 0; if (f) { D[k] = V[k]; HO[k] = HT[k]; } else if (k % cols === cb) { const ry = Math.abs(((k / cols) | 0) * ch - oy) / half; D[k] = ry < 1 && V[k] > 0.04 ? BAR : 0; HO[k] = 1; } else { D[k] = V[k]; HO[k] = HT[k]; } }
     G.gx0 = gx0;
     { let bf = 1e9, bn = 1e9; for (let q = 0; q < 720; q++) { const th = (q / 720) * TWO, x1 = R * Math.cos(th), y1 = R * Math.sin(th), zt = G.tr * 0.5, y2 = y1 * ci - zt * si, z2 = y1 * si + zt * ci, pz = F / (F - z2), sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz;
         if (z2 > 0 && Math.abs(sx) < bn) { bn = Math.abs(sx); G.nyN = sy; } if (z2 < 0 && Math.abs(sx) < bf) { bf = Math.abs(sx); G.nyF = sy; } } }   /* where the ring's upper face (the side you see) crosses the beam, far and near */
-    if (fast) { pcPh = 0; const back = pcFront === PC ? PC2 : PC, bx2 = back.getContext("2d");
-      bx2.setTransform(1, 0, 0, 1, 0, 0); bx2.clearRect(0, 0, back.width, back.height); bx2.setTransform(d, 0, 0, d, gx0 * d, 0); NK.stamp(bx2, A, G.DB, G.HB, cols, rows);
-      bx2.globalCompositeOperation = "destination-over"; bx2.fillStyle = "#000"; bx2.beginPath(); for (let k = 0; k < n; k++) if (Zb[k] > 0 && V[k] > 0.04) bx2.rect((k % cols) * cw, ((k / cols) | 0) * ch, cw, ch); bx2.fill(); bx2.globalCompositeOperation = "source-over";
-      pcFront = back; G.yF = G.nyF; G.yN = G.nyN;
-      const dt = performance.now() - t0; pcCost = pcN++ ? pcCost * 0.8 + dt * 0.2 : dt; }   /* (a slow machine finds out within a few frames and goes back to the spread redraw) */
+    if (fast) {   /* straight onto the screen's canvas: no canvas in between */
+      pcPh = 0; const X = to.x; X.save(); X.setTransform(dpr * to.s, 0, 0, dpr * to.s, (to.l + gx0 * to.s) * dpr, to.t * dpr); X.globalAlpha = to.a; NK.stamp(X, A, G.DB, G.HB, cols, rows, cw, ch, 0.04, G.BK); X.restore();
+      G.yF = G.nyF; G.yN = G.nyN;
+      const dt = performance.now() - t0; pcCost = pcN++ ? pcCost * 0.8 + dt * 0.2 : dt; return true; }   /* (a slow machine finds out within a few frames and goes back to the spread redraw) */
+    return false;
   };
   const drawPlanet = () => {   /* a planet's edge, low on the left: dense shaded characters with bands and craters, a thin lit limb; drawn once per size */
     const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (key === plK) return; plK = key;
@@ -619,8 +629,8 @@ NK.boot(() => {
     g.globalAlpha = k * 0.95; drawMagic(g, P.rx * grow, T, Math.cos(pInc), pTilt, sx, sy);   /* the magic in the ring's plane, and the sight at its heart */
     g.globalAlpha = k; g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 0.8; g.beginPath(); g.arc(sx, sy, 11, 0, Math.PI * 2);
     for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(sx + ax * 15, sy + ay * 15); g.lineTo(sx + ax * 22, sy + ay * 22); } g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; g.fillRect(sx - 1, sy - 1, 2, 2);
-    { const cx = Math.round(sx), cy = Math.round(sy), [W, H] = portalBox(P.rx); drawPortalChars(P, T, now, spin, pInc, pTilt);
-      g.globalAlpha = k; g.drawImage(pcFront, cx - (W * grow) / 2, cy - (H * grow) / 2, W * grow, H * grow); }
+    { const cx = Math.round(sx), cy = Math.round(sy), [W, H] = portalBox(P.rx), l = cx - (W * grow) / 2, t = cy - (H * grow) / 2;
+      if (!drawPortalChars(P, T, now, spin, pInc, pTilt, { x: g, l, t, s: grow, a: k })) { g.globalAlpha = k; g.drawImage(pcFront, l, t, W * grow, H * grow); } }
     pts(false);   /* and the ones in front of it */
     g.globalAlpha = 1; g.lineWidth = 1;
   };
@@ -803,19 +813,18 @@ NK.boot(() => {
     }
     const wrapS = (v, lo, hi) => { const w = hi - lo; return lo + ((((v - lo) % w) + w) % w); }, fv = Math.abs(B.cv.z) + Math.abs(B.cv.x) * 0.3 > 500 ? B.cv : null, MB = 0.02;
     for (let pass = 0; pass < 2; pass++) {
-      g.font = pass ? '700 17px "Share Tech Mono", ui-monospace, monospace' : '400 10px "Share Tech Mono", ui-monospace, monospace';
+      const SA = NK.charAtlas(pass ? "700" : "400", pass ? 17 : 10, RAMP, FST);   /* (pre-drawn: ~740 fillText a frame held the selector at 55 fps) */
       for (let i = 0; i < N; i++) {
         const s = stars[i]; let tt = (s.z0 + cam + drift) % L_; if (tt < 0) tt += L_; const zc = tt - L_ + 450, sc = P / (P - zc), lx = s.u * W2 - cmx * 0.3, ly = s.v * H2 - cmy * 0.3, x = cx + lx * sc, y = cy + ly * sc;
         if (x < -20 || x > VW + 20 || y < -20 || y > CH + 20) continue;
         const near = clamp(1 + zc / 5200); if ((near > 0.62) !== !!pass) continue;
         const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b); if (a < 0.04) continue;
         const lv = 1 + Math.floor(near * 7 * (0.45 + 0.55 * s.b)), q = Math.round(a * 12);
-        g.fillStyle = s.hot ? FR[q] : FW[q];
         if (fv && near > 0.2) {   /* a short trail toward where it just was (never longer than a few characters) */
           const zb = zc - fv.z * MB; if (zb < P * 0.8) { const sb = P / (P - zb); let dx = (lx + fv.x * MB * 0.3) * sb - lx * sc, dy = (ly + fv.y * MB * 0.3) * sb - ly * sc; const ln = Math.hypot(dx, dy);
             if (ln > 2) { const k = Math.min(1, 34 / ln); dx *= k; dy *= k; g.strokeStyle = s.hot ? "rgba(255,26,26,.26)" : "rgba(255,255,255,.15)"; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x, y); g.stroke(); } } }
 
-        g.fillText(RAMP[Math.min(9, lv)], x, y);
+        SA.put(g, Math.min(9, lv), (s.hot ? 13 : 0) + q, x, y);
       }
     }
     if (!reduced && Q.tier < 2) {

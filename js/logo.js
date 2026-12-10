@@ -121,7 +121,6 @@ const LAYERS = [
 
 /* ───────── the stage: a small canvas fixed to the corner, the size of the emblem plus the fire around it ───────── */
 const st = { k: 0.066, cv: null, g: null, halo: null, dots: null, dpr: 1, rx: 0, ry: 0, w: 0, h: 0, cw: 4, ch: 7, W: 0, H: 0, n: 0, t0: 0, L: [] };
-const FONT = (px) => "700 " + px.toFixed(1) + 'px "Share Tech Mono", ui-monospace, monospace';
 
 const bake = () => {   /* the emblem itself never changes: a dark silhouette (so the fire does not eat it) and the white dots, drawn once */
   const mk = (k) => { const c = st[k] || (st[k] = document.createElement("canvas")); c.width = st.cv.width; c.height = st.cv.height; const e = c.getContext("2d"); e.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); e.clearRect(0, 0, st.W, st.H); return e; };
@@ -166,11 +165,9 @@ const fire = (g, ta, fe) => {
       const hh = core[k] * L.gn * fe * (0.2 + 1.7 * smooth(0.22, 0.78, nz)) - L.thr, v = hh > 0 ? Math.min(1, hh / (1 - L.thr)) : 0;
       lv[k] = v; tq[k] = Math.min(0.999, v * 0.72 + (1 - th[k]) * 0.28);
     }
-    g.font = FONT(S.ch * 0.92);
-    for (let b = 0; b < 4; b++) {
-      g.fillStyle = L.col[b];
-      for (let k = 0; k < n; k++) { const v = lv[k]; if (v > 0.02 && (tq[k] * 4) >> 0 === b) g.fillText(RAMP[1 + Math.min(8, (v * 8.99) | 0)], (ci[k] + 0.5) * S.cw, (cj[k] + 0.5) * S.ch); }
-    }
+    /* (pre-drawn glyphs, round 19: ~500 fillText a frame for the fire weighed on every frame of the experience) */
+    const A = NK.charAtlas("700", +(S.ch * 0.92).toFixed(1), RAMP, L.col);
+    for (let k = 0; k < n; k++) { const v = lv[k]; if (v > 0.02) A.put(g, 1 + Math.min(8, (v * 8.99) | 0), (tq[k] * 4) >> 0, (ci[k] + 0.5) * S.cw, (cj[k] + 0.5) * S.ch); }
   });
 };
 

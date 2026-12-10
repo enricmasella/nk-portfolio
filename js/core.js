@@ -153,12 +153,79 @@ NK.glyphs = (fs) => {
   const A = { c, cw, ch, gw, gh, n, d, fs }; if (!document.fonts || document.fonts.check(font)) GLY[key] = A;   /* kept only once the font is in (until then it is drawn again next time) */
   return A;
 };
-/* D: brightness per cell (0..1); HOT: red marks (or null); cw, ch: the cell size it is drawn at (the atlas's own by default); cut: below it nothing is drawn */
-NK.stamp = (x, A, D, HOT, cols, rows, cw = A.cw, ch = A.ch, cut = 0.04) => {
+/* round 19: a few characters in a few colours, pre-drawn once, for things drawn char by char every frame (the stars, the logo's fire). fillText of ~1200 characters a
+   frame held the selector at 55 fps on a 165 Hz screen; a drawImage from here costs a fraction. a.put(x, char index, style index, centre x, centre y) */
+const CHA = {};
+NK.charAtlas = (weight, fs, chars, styles) => {
+  const d = Q.dpr, key = weight + "|" + fs + "|" + chars + "|" + styles.join(";") + "@" + d, font = weight + " " + fs + 'px "Share Tech Mono", ui-monospace, monospace', o = CHA[key];
+  if (o && (o.ok || !document.fonts || !document.fonts.check(font))) return o;   /* (made again once, when the font has come in) */
+  const c = document.createElement("canvas"), x = c.getContext("2d"); x.font = font;
+  const cw = Math.ceil(x.measureText("M").width + fs * 0.4), ch = Math.ceil(fs * 1.4), gw = Math.ceil(cw * d), gh = Math.ceil(ch * d);
+  c.width = gw * chars.length; c.height = gh * styles.length; x.setTransform(d, 0, 0, d, 0, 0); x.font = font; x.textAlign = "center"; x.textBaseline = "middle";
+  styles.forEach((s, j) => { x.fillStyle = s; for (let k = 0; k < chars.length; k++) x.fillText(chars[k], (k * gw + gw / 2) / d, (j * gh + gh / 2) / d); });
+  const A = { c, cw, ch, gw, gh, put: (g, k, j, px, py) => g.drawImage(c, k * gw, j * gh, gw, gh, px - cw / 2, py - ch / 2, cw, ch) };
+  A.ok = !document.fonts || document.fonts.check(font); CHA[key] = A;
+  return A;
+};
+/* round 19: the stamp on the GPU. Thousands of drawImage calls a frame were the cost of the dense ASCII (NK: "se nota lageado"); here every cell is one instance of
+   a quad in a single WebGL2 draw, read from the same atlas, and the result is drawn onto the caller's canvas in one drawImage. Where WebGL2 is missing, the old loop. */
+const GLS = (() => {
+  let cv = null, gl = null, ok = null, vao, ibuf, uRes, uDsz, uOff, uGsz, uTsz, cap = 0, data = null, W = 0, H = 0; const tex = new WeakMap();
+  const init = () => {
+    try {
+      cv = document.createElement("canvas"); cv.width = cv.height = 16; gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+      if (!gl) return false;
+      const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nlayout(location=0) in vec2 q;layout(location=1) in vec4 a;uniform vec2 res,dsz,off,gsz,tsz;out vec2 uv;flat out float solid;void main(){vec2 p=a.xy-off+q*dsz;if(a.w<0.0){p=a.xy+q*(dsz-2.0*off);}gl_Position=vec4(p.x/res.x*2.0-1.0,1.0-p.y/res.y*2.0,0.0,1.0);solid=a.w<0.0?1.0:0.0;uv=(vec2(a.z,max(a.w,0.0))*gsz+q*gsz)/tsz;}"));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision mediump float;in vec2 uv;flat in float solid;uniform sampler2D t;out vec4 o;void main(){o=solid>0.5?vec4(0.0,0.0,0.0,1.0):texture(t,uv);}"));
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+      [uRes, uDsz, uOff, uGsz, uTsz] = ["res", "dsz", "off", "gsz", "tsz"].map((u) => gl.getUniformLocation(pr, u));
+      vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      ibuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); ok = false; });
+      return true;
+    } catch (e) { return false; }
+  };
+  const texOf = (A) => { let t = tex.get(A); if (t) return t; t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, A.c); tex.set(A, t); return t; };
+  /* draws m/4 glyph quads [x, y (the cell's top left, in x's units), glyph, atlas row (-1: a solid black cell)] onto x, over a w × h area; false when it cannot */
+  const quads = (x, A, data, m, cw, ch, w, h) => {
+    if (ok === null) ok = init(); if (!ok || NK.noGL) return false; if (!m) return true;
+    const gw = A.gw, gh = A.gh, d = A.d, dw = gw / d * (cw / A.cw), dh = gh / d * (ch / A.ch), ow = (dw - cw) / 2, oh = (dh - ch) / 2;
+    const pw = Math.ceil((w + 2 * ow) * d), ph = Math.ceil((h + 2 * oh) * d);
+    if (pw > W || ph > H) { W = Math.max(W, pw); H = Math.max(H, ph); cv.width = W; cv.height = H; }
+    gl.viewport(0, H - ph, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindTexture(gl.TEXTURE_2D, texOf(A)); gl.uniform2f(uRes, pw / d, ph / d); gl.uniform2f(uDsz, dw, dh); gl.uniform2f(uOff, ow, oh); gl.uniform2f(uGsz, gw, gh); gl.uniform2f(uTsz, A.c.width, A.c.height);
+    for (let i = 0; i < m; i += 4) { data[i] += ow; data[i + 1] += oh; }   /* (the canvas starts ow/oh before the area, so the glyphs' overflow is kept) */
+    gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, m), gl.STREAM_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m / 4);
+    x.drawImage(cv, 0, 0, pw, ph, -ow, -oh, pw / d, ph / d);
+    return true;
+  };
+  const buf = (need) => { if (need > cap) { cap = need; data = new Float32Array(cap); } return data; };
+  const stamp = (x, A, D, HOT, cols, rows, cw, ch, cut, BACK) => {
+    if (ok === null) ok = init(); if (!ok || NK.noGL) return false;
+    const n = A.n, N = cols * rows, b = buf((BACK ? 2 : 1) * N * 4); let m = 0;
+    if (BACK) for (let i = 0; i < N; i++) if (BACK[i] && D[i] >= cut) { b[m++] = (i % cols) * cw; b[m++] = ((i / cols) | 0) * ch; b[m++] = 0; b[m++] = -1; }
+    for (let i = 0; i < N; i++) { const v = D[i]; if (v < cut) continue; b[m++] = (i % cols) * cw; b[m++] = ((i / cols) | 0) * ch; b[m++] = Math.min(n - 1, (v * n) | 0); b[m++] = (HOT && HOT[i] > 0.5 ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3); }
+    return quads(x, A, b, m, cw, ch, cols * cw, rows * ch);
+  };
+  return { stamp, quads, buf };
+})();
+NK.glyphQuads = GLS.quads; NK.glyphBuf = GLS.buf;
+/* D: brightness per cell (0..1); HOT: red marks (or null); cw, ch: the cell size it is drawn at (the atlas's own by default); cut: below it nothing is drawn;
+   BACK: cells that are solid (black behind their character) */
+NK.stamp = (x, A, D, HOT, cols, rows, cw = A.cw, ch = A.ch, cut = 0.04, BACK = null) => {
+  if (GLS.stamp(x, A, D, HOT, cols, rows, cw, ch, cut, BACK)) return;
   const n = A.n, gw = A.gw, gh = A.gh, dw = gw / A.d * (cw / A.cw), dh = gh / A.d * (ch / A.ch), ow = (dw - cw) / 2, oh = (dh - ch) / 2;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, v = D[i]; if (v < cut) continue;
     const k = Math.min(n - 1, (v * n) | 0), row = (HOT && HOT[i] > 0.5 ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3);
     x.drawImage(A.c, k * gw, row * gh, gw, gh, c * cw - ow, r * ch - oh, dw, dh); }
+  if (BACK) { x.save(); x.globalCompositeOperation = "destination-over"; x.fillStyle = "#000"; x.beginPath(); for (let i = 0; i < cols * rows; i++) if (BACK[i] && D[i] >= cut) x.rect((i % cols) * cw, ((i / cols) | 0) * ch, cw, ch); x.fill(); x.restore(); }
 };
 NK.Field = class {
   constructor(canvas, { cw = 9, ch = 16, size = 13, ink = "255,255,255", hot = "255,26,26", fs = 0 } = {}) {

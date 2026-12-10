@@ -188,6 +188,7 @@ B.AT_ = class {
     for (let j = 0; j < list.length; j++) heat[list[j]] *= 0.87;
     if (mc !== null) { this.hotUntil = now + 500; for (let dr = -7; dr <= 7; dr++) for (let dc = -14; dc <= 14; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= cols || r < 0 || r >= rows || !this.halo[r * cols + c]) continue; const dd = Math.hypot(dc / 1.9, dr) * 0.57; if (dd < 4) { const v = (1 - dd / 4) * (0.6 + 0.4 * hash(c, r, tk)), i = r * cols + c; if (v > heat[i]) heat[i] = v; } } }
     x.clearRect(0, 0, W, H); const A = this.A, n = A.n, gw = A.gw, gh = A.gh, dw = gw / A.d * (cw / A.cw), dh = gh / A.d * (ch / A.ch), ow = (dw - cw) / 2, oh = (dh - ch) / 2;
+    const Q4 = NK.glyphBuf(list.length * 4); let m = 0;   /* (round 19: the cells are gathered and drawn in one go on the GPU) */
     for (let j = 0; j < list.length; j++) {
       const i = list[j], c = i % cols, r = (i / cols) | 0, k = p >= 1 ? 1 : p <= 0 ? 0 : NK.morph(p, c, r, cols, rows, 2); let d = 0, hot = 0;
       if (k === 2) { const hh = hash(c, r, tk + 13); d = hh > 0.3 ? 0.3 + 0.62 * hash(c, r, tk + 17) : 0; hot = hh > 0.86 ? 1 : 0; }
@@ -200,8 +201,9 @@ B.AT_ = class {
       const a = Math.min(ma, 0.05 + d * ma), gk = Math.min(n - 1, (d * n) | 0), row = (hot ? 4 : 0) + (a < 0.35 ? 0 : a < 0.6 ? 1 : a < 0.82 ? 2 : 3);
       let px = c * cw, py = r * ch;
       if (fl > 0.01) { px += Math.sin(Tm * 3.4 + r * 0.5 + c * 0.07) * cw * 0.6 * fl; py += Math.sin(Tm * 2.6 + c * 0.38 - r * 0.2) * ch * 0.3 * fl; }   /* the type flows like a liquid */
-      x.drawImage(A.c, gk * gw, row * gh, gw, gh, px - ow, py - oh, dw, dh);
+      Q4[m++] = px; Q4[m++] = py; Q4[m++] = gk; Q4[m++] = row;
     }
+    if (!NK.glyphQuads(x, A, Q4, m, cw, ch, W, H)) for (let i = 0; i < m; i += 4) x.drawImage(A.c, Q4[i + 2] * gw, Q4[i + 3] * gh, gw, gh, Q4[i] - ow, Q4[i + 1] - oh, dw, dh);
   }
 };
 /* every word is measured again when the size, the mode, the quality or the language changes */
