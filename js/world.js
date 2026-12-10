@@ -111,12 +111,12 @@ B.fmtNums = (scope = document) => $$("[data-fmt]", scope).forEach((el) => { el.t
 /* ───────── the ASCII type: a word is rasterised once into cells; each frame decides, cell by cell, what it shows ───────── */
 /* look of every word: base + one set for wide screens and one for tall ones */
 const S = {
-  nameL: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.36, cwDiv: 275, track: 0.05, alpha: 0.92 }, sh: { maxW: 0.29 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.9, cwMin: 3.4, cwDiv: 110 } },
-  nameR: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.38, cwDiv: 275, track: 0.05, alpha: 0.92 }, sh: { maxW: 0.3 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.92, cwMin: 3.4, cwDiv: 110 } },
-  about: { base: { capVW: 0.06, capVH: 0.12, maxW: 0.46, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.11, maxW: 0.44 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } },
+  nameL: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.36, cwDiv: 275, track: 0.05, alpha: 0.8 }, sh: { maxW: 0.29 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.9, cwMin: 3.4, cwDiv: 110 } },
+  nameR: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.38, cwDiv: 275, track: 0.05, alpha: 0.8 }, sh: { maxW: 0.3 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.92, cwMin: 3.4, cwDiv: 110 } },
+  about: { base: { capVW: 0.06, capVH: 0.12, maxW: 0.46, cwDiv: 295, track: 0.045, alpha: 0.8 }, sh: { capVH: 0.11, maxW: 0.44 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } },
   work: { base: { capVW: 0.17, capVH: 0.26, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.32, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
   skills: { base: { capVW: 0.16, capVH: 0.23, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.3, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
-  me: { base: { capVW: 0.052, capVH: 0.11, maxW: 0.42, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.1, maxW: 0.42 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } }
+  me: { base: { capVW: 0.052, capVH: 0.11, maxW: 0.42, cwDiv: 295, track: 0.045, alpha: 0.8 }, sh: { capVH: 0.1, maxW: 0.42 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } }
 };
 B.spec = (key) => {
   const s = S[key], o = Object.assign({}, s.base, NK.tall ? s.t : NK.short ? s.sh : null);
@@ -178,7 +178,7 @@ B.AT_ = class {
     x.clearRect(0, 0, W, H); let cur = "";
     /* under the characters, the letters themselves, faint: the eye reads the word, the characters give it its grain */
     { const f = p >= 1 ? 1 : p <= 0.5 ? 0 : (p - 0.5) / 0.5; if (f > 0.01) { x.save(); x.font = FONT(this.fs); x.textAlign = "left"; x.textBaseline = "alphabetic"; x.lineJoin = "round";
-      for (const [ch, gx, gy, gh] of this.glyphs) { if (gh) { x.fillStyle = "rgba(255,255,255," + (0.07 * f).toFixed(3) + ")"; x.fillText(ch, gx, gy); x.strokeStyle = "rgba(255,255,255," + (0.72 * f).toFixed(3) + ")"; x.lineWidth = Math.max(1.4, this.fs / (NK.tall ? 30 : 42)); x.strokeText(ch, gx, gy); } else { x.fillStyle = "rgba(255,255,255," + ((NK.tall ? 0.34 : 0.24) * f).toFixed(3) + ")"; x.fillText(ch, gx, gy); } }
+      for (const [ch, gx, gy, gh] of this.glyphs) { if (gh) { x.fillStyle = "rgba(255,255,255," + (0.03 * f).toFixed(3) + ")"; x.fillText(ch, gx, gy); x.strokeStyle = "rgba(255,255,255," + (0.3 * f).toFixed(3) + ")"; x.lineWidth = Math.max(1.4, this.fs / (NK.tall ? 30 : 42)); x.strokeText(ch, gx, gy); } else { x.fillStyle = "rgba(255,255,255," + ((NK.tall ? 0.12 : 0.08) * f).toFixed(3) + ")"; x.fillText(ch, gx, gy); } }
       x.restore(); } }
     for (let j = 0; j < list.length; j++) {
       const i = list[j], c = i % cols, r = (i / cols) | 0, k = p >= 1 ? 1 : p <= 0 ? 0 : NK.morph(p, c, r, cols, rows, 2); let d = 0, hot = 0;
