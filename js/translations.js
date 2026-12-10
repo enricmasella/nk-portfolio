@@ -654,7 +654,8 @@ const stringsFooter = {
     "footer.credit": "Made in Girona.",
     "footer.cta": "say hello",
     "footer.social.github": "github",
-    "footer.social.inst": "instagram"
+    "footer.social.inst": "instagram",
+    "footer.social.li": "linkedin"
   },
   es: {
     "footer.logo.alt": "Enric Masella",
@@ -666,7 +667,8 @@ const stringsFooter = {
     "footer.credit": "Hecho en Girona.",
     "footer.cta": "escríbeme",
     "footer.social.github": "github",
-    "footer.social.inst": "instagram"
+    "footer.social.inst": "instagram",
+    "footer.social.li": "linkedin"
   },
   ca: {
     "footer.logo.alt": "Enric Masella",
@@ -678,7 +680,8 @@ const stringsFooter = {
     "footer.credit": "Fet a Girona.",
     "footer.cta": "escriu-me",
     "footer.social.github": "github",
-    "footer.social.inst": "instagram"
+    "footer.social.inst": "instagram",
+    "footer.social.li": "linkedin"
   }
 };
 
@@ -723,6 +726,7 @@ const stringsWorld = {
     "proj.uni.blurb": "Free tools for students taking the PAU, the Spanish university entrance exams: grades, weightings and access marks without the spreadsheet.",
     "proj.snap.blurb": "Players join private rooms and try to guess who sent a photo or video before it disappears. Real time.",
     "common.copy": "copy",
+    "common.cv": "download CV (PDF)",
     "common.copied": "copied",
     "common.copyFail": "select + ctrl c",
     "skills.note.near": "bright, near: worked with.",
@@ -769,6 +773,7 @@ const stringsWorld = {
     "proj.uni.blurb": "Herramientas gratuitas para estudiantes de la PAU: notas, ponderaciones y notas de acceso sin hojas de cálculo.",
     "proj.snap.blurb": "Los jugadores entran en salas privadas e intentan adivinar quién ha enviado una foto o un vídeo antes de que desaparezca. En tiempo real.",
     "common.copy": "copiar",
+    "common.cv": "descargar CV (PDF)",
     "common.copied": "copiado",
     "common.copyFail": "selecciona + ctrl c",
     "skills.note.near": "brillante y cerca: trabajado con.",
@@ -815,6 +820,7 @@ const stringsWorld = {
     "proj.uni.blurb": "Eines gratuïtes per a estudiants de la PAU: notes, ponderacions i notes d'accés sense fulls de càlcul.",
     "proj.snap.blurb": "Els jugadors entren a sales privades i intenten endevinar qui ha enviat una foto o un vídeo abans que desaparegui. En temps real.",
     "common.copy": "copia",
+    "common.cv": "descarrega el CV (PDF)",
     "common.copied": "copiat",
     "common.copyFail": "selecciona + ctrl c",
     "skills.note.near": "brillant i a prop: treballat amb.",

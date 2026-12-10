@@ -3,7 +3,8 @@
 window.NK_DATA = {
   /* portrait: path of the photo for the hero frame, e.g. "assets/portrait.webp" (empty: the frame shows the NK monogram) */
   portrait: "",
-  name: "Enric Masella", email: "nkdevelopmentss@gmail.com", github: "https://github.com/enricmasella", instagram: "https://www.instagram.com/enric.masella/",
+  name: "Enric Masella", email: "nkdevelopmentss@gmail.com", github: "https://github.com/enricmasella", instagram: "https://www.instagram.com/enric.masella/", linkedin: "https://www.linkedin.com/in/enric-masella",
+  cv: "assets/Enric-Masella-CV.pdf",
   projects: [
     { id: "pkc", name: "Protecsol Karting Cup", live: true, art: "track", stack: ["PHP", "React", "TypeScript", "SEO"], strip: 5,
       fig: [[8, "stat.gp"], [5, "stat.class"]], stats: [[8, "stat.gp"], [5, "stat.class"], [270, "stat.cc"], ["sprint", "stat.format"]], link: ["https://protecsolkartingcup.com", "protecsolkartingcup.com"] },

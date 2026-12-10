@@ -124,6 +124,8 @@ main:focus{outline:none}
 .it--frame{width:max(170px,min(23vw,calc((var(--vh) - 410px)*.8)))}
 .it--frame .frame{box-shadow:0 60px 100px -40px #000}
 .it--rows{width:min(620px,70vw);text-align:center;display:grid;gap:14px;justify-items:center}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0}
+html.flat .ctas{justify-content:flex-start}
 .rows{font-size:clamp(11px,.95vw,14px);letter-spacing:.14em;line-height:1.9}
 @media (max-height:800px){html:not(.tall):not(.short) .it--rows{gap:10px}html:not(.tall):not(.short) .rows{line-height:1.7}}
 
