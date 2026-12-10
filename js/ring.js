@@ -89,7 +89,7 @@ NK.boot(() => {
         const x = rx * cpB - ry * cA * sB, y = rx * spB + ry * cA * cB, z = K2 + rx * zq + ry * sA, ooz = 1 / z;
         const c = ((cx + K1 * ooz * x) / cw) | 0, r = ((cy - K1 * ooz * y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
         const i = r * cols + c; if (ooz <= ZB[i]) continue; ZB[i] = ooz; SB[i] = k;
-        let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.55; if (on) { d = Math.max(d, 0.5); field.Hot[i] = 1; } field.D[i] = d;
+        let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.55; if (on) { d = Math.max(d, 0.5); if (k === sel) field.Hot[i] = 1; }   /* the pointer only brightens; red is for the open project */ field.D[i] = d;
       }
     }
     field.draw(0.92);
