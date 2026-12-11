@@ -633,7 +633,7 @@ NK.boot(() => {
   };
   let formOn = false, formT0 = 0, formDur = 2400, formN = 0;
   /* a planet's edge, low on the left (round 22, NK: "tendría que tener alguna animación, y que se salga más por el borde"): dense shaded characters with bands and
-     craters that turn slowly past, light clouds drifting faster over them, a lit limb that breathes. Its canvas runs PM px past every edge, so the pointer's parallax never
+     craters that turn slowly past, light clouds drifting faster over them, a lit limb that breathes (no red on it: round 23). Its canvas runs PM px past every edge, so the pointer's parallax never
      shows where it ends. Its cells' geometry is worked out once per size; the surface is drawn again about 12 times a second (7 on slower devices, never under reduced motion) */
   const PM = 32; let plG = null, plLast = -1e9, plCost = 0;
   /* the surface, worked out once as two maps that wrap round (period PU along the turn): the ground (bands less craters) and the clouds; each redraw only looks them up,
@@ -668,19 +668,17 @@ NK.boot(() => {
   const drawPlanet = (T) => {
     const P = planetGeo(), fresh = !P.drawn; const every = (Q.tier >= 1 ? 0.14 : 0.08) * (plCost > 10 ? 12 : plCost > 4 ? 6 : 1);   /* (12 times a second, 7 on slower devices; where a redraw is dear, a few times a second) */
     if (!fresh && (reduced || T - plLast < every)) return; const t0 = performance.now();
-    P.drawn = true; plLast = T; const t = reduced ? 0 : T; B.planetT = +t.toFixed(3);
+    P.drawn = true; plLast = T; const t = reduced ? 0 : T; B.planetT = +t.toFixed(3); B.planetCv = PL;
     const { A, I, G, D, HOT, cols, rows, cxp, cyp, R } = P, M = planetMaps(), rot = t * 0.016, cl = t * 0.045, br = 0.85 + 0.15 * Math.sin(t * 0.8);
     for (let q = 0, n = I.length; q < n; q++) {
       const j = q * 5, sy = G[j + 1], lamP = G[j + 2], rl = G[j + 3], an = G[j + 4];
       const ground = pmAt(M, M.GR, G[j] + rot, sy), cloud = pmAt(M, M.CL, G[j] + cl, sy);   /* the ground turning past, light clouds drifting faster over it */
       const lim = 0.4 * rl * br * (0.75 + 0.25 * Math.sin(an * 9 - t * 1.3));         /* the lit limb, breathing, a pulse running along it */
-      D[I[q]] = contrast((0.02 + 0.72 * lamP * (ground + cloud) + lim) * 0.85); HOT[I[q]] = rl > 0.3 && Math.sin(an * 9 - t * 1.3) > 0.97 ? 1 : 0;
+      D[I[q]] = contrast((0.02 + 0.72 * lamP * (ground + cloud) + lim) * 0.85);
     }
     const d = Q.dpr; plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, P.W, P.H);
     NK.stamp(plx, A, D, HOT, cols, rows);
     plx.strokeStyle = "rgba(255,255,255," + (0.22 + 0.1 * br).toFixed(3) + ")"; plx.lineWidth = 0.6; plx.beginPath(); plx.arc(cxp, cyp, R + 2, -Math.PI / 2, 0); plx.stroke();   /* the thin lit limb */
-    const sw = -Math.PI / 2 + ((t * 0.12) % 1) * (Math.PI / 2);   /* a red glint running round it */
-    plx.strokeStyle = "rgba(255,26,26,0.22)"; plx.beginPath(); plx.arc(cxp, cyp, R + 8, sw, sw + Math.PI / 6); plx.stroke();
     const c = performance.now() - t0; plCost = fresh ? c : plCost * 0.8 + c * 0.2; B.planetCost = plCost;
   };
   const drawHub = (T, now) => {
