@@ -649,7 +649,7 @@ NK.boot(() => {
   const carMove = (x, y) => { const d = CAR.drag; if (!d) return; const dx = x - d.x0, dy = y - d.y0;
     if (!d.on) { if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { CAR.drag = null; return; } d.on = true; CAR.snap = null; CAR.auto = 0; html.classList.add("car-drag"); }
     const now = performance.now(), t = d.t0 - dx / (carPx() * B.ORBW), dt = Math.max(1, now - d.tl) / 1000; d.v = lerp(d.v, (t - (B.orbT || 0)) / dt, 0.4); d.tl = now; B.orbT = t; };
-  const carUp = () => { const d = CAR.drag; CAR.drag = null; if (!d || !d.on) return; html.classList.remove("car-drag"); CAR.eat = performance.now();
+  const carUp = () => { const d = CAR.drag; CAR.drag = null; if (!d || !d.on) return; html.classList.remove("car-drag"); CAR.eat = performance.now(); CAR.buzz = d.kind === "t";
     carTo(Math.round(((B.orbT || 0) + clamp(d.v, -60, 60) * 0.22) / QT) * QT); };
   const carOwn = (el) => !(el instanceof Element) || el.closest("a,button,input,textarea,.dock,.hud-top,.chat,[data-fly]");
   addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && !e.button && !carOwn(e.target)) carDown(e.clientX, e.clientY, "m"); }, { passive: true });
@@ -665,7 +665,7 @@ NK.boot(() => {
   const carTick = (dt) => {
     if (!carOn()) { CAR.drag = null; return; }
     if (CAR.drag && CAR.drag.on) return;
-    if (CAR.snap !== null) { const d = CAR.snap - (B.orbT || 0); B.orbT = (B.orbT || 0) + d * (1 - Math.exp(-dt * (reduced ? 30 : 3.6))); if (Math.abs(d) < 0.004) { B.orbT = CAR.snap; CAR.snap = null; CAR.hold = 5; } return; }
+    if (CAR.snap !== null) { const d = CAR.snap - (B.orbT || 0); B.orbT = (B.orbT || 0) + d * (1 - Math.exp(-dt * (reduced ? 30 : 3.6))); if (Math.abs(d) < 0.004) { B.orbT = CAR.snap; CAR.snap = null; CAR.hold = 5; if (CAR.buzz && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} } CAR.buzz = false; } return; }   /* (round 25: on a phone a tiny tap of the motor as a world settles in front) */
     if (CAR.hold > 0) { CAR.hold -= dt; return; }
     if (reduced) return;
     CAR.auto = Math.min(1, CAR.auto + dt * 0.4); B.orbT = (B.orbT || 0) + dt * B.spinK * CAR.auto * CAR.auto;
@@ -907,6 +907,8 @@ NK.boot(() => {
     NK.decode.gain = reduced ? 1 : smooth(0, 1, (now - NK.startAt - 500) / 1800);
     portrait.ascii = smooth(0.1, 0.85, cam / 1100);
     { const inW = NK.stage && NK.stage.name === "exp" && !FLAT && (B.fly ? B.fly.key !== "hub" : B.at && B.at !== "hub"); if (inW !== B.inWorld) { B.inWorld = inW; html.classList.toggle("in-world", inW); } }   /* the way back to the worlds shows inside one */
+    if (hint) { const lnd = NK.stage && NK.stage.name === "landing", hk = lnd ? (NK.touch ? "hint.modesSwipe" : "hint.modes") : NK.touch ? "hint.swipe" : "hint.scroll", ht = hint._t || (hint._t = $("[data-i18n]", hint));   /* round 25: on the landing the scroll leads to the modes, and says so */
+      if (ht && ht.dataset.i18n !== hk) { ht.dataset.i18n = hk; ht.textContent = I.t(hk); } }
     if (hint) { const on = !(S.y > 40 || plan.sum < 1 || B.fly); if (hint._on !== on) { hint._on = on; hint.style.opacity = on ? 1 : 0; hint.style.pointerEvents = on ? "" : "none"; hint.tabIndex = on ? 0 : -1; } }
     const cx = VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), cy = VH * (0.5 + m.ny * (tall ? 0.012 : 0.03));
     /* the selector: how present it is (the camera at its place), its float (stilled while one is pointed at), its names (gone at once when a trip leaves it, back at the end of one to it) */
@@ -965,7 +967,7 @@ NK.boot(() => {
           const zb = zc - fv.z * MB; if (zb < P * 0.8) { const sb = P / (P - zb); let dx = (lx + fv.x * MB * 0.3) * sb - lx * sc, dy = (ly + fv.y * MB * 0.3) * sb - ly * sc; const ln = Math.hypot(dx, dy);
             if (ln > 2) { const k = Math.min(1, 34 / ln); dx *= k; dy *= k; g.strokeStyle = s.hot ? "rgba(255,26,26,.26)" : "rgba(255,255,255,.15)"; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x, y); g.stroke(); } } }
 
-        SA.put(g, Math.min(9, lv), (s.hot ? 13 : 0) + q, x, y);   /* (kept as drawImage: stars are spread over the whole screen, a GPU copy of all of it costs more) */
+        SA.put(g, Math.min(9, lv), (s.hot ? 13 : 0) + q, x, y);   /* (kept as drawImage: stars are spread over the whole screen, a GPU copy of all of it costs as much; round 25 measured it again on a phone) */
       }
     }
     if (!reduced && Q.tier < 2) {
@@ -1055,7 +1057,7 @@ NK.boot(() => {
       if (it.art) it.art.draw(T);
       if (it.at) {
         const p = smooth(-fi * 1.11, -fi * 0.333, zc) * (1 - smooth(60, 400, zc)) * NK.decode.gain; let mc = null, mr = 0;
-        if (!reduced && m.moved && now - m.at < 450 && op > 0.3 && Math.abs(zc) < 700) { const rc = it.el.getBoundingClientRect(); if (m.sx >= rc.left && m.sx <= rc.right && m.sy >= rc.top && m.sy <= rc.bottom) { mc = Math.floor(((m.sx - rc.left) / rc.width) * it.at.cols); mr = Math.floor(((m.sy - rc.top) / rc.height) * it.at.rows); } }
+        if (!reduced && m.moved && now - m.at < 450 && op > 0.3 && Math.abs(zc) < 700) { if (!m.touch || !it.rcT || now - it.rcT > 120) { it.rc = it.el.getBoundingClientRect(); it.rcT = now; } const rc = it.rc;   /* (round 25: under a finger the box is read a few times a second, not every frame: a read there forces the layout) */ if (m.sx >= rc.left && m.sx <= rc.right && m.sy >= rc.top && m.sy <= rc.bottom) { mc = Math.floor(((m.sx - rc.left) / rc.width) * it.at.cols); mr = Math.floor(((m.sy - rc.top) / rc.height) * it.at.rows); } }
         it.at.tick(p, T, now, mc, mr, 0);
       }
     }

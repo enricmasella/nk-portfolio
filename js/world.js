@@ -178,6 +178,8 @@ B.AT_ = class {
   constructor(el, key) { this.el = el; this.key = key; this.cv = document.createElement("canvas"); this.cv.setAttribute("aria-hidden", "true"); el.appendChild(this.cv); this.x = this.cv.getContext("2d"); this.last = 0; this.pl = -1; this.dirty = true; this.hotUntil = 0; this.flow = 0; this.fx = 0; this.lastNow = 0; this.ph = hash(+el.dataset.z | 0, 7); this.layout(); }
   layout() {
     const s = (this.s = B.spec(this.key)), VW = NK.VW, VH = NK.VH, off = document.createElement("canvas"), ox = off.getContext("2d", { willReadFrequently: true });
+    /* round 25: on a phone the two names hang from the frame's edges (ENRIC from its left, MASELLA from its right); each keeps to the screen, however narrow it is */
+    if (NK.tall && (this.key === "nameL" || this.key === "nameR")) { const fr = document.querySelector(".it--frame"), fw = (fr && fr.offsetWidth) || VW * 0.68; s.maxW = Math.min(s.maxW, (VW / 2 + fw / 2 - 30) / VW); }   /* (30: the margin and the canvas's own padding) */
     const tr = s.track || 0.04, wid = (t, z) => { let w = 0; for (const c of t) w += ox.measureText(c).width; return w + (t.length - 1) * tr * z; };
     ox.font = FONT(100); const cap100 = ox.measureText("H").actualBoundingBoxAscent || 78; let w100 = 0; for (const [t] of s.lines) w100 = Math.max(w100, wid(t, 100));
     const gap = 0.16, n = s.lines.length;

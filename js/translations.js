@@ -696,6 +696,8 @@ const stringsWorld = {
   en: {
     "hint.scroll": "scroll to fly",
     "hint.swipe": "swipe up to fly",
+    "hint.modes": "scroll to see the modes",   // BORRADOR (ronda 25): revisar copy
+    "hint.modesSwipe": "swipe up to see the modes",   // BORRADOR
     "hint.aria": "scroll down, or press here to fly on",
     "back.worlds.aria": "back to the selector of worlds",
     "mode.btn": "mode",
@@ -754,6 +756,8 @@ const stringsWorld = {
   es: {
     "hint.scroll": "desplázate para volar",
     "hint.swipe": "desliza hacia arriba para volar",
+    "hint.modes": "desplázate para ver los modos",   // BORRADOR (ronda 25)
+    "hint.modesSwipe": "desliza hacia arriba para ver los modos",   // BORRADOR
     "hint.aria": "desplázate hacia abajo, o pulsa aquí para avanzar",
     "back.worlds.aria": "volver al selector de mundos",
     "mode.btn": "modo",
@@ -812,6 +816,8 @@ const stringsWorld = {
   ca: {
     "hint.scroll": "desplaça per volar",
     "hint.swipe": "llisca cap amunt per volar",
+    "hint.modes": "desplaça't per veure els modes",   // BORRADOR (ronda 25)
+    "hint.modesSwipe": "llisca cap amunt per veure els modes",   // BORRADOR
     "hint.aria": "desplaça't cap avall, o prem aquí per avançar",
     "back.worlds.aria": "tornar al selector de móns",
     "mode.btn": "mode",

@@ -120,7 +120,9 @@ html.in-world .back-w{opacity:1;visibility:visible;transform:none;pointer-events
 .hint__ch{display:flex;flex-direction:column;align-items:center;line-height:.62;font-size:12px;color:var(--red)}
 .hint__ch i{font-style:normal;opacity:.15;animation:hintFall 1.6s infinite}
 .hint__ch i:nth-child(2){animation-delay:.18s}.hint__ch i:nth-child(3){animation-delay:.36s}
-html[data-stage=exp] .hint{left:auto;right:max(24px,3vw);transform:none;bottom:calc(var(--dock) + 14px)}   /* inside the worlds the dock's centre holds their links */
+html[data-stage=exp] .hint{left:auto;right:max(24px,3vw);transform:none;bottom:calc(var(--dock) + 14px)}
+html[data-stage=landing] .hint{left:auto;right:max(20px,6vw);transform:none;bottom:calc(var(--dock) + 15vh)}   /* round 25: on the landing, low on the right, in the space the hero leaves (NK's mark) */
+html.tall[data-stage=landing] .hint{right:max(8px,3vw);bottom:max(0px,calc((var(--dock) - 44px) / 2))}   /* (a phone: in the bar, on the right; the hero fills the screen above) */   /* inside the worlds the dock's centre holds their links */
 @keyframes hintFall{0%,100%{opacity:.15}30%{opacity:1}60%{opacity:.15}}
 
 /* ───────── the experience's own links in the top bar: the way back to the start, and simple mode (the landing offers both through its own flow) ───────── */

@@ -117,14 +117,17 @@ NK.scroller = ({ spacer, ease = 0.085, height }) => {
   const measure = () => { S.vh = NK.VH; S.vw = NK.VW; const h = height(S); spacer.style.height = Math.round(h + (NK.CH - NK.VH)) + "px"; S.max = Math.max(1, h - S.vh); };
   NK.onResize(measure); measure();
   S.y = S.target = scrollY;
+  /* round 25: the scroll position is read when the page scrolls, not in the frame: read in the frame, after the frame's own style writes, it made the browser redo the
+     styles there and then (a tenth of a phone's frame) */
+  let sy = scrollY; addEventListener("scroll", () => { sy = scrollY; }, { passive: true }); NK.onResize(() => { sy = scrollY; });
   NK.onFrame((t, dt) => {
-    S.target = scrollY;
-    const k = reduced ? 1 : 1 - Math.pow(1 - ease, dt * 60);
+    S.target = sy;
+    const k = reduced ? 1 : 1 - Math.pow(1 - (touch ? Math.max(ease, 0.15) : ease), dt * 60);   /* (round 25: under a finger the view follows it closer; the glide on top of the phone's own momentum read as lag) */
     const prev = S.y; S.y += (S.target - S.y) * k; if (Math.abs(S.target - S.y) < 0.05) S.y = S.target;
     S.vel = (S.y - prev) / Math.max(dt, 1e-3); S.p = clamp(S.y / S.max);
   });
   S.remeasure = measure;
-  NK.goto = (y, snap) => { const to = clamp(y, 0, S.max); scrollTo({ top: to, left: 0, behavior: "auto" }); if (snap) S.y = S.target = to; };
+  NK.goto = (y, snap) => { const to = clamp(y, 0, S.max); scrollTo({ top: to, left: 0, behavior: "auto" }); sy = scrollY; if (snap) S.y = S.target = to; };
   return S;
 };
 /* flat page: the browser scrolls the normal flow; this only feeds the dock and the readouts */
