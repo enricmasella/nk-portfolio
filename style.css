@@ -84,20 +84,23 @@ html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
 .reticle::before{left:50%;top:-7px;bottom:-7px;width:1px}.reticle::after{top:50%;left:-7px;right:-7px;height:1px}
 
 /* ───────── chrome: top bar, dock, hint ───────── */
-.hud-top{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) var(--padr) 0 var(--pad);pointer-events:none}
+.hud-top{position:fixed;left:0;right:0;top:0;z-index:8;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) var(--padr) 0 var(--pad);pointer-events:none}
 .hud-top>*{pointer-events:auto}
 .logo{position:relative;display:block;flex:none;--lh:76px;width:calc(var(--lh)*.3975);height:var(--lh);margin:calc(var(--lh)*.3) 0 0 calc(var(--lh)*.1)}
 .logo__cv{position:fixed;left:0;top:0;pointer-events:none}
 main:focus{outline:none}
 .hud-r{display:flex;align-items:center;gap:12px}
 /* the way back to the worlds (round 19): beside the logo, only inside a world */
-.back-w{position:absolute;left:calc(var(--pad) + 52px);top:max(18px,env(safe-area-inset-top,0px));display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:0 .9em;background:rgba(0,0,0,.55);border:1px solid var(--l3);color:#fff;font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:lowercase;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s,border-color .2s,color .2s}
-.back-w>span[aria-hidden]{color:var(--red)}
+/* the way back to the worlds (round 21, NK: "abajo a la izquierda, sutil pero que se vea bien"): bottom left, its edge on the dock's own left edge, level with the
+   scroll hint on the right; a thin quiet box at rest, white and a red edge under the pointer */
+.back-w{position:fixed;left:var(--pad);bottom:calc(var(--dock) + 14px);z-index:8;display:inline-flex;align-items:center;gap:.7em;min-height:44px;padding:0 1.1em 0 .9em;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--l2);color:var(--steel4);font:400 11px/1 var(--mono);letter-spacing:.22em;text-transform:lowercase;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s,border-color .2s,color .2s}
+.back-w>span[aria-hidden]:first-child,.back-w>span[aria-hidden]:last-child{display:none}
+.back-w>span[aria-hidden]{color:var(--red);font-size:12px}
 .back-w>span[aria-hidden]:nth-child(2){transition:transform .3s cubic-bezier(.16,1,.3,1)}
-.back-w:hover,.back-w:focus-visible{border-color:var(--red)}
-.back-w:hover>span[aria-hidden]:nth-child(2){transform:translateX(-4px)}
-html.tall .back-w,html.short .back-w{top:calc(max(14px,env(safe-area-inset-top,0px)) + 40px)}   /* phones: under the row of the top bar */
-html.in-world .back-w{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,border-color .2s,color .2s}
+.back-w:hover,.back-w:focus-visible{color:#fff;border-color:rgba(255,26,26,.6)}
+.back-w:hover>span[aria-hidden]:nth-child(2),.back-w:focus-visible>span[aria-hidden]:nth-child(2){transform:translateX(-4px)}
+html.short .back-w{bottom:max(0px,calc((var(--dock) - 44px) / 2));z-index:8}   /* (phones on their side: in the dock's own free left end, the screen is too short for a row above it) */
+html.in-world .back-w{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,border-color .2s,color .2s}
 .lang{display:flex;gap:2px}
 .lang button{font-size:12px;letter-spacing:.14em;padding:.7em .75em;color:var(--steel4);text-transform:uppercase;border:1px solid transparent;line-height:1}
 .lang button:hover{color:#fff}
@@ -388,7 +391,7 @@ html.tall .rstrip b{margin:0}
 /* skills: title up top, legend chips at the bottom, the constellation in between */
 html.tall .it--scap{--h:calc(var(--vh) - var(--dock) - 74px);width:var(--vw);height:var(--h);top:calc(64px + var(--h)/2);padding:0 var(--padr) 0 var(--pad);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
 html.tall .it--scap .big2{font-size:clamp(34px,11vw,52px);margin:8px 0 0}
-html.tall.in-world .it--scap{--h:calc(var(--vh) - var(--dock) - 126px);top:calc(116px + var(--h)/2)}   /* (round 20: under the way back to the worlds) */
+html.tall.in-world .it--scap{--h:calc(var(--vh) - var(--dock) - 164px);top:calc(96px + var(--h)/2)}   /* (round 21: under the logo, and the chips above the way back to the worlds) */
 html.tall .skills__lg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 html.tall .skills__lg button{border:1px solid var(--l2);padding:.55em .75em;background:rgba(0,0,0,.55);font-size:12px;letter-spacing:.1em}
 html.tall .skills__lg button i{display:none}

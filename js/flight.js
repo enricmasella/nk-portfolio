@@ -173,6 +173,7 @@ NK.boot(() => {
 
   /* ───────── sky: ASCII stars streaming toward the camera, and the red heat the pointer leaves ───────── */
   const sky = $("#sky"), g = sky.getContext("2d"), HC = 4, HR = 8, L_ = 13000, SP = 6.06;
+  const TRC = 9, TRR = 4; B.trail = { rx: TRC * HC, ry: TRR * HR };   /* the pointer's trail: its brush, in cells (round 21, NK: "un poco más pequeño"; was 14 × 7) */
   let VW = 0, VH = 0, CH = 0, dpr = 1, hcols = 0, hrows = 0, heat = new Float32Array(1), N = 0, stars = [];
   const FW = [], FR = []; for (let a = 0; a <= 12; a++) { FW.push("rgba(255,255,255," + (a / 12).toFixed(2) + ")"); FR.push("rgba(255,26,26," + (a / 12).toFixed(2) + ")"); }
   const FST = FW.concat(FR);   /* the stars' 26 inks (white then red, 13 strengths each), for their atlas */
@@ -905,7 +906,7 @@ NK.boot(() => {
     drawSysFrame(T);
     if (!reduced && Q.tier < 2) {
       for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
-      if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -7; dr <= 7; dr++) for (let dc = -14; dc <= 14; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const d = Math.hypot(dc / 14, dr / 7); if (d > 1) continue; const i = r * hcols + c; heat[i] = Math.max(heat[i], (1 - d) * (0.5 + 0.5 * hash(c, r, tk))); } }
+      if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -TRR; dr <= TRR; dr++) for (let dc = -TRC; dc <= TRC; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const d = Math.hypot(dc / TRC, dr / TRR); if (d > 1) continue; const i = r * hcols + c; heat[i] = Math.max(heat[i], (1 - d) * (0.5 + 0.5 * hash(c, r, tk))); } }
       { const A = NK.glyphs(7.5), n = A.n, dw = A.gw / A.d * (HC / A.cw), dh = A.gh / A.d * (HR / A.ch);   /* the pointer's trail, in dense characters */
         for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0, hot = hv > 0.35, row = (hot ? 4 : 0) + (hv < 0.3 ? 0 : hv < 0.55 ? 1 : hv < 0.8 ? 2 : 3);
           g.drawImage(A.c, Math.min(n - 1, (hv * n) | 0) * A.gw, row * A.gh, A.gw, A.gh, c * HC, r * HR, dw, dh); } }

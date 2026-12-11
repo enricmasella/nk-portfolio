@@ -35,8 +35,9 @@ NK.boot(() => {
   /* on a phone the layers sit under the ring: the caption at the bottom, a project between the (smaller) ring and the dock */
   const placeTall = () => {
     if (!NK.tall) return; const H = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44;
-    if (pi) { const h = pi.el.offsetHeight || 220; pi.pt[1] = (H - dock - 12 - h / 2 - H / 2) / H; }
-    pd.forEach((it) => { if (it) it.pt[1] = (0.37 * H + (H - dock - 10)) / 2 / H - 0.5; });
+    const low = H - dock - 66;   /* (round 21: above the way back to the worlds, bottom left) */
+    if (pi) { const h = pi.el.offsetHeight || 220; pi.pt[1] = (low - h / 2 - H / 2) / H; }
+    pd.forEach((it) => { if (it) it.pt[1] = (0.37 * H + low) / 2 / H - 0.5; });
   };
   /* choosing a project: the camera glides through depth to its layer (choosing the one you are at, or Escape, × close: back to the caption) */
   const select = (k) => {
