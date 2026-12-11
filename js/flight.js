@@ -632,6 +632,44 @@ NK.boot(() => {
     g.restore();
   };
   let formOn = false, formT0 = 0, formDur = 2400, formN = 0;
+  /* round 24: is a world's words' box (last frame's) clear of the ring's footprint (with a hair to spare) and of the bars? Where not, its words fade away */
+  const clearBox = (b) => { if (!b) return true; if (b[1] < 4 || b[3] > (B.dockTop || VH - 48) - 2 || b[0] < 4 || b[2] > VW - 4) return false; for (const r of B.chromeR || []) if (b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]) return false; const F = B.orbFoot; if (!F) return true;
+    const c = Math.cos(F.tilt), sn = Math.sin(F.tilt);
+    for (let q = 0; q < 48; q++) { const e = q / 12 | 0, f = (q % 12) / 12, x = e === 0 ? lerp(b[0], b[2], f) : e === 1 ? b[2] : e === 2 ? lerp(b[2], b[0], f) : b[0], yy = e === 0 ? b[1] : e === 1 ? lerp(b[1], b[3], f) : e === 2 ? b[3] : lerp(b[3], b[1], f);
+      const dx = x - F.x, dy = yy - F.y, u = dx * c + dy * sn, v = -dx * sn + dy * c; if (Math.hypot(u / (F.ax + 14), v / (F.ay + 14)) < 1) return false; }   /* (14 px early: gone before they get there) */
+    return true; };
+  /* round 24 · the carousel (NK: "haz a y b juntas"): the worlds turn on their own, slowly; a drag (mouse), a swipe (finger), the wheel or the arrow keys turn them
+     by hand; let go and they glide on and settle with one world right in front, and hold there a while before they drift on. QT: the orbit's clock between two worlds in front */
+  const QT = Math.PI / 2 / B.ORBW, CAR = { snap: null, hold: 0, auto: 1, drag: null, wAcc: 0, wT: 0, eat: 0 };
+  const carOn = () => NK.stage && NK.stage.name === "exp" && !FLAT && B.at === "hub" && !B.fly;
+  const carPx = () => { const F = B.orbFoot, o = B.sysL().orb[0]; return Math.max(80, F && o ? F.ax + o[1] : VW * 0.3); };   /* px a world in front travels for one radian */
+  const carTo = (t) => { CAR.snap = t; CAR.hold = 0; CAR.auto = 0; };
+  const carStep = (n) => { if (!carOn()) return; const base = CAR.snap !== null ? CAR.snap : Math.round((B.orbT || 0) / QT) * QT; carTo(base + n * QT); };
+  const carDown = (x, y, kind) => { if (!carOn()) return; CAR.drag = { x0: x, y0: y, t0: B.orbT || 0, x, tl: performance.now(), v: 0, on: false, kind }; };
+  const carMove = (x, y) => { const d = CAR.drag; if (!d) return; const dx = x - d.x0, dy = y - d.y0;
+    if (!d.on) { if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { CAR.drag = null; return; } d.on = true; CAR.snap = null; CAR.auto = 0; html.classList.add("car-drag"); }
+    const now = performance.now(), t = d.t0 - dx / (carPx() * B.ORBW), dt = Math.max(1, now - d.tl) / 1000; d.v = lerp(d.v, (t - (B.orbT || 0)) / dt, 0.4); d.tl = now; B.orbT = t; };
+  const carUp = () => { const d = CAR.drag; CAR.drag = null; if (!d || !d.on) return; html.classList.remove("car-drag"); CAR.eat = performance.now();
+    carTo(Math.round(((B.orbT || 0) + clamp(d.v, -60, 60) * 0.22) / QT) * QT); };
+  const carOwn = (el) => !(el instanceof Element) || el.closest("a,button,input,textarea,.dock,.hud-top,.chat,[data-fly]");
+  addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && !e.button && !carOwn(e.target)) carDown(e.clientX, e.clientY, "m"); }, { passive: true });
+  addEventListener("pointermove", (e) => { if (CAR.drag && CAR.drag.kind === "m") carMove(e.clientX, e.clientY); }, { passive: true });
+  addEventListener("pointerup", () => { if (CAR.drag && CAR.drag.kind === "m") carUp(); }, { passive: true });
+  addEventListener("touchstart", (e) => { if (e.touches.length === 1 && !carOwn(e.target)) carDown(e.touches[0].clientX, e.touches[0].clientY, "t"); else CAR.drag = null; }, { passive: true });
+  addEventListener("touchmove", (e) => { if (CAR.drag && e.touches.length === 1) carMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  addEventListener("touchend", () => { if (CAR.drag) carUp(); }, { passive: true }); addEventListener("touchcancel", () => { if (CAR.drag) carUp(); }, { passive: true });
+  addEventListener("click", (e) => { if (performance.now() - CAR.eat < 250) { e.stopPropagation(); e.preventDefault(); } }, true);   /* (a drag is not a click on a world) */
+  addEventListener("wheel", (e) => { if (!carOn() || carOwn(e.target)) return; const now = performance.now(); if (now - CAR.wT > 400) CAR.wAcc = 0; CAR.wAcc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (Math.abs(CAR.wAcc) > 40 && now - CAR.wT > 380) { carStep(Math.sign(CAR.wAcc)); CAR.wAcc = 0; CAR.wT = now; } }, { passive: true });
+  addEventListener("keydown", (e) => { if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && carOn() && !(e.target instanceof Element && e.target.closest("input,textarea"))) carStep(e.key === "ArrowRight" ? 1 : -1); });
+  const carTick = (dt) => {
+    if (!carOn()) { CAR.drag = null; return; }
+    if (CAR.drag && CAR.drag.on) return;
+    if (CAR.snap !== null) { const d = CAR.snap - (B.orbT || 0); B.orbT = (B.orbT || 0) + d * (1 - Math.exp(-dt * (reduced ? 30 : 3.6))); if (Math.abs(d) < 0.004) { B.orbT = CAR.snap; CAR.snap = null; CAR.hold = 5; } return; }
+    if (CAR.hold > 0) { CAR.hold -= dt; return; }
+    if (reduced) return;
+    CAR.auto = Math.min(1, CAR.auto + dt * 0.4); B.orbT = (B.orbT || 0) + dt * B.spinK * CAR.auto * CAR.auto;
+  };
   /* a planet's edge, low on the left (round 22, NK: "tendría que tener alguna animación, y que se salga más por el borde"): dense shaded characters with bands and
      craters that turn slowly past, light clouds drifting faster over them, a lit limb that breathes (no red on it: round 23). Its canvas runs PM px past every edge, so the pointer's parallax never
      shows where it ends. Its cells' geometry is worked out once per size; the surface is drawn again about 12 times a second (7 on slower devices, never under reduced motion) */
@@ -701,12 +739,17 @@ NK.boot(() => {
     g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
     for (const s of B.sys) if (s.a > 0.01) { g.moveTo(s.sx, s.sy); g.lineTo(sx, sy); } g.stroke(); g.setLineDash([]);
     /* the worlds' points, each in its own small magic circle (it turns; faster and brighter when pointed at) */
-    const pts = (back) => { for (const s of B.sys) { if (s.a < 0.01 || ((s.oz || 0) < 0) !== back) continue; const on = B.sysHov === s.key && !B.fly, r = on ? 4 : 3, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a * (back ? 0.55 : 1);
-      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.3) + ")"; g.beginPath(); g.arc(s.sx, s.sy, 15, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(255,26,26," + (on ? 0.7 : 0.4) + ")"; g.setLineDash([1.5, 3]); g.beginPath(); g.arc(s.sx, s.sy, 10, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
-      g.beginPath(); for (let q = 0; q < 8; q++) { const a = rot + (q * Math.PI) / 4, r0 = q % 2 ? 15 : 13; g.moveTo(s.sx + Math.cos(a) * r0, s.sy + Math.sin(a) * r0); g.lineTo(s.sx + Math.cos(a) * 19, s.sy + Math.sin(a) * 19); }
+    const pts = (back) => { for (const s of B.sys) { if (s.a < 0.01 || ((s.oz || 0) < 0) !== back) continue; const on = B.sysHov === s.key && !B.fly, K = s.k || 1, r = (on ? 4 : 3) * K, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a * (back ? 0.55 : 1) * (0.55 + 0.45 * clamp((K - 0.7) / 0.3));   /* (round 23: nearer, bigger and brighter) */
+      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.3) + ")"; g.beginPath(); g.arc(s.sx, s.sy, 15 * K, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255,26,26," + (on ? 0.7 : 0.4) + ")"; g.setLineDash([1.5, 3]); g.beginPath(); g.arc(s.sx, s.sy, 10 * K, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      g.beginPath(); for (let q = 0; q < 8; q++) { const a = rot + (q * Math.PI) / 4, r0 = (q % 2 ? 15 : 13) * K; g.moveTo(s.sx + Math.cos(a) * r0, s.sy + Math.sin(a) * r0); g.lineTo(s.sx + Math.cos(a) * 19 * K, s.sy + Math.sin(a) * 19 * K); }
       g.strokeStyle = "rgba(255,255,255," + (on ? 0.55 : 0.25) + ")"; g.stroke();
       g.fillStyle = "#ff1a1a"; g.beginPath(); g.arc(s.sx, s.sy, r, 0, Math.PI * 2); g.fill(); } };
+    /* round 23: the orbits themselves, as faint paths of dots, brighter on their near side: the worlds visibly go round in depth */
+    { const L = B.sysL(), seen = {}, Pd = (Math.PI * 2) / B.ORBW; let np = 0; g.fillStyle = "#fff";
+      for (const s of B.sys) { const o = L.orb && L.orb[s.i]; if (!o || s.a < 0.01) continue; const key = o.slice(0, o.length - 1).join(","); if (seen[key]) continue; seen[key] = 1; np++;
+        for (let q = 0; q < 120; q++) { const p = B.orbAt(L, s.i, (q / 120) * Pd), x = VW / 2 + p[0] * VW + gx * 0, y = VH / 2 + p[1] * VH, z = clamp((p[2] + 1) / 2); g.globalAlpha = s.a * (0.06 + 0.16 * z); const d = 0.6 + 0.7 * z; g.fillRect(x - d / 2, y - d / 2, d, d); } }
+      B.orbPaths = np; }
     pts(true);   /* the worlds behind the portal: under it */
     /* the beam across the whole screen and the sparks rising along it, then the portal over them (it carries its own piece of the beam, between its far and near halves) */
     const grd = g.createLinearGradient(0, 0, 0, VH); grd.addColorStop(0, "rgba(255,26,26,0.14)"); grd.addColorStop(clamp(sy / VH - 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(clamp(sy / VH), "rgba(255,26,26,0.85)"); grd.addColorStop(clamp(sy / VH + 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(1, "rgba(255,26,26,0.14)");
@@ -752,7 +795,7 @@ NK.boot(() => {
   let hw = null, hwAt = 0;
   NK.onResize(() => { hw = null; }); I.onLang(() => { setTimeout(() => { hw = null; }, 80); });
   const chromeM = () => { const g = (q) => { const e = $(q); return e ? e.getBoundingClientRect() : null; }, lo = g(".logo"), hr = g(".hud-r"), dk = g("#dock");
-    B.chromeTop = Math.max(lo ? lo.bottom : 0, hr ? hr.bottom : 0, 40); B.dockTop = dk && dk.height ? dk.top : NK.VH - 48; B.labMax = null; };
+    B.chromeTop = Math.max(lo ? lo.bottom : 0, hr ? hr.bottom : 0, 40); B.chromeR = [lo, hr].filter(Boolean).map((r) => [r.left - 6, r.top, r.right + 6, r.bottom + 6]); B.barTop = Math.max(hr ? hr.bottom : 0, 40); B.dockTop = dk && dk.height ? dk.top : NK.VH - 48; B.labMax = null; };
   NK.onResize(() => setTimeout(chromeM, 60)); I.onLang(() => setTimeout(chromeM, 120)); setTimeout(chromeM, 300);
   const helloWP = (now) => {
     const it = singles[0], px = it && $("[data-px]", it.el);
@@ -868,7 +911,7 @@ NK.boot(() => {
     const cx = VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), cy = VH * (0.5 + m.ny * (tall ? 0.012 : 0.03));
     /* the selector: how present it is (the camera at its place), its float (stilled while one is pointed at), its names (gone at once when a trip leaves it, back at the end of one to it) */
     B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-dtc * 5)); if (!reduced) B.orb += dtc * L.spin * B.spinK;
-    if (!reduced && B.at === "hub" && !B.fly) B.orbT = (B.orbT || 0) + dtc * B.spinK;   /* the worlds fly their orbits on the selector; they hold still while one is pointed at, and during a trip */
+    carTick(dtc);   /* the worlds turn on the selector (on their own, or by hand: round 24); they hold still while one is pointed at, and during a trip */
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * (1 - smooth(260, 900, Math.hypot(B.cam3.x - B.par.x, B.cam3.y - B.par.y))) * restG;
     { const f = B.fly, lt = !f ? (B.at === "hub" ? 1 : 0) : f.key === "hub" ? smooth(0.75, 0.98, f.k) : 0; B.labK += (lt - B.labK) * (1 - Math.exp(-dtc * (lt > B.labK ? 6 : 16))); }
     /* round 18: the selector shows the worlds as points round a portal; a world's own object shows only as you fly into it (and in it), alone */
@@ -888,7 +931,8 @@ NK.boot(() => {
         s.th = B.orb + s.i; s.zc = zc; s.sc = o.r / R0h; s.sx = o.x; s.sy = o.y; s.r = o.r; s.a = restG * B.hubP * (B.formA === undefined ? 1 : B.formA);   /* s: the world's point on the selector (round 20: once the ring has formed) */
         s.hx = s.hy = 6; s.up = false; s.oz = B.orbAt(L, s.i)[2];   /* the point's own size; how near it is on its orbit */
       }
-      { const pin = B.hubP; if (pin > 0) for (const s of B.sys) { const oa = B.orbAt(L, s.i); s.sx = lerp(s.sx, VW / 2 + oa[0] * VW, pin); s.sy = lerp(s.sy, VH / 2 + oa[1] * VH, pin); } }   /* round 20: on the selector a point flies exactly its orbit round the ring (clear of it) */
+      { const pin = B.hubP; if (pin > 0) for (const s of B.sys) { const oa = B.orbAt(L, s.i); s.sx = lerp(s.sx, VW / 2 + oa[0] * VW, pin); s.sy = lerp(s.sy, VH / 2 + oa[1] * VH, pin); }
+        for (const s of B.sys) { const z = clamp(((s.oz || 0) + 1) / 2); s.k = 0.56 + 0.44 * Math.pow(z, 1.4); }   /* round 24: how near on the orbit, as a size: the one in front big, the one behind small */ }   /* round 20: on the selector a point flies exactly its orbit round the ring (clear of it) */
       const sk = SPC.skills; B.constScale = sk ? B.obj.skills.sc / sk.scw : 0;   /* how big the constellation is against itself in its world (1 there) */
     }
     {
@@ -963,24 +1007,31 @@ NK.boot(() => {
     { const ov = (a, c) => a && c && a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1];
       for (const s of B.sys) s.ovT = 0;
       for (let i = 0; i < B.sys.length; i++) for (let j = i + 1; j < B.sys.length; j++) { const a = B.sys[i], c = B.sys[j]; if (ov(a.lb, c.lb)) ((a.oz || 0) < (c.oz || 0) ? a : c).ovT = 1; }
-      for (const s of B.sys) s.ov = (s.ov || 0) + (s.ovT - (s.ov || 0)) * (1 - Math.exp(-dtc * 9)); }
+      if (B.hubP > 0.05) for (const s of B.sys) if (!clearBox(s.lb)) s.ovT = 2;   /* round 24: words that would touch the ring or leave the screen (passing the sides) fade away */
+      for (const s of B.sys) { s.ov = (s.ov || 0) + (Math.min(1, s.ovT) - (s.ov || 0)) * (1 - Math.exp(-dtc * (s.ovT > 1 ? 18 : 9))); } }   /* (out of room: gone quicker) */
     /* the pieces: each at its depth; what is far from the plane in focus goes soft (depth of field); everything within reading distance of a stop stays sharp */
     const dof = !reduced && Q.tier < 2; let labW = 0, labH = 0;
     for (const it of items) {
       if (it.sys >= 0) {   /* the names and ways in of the worlds ride on their structure */
-        const b = B.sys[it.sys], op = b.a * b.a * B.labK * (1 - 0.92 * B.flyDim) * (1 - 0.85 * (b.ov || 0)) * (0.8 + 0.2 * clamp(1 + (b.oz || 0) * 2)), vis = op > 0.01;
+        const b = B.sys[it.sys], op = b.a * b.a * B.labK * (1 - 0.92 * B.flyDim) * (1 - (b.ov || 0)) * (0.62 + 0.38 * clamp(((b.oz || 0) + 1) / 2)), vis = op > 0.01;   /* (further, dimmer) */
         if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
-        if (!vis) continue;
+        if (!vis && (it.btn || b.a < 0.01)) continue;   /* (a name faded for want of room still keeps its box up to date, so it comes back once there is room) */
         /* the name and the way in stand on the outer side of their structure, the name always first: above it for the upper ones and below it for the others,
            or (phones on their side, short of height) beside it, to the left of the left ones and to the right of the right ones */
-        const ss = 1;
+        const ss = Math.round((b.k || 1) * 20) / 20;   /* round 23: nearer bigger (in steps, so the words stay crisp) */
         const dim = (q) => { if (!q.hh || now - q.hht > 500) { q.hh = q.el.offsetHeight; q.ww = q.el.offsetWidth; q.hht = now; } return q; };
         const tIt = dim(it.btn ? B.items[it.pair] : it), bIt = it.btn ? dim(it) : null, tH = tIt.hh * ss, tW = tIt.ww * ss, bW = bIt ? bIt.ww : 104, bH = 44;
         /* round 19: the worlds orbit, so their words go where there is room: on phones under the point, centred; elsewhere on the outer side of it */
-        const G = 16, under = tall || NK.short, side = under ? 0 : b.sx < VW / 2 ? -1 : 1, gw = Math.max(tW, bW), w0 = it.btn ? bW : tW;   /* (round 20: phones on their side too) */
-        const dx = under ? 0 : side * (G + w0 / 2), dy = under ? G + tH / 2 + (it.btn ? tH / 2 + bH / 2 - 6 : 0) : it.btn ? tH / 2 + bH / 2 - 6 : 0;
+        /* round 24: on a phone held upright under the point in the front half and over it in the back half (away from the ring); elsewhere beside it, on the side it is on (held
+           a little past the middle, so a world passing the front does not flick its words across) */
+        if (!it.btn) { const c = b.sx - VW / 2; b.side = Math.abs(c) > 36 || !b.side ? (c < 0 ? -1 : 1) : b.side; b.over = tall ? ((b.oz || 0) < -0.05 ? true : (b.oz || 0) > 0.05 ? false : !!b.over) : false; }
+        const G = 16, under = tall, over = under && b.over, side = under ? 0 : b.side, gw = Math.max(tW, bW), w0 = it.btn ? bW : tW;
+        let dx = under ? 0 : side * (G + w0 / 2); const dy = over ? -(G + bH + tH / 2) + (it.btn ? tH / 2 + bH / 2 - 6 : 0) : under ? G + tH / 2 + (it.btn ? tH / 2 + bH / 2 - 6 : 0) : it.btn ? tH / 2 + bH / 2 - 6 : 0;
+        if (under) dx = clamp(b.sx, gw / 2 + 10, VW - gw / 2 - 10) - b.sx;   /* (kept on the screen) */
         if (!it.btn) { labW = Math.max(labW, gw); labH = Math.max(labH, tH); const lm = B.labMax || (B.labMax = { w: 0, h: 0 }); if (labW > lm.w || labH > lm.h) { lm.w = Math.max(lm.w, labW); lm.h = Math.max(lm.h, labH); } }   /* (the words' room, for the orbits) */
-        if (!it.btn) b.lb = under ? [b.sx - gw / 2 - 4, b.sy + G - 4, b.sx + gw / 2 + 4, b.sy + G + tH + bH] : side > 0 ? [b.sx + G - 4, b.sy - tH / 2 - 4, b.sx + G + gw + 4, b.sy + tH / 2 + bH] : [b.sx - G - gw - 4, b.sy - tH / 2 - 4, b.sx - G + 4, b.sy + tH / 2 + bH];
+        if (!it.btn) it.el.style.zIndex = String(10 + Math.round((b.oz || 0) * 5));   /* (the nearer in front) */
+        if (!it.btn) b.lb = over ? [b.sx + dx - gw / 2 - 4, b.sy - G - bH - tH, b.sx + dx + gw / 2 + 4, b.sy - G + 4] : under ? [b.sx + dx - gw / 2 - 4, b.sy + G - 4, b.sx + dx + gw / 2 + 4, b.sy + G + tH + bH] : side > 0 ? [b.sx + G - 4, b.sy - tH / 2 - 4, b.sx + G + gw + 4, b.sy + tH / 2 + bH] : [b.sx - G - gw - 4, b.sy - tH / 2 - 4, b.sx - G + 4, b.sy + tH / 2 + bH];
+        if (!vis) continue;
         it.el.style.textAlign = side < 0 ? "right" : "";
         /* whole pixels and a stepped scale: the words stay crisp and a pointer can land on a way in while the orbit drifts; the way in itself keeps its size */
         it.el.style.transform = "translate(-50%,-50%) translate3d(" + Math.round(b.sx - VW / 2 + dx) + "px," + Math.round(b.sy - VH / 2 + dy) + "px,0)" + (it.btn ? "" : " scale(" + ss.toFixed(2) + ")");

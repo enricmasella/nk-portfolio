@@ -266,7 +266,7 @@ html.short .sysn{font-size:22px}
 .sktip__u{color:#c9cad0;margin-top:3px}
 html.sk-live{cursor:grab}
 html.sk-hover{cursor:pointer}
-html.sk-drag{cursor:grabbing;user-select:none}
+html.sk-drag,html.car-drag{cursor:grabbing;user-select:none}
 .skills__list{display:none}
 
 /* about: a bit more about me */

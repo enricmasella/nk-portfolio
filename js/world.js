@@ -21,18 +21,22 @@ const up = (k) => T(k).toUpperCase();
    at: where each one stands, [x, y] in fractions of the screen from its centre (not in a line: they stand at different heights); sz: how big it looks from the selector (× the radius).
    The flight places each world in one space from this: a world whose object looks small here, but is big in its world, stands far away (so the pointer shows the space between them); R: [w, h] the radius is min(w·VW, h·VH);
    zm: the depth of the line-up; fl: how far they float (fraction of the screen height). One layout for wide screens, one for tall ones (two rows of two), one for phones on their side */
+const Q4 = (pa, pb) => [Math.PI, Math.PI / 2, 0, Math.PI * 1.5].map((ph) => ["r", pa, pb, 1, ph]);   /* work in front at first, about on the left, skills on the right, say hello behind */
 B.SYS = {   /* the selector (round 18, after NK's reference): the worlds as points round a portal, about and work on the left, skills and say hello on the right; at = where each point
                 stands (from the centre, in screen fractions), sz = how big its object would look here (so how far away it stands in the space), pr = the portal [centre y, half width, half height / half width, tilt] */
   /* orb (round 20, NK: "que vayan rodando entorno al anillo ... pero que no se crucen con el anillo, que no se sobrepongan"): each world flies its own orbit, never over
      the ring (its footprint, B.ringFoot, with its words' room). ["r", pa, pb, dir, phase]: round the ring itself, pa / pb px beyond its footprint (wide screens: the names
      stand beside the points); ["a", zone, dir, phase]: round a spot in the free room up / down (tall) or left / right (short) of the ring, the two worlds of a zone on
      opposite sides of it (the names stand under the points). The two orbits of a screen turn opposite ways */
-  w: { orb: [["r", 30, 60, 1, 3.75], ["r", 64, 60, -1, 2.45], ["r", 30, 60, 1, 0.61], ["r", 64, 60, -1, 5.59]],
+  /* round 24 (NK: "haz a y b juntas"): Saturn and a carousel. The four share ONE orbit round the ring, a quarter apart (so they never meet), turning one way, in depth:
+     the one in front (the low point of the orbit) big and bright, the one behind small and dim. The visitor turns it (B.car in the flight); it settles with one in front.
+     ["r", pa, pb, dir, phase]: pa / pb px beyond the ring's footprint; om: the room the orbit keeps [above, below, beside] (px), for the words */
+  w: { orb: Q4(46, 84), om: [16, 86, 190],
     at: [[-0.38, -0.12], [-0.32, 0.22], [0.3, -0.04], [0.22, 0.26]], sz: [0.95, 1.22, 0.92, 0.74], R: [0.078, 0.135], zm: -150, fl: 0, spin: 0.55, pr: [0.47, 0.235, 0.42, 0.2] },
-  t: { orb: [["a", "up", 1, 3.4], ["a", "down", -1, 3.6], ["a", "up", 1, 0.26], ["a", "down", -1, 0.46]],
+  t: { orb: Q4(28, 44), om: [96, 128, 22],
     at: [[-0.4, -0.27], [-0.4, 0.2], [0.08, -0.2], [0.06, 0.3]], sz: [0.94, 1.12, 0.9, 0.78], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0, pr: [0.52, 0.38, 0.5, 0.22] },
-  s: { orb: [["a", "left", 1, 4.2], ["a", "left", 1, 1.06], ["a", "right", -1, 5.0], ["a", "right", -1, 1.86]],
-    at: [[-0.38, -0.27], [-0.38, 0.1], [0.22, -0.27], [0.2, 0.1]], sz: [0.95, 1.18, 0.9, 0.76], R: [0.06, 0.13], zm: -120, fl: 0, spin: 0.55, pr: [0.5, 0.2, 0.45, 0.2] }
+  s: { orb: Q4(40, 25), om: [4, 50, 40],
+    at: [[-0.38, -0.27], [-0.38, 0.1], [0.22, -0.27], [0.2, 0.1]], sz: [0.95, 1.18, 0.9, 0.76], R: [0.06, 0.13], zm: -120, fl: 0, spin: 0.55, pr: [0.44, 0.2, 0.22, 0.14] }
 };
 B.WORLDS = ["about", "work", "skills", "hello"];
 B.sysL = () => (NK.tall ? B.SYS.t : NK.short ? B.SYS.s : B.SYS.w);
@@ -45,8 +49,8 @@ B.portalAt = (L = B.sysL()) => {
   if (key !== paK) { paK = key; paR = pr[1] * VW;
     /* round 20: on a wide screen the worlds orbit the ring itself, so the ring is only as big as leaves them room above and below it (with the pointer leaning it) */
     const ro = L.orb && L.orb.filter((o) => o[0] === "r"); if (ro && ro.length) {
-      const pa = Math.max(...ro.map((o) => o[1])), pb = Math.max(...ro.map((o) => o[2])), t = tilt + 0.05, room = Math.min(y - 62, (B.dockTop || VH - 48) - 64 - y);   /* (the top of an orbit passes the middle of the screen, between the logo and the buttons) */
-      for (let n = 0; n < 40; n++) { const f = B.ringFoot(paR, inc - 0.14), A = f.ax + 8 + pa, Bv = f.ay + 8 + pb; if (Math.hypot(A * Math.sin(t), Bv * Math.cos(t)) <= room || paR < VW * 0.1) break; paR *= 0.97; } } }
+      const pa = Math.max(...ro.map((o) => o[1])), pb = Math.max(...ro.map((o) => o[2])), t = tilt + 0.05, om = L.om || [0, 64, 0], room = Math.min(y - (B.barTop || 56) - om[0], (B.dockTop || VH - 48) - om[1] - y), side = VW / 2 - om[2];   /* round 24: room above, below and beside the orbit for the words */
+      for (let n = 0; n < 60; n++) { const f = B.ringFoot(paR, inc - 0.14), A = f.ax + 8 + pa, Bv = f.ay + 8 + pb; if ((Math.hypot(A * Math.sin(t), Bv * Math.cos(t)) <= room && Math.hypot(A * Math.cos(t), Bv * Math.sin(t)) <= side) || paR < VW * 0.08) break; paR *= 0.97; } } }
   return { x: VW / 2, y, rx: paR, inc, tilt };
 };
 /* the ring's footprint (round 20): the half extents, along its own leaning axes, of all its rock (and the loose rocks round it) seen at this tilt toward you, plus a hair */
