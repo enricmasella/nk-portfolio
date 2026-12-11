@@ -669,7 +669,7 @@ NK.boot(() => {
     const P = planetGeo(), fresh = !P.drawn; const every = (Q.tier >= 1 ? 0.14 : 0.08) * (plCost > 10 ? 12 : plCost > 4 ? 6 : 1);   /* (12 times a second, 7 on slower devices; where a redraw is dear, a few times a second) */
     if (!fresh && (reduced || T - plLast < every)) return; const t0 = performance.now();
     P.drawn = true; plLast = T; const t = reduced ? 0 : T; B.planetT = +t.toFixed(3); B.planetCv = PL;
-    const { A, I, G, D, HOT, cols, rows, cxp, cyp, R } = P, M = planetMaps(), rot = t * 0.016, cl = t * 0.045, br = 0.85 + 0.15 * Math.sin(t * 0.8);
+    const { A, I, G, D, HOT, cols, rows, cxp, cyp, R } = P, M = planetMaps(), rot = t * 0.016, cl = t * 0.045, br = 0.85 + 0.15 * Math.sin(t * 0.8); B.planetDisc = { x: cxp, y: cyp, r: R };
     for (let q = 0, n = I.length; q < n; q++) {
       const j = q * 5, sy = G[j + 1], lamP = G[j + 2], rl = G[j + 3], an = G[j + 4];
       const ground = pmAt(M, M.GR, G[j] + rot, sy), cloud = pmAt(M, M.CL, G[j] + cl, sy);   /* the ground turning past, light clouds drifting faster over it */
@@ -678,7 +678,6 @@ NK.boot(() => {
     }
     const d = Q.dpr; plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, P.W, P.H);
     NK.stamp(plx, A, D, HOT, cols, rows);
-    plx.strokeStyle = "rgba(255,255,255," + (0.22 + 0.1 * br).toFixed(3) + ")"; plx.lineWidth = 0.6; plx.beginPath(); plx.arc(cxp, cyp, R + 2, -Math.PI / 2, 0); plx.stroke();   /* the thin lit limb */
     const c = performance.now() - t0; plCost = fresh ? c : plCost * 0.8 + c * 0.2; B.planetCost = plCost;
   };
   const drawHub = (T, now) => {
