@@ -179,7 +179,7 @@ html.flat .ctas{justify-content:flex-start}
 .tg::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--red),transparent)}
 .tg .tag{margin-bottom:10px}
 .tg .big2{font:600 clamp(24px,2.4vw,36px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.01em}
-.tg .small{font-size:12px;letter-spacing:.1em;color:var(--steel4);margin-top:6px}
+.tg .small{font-size:12px;letter-spacing:.03em;color:var(--steel4);margin-top:6px}
 
 /* the four cards, flown through quickly */
 .pj{width:min(66vw,1000px);padding:22px 26px 26px}
@@ -243,7 +243,7 @@ html.short .sysn{font-size:22px}
 .rstrip b{display:block;font-weight:400;font-size:12px;color:#fff;margin:4px 0;line-height:1.25}
 .rdet__chips{display:flex;flex-wrap:wrap;gap:6px}
 .rdet__link{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.rdet__link small{font-size:12px;letter-spacing:.1em;color:var(--steel5)}
+.rdet__link small{font-size:12px;letter-spacing:.04em;color:var(--steel5)}
 @keyframes rin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* skills caption (the constellation itself is drawn on the sky canvas) */
@@ -257,7 +257,7 @@ html.short .sysn{font-size:22px}
 .skills__lg button[aria-pressed="true"] span{font-weight:700}
 .skills__lg button:focus-visible{outline-offset:-2px}
 .skills__lg button:hover i,.skills__lg button.on i{width:26px;background:var(--red)}
-.skills__note{font-size:12px;letter-spacing:.1em;color:var(--steel4);line-height:1.7}
+.skills__note{font-size:12px;letter-spacing:.03em;color:var(--steel4);line-height:1.7}
 .skills__lg button em{margin-left:auto;font-style:normal;font-size:12px;letter-spacing:.06em;color:var(--steel5)}
 .skills__lg button.on em{color:var(--red)}
 .skills__lg button{cursor:pointer}
@@ -267,7 +267,7 @@ html.short .sysn{font-size:22px}
 .skills__pick .chip--x{color:#fff;border-color:rgba(255,26,26,.7);background:rgba(40,0,0,.7)}
 .skills__pick .chip--x:hover{background:var(--red);color:#000}
 @keyframes chipin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.skills__pick:empty::before{content:attr(data-hint);font-size:12px;line-height:1.7;letter-spacing:.1em;color:var(--steel5)}
+.skills__pick:empty::before{content:attr(data-hint);font-size:12px;line-height:1.7;letter-spacing:.03em;color:var(--steel5)}
 .sktip{position:fixed;left:0;top:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .15s;max-width:260px;padding:9px 12px 10px;border:1px solid var(--l2);background:rgba(4,4,6,.93);font-size:12px;line-height:1.5;letter-spacing:.05em;color:var(--steel4)}
 .sktip b{display:block;font:600 17px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#fff;margin-bottom:4px}
 .sktip span{display:block}
@@ -290,7 +290,7 @@ html.sk-drag,html.car-drag{cursor:grabbing;user-select:none}
 .mail{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .mail__a{font:600 clamp(18px,2.6vw,38px)/1.1 var(--disp);letter-spacing:.03em;word-break:break-all;text-transform:lowercase;user-select:all}
 .links{display:flex;gap:10px;flex-wrap:wrap}
-.foot{font-size:12px;letter-spacing:.16em;color:var(--steel5);line-height:1.9}
+.foot{font-size:12px;letter-spacing:.05em;color:var(--steel5);line-height:1.9}
 
 /* ───────── short landscape (a phone on its side): the same flight, tighter ───────── */
 html.short .hint{display:none}
@@ -361,6 +361,8 @@ html.tall .dock__l,html.tall .dock__r{display:none}
 html.tall .dock__c{gap:0}
 html.tall .dock__c button{padding:.9em .45em;font-size:11px;letter-spacing:.05em}
 html.tall .dock__c button{white-space:nowrap}
+/* round 27: on a phone the buttons sit close, so the red mark of where you are goes above its word, not beside it (it touched the word before) */
+html.tall .dock__c button.on::before{left:50%;top:3px;margin-top:0;transform:translateX(-50%)}
 @media (max-width:379px){html.tall .dock__c button{padding:.9em .34em;letter-spacing:.03em}}
 @media (max-width:339px){html.tall .dock__c button{padding:.9em .26em;font-size:11px;letter-spacing:0}}
 html.tall .ruler{display:none}

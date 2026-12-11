@@ -191,8 +191,8 @@ NK.boot(() => {
     if (!NK.started) { if (st.still) { draw(0, 0); st.still = false; } return; }   /* the emblem alone until the page has come in */
     if (!st.t0) st.t0 = t;
     st.still = false;
-    if (Q.tier > 0 && (++st.n & 1)) return;
-    draw(t, smooth(0, 2.4, t - st.t0));
+    if (Q.tier > 0 && !NK.turn(Q.tier >= 2 ? 3 : 2, 1)) return;   /* (round 27: on the frames the ring of work does not take) */
+    NK.logoAt = NK.fno; draw(t, smooth(0, 2.4, t - st.t0));
   });
 });
 })();

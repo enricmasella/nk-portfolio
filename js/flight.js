@@ -889,6 +889,37 @@ NK.boot(async () => {
   };
   const late = [];
 
+  /* the stars: two passes (far ones, then near ones over them), each star one character from a pre-drawn atlas, with a short trail when the camera moves fast */
+  const drawStars = (cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB) => {
+    for (let pass = 0; pass < 2; pass++) {
+      const SA = NK.charAtlas(pass ? "700" : "400", pass ? 17 : 10, RAMP, FST);   /* (pre-drawn: ~740 fillText a frame held the selector at 55 fps) */
+      for (let i = 0; i < N; i++) {
+        const s = stars[i]; let tt = (s.z0 + cam + drift) % L_; if (tt < 0) tt += L_; const zc = tt - L_ + 450, sc = P / (P - zc), lx = s.u * W2 - cmx * 0.3, ly = s.v * H2 - cmy * 0.3, x = cx + lx * sc, y = cy + ly * sc;
+        if (x < -20 || x > VW + 20 || y < -20 || y > CH + 20) continue;
+        const near = clamp(1 + zc / 5200); if ((near > 0.62) !== !!pass) continue;
+        const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b); if (a < 0.04) continue;
+        const lv = 1 + Math.floor(near * 7 * (0.45 + 0.55 * s.b)), q = Math.round(a * 12);
+        if (fv && near > 0.2) {   /* a short trail toward where it just was (never longer than a few characters) */
+          const zb = zc - fv.z * MB; if (zb < P * 0.8) { const sb = P / (P - zb); let dx = (lx + fv.x * MB * 0.3) * sb - lx * sc, dy = (ly + fv.y * MB * 0.3) * sb - ly * sc; const ln = Math.hypot(dx, dy);
+            if (ln > 2) { const k = Math.min(1, 34 / ln); dx *= k; dy *= k; g.strokeStyle = s.hot ? "rgba(255,26,26,.26)" : "rgba(255,255,255,.15)"; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x, y); g.stroke(); } } }
+  
+        SA.put(g, Math.min(9, lv), (s.hot ? 13 : 0) + q, x, y);   /* (kept as drawImage: stars are spread over the whole screen, a GPU copy of all of it costs as much; round 25 measured it again on a phone) */
+      }
+    }
+  };
+  /* the pointer's trail: a field of heat (one cell per 4×8 px) that fades every frame; drawn in dense characters in one GPU draw. Once it has faded out (no pointer for a moment) it costs nothing */
+  let warm = 0;
+  const drawTrail = (t, now, m) => {
+    if (m.moved && now - m.at < 450) warm = 45; else if (warm > 0) warm--; else return;
+    for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
+    if (!warm) heat.fill(0);
+    if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -TRR; dr <= TRR; dr++) for (let dc = -TRC; dc <= TRC; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const d = Math.hypot(dc / TRC, dr / TRR); if (d > 1) continue; const i = r * hcols + c; heat[i] = Math.max(heat[i], (1 - d) * (0.5 + 0.5 * hash(c, r, tk))); } }
+    { const A = NK.glyphs(7.5), n = A.n, dw = A.gw / A.d * (HC / A.cw), dh = A.gh / A.d * (HR / A.ch);   /* the pointer's trail, in dense characters */
+      const QB = NK.glyphBuf(heat.length * 4); let qm = 0;   /* (round 22: in one GPU draw) */
+      for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0, hot = hv > 0.35, row = (hot ? 4 : 0) + (hv < 0.3 ? 0 : hv < 0.55 ? 1 : hv < 0.8 ? 2 : 3);
+        QB[qm++] = c * HC; QB[qm++] = r * HR; QB[qm++] = Math.min(n - 1, (hv * n) | 0); QB[qm++] = row; }
+      if (qm && !NK.glyphQuads(g, A, QB, qm, HC, HR, VW, VH)) for (let j = 0; j < qm; j += 4) g.drawImage(A.c, QB[j + 2] * A.gw, QB[j + 3] * A.gh, A.gw, A.gh, QB[j], QB[j + 1], dw, dh); }
+  };
   const dust = []; for (let i = 0; i < 18; i++) dust.push({ u: hash(i, 7, 3) * 2 - 1, v: hash(i, 8, 3) * 2 - 1, z0: hash(i, 9, 3) * 2600, c: RAMP[4 + ((hash(i, 10, 3) * 5) | 0)], hot: hash(i, 11, 3) > 0.82 });
   let perW = "", porW = "";
   NK.onFrame((t, dt) => {
@@ -968,21 +999,7 @@ NK.boot(async () => {
       }
     }
     const wrapS = (v, lo, hi) => { const w = hi - lo; return lo + ((((v - lo) % w) + w) % w); }, fv = Math.abs(B.cv.z) + Math.abs(B.cv.x) * 0.3 > 500 ? B.cv : null, MB = 0.02;
-    for (let pass = 0; pass < 2; pass++) {
-      const SA = NK.charAtlas(pass ? "700" : "400", pass ? 17 : 10, RAMP, FST);   /* (pre-drawn: ~740 fillText a frame held the selector at 55 fps) */
-      for (let i = 0; i < N; i++) {
-        const s = stars[i]; let tt = (s.z0 + cam + drift) % L_; if (tt < 0) tt += L_; const zc = tt - L_ + 450, sc = P / (P - zc), lx = s.u * W2 - cmx * 0.3, ly = s.v * H2 - cmy * 0.3, x = cx + lx * sc, y = cy + ly * sc;
-        if (x < -20 || x > VW + 20 || y < -20 || y > CH + 20) continue;
-        const near = clamp(1 + zc / 5200); if ((near > 0.62) !== !!pass) continue;
-        const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b); if (a < 0.04) continue;
-        const lv = 1 + Math.floor(near * 7 * (0.45 + 0.55 * s.b)), q = Math.round(a * 12);
-        if (fv && near > 0.2) {   /* a short trail toward where it just was (never longer than a few characters) */
-          const zb = zc - fv.z * MB; if (zb < P * 0.8) { const sb = P / (P - zb); let dx = (lx + fv.x * MB * 0.3) * sb - lx * sc, dy = (ly + fv.y * MB * 0.3) * sb - ly * sc; const ln = Math.hypot(dx, dy);
-            if (ln > 2) { const k = Math.min(1, 34 / ln); dx *= k; dy *= k; g.strokeStyle = s.hot ? "rgba(255,26,26,.26)" : "rgba(255,255,255,.15)"; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x, y); g.stroke(); } } }
-
-        SA.put(g, Math.min(9, lv), (s.hot ? 13 : 0) + q, x, y);   /* (kept as drawImage: stars are spread over the whole screen, a GPU copy of all of it costs as much; round 25 measured it again on a phone) */
-      }
-    }
+    drawStars(cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB);   /* (round 27: its own small function, which the engine can optimize: inside the frame's long function every number of every star became garbage) */
     if (!reduced && Q.tier < 2) {
       const LD = 2600;
       for (const d of dust) {
@@ -1010,13 +1027,7 @@ NK.boot(async () => {
     for (const fn of late) fn(); late.length = 0;   /* the words of the sky, over the objects */
     drawSysFrame(T);
     if (!reduced && Q.tier < 2) {
-      for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
-      if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -TRR; dr <= TRR; dr++) for (let dc = -TRC; dc <= TRC; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const d = Math.hypot(dc / TRC, dr / TRR); if (d > 1) continue; const i = r * hcols + c; heat[i] = Math.max(heat[i], (1 - d) * (0.5 + 0.5 * hash(c, r, tk))); } }
-      { const A = NK.glyphs(7.5), n = A.n, dw = A.gw / A.d * (HC / A.cw), dh = A.gh / A.d * (HR / A.ch);   /* the pointer's trail, in dense characters */
-        const QB = NK.glyphBuf(heat.length * 4); let qm = 0;   /* (round 22: in one GPU draw) */
-        for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0, hot = hv > 0.35, row = (hot ? 4 : 0) + (hv < 0.3 ? 0 : hv < 0.55 ? 1 : hv < 0.8 ? 2 : 3);
-          QB[qm++] = c * HC; QB[qm++] = r * HR; QB[qm++] = Math.min(n - 1, (hv * n) | 0); QB[qm++] = row; }
-        if (qm && !NK.glyphQuads(g, A, QB, qm, HC, HR, VW, VH)) for (let j = 0; j < qm; j += 4) g.drawImage(A.c, QB[j + 2] * A.gw, QB[j + 3] * A.gh, A.gw, A.gh, QB[j], QB[j + 1], dw, dh); }
+      drawTrail(t, now, m);   /* (round 27: its own small function; and nothing at all once the trail has faded) */
     }
     /* the worlds' words while they orbit: behind the portal a little dimmer; when two meet, the one further back steps aside (fades, can't be pressed) until they part */
     { const ov = (a, c) => a && c && a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1];

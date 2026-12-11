@@ -55,11 +55,15 @@ B.portalAt = (L = B.sysL()) => {
 };
 /* the ring's footprint (round 20): the half extents, along its own leaning axes, of all its rock (and the loose rocks round it) seen at this tilt toward you, plus a hair */
 B.RING = { out: 1.15, z: 0.14 };   /* the outer edge of the rock and of the loose rocks (× the radius), and how far they stand out of the ring's plane */
+/* (round 27: asked several times a frame with the same ring: the last answers are kept, and the two faces are walked without a new array each step) */
+const RF = [];
 B.ringFoot = (rx, inc, k = 1) => {
+  for (let j = 0; j < RF.length; j++) { const c = RF[j]; if (c.rx === rx && c.inc === inc && c.k === k) return c.o; }
   const R = rx * k, ro = R * B.RING.out, zt = R * B.RING.z, F = rx * 5, ci = Math.cos(inc), si = Math.sin(inc); let ax = 0, ay = 0;
   for (let q = 0; q < 64; q++) { const th = (q / 64) * Math.PI * 2, x1 = ro * Math.cos(th), y1 = ro * Math.sin(th);
-    for (const z of [-zt, zt]) { const y2 = y1 * ci - z * si, z2 = y1 * si + z * ci, pz = F / (F - z2); ax = Math.max(ax, Math.abs(x1 * pz)); ay = Math.max(ay, Math.abs(y2 * pz)); } }
-  return { ax: ax + 4, ay: ay + 4 };
+    for (let s = -1; s <= 1; s += 2) { const z = s * zt, y2 = y1 * ci - z * si, z2 = y1 * si + z * ci, pz = F / (F - z2); ax = Math.max(ax, Math.abs(x1 * pz)); ay = Math.max(ay, Math.abs(y2 * pz)); } }
+  const o = { ax: ax + 4, ay: ay + 4 }; RF.unshift({ rx, inc, k, o }); if (RF.length > 6) RF.pop();
+  return o;
 };
 /* where world i flies on its orbit now: [x, y] from the screen's centre (fractions), z > 0 nearer (the lower half of an orbit), < 0 further */
 B.orbAt = (L, i, t = B.orbT || 0, still = false) => {   /* still: the orbit of the ring at rest (not leaned by the pointer): where the world stands in the space */

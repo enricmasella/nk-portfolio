@@ -63,7 +63,7 @@ const meta = () => {
 /* ───────── language ───────── */
 const wireLang = () => {
   const box = $("[data-lang-switch]"); if (!box) return;
-  box.innerHTML = I.LANGS.map((l) => '<button type="button" data-l="' + l + '" lang="' + l + '" aria-label="' + esc(I.LANG_NAMES[l]) + '"><span aria-hidden="true">' + l + "</span></button>").join("");
+  box.innerHTML = I.LANGS.map((l) => '<button type="button" data-l="' + l + '" lang="' + l + '"><span>' + l + '</span><span class="sr"> ' + esc(I.LANG_NAMES[l]) + "</span></button>").join("");
   const mark = () => $$("button", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === I.getLang())));
   box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) I.setLang(b.dataset.l); });
   mark(); I.onLang(mark);

@@ -15,10 +15,15 @@ NK.boot(() => {
   const setCells = () => field.set(NK.tall ? { cw: 7, ch: 12, size: 11 } : { cw: 8, ch: 14, size: 12 });
   setCells(); NK.onMode(setCells);
   const NS = D.projects.length, TAU = 6.2832, SEG = TAU / NS, GAP = 0.07, A0 = 1.12, B0 = -0.38;
-  const TH = [], PH = []; for (let a = 0; a < TAU; a += 0.04) TH.push([Math.sin(a), Math.cos(a)]); for (let a = 0; a < TAU; a += 0.0135) PH.push(a);   /* finer sampling for the dense grid */
+  /* the torus is sampled finely enough that no cell is skipped at the size it is drawn: about one cell between two samples, measured: the same cells lit, ±2% (round 27: a fixed fine step oversampled a small ring, on a phone, more than twice; the cells lit stay the same) */
+  const SMP = new Map(), FINE = [0.0135, 0.04];
+  const samples = (Rpx, cw) => { let sp = B.ringFine ? FINE[0] : Math.min(0.03, Math.max(FINE[0], (1.1 * cw) / Rpx)); let st = B.ringFine ? FINE[1] : Math.min(0.09, Math.max(FINE[1], (1.1 * cw) / (0.283 * Rpx)));
+    const q = B.ringFine ? -1 : Math.round(sp / 0.0025) * 100 + Math.round(st / 0.005); let o = SMP.get(q);   /* (steps in a few fixed sizes: a ring that grows or shrinks reuses them instead of building new ones every drawing) */
+    if (!o) { const TH = [], PH = []; if (q >= 0) { sp = Math.max(FINE[0], Math.round(sp / 0.0025) * 0.0025); st = Math.max(FINE[1], Math.round(st / 0.005) * 0.005); } for (let a = 0; a < TAU; a += st) TH.push([Math.sin(a), Math.cos(a)]); for (let a = 0; a < TAU; a += sp) PH.push(a); o = { TH, PH }; SMP.set(q, o); }
+    return o; };
   const D0 = Math.atan2(Math.sin(A0) * Math.sin(B0), Math.cos(B0));            // the phase that faces left, for the tilt the ring has
   const E0 = Math.atan2(Math.sin(A0) * Math.cos(B0), -Math.sin(B0));           // the phase that faces down
-  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, fk = 0, lastHv = -9, open = 0, labW = [], focusTo = -1;
+  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, lastHv = -9, open = 0, labW = [], focusTo = -1;
 
   /* ───────── the labels around the ring and its core; the explanation of each project is a layer in the world, one step deeper each (world.js) ───────── */
   const dot = (p) => (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>');
@@ -76,11 +81,14 @@ NK.boot(() => {
   /* ───────── the torus of characters (lit by a light, z-buffered), four segments ───────── */
   /* where the ring lives in the work (wide: on the right; tall: in the middle, shrinking upward when a project is open) */
   const home = () => { const W = NK.VW, H = NK.VH, tall = NK.tall; return { x: tall ? W * 0.5 : W * 0.7, y: tall ? lerp(H * 0.4, H * 0.215, open) : H * 0.52, r: tall ? lerp(Math.min(W * 0.42, H * 0.27), Math.min(W * 0.3, H * 0.15), open) : Math.min(W * 0.25, H * 0.36) }; };
+  /* the top of the open layer, read about ten times a second, not on every drawing (each read forced a layout in the middle of the frame; round 27) */
+  const layTop = (l) => { const now = performance.now(); if (!l.tT || now - l.tT > 100 || l.tS !== sel) { l.tTop = l.el.getBoundingClientRect().top; l.tT = now; l.tS = sel; } return l.tTop; };
   const drawRing = (T, hv, withLabels) => {
     const cols = field.cols, rows = field.rows; if (ZB.length !== cols * rows) { ZB = new Float32Array(cols * rows); SB = new Int8Array(cols * rows); }
     ZB.fill(0); SB.fill(-1); field.D.fill(0); field.Hot.fill(0);
     const W = NK.VW, H = NK.VH, cw = field.cw, ch = field.ch, tall = NK.tall, m = NK.mouse, hm = home();
     const Rpx = hm.r, K2 = 9, K1 = (Rpx * K2) / 3, cx = hm.x, cy = hm.y;
+    const { TH, PH } = samples(Rpx, cw); let cells = 0;
     const A = A0 + 0.1 * Math.sin(T * 0.4) + (tall ? 0 : m.ny * 0.14), Bb = B0 + 0.1 * Math.sin(T * 0.31) + (tall ? 0 : m.nx * 0.2), sA = Math.sin(A), cA = Math.cos(A), sB = Math.sin(Bb), cB = Math.cos(Bb), Ls = cB * cA - sA;
     for (let pi = 0; pi < PH.length; pi++) {
       const base = PH[pi], k = Math.floor(base / SEG), fr = base / SEG - k; if (fr < GAP || fr > 1 - GAP) continue;
@@ -90,14 +98,15 @@ NK.boot(() => {
         const st = TH[ti][0], ct = TH[ti][1], rx = 2.15 + 0.85 * ct, ry = 0.85 * st;
         const x = rx * cpB - ry * cA * sB, y = rx * spB + ry * cA * cB, z = K2 + rx * zq + ry * sA, ooz = 1 / z;
         const c = ((cx + K1 * ooz * x) / cw) | 0, r = ((cy - K1 * ooz * y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
-        const i = r * cols + c; if (ooz <= ZB[i]) continue; ZB[i] = ooz; SB[i] = k;
+        const i = r * cols + c; if (ooz <= ZB[i]) continue; if (!ZB[i]) cells++; ZB[i] = ooz; SB[i] = k;
         let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.72; if (on) { d = k === sel ? Math.max(d, 0.5) : Math.min(1, d * 1.1 + 0.07); if (k === sel) field.Hot[i] = 1; }   /* the pointer only lifts it a little (round 19: subtler); red is for the open project */ field.D[i] = d;
       }
     }
+    B.ringCells = cells; B.ringPts = PH.length * TH.length;
     field.draw(0.92);
     if (!withLabels) return;
     // the labels ride on the ring, just outside it; they never leave the screen
-    const lay = tall ? (sel >= 0 ? pd[sel] : pi) : null, yMax = lay && lay.el.style.visibility === "visible" ? lay.el.getBoundingClientRect().top - 14 : tall ? H - 190 : H - 64;
+    const lay = tall ? (sel >= 0 ? pd[sel] : pi) : null, yMax = lay && lay.el.style.visibility === "visible" ? layTop(lay) - 14 : tall ? H - 190 : H - 64;
     const place = (el, k, ph, R) => { const sp = Math.sin(ph), cp = Math.cos(ph), x = R * (cB * cp + sA * sB * sp), y = R * (sB * cp - sA * cB * sp), z = K2 + cA * R * sp, hw = (labW[k] || 120) / 2 + 8;
       const px = clamp(cx + (K1 * x) / z, hw, W - hw), py = clamp(cy - (K1 * y) / z, 70, Math.max(80, yMax));
       el.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; el.style.opacity = (0.74 + 0.26 * smooth(K2 + 2.2, K2 - 1.6, z)).toFixed(2); };   /* (the far ones dim, but stay readable) */
@@ -108,7 +117,7 @@ NK.boot(() => {
   /* round 19 (NK: "el anillo de work también lagueado"): a fast machine draws it every frame; one where a drawing costs more goes back to every other frame */
   let rCost = 0, rN = 0;
   const skipN = () => (Q.tier === 0 && rCost < 6 ? 1 : Q.skip);
-  const timed = (f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; rCost = rN++ ? rCost * 0.85 + d * 0.15 : d; B.ringCost = rCost; };
+  const timed = (f) => { const t0 = performance.now(); B.ringAt = NK.fno; f(); const d = performance.now() - t0; rCost = rN++ ? rCost * 0.85 + d * 0.15 : d; B.ringCost = rCost; };
   NK.onFrame((t, dt) => {
     const vis = B.ringVis, o = B.obj && B.obj.work, oa = o ? o.a : 0, inWork = vis > 0.01 && !B.fly && B.at === "work", on = inWork || oa > 0.01;
     B.ringWP = home(); if (B.pdFade !== undefined && B.pdFade < 1) B.pdFade = Math.min(1, B.pdFade + Math.min(dt, 0.05) * 4.5);
@@ -122,7 +131,7 @@ NK.boot(() => {
       /* the selector (or a flight): the ring turns by itself; lit as a whole when it is pointed at */
       if (cursorOn) { cursorOn = false; root.style.cursor = ""; }
       if (!reduced) spin += dt * (B.fly ? 0.45 : 0.3);
-      if (fk++ % skipN() === 0) timed(() => drawRing(T, B.sysHov === "work" && !B.fly ? -2 : -1, false));
+      if (NK.turn(skipN(), 0)) timed(() => drawRing(T, B.sysHov === "work" && !B.fly ? -2 : -1, false));
     } else {
       open += ((sel >= 0 ? 1 : 0) - open) * (1 - Math.exp(-dt * 5));
       // pointer over the ring (not over a layer or a label): which zone is it? (a phone has no pointer: a tap decides)
@@ -133,7 +142,7 @@ NK.boot(() => {
       if (sel >= 0) { const tg = (NK.tall ? E0 : Math.PI + D0) - (sel + 0.5) * SEG, d = ((((tg - spin) % TAU) + TAU * 1.5) % TAU) - Math.PI; spin += d * (1 - Math.exp(-dt * 4.5)); }
       else if (!reduced) spin += dt * 0.45 * (hovSeg >= 0 ? 0.25 : 1);
       if (hv !== lastHv) { lastHv = hv; const h = pi && $("[data-hov]", pi.el); if (h) { const p = D.projects[hv]; h.innerHTML = hv >= 0 ? "&gt; " + esc(p.name.toLowerCase()) + " &middot; " + esc(I.t("proj." + p.id + ".type")) + " &middot; " + esc(p.live ? I.t("hero.p1.live") : I.t("hero.p1.dev")) : "&nbsp;"; } $$(".pdl .rtab").forEach((b) => b.classList.toggle("hov", +b.dataset.k === hv)); }
-      if (fk++ % skipN() === 0) timed(() => drawRing(T, hv, true));
+      if (NK.turn(skipN(), 0)) timed(() => drawRing(T, hv, true));   /* (round 27: the ring takes turn 0; the logo, turn 1) */
     }
     /* the picture of the ring, placed where the object of the work is: scale 1 at its place in the work */
     fit(); const hm = B.ringWP, d = field.dpr || 1, sc = inWork ? 1 : o.r / Math.max(hm.r, 1), px = inWork ? hm.x : o.x, py = inWork ? hm.y : o.y;

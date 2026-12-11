@@ -169,10 +169,10 @@ dt{font-size:12px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
   .sk{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-  .brand__name{display:none}
+  .brand__name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* round 27: hidden from sight, not from a screen reader: the logo link keeps its name */
   .jump{justify-content:space-between}
   .jump a,.home{letter-spacing:.1em;padding:.95em .6em}
-  .full{font-size:10px;letter-spacing:.08em;padding:.9em .85em}
+  .full{font-size:11px;letter-spacing:.04em;padding:.9em .8em}
   .lang button{padding:.8em .6em}
   .top__in{column-gap:8px}
   .intro{padding-top:44px}
@@ -192,7 +192,7 @@ dt{font-size:12px;letter-spacing:.16em;text-transform:lowercase;color:var(--stee
   .home::before{margin-right:.4em}
   .home::after{right:-3px}
 }
-@media (max-width:390px){.jump a,.home{font-size:10px;letter-spacing:.06em;padding:1.1em .4em}.home::before{margin-right:.3em}}
+@media (max-width:390px){.jump a,.home{font-size:11px;letter-spacing:0;padding:1.05em .3em}.home::before{margin-right:.25em}}   /* round 27: 11px, not 10 (it fits with no tracking) */
 @media (max-width:360px){.flow{grid-template-columns:minmax(0,1fr)}.glance>div{grid-template-columns:minmax(0,1fr);gap:2px}}
 /* the narrowest phones: the language and the way back take the first row, the section links keep their own */
 @media (max-width:359px){

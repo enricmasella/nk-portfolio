@@ -178,7 +178,7 @@ const render = (t, now) => {
   });
   put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
   let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
-  if (shown && T < 0.5 && !(NK.touch && Q1() && (S.pf = (S.pf || 0) + 1) & 1)) for (let i = 0; i < plates.length; i++) plates[i].draw(tt);   /* (round 25: on a phone the plates' slow motion is drawn every other frame) */
+  if (shown && T < 0.5 && !(NK.touch && Q1() && !NK.turn(2, 0))) for (let i = 0; i < plates.length; i++) plates[i].draw(tt);   /* (round 25: on a phone the plates' slow motion is drawn every other frame) */
 
   /* the camera and the stars: lent to the transition, given back at the selector */
   if (!FLAT) {
