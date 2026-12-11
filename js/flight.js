@@ -422,10 +422,20 @@ NK.boot(() => {
      mark (0..1, or -1): the rung of the stop you are at in the world, in red */
   const PAIRS = [["A", "T"], ["T", "A"], ["G", "C"], ["C", "G"]];
   /* one dense character (round 18), centred at x, y: v = how bright (0..1), picks both the glyph of the long ramp and its band */
-  const gl = (A, v, hot, x, y) => { if (v < 0.04) return; const n = A.n, k = Math.min(n - 1, (v * n) | 0), row = (hot ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3), w = A.gw / A.d, h = A.gh / A.d; g.drawImage(A.c, k * A.gw, row * A.gh, A.gw, A.gh, x - w / 2, y - h / 2, w, h); };
+  /* (round 22, NK: "al hacer zoom en contact se me peta"): the DNA and the ring of say hello gather their characters (up to ~7000 a frame, flying into contact) and draw
+     them in one GPU call at the end, off-screen ones left out; a drawImage each where there is no WebGL2 */
+  const GBN = 24000 * 4; let GB = null, gbA = null, gbM = 0;
+  const glFlush = (more) => { const A = gbA; if (!A) return;
+    if (gbM && !NK.glyphQuads(g, A, GB, gbM, A.cw, A.ch, VW, VH)) { const w = A.gw / A.d, h = A.gh / A.d; for (let j = 0; j < gbM; j += 4) g.drawImage(A.c, GB[j + 2] * A.gw, GB[j + 3] * A.gh, A.gw, A.gh, GB[j] + A.cw / 2 - w / 2, GB[j + 1] + A.ch / 2 - h / 2, w, h); }
+    gbM = 0; if (!more) gbA = null; };
+  const glBegin = (A) => { gbA = A; gbM = 0; GB = NK.glyphBuf(GBN); };
+  const gl = (A, v, hot, x, y) => { if (v < 0.04) return; const n = A.n, k = Math.min(n - 1, (v * n) | 0), row = (hot ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3);
+    if (gbA === A) { if (x < -24 || x > VW + 24 || y < -24 || y > VH + 24) return; GB[gbM++] = x - A.cw / 2; GB[gbM++] = y - A.ch / 2; GB[gbM++] = k; GB[gbM++] = row; if (gbM >= GBN) glFlush(true); return; }
+    const w = A.gw / A.d, h = A.gh / A.d; g.drawImage(A.c, k * A.gw, row * A.gh, A.gw, A.gh, x - w / 2, y - h / 2, w, h); };
   const drawHelix = (T, o, lit, ph, mark) => {   /* the DNA in dense characters: two tubes (shaded across, brighter where nearer) and the rungs between them, back to front */
     const h = o.h || o.r * 1.9, w = o.r * 0.5, al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), fs = Q.tier >= 2 ? 8 : clamp(o.r / 30, 5, 8), A = NK.glyphs(fs), cw = A.cw, N = clamp(Math.round(h / A.ch), 24, 260), tw = 2.45 * (h / Math.max(w, 1)), mk = mark >= 0 ? Math.round(mark * (N - 1)) : -9;
     const TW = Math.max(2, Math.round(o.r * 0.045 / cw));   /* the tube's half width, in characters */
+    glBegin(A);
     for (let i = 0; i < N; i++) {
       const v = i / (N - 1), y = o.y - h / 2 + v * h, an = v * tw + ph, on = Math.abs(i - mk) <= 2, ca = Math.cos(an), rung = i % 3 === 0;
       const st = [0, 1].map((k) => { const a = an + k * Math.PI; return { k, x: o.x + Math.cos(a) * w, dep: 0.5 + 0.5 * Math.sin(a) }; }).sort((p, q) => p.dep - q.dep);
@@ -434,6 +444,7 @@ NK.boot(() => {
       if (rung) { const x0 = st[0].x, x1 = st[1].x, n = Math.max(1, Math.round(Math.abs(x1 - x0) / cw)); if (n > TW * 2) for (let j = TW + 1; j < n - TW; j++) gl(A, al * (on ? 0.9 : 0.14 + 0.3 * Math.abs(ca)) * (0.85 + 0.15 * hash(i, j, 3)), on || (lit && i % 12 === 0), lerp(x0, x1, j / n), y); }
       tube(st[1]);
     }
+    glFlush();
   };
   /* skills: the real constellation (its points, lines and names, turning as it turns in its world), only smaller. o.r is the half width it has on the screen;
      in its world it is the real one at its full size (r = R0), so flying in it simply grows into the live one. am: how much of it, as the live one takes over */
@@ -455,6 +466,7 @@ NK.boot(() => {
   const drawAudioRing = (T, o, lit, react) => {
     const rx = o.r, ry = o.r * (o.t || 0.34), fs = Q.tier >= 2 ? 8 : clamp(o.r / 44, 5, 9), A = NK.glyphs(fs), step = A.ch * 0.9, N = clamp(Math.round((Math.PI * (rx + ry) * 1.6) / step), 90, Q.tier >= 2 ? 300 : 620), al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3, kk = 72 / N, m = NK.mouse;
     const big = clamp((o.r - 120) / 380), Lm = 1 + Math.round(11 * big);   /* how tall a bar can get: a few characters on the selector, up to twelve (dense ones) round the words */
+    glBegin(A);
     for (let i = 0; i < N; i++) {
       const th = (i / N) * 6.2832 + T * 0.12, c = Math.cos(th), sn = Math.sin(th), x0 = o.x + c * rx, y0 = o.y + sn * ry;
       const near = big > 0 ? Math.exp(-Math.pow(Math.hypot(x0 - m.sx, y0 - m.sy) / 240, 2)) : 0;
@@ -465,11 +477,11 @@ NK.boot(() => {
         gl(A, Math.min(1, a * (j ? 1 : 0.7 + 0.3 * lvl)), (!j && (sp > 0.28 || (lit && front > 0.8))) || (j === n - 1 && n > 2 && sp > 0.4), o.x + c * rx * rr, o.y + sn * ry * rr);
       }
     }
+    glFlush();
   };
   /* ───────── the selector's scene (round 18, after NK's reference): a portal ring of characters, tilted, in the middle; a thin red beam through it and a sight at its
      centre; the edge of a planet low on the left; the worlds as red points round it. Drawn in characters on the sky, behind everything; it goes as you leave the selector ───────── */
   const PC = document.createElement("canvas"), px = PC.getContext("2d"), PL = document.createElement("canvas"), plx = PL.getContext("2d");
-  let plK = "";
   const portalGeo = () => { const L = B.sysL(), pr = L.pr || [0.5, 0.27, 0.4, 0.2], rx = B.portalAt(L).rx, ry = rx * pr[2]; return { x: VW / 2, y: pr[0] * VH, rx, ry, tilt: pr[3], inc: Math.acos(pr[2]) }; };
   /* the magic circle in the portal's plane: fine rings, ticks, a hexagram and a ring of runes (the site's own words) turning slowly; seen through the same tilt as the ring */
   const RUNES = " NK · ENRIC MASELLA · FULL-STACK · GIRONA · CODE · CRAFT · ";
@@ -620,19 +632,56 @@ NK.boot(() => {
     g.restore();
   };
   let formOn = false, formT0 = 0, formDur = 2400, formN = 0;
-  const drawPlanet = () => {   /* a planet's edge, low on the left: dense shaded characters with bands and craters, a thin lit limb; drawn once per size */
-    const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (key === plK) return; plK = key;
-    const d = Q.dpr, W = VW, H = VH, A = NK.glyphs(NK.tall ? 5 : 6); PL.width = Math.round(W * d); PL.height = Math.round(H * d); plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, W, H);
-    const cxp = NK.tall ? -W * 0.3 : -W * 0.14, cyp = NK.tall ? H * 1.25 : H * 1.67, R = NK.tall ? W * 0.95 : W * 0.6, cols = Math.ceil(W / A.cw), rows = Math.ceil(H / A.ch), D = new Float32Array(cols * rows), HOT = new Uint8Array(cols * rows);
+  /* a planet's edge, low on the left (round 22, NK: "tendría que tener alguna animación, y que se salga más por el borde"): dense shaded characters with bands and
+     craters that turn slowly past, light clouds drifting faster over them, a lit limb that breathes. Its canvas runs PM px past every edge, so the pointer's parallax never
+     shows where it ends. Its cells' geometry is worked out once per size; the surface is drawn again about 12 times a second (7 on slower devices, never under reduced motion) */
+  const PM = 32; let plG = null, plLast = -1e9, plCost = 0;
+  /* the surface, worked out once as two maps that wrap round (period PU along the turn): the ground (bands less craters) and the clouds; each redraw only looks them up,
+     shifted by how far each has turned (noise per cell, 20 times a second, was too much for slower machines) */
+  const PU = 6, PR = 48, PSY = 3.3;
+  const vnP = (x, y, s, px) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), x0 = ((xi % px) + px) % px, x1 = (x0 + 1) % px;
+    const a = hash(x0, yi, s), b = hash(x1, yi, s), c = hash(x0, yi + 1, s), e = hash(x1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
+  let PMAP = null;
+  const planetMaps = () => {
+    if (PMAP) return PMAP; const W = PU * PR, H = Math.ceil(2 * PSY * PR), GR = new Float32Array(W * H), CL = new Float32Array(W * H);
+    for (let j = 0; j < H; j++) { const sy = j / PR - PSY; for (let i = 0; i < W; i++) { const sx = i / PR;
+      const band = 0.72 + 0.18 * Math.sin(sy * 26 + vnP(sx * 4, sy * 4, 21, PU * 4) * 3) + 0.1 * vnP(sx * 18, sy * 18, 22, PU * 18), crater = smooth(0.62, 0.7, vnP(sx * 7, sy * 7, 23, PU * 7)) * 0.25;
+      GR[j * W + i] = band - crater; CL[j * W + i] = smooth(0.6, 0.85, vnP(sx * 5, sy * 11, 24, PU * 5)) * 0.32; } }
+    return (PMAP = { W, H, GR, CL });
+  };
+  const pmAt = (M, T, sx, sy) => { let u = ((sx % PU) + PU) % PU * PR, v = (sy + PSY) * PR; if (v < 0) v = 0; else if (v > M.H - 1.001) v = M.H - 1.001;
+    const i = u | 0, j = v | 0, fu = u - i, fv = v - j, i1 = (i + 1) % M.W, r0 = j * M.W, r1 = r0 + M.W; return (T[r0 + i] * (1 - fu) + T[r0 + i1] * fu) * (1 - fv) + (T[r1 + i] * (1 - fu) + T[r1 + i1] * fu) * fv; };
+  const planetGeo = () => {
+    const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (plG && plG.key === key) return plG;
+    /* (its canvas holds only the planet's own box, from PM px past the left and bottom edges: a full-screen canvas was mostly empty to draw and copy) */
+    const d = Q.dpr, A = NK.glyphs(NK.tall ? 5 : 6), R = NK.tall ? VW * 0.95 : VW * 0.6, X0 = NK.tall ? -VW * 0.3 : -VW * 0.14, Y0 = NK.tall ? VH * 1.25 : VH * 1.67;
+    const ox = -PM, oy = Math.max(-PM, Math.floor(Y0 - R - 12)), W = Math.min(VW + PM, Math.ceil(X0 + R + 12)) - ox, H = VH + PM - oy; PL.width = Math.round(W * d); PL.height = Math.round(H * d);
+    const cxp = X0 - ox, cyp = Y0 - oy, cols = Math.ceil(W / A.cw), rows = Math.ceil(H / A.ch);
+    const I = [], G = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const x = (c + 0.5) * A.cw, y = (r + 0.5) * A.ch, dx = (x - cxp) / R, dy = (y - cyp) / R, r2 = dx * dx + dy * dy; if (r2 > 1) continue;
       const dz = Math.sqrt(1 - r2), lam = Math.max(0, dx * 0.55 - dy * 0.62 + dz * 0.56), rim = smooth(0.93, 1, Math.sqrt(r2));
-      const sx = dx / (dz + 0.35), sy = dy / (dz + 0.35), band = 0.72 + 0.18 * Math.sin(sy * 26 + vnoise(sx * 4, sy * 4, 21) * 3) + 0.1 * vnoise(sx * 18, sy * 18, 22), crater = smooth(0.62, 0.7, vnoise(sx * 7, sy * 7, 23)) * 0.25;
-      D[r * cols + c] = contrast((0.02 + 0.72 * Math.pow(lam, 1.9) * (band - crater) + 0.4 * rim * lam) * 0.85);
+      I.push(r * cols + c); G.push(dx / (dz + 0.35), dy / (dz + 0.35), Math.pow(lam, 1.9), rim * lam, Math.atan2(dy, dx));
     }
+    return (plG = { key, A, W, H, ox, oy, cxp, cyp, R, cols, rows, I: Int32Array.from(I), G: Float32Array.from(G), D: new Float32Array(cols * rows), HOT: new Uint8Array(cols * rows) });
+  };
+  const drawPlanet = (T) => {
+    const P = planetGeo(), fresh = !P.drawn; const every = (Q.tier >= 1 ? 0.14 : 0.08) * (plCost > 10 ? 12 : plCost > 4 ? 6 : 1);   /* (12 times a second, 7 on slower devices; where a redraw is dear, a few times a second) */
+    if (!fresh && (reduced || T - plLast < every)) return; const t0 = performance.now();
+    P.drawn = true; plLast = T; const t = reduced ? 0 : T; B.planetT = +t.toFixed(3);
+    const { A, I, G, D, HOT, cols, rows, cxp, cyp, R } = P, M = planetMaps(), rot = t * 0.016, cl = t * 0.045, br = 0.85 + 0.15 * Math.sin(t * 0.8);
+    for (let q = 0, n = I.length; q < n; q++) {
+      const j = q * 5, sy = G[j + 1], lamP = G[j + 2], rl = G[j + 3], an = G[j + 4];
+      const ground = pmAt(M, M.GR, G[j] + rot, sy), cloud = pmAt(M, M.CL, G[j] + cl, sy);   /* the ground turning past, light clouds drifting faster over it */
+      const lim = 0.4 * rl * br * (0.75 + 0.25 * Math.sin(an * 9 - t * 1.3));         /* the lit limb, breathing, a pulse running along it */
+      D[I[q]] = contrast((0.02 + 0.72 * lamP * (ground + cloud) + lim) * 0.85); HOT[I[q]] = rl > 0.3 && Math.sin(an * 9 - t * 1.3) > 0.97 ? 1 : 0;
+    }
+    const d = Q.dpr; plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, P.W, P.H);
     NK.stamp(plx, A, D, HOT, cols, rows);
-    plx.strokeStyle = "rgba(255,255,255,0.3)"; plx.lineWidth = 0.6; plx.beginPath(); plx.arc(cxp, cyp, R + 2, -Math.PI / 2, 0); plx.stroke();   /* the thin lit limb */
-    plx.strokeStyle = "rgba(255,26,26,0.16)"; plx.beginPath(); plx.arc(cxp, cyp, R + 8, -Math.PI / 2, -Math.PI / 4); plx.stroke();
+    plx.strokeStyle = "rgba(255,255,255," + (0.22 + 0.1 * br).toFixed(3) + ")"; plx.lineWidth = 0.6; plx.beginPath(); plx.arc(cxp, cyp, R + 2, -Math.PI / 2, 0); plx.stroke();   /* the thin lit limb */
+    const sw = -Math.PI / 2 + ((t * 0.12) % 1) * (Math.PI / 2);   /* a red glint running round it */
+    plx.strokeStyle = "rgba(255,26,26,0.22)"; plx.beginPath(); plx.arc(cxp, cyp, R + 8, sw, sw + Math.PI / 6); plx.stroke();
+    const c = performance.now() - t0; plCost = fresh ? c : plCost * 0.8 + c * 0.2; B.planetCost = plCost;
   };
   const drawHub = (T, now) => {
     const k = (B.restK || 0) * (B.hubP || 0), P = portalGeo(), m = NK.mouse, gx = reduced ? 0 : m.nx * 6, gy = reduced ? 0 : m.ny * 4, bx = Math.round(P.x + gx) + 0.5;
@@ -650,7 +699,7 @@ NK.boot(() => {
     const FM = reduced ? 1 : formOn ? clamp((now - formT0) / formDur) : 0; B.portal.form = FM; B.formA = smooth(0.8, 1, FM);   /* round 20: the ring forming as you arrive */
     if (k < 0.01) return;
     const sx = P.x + gx, sy = P.y + gy;   /* leaving, the portal comes at you and fades (grow) */
-    drawPlanet(); g.globalAlpha = k; g.drawImage(PL, -gx * 1.6, -gy * 1.6, VW, VH);
+    drawPlanet(T); g.globalAlpha = k; { const P = plG; g.drawImage(PL, P.ox - gx * 1.6, P.oy - gy * 1.6, P.W, P.H); }
     /* fine lines: from each world's point to the sight, and the dotted orbit they stand on */
     g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
     for (const s of B.sys) if (s.a > 0.01) { g.moveTo(s.sx, s.sy); g.lineTo(sx, sy); } g.stroke(); g.setLineDash([]);
@@ -875,7 +924,7 @@ NK.boot(() => {
           const zb = zc - fv.z * MB; if (zb < P * 0.8) { const sb = P / (P - zb); let dx = (lx + fv.x * MB * 0.3) * sb - lx * sc, dy = (ly + fv.y * MB * 0.3) * sb - ly * sc; const ln = Math.hypot(dx, dy);
             if (ln > 2) { const k = Math.min(1, 34 / ln); dx *= k; dy *= k; g.strokeStyle = s.hot ? "rgba(255,26,26,.26)" : "rgba(255,255,255,.15)"; g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x, y); g.stroke(); } } }
 
-        SA.put(g, Math.min(9, lv), (s.hot ? 13 : 0) + q, x, y);
+        SA.put(g, Math.min(9, lv), (s.hot ? 13 : 0) + q, x, y);   /* (kept as drawImage: stars are spread over the whole screen, a GPU copy of all of it costs more) */
       }
     }
     if (!reduced && Q.tier < 2) {
@@ -908,8 +957,10 @@ NK.boot(() => {
       for (let i = 0; i < heat.length; i++) heat[i] *= 0.9;
       if (m.moved && now - m.at < 450) { const mc = (m.sx / HC) | 0, mr = (m.sy / HR) | 0, tk = Math.floor(t * 5); for (let dr = -TRR; dr <= TRR; dr++) for (let dc = -TRC; dc <= TRC; dc++) { const c = mc + dc, r = mr + dr; if (c < 0 || c >= hcols || r < 0 || r >= hrows) continue; const d = Math.hypot(dc / TRC, dr / TRR); if (d > 1) continue; const i = r * hcols + c; heat[i] = Math.max(heat[i], (1 - d) * (0.5 + 0.5 * hash(c, r, tk))); } }
       { const A = NK.glyphs(7.5), n = A.n, dw = A.gw / A.d * (HC / A.cw), dh = A.gh / A.d * (HR / A.ch);   /* the pointer's trail, in dense characters */
+        const QB = NK.glyphBuf(heat.length * 4); let qm = 0;   /* (round 22: in one GPU draw) */
         for (let i = 0; i < heat.length; i++) { const hv = heat[i]; if (hv < 0.06) continue; const c = i % hcols, r = (i / hcols) | 0, hot = hv > 0.35, row = (hot ? 4 : 0) + (hv < 0.3 ? 0 : hv < 0.55 ? 1 : hv < 0.8 ? 2 : 3);
-          g.drawImage(A.c, Math.min(n - 1, (hv * n) | 0) * A.gw, row * A.gh, A.gw, A.gh, c * HC, r * HR, dw, dh); } }
+          QB[qm++] = c * HC; QB[qm++] = r * HR; QB[qm++] = Math.min(n - 1, (hv * n) | 0); QB[qm++] = row; }
+        if (qm && !NK.glyphQuads(g, A, QB, qm, HC, HR, VW, VH)) for (let j = 0; j < qm; j += 4) g.drawImage(A.c, QB[j + 2] * A.gw, QB[j + 3] * A.gh, A.gw, A.gh, QB[j], QB[j + 1], dw, dh); }
     }
     /* the worlds' words while they orbit: behind the portal a little dimmer; when two meet, the one further back steps aside (fades, can't be pressed) until they part */
     { const ov = (a, c) => a && c && a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1];

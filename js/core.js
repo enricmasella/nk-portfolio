@@ -163,7 +163,7 @@ NK.charAtlas = (weight, fs, chars, styles) => {
   const cw = Math.ceil(x.measureText("M").width + fs * 0.4), ch = Math.ceil(fs * 1.4), gw = Math.ceil(cw * d), gh = Math.ceil(ch * d);
   c.width = gw * chars.length; c.height = gh * styles.length; x.setTransform(d, 0, 0, d, 0, 0); x.font = font; x.textAlign = "center"; x.textBaseline = "middle";
   styles.forEach((s, j) => { x.fillStyle = s; for (let k = 0; k < chars.length; k++) x.fillText(chars[k], (k * gw + gw / 2) / d, (j * gh + gh / 2) / d); });
-  const A = { c, cw, ch, gw, gh, put: (g, k, j, px, py) => g.drawImage(c, k * gw, j * gh, gw, gh, px - cw / 2, py - ch / 2, cw, ch) };
+  const A = { c, cw: gw / d, ch: gh / d, d, gw, gh, put: (g, k, j, px, py) => g.drawImage(c, k * gw, j * gh, gw, gh, px - gw / d / 2, py - gh / d / 2, gw / d, gh / d) };   /* (cw, ch: one cell exactly, so the GPU stamp can draw from it) */
   A.ok = !document.fonts || document.fonts.check(font); CHA[key] = A;
   return A;
 };
@@ -203,7 +203,10 @@ const GLS = (() => {
     for (let i = 0; i < m; i += 4) { data[i] += ow; data[i + 1] += oh; }   /* (the canvas starts ow/oh before the area, so the glyphs' overflow is kept) */
     gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, m), gl.STREAM_DRAW);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m / 4);
-    x.drawImage(cv, 0, 0, pw, ph, -ow, -oh, pw / d, ph / d);
+    /* round 22: copy back only the box the glyphs landed in (a full-screen copy for a few hundred glyphs was most of a frame's cost) */
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < m; i += 4) { const a = data[i], b = data[i + 1]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; }
+    const bx = Math.max(0, Math.floor((x0 - ow - 2) * d)), by = Math.max(0, Math.floor((y0 - oh - 2) * d)), ex = Math.min(pw, Math.ceil((x1 + dw + 2) * d)), ey = Math.min(ph, Math.ceil((y1 + dh + 2) * d));
+    if (ex > bx && ey > by) x.drawImage(cv, bx, by, ex - bx, ey - by, bx / d - ow, by / d - oh, (ex - bx) / d, (ey - by) / d);
     return true;
   };
   const buf = (need) => { if (need > cap) { cap = need; data = new Float32Array(cap); } return data; };
