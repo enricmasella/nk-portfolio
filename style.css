@@ -198,7 +198,7 @@ html.flat .ctas{justify-content:flex-start}
 .rcore{position:absolute;left:0;top:0;display:grid;place-items:center;gap:6px;text-align:center;pointer-events:none;will-change:transform}
 .rcore b{font:600 clamp(26px,2.8vw,42px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
 .rcore span{font-size:12px;letter-spacing:.16em;color:var(--steel4);text-transform:lowercase}
-.pdl{width:min(40vw,560px);max-height:calc(var(--vh) - 150px);overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:center;padding:14px 34px 14px 0;overscroll-behavior:contain}
+.pdl{width:min(40vw,560px);max-height:calc(var(--vh) - 150px);overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:center;padding:14px 34px 14px 0}   /* (round 25: no overscroll-behavior:contain: it swallowed every wheel and swipe over the work's words, scrolling or not) */
 .pdl::-webkit-scrollbar{display:none}
 .sysb{display:inline-flex;align-items:center;justify-content:flex-start;gap:.5em;min-height:44px;min-width:0;padding:0 1em 0 0;white-space:nowrap;font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:lowercase;color:#fff;transition:color .2s}
 .sysb>span[aria-hidden]{color:var(--red);transition:transform .35s cubic-bezier(.16,1,.3,1)}
@@ -359,9 +359,9 @@ html.tall .dock__c button{white-space:nowrap}
 @media (max-width:339px){html.tall .dock__c button{padding:.9em .26em;font-size:11px;letter-spacing:0}}
 html.tall .ruler{display:none}
 html.tall .hint{letter-spacing:.14em}
-html.tall .it--nameL{left:calc(var(--vw)/2 - var(--fw)/2);top:calc(66px + var(--cap)/2 + var(--hy))}
+html.tall .it--nameL{left:calc(var(--vw)/2);top:calc(66px + var(--cap)/2 + var(--hy))}
 html.tall .it--frame{width:var(--fw);top:calc(83px + var(--sg) + var(--cap) + var(--fw)*.625 + var(--hy))}
-html.tall .it--nameR{left:calc(var(--vw)/2 + var(--fw)/2);top:calc(99.5px + 2.5*var(--sg) + 1.5*var(--cap) + 1.25*var(--fw) + var(--hy))}
+html.tall .it--nameR{left:calc(var(--vw)/2);top:calc(82.5px + 2.5*var(--sg) + 1.5*var(--cap) + 1.25*var(--fw) + var(--hy))}
 html.tall .it--rows{width:min(92vw,420px);top:calc(174.5px + 3*var(--sg) + 2*var(--cap) + 1.25*var(--fw) + var(--hy));gap:12px}
 html.tall .it--rows .tag{display:none}
 html.tall .rows{font-size:12px;letter-spacing:.1em;line-height:1.8}

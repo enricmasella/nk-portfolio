@@ -173,20 +173,23 @@ B.spec = (key) => {
   o.lines = AT_LINES[key].map(([k, g, lit]) => [(k ? up(k) : lit), g]);
   return o;
 };
+B.heroGap = () => Math.max(22, NK.VW * 0.024);   /* round 25: between the frame and each name */
 const FONT = (s) => "700 " + s + 'px Tektur, "Arial Narrow", Impact, sans-serif';
 B.AT_ = class {
   constructor(el, key) { this.el = el; this.key = key; this.cv = document.createElement("canvas"); this.cv.setAttribute("aria-hidden", "true"); el.appendChild(this.cv); this.x = this.cv.getContext("2d"); this.last = 0; this.pl = -1; this.dirty = true; this.hotUntil = 0; this.flow = 0; this.fx = 0; this.lastNow = 0; this.ph = hash(+el.dataset.z | 0, 7); this.layout(); }
   layout() {
     const s = (this.s = B.spec(this.key)), VW = NK.VW, VH = NK.VH, off = document.createElement("canvas"), ox = off.getContext("2d", { willReadFrequently: true });
-    /* round 25: on a phone the two names hang from the frame's edges (ENRIC from its left, MASELLA from its right); each keeps to the screen, however narrow it is */
-    if (NK.tall && (this.key === "nameL" || this.key === "nameR")) { const fr = document.querySelector(".it--frame"), fw = (fr && fr.offsetWidth) || VW * 0.68; s.maxW = Math.min(s.maxW, (VW / 2 + fw / 2 - 30) / VW); }   /* (30: the margin and the canvas's own padding) */
-    const tr = s.track || 0.04, wid = (t, z) => { let w = 0; for (const c of t) w += ox.measureText(c).width; return w + (t.length - 1) * tr * z; };
-    ox.font = FONT(100); const cap100 = ox.measureText("H").actualBoundingBoxAscent || 78; let w100 = 0; for (const [t] of s.lines) w100 = Math.max(w100, wid(t, 100));
+    /* round 25 (NK: "alinea el Enric Masella en la hero para que quede simétrico y estructurado"): the two names are one size (the longer one sets it) and each fits its
+       side of the frame: beside it on a wide screen (they stand 260 deep, so they are drawn at 900/1160 of their size), above and under it on a phone held upright */
+    const hn = this.key === "nameL" || this.key === "nameR";
+    if (hn) { const fr = document.querySelector(".it--frame"), fw = (fr && fr.offsetWidth) || VW * (NK.tall ? 0.68 : 0.23), sN = NK.tall ? 1 : 900 / 1160, gap = B.heroGap();
+      s.maxW = (NK.tall ? VW * 0.8 : (VW / 2 - fw / 2 - gap - Math.max(30, VW * 0.03)) / sN - 24) / VW; }    const tr = s.track || 0.04, wid = (t, z) => { let w = 0; for (const c of t) w += ox.measureText(c).width; return w + (t.length - 1) * tr * z; };
+    ox.font = FONT(100); const cap100 = ox.measureText("H").actualBoundingBoxAscent || 78; let w100 = 0, own = 0; for (const [t] of hn ? [...B.spec("nameL").lines, ...B.spec("nameR").lines] : s.lines) w100 = Math.max(w100, wid(t, 100)); for (const [t] of s.lines) own = Math.max(own, wid(t, 100));   /* (w100 sets the size; own, the canvas: it hugs its own word) */
     const gap = 0.16, n = s.lines.length;
     let capTarget = Math.min(s.capVW * VW, s.capVH * VH); if (s.capMin) capTarget = clamp(capTarget, s.capMin, s.capMax);
     const fs = Math.min((capTarget / cap100) * 100, ((s.maxW * VW) / w100) * 100);
     const cap = (cap100 * fs) / 100, cw0 = clamp(VW / (s.cwDiv * (NK.quality.tier >= 1 ? 1.3 : 1.75)), (s.cwMin || 4.6) * (NK.quality.tier >= 1 ? 0.75 : 0.58), 8), cw = Math.max(1.5, Math.min(cw0, cap / 16)),   /* (round 20: at least ~8 rows of cells to a capital, so a small title stays legible on a phone) */ ch = cw * 1.9, padX = cw * 2.5, padY = ch * 1.6;   /* dense cells (round 18): each character nearly a pixel */
-    const bw = (w100 * fs) / 100 + 2 * padX, bh = n * cap + (n - 1) * gap * cap + 2 * padY, cols = Math.ceil(bw / cw), rows = Math.ceil(bh / ch), SX = 4, SY = 7, N = cols * rows;
+    const bw = (own * fs) / 100 + 2 * padX, bh = n * cap + (n - 1) * gap * cap + 2 * padY, cols = Math.ceil(bw / cw), rows = Math.ceil(bh / ch), SX = 4, SY = 7, N = cols * rows;
     Object.assign(this, { cols, rows, cw, ch, cap, W: cols * cw, H: rows * ch });
     const d = (this.dpr = NK.quality.dpr);
     this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.cv.style.width = this.W + "px"; this.cv.style.height = this.H + "px";

@@ -39,6 +39,18 @@ NK.boot(() => {
   });
   $$("[data-art]").forEach((cv) => { const it = items.find((q) => q.el.contains(cv)); if (it) it.art = NK.art(cv, cv.dataset.art); });
   B.items = items;
+  /* round 25 (NK: "simétrico y estructurado"): the names of the hero mirrored about the frame. Wide (and a phone on its side): ENRIC ending where the frame begins, MASELLA
+     beginning where it ends, as far from it each, level with its middle, and floating with it. Upright phone: both centred, above and under it (style.css) */
+  const heroPlace = () => {
+    const F = items.find((q) => q.el.classList.contains("it--frame")), nl = items.find((q) => q.el.classList.contains("it--nameL")), nr = items.find((q) => q.el.classList.contains("it--nameR"));
+    if (!F || !nl || !nr) return; const fw = F.el.offsetWidth || NK.VW * 0.23, VW = NK.VW, gap = B.heroGap();
+    for (const [it, side] of [[nl, -1], [nr, 1]]) { const sN = 900 / (900 - it.z);
+      it.pw = [(side * (fw / 2 + gap)) / sN / VW, F.pw[1] / sN, side < 0 ? -1 : 0, 0];
+      /* a phone on its side: the words of the hero stand right of the frame, so the two names stack on its left, ENRIC over MASELLA, both ending where it begins */
+      if (it.ps && F.ps) { const h = Math.max(nl.el.offsetHeight, nr.el.offsetHeight) || 50, dy = (h * sN) / 2 + 4; it.ps = [-(fw / 2 + gap) / sN / VW, (F.ps[1] * NK.VH + side * dy) / sN / NK.VH, -1, 0]; }
+      it.pt = [0, 0, -0.5, 0]; it.bobI = F.i; it.bobA = 6 / sN; }
+  };
+  heroPlace(); setTimeout(heroPlace, 400); NK.onResize(() => { setTimeout(heroPlace, 0); setTimeout(heroPlace, 200); }); NK.onMode(() => setTimeout(heroPlace, 60));
   items.forEach((it, j) => { if (it.btn) it.pair = items.findIndex((q) => q.sys === it.sys && !q.btn); });   /* each way in knows its name */
   const portrait = new NK.Portrait($("[data-frame]"));
   B.portrait = portrait;
@@ -1049,7 +1061,7 @@ NK.boot(() => {
       const vis = op > 0.01 && zc > -5200 && zc < 700;
       if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
       if (!vis) continue;
-      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), X = ps[0] * VW + wo.wx - B.cam3.x, Y = ps[1] * VH + Math.sin(t * 0.6 + it.i * 1.7) * 6 * (it.frame ? 1 : 0.7) + wo.wy - B.cam3.y;
+      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), X = ps[0] * VW + wo.wx - B.cam3.x, Y = ps[1] * VH + Math.sin(t * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) + wo.wy - B.cam3.y;
       it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg)" + (it.k !== 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
       it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 ? "auto" : "none";
       if (dof) { const bl = clamp((Math.abs(zc) - 300) / 260) * 4.5, f = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : ""; if (f !== it.blur) { it.blur = f; it.el.style.filter = f; } }
