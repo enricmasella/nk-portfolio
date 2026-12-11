@@ -23,24 +23,57 @@ const up = (k) => T(k).toUpperCase();
    zm: the depth of the line-up; fl: how far they float (fraction of the screen height). One layout for wide screens, one for tall ones (two rows of two), one for phones on their side */
 B.SYS = {   /* the selector (round 18, after NK's reference): the worlds as points round a portal, about and work on the left, skills and say hello on the right; at = where each point
                 stands (from the centre, in screen fractions), sz = how big its object would look here (so how far away it stands in the space), pr = the portal [centre y, half width, half height / half width, tilt] */
-  /* orb (round 19, NK: "que vayan rodando entorno al anillo y no en la misma dirección, como vuelos en un planeta"): each world flies its own orbit round the portal,
-     [half width, half height (screen fractions), tilt of the orbit, how flat it is seen, direction, where it starts]; two orbits, each shared by two worlds on opposite sides,
-     one turning each way: one wide and low, one steep (a polar orbit), so the names never meet on a wide screen */
-  w: { orb: [[0.277, 0.17, 0.046, 0.485, 1, 0.706], [0.089, 0.296, -0.093, 0.657, -1, 2.31], [0.277, 0.17, 0.046, 0.485, 1, 3.847], [0.089, 0.296, -0.093, 0.657, -1, 5.451]],
-    at: [[-0.38, -0.12], [-0.32, 0.22], [0.3, -0.04], [0.22, 0.26]], sz: [0.95, 1.22, 0.92, 0.74], R: [0.078, 0.135], zm: -150, fl: 0, spin: 0.55, pr: [0.5, 0.235, 0.5, 0.22] },
-  t: { orb: [[0.228, 0.206, -0.152, 0.57, 1, 0.408], [0.304, 0.366, 0.53, 0.613, -1, 5.001], [0.228, 0.206, -0.152, 0.57, 1, 3.55], [0.304, 0.366, 0.53, 0.613, -1, 8.142]],
+  /* orb (round 20, NK: "que vayan rodando entorno al anillo ... pero que no se crucen con el anillo, que no se sobrepongan"): each world flies its own orbit, never over
+     the ring (its footprint, B.ringFoot, with its words' room). ["r", pa, pb, dir, phase]: round the ring itself, pa / pb px beyond its footprint (wide screens: the names
+     stand beside the points); ["a", zone, dir, phase]: round a spot in the free room up / down (tall) or left / right (short) of the ring, the two worlds of a zone on
+     opposite sides of it (the names stand under the points). The two orbits of a screen turn opposite ways */
+  w: { orb: [["r", 30, 60, 1, 3.75], ["r", 64, 60, -1, 2.45], ["r", 30, 60, 1, 0.61], ["r", 64, 60, -1, 5.59]],
+    at: [[-0.38, -0.12], [-0.32, 0.22], [0.3, -0.04], [0.22, 0.26]], sz: [0.95, 1.22, 0.92, 0.74], R: [0.078, 0.135], zm: -150, fl: 0, spin: 0.55, pr: [0.47, 0.235, 0.42, 0.2] },
+  t: { orb: [["a", "up", 1, 3.4], ["a", "down", -1, 3.6], ["a", "up", 1, 0.26], ["a", "down", -1, 0.46]],
     at: [[-0.4, -0.27], [-0.4, 0.2], [0.08, -0.2], [0.06, 0.3]], sz: [0.94, 1.12, 0.9, 0.78], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0, pr: [0.52, 0.38, 0.5, 0.22] },
-  s: { orb: [[0.097, 0.367, -0.21, 0.558, 1, 5.545], [0.269, 0.369, -0.016, 0.496, -1, 4.016], [0.097, 0.367, -0.21, 0.558, 1, 8.687], [0.269, 0.369, -0.016, 0.496, -1, 7.157]],
+  s: { orb: [["a", "left", 1, 4.2], ["a", "left", 1, 1.06], ["a", "right", -1, 5.0], ["a", "right", -1, 1.86]],
     at: [[-0.38, -0.27], [-0.38, 0.1], [0.22, -0.27], [0.2, 0.1]], sz: [0.95, 1.18, 0.9, 0.76], R: [0.06, 0.13], zm: -120, fl: 0, spin: 0.55, pr: [0.5, 0.2, 0.45, 0.2] }
 };
 B.WORLDS = ["about", "work", "skills", "hello"];
 B.sysL = () => (NK.tall ? B.SYS.t : NK.short ? B.SYS.s : B.SYS.w);
 B.sysR = (o) => Math.min(o.R[0] * NK.VW, o.R[1] * NK.VH);
 B.ORBW = (Math.PI * 2) / 90;   /* one orbit in a minute and a half */
-/* where world i flies on its orbit now: [x, y] from the screen's centre (fractions), z > 0 on the near side of the portal, < 0 behind it */
-B.orbAt = (L, i, t = B.orbT || 0) => { const o = L.orb && L.orb[i]; if (!o) return [L.at[i][0], L.at[i][1], 0];
-  const th = o[5] + o[4] * B.ORBW * t, u = Math.cos(th), v = Math.sin(th), y0 = v * o[3], cp = Math.cos(o[2]), sp = Math.sin(o[2]);
-  return [(u * cp - y0 * sp) * o[0], (u * sp + y0 * cp) * o[1], v * Math.sqrt(1 - o[3] * o[3])]; };
+/* the portal on screen (px): its centre, its half width (kept so the worlds have room above and below it on a wide screen), its lean */
+let paK = "", paR = 0;
+B.portalAt = (L = B.sysL()) => {
+  const pr = L.pr, VW = NK.VW, VH = NK.VH, y = pr[0] * VH, inc = Math.acos(pr[2]), tilt = pr[3], key = VW + "x" + VH + "x" + (B.chromeTop | 0) + "x" + (B.dockTop | 0) + (NK.tall ? "t" : NK.short ? "s" : "w");
+  if (key !== paK) { paK = key; paR = pr[1] * VW;
+    /* round 20: on a wide screen the worlds orbit the ring itself, so the ring is only as big as leaves them room above and below it (with the pointer leaning it) */
+    const ro = L.orb && L.orb.filter((o) => o[0] === "r"); if (ro && ro.length) {
+      const pa = Math.max(...ro.map((o) => o[1])), pb = Math.max(...ro.map((o) => o[2])), t = tilt + 0.05, room = Math.min(y - 62, (B.dockTop || VH - 48) - 64 - y);   /* (the top of an orbit passes the middle of the screen, between the logo and the buttons) */
+      for (let n = 0; n < 40; n++) { const f = B.ringFoot(paR, inc - 0.14), A = f.ax + 8 + pa, Bv = f.ay + 8 + pb; if (Math.hypot(A * Math.sin(t), Bv * Math.cos(t)) <= room || paR < VW * 0.1) break; paR *= 0.97; } } }
+  return { x: VW / 2, y, rx: paR, inc, tilt };
+};
+/* the ring's footprint (round 20): the half extents, along its own leaning axes, of all its rock (and the loose rocks round it) seen at this tilt toward you, plus a hair */
+B.RING = { out: 1.15, z: 0.14 };   /* the outer edge of the rock and of the loose rocks (× the radius), and how far they stand out of the ring's plane */
+B.ringFoot = (rx, inc, k = 1) => {
+  const R = rx * k, ro = R * B.RING.out, zt = R * B.RING.z, F = rx * 5, ci = Math.cos(inc), si = Math.sin(inc); let ax = 0, ay = 0;
+  for (let q = 0; q < 64; q++) { const th = (q / 64) * Math.PI * 2, x1 = ro * Math.cos(th), y1 = ro * Math.sin(th);
+    for (const z of [-zt, zt]) { const y2 = y1 * ci - z * si, z2 = y1 * si + z * ci, pz = F / (F - z2); ax = Math.max(ax, Math.abs(x1 * pz)); ay = Math.max(ay, Math.abs(y2 * pz)); } }
+  return { ax: ax + 4, ay: ay + 4 };
+};
+/* where world i flies on its orbit now: [x, y] from the screen's centre (fractions), z > 0 nearer (the lower half of an orbit), < 0 further */
+B.orbAt = (L, i, t = B.orbT || 0, still = false) => {   /* still: the orbit of the ring at rest (not leaned by the pointer): where the world stands in the space */
+  const o = L.orb && L.orb[i]; if (!o) return [L.at[i][0], L.at[i][1], 0];
+  const VW = NK.VW, VH = NK.VH, P = B.portalAt(L), Fl = still ? null : B.orbFoot, F = Fl || (() => { const f = B.ringFoot(P.rx, P.inc - 0.05); return { x: P.x, y: P.y, tilt: P.tilt, ax: f.ax + 8, ay: f.ay + 8 }; })(), lab = B.labMax || { w: 150, h: 34 };
+  const dir = o[0] === "r" ? o[3] : o[2], ph = o[0] === "r" ? o[4] : o[3], th = ph + dir * B.ORBW * t, u = Math.cos(th), v = Math.sin(th);
+  let X, Y;
+  if (o[0] === "r") { const A = F.ax + o[1], Bv = F.ay + o[2], c = Math.cos(F.tilt), s = Math.sin(F.tilt), a = A * u, b = Bv * v; X = F.x + a * c - b * s; Y = F.y + a * s + b * c; }
+  else {   /* the free room of its zone, kept clear of the ring's box and of the bars, with room for the words under the point */
+    const c = Math.abs(Math.cos(F.tilt)), s = Math.abs(Math.sin(F.tilt)), hx = Math.hypot(F.ax * c, F.ay * s), hy = Math.hypot(F.ax * s, F.ay * c);
+    const top = (B.chromeTop || 64) + 24, bot = (B.dockTop || VH - 48) - 10 - (16 + lab.h + 44), lw = lab.w / 2 + 6, gap = 22;
+    const z = o[1] === "up" ? [lw, VW - lw, top, F.y - hy - (16 + lab.h + 44) - 8] : o[1] === "down" ? [lw, VW - lw, F.y + hy + gap, bot]
+      : o[1] === "left" ? [Math.max(lw, 22), F.x - hx - lw - 8, top, bot] : [F.x + hx + lw + 8, VW - Math.max(lw, 22), top, bot];
+    const cx = (z[0] + z[1]) / 2, cy = (z[2] + z[3]) / 2, ra = Math.max(0, (z[1] - z[0]) / 2), rb = Math.max(0, (z[3] - z[2]) / 2);
+    X = cx + ra * u; Y = cy + rb * v;
+  }
+  return [(X - VW / 2) / VW, (Y - VH / 2) / VH, v];
+};
 
 /* ───────── project explanations (shared by the ring panel, and by the “how it is made” fold on the flat page) ───────── */
 const num = (v) => (typeof v === "number" ? ' data-fmt="' + v + '"' : v && v.k ? ' data-i18n="' + v.k + '"' : "");
@@ -146,9 +179,9 @@ B.AT_ = class {
     const gap = 0.16, n = s.lines.length;
     let capTarget = Math.min(s.capVW * VW, s.capVH * VH); if (s.capMin) capTarget = clamp(capTarget, s.capMin, s.capMax);
     const fs = Math.min((capTarget / cap100) * 100, ((s.maxW * VW) / w100) * 100);
-    const cap = (cap100 * fs) / 100, cw = clamp(VW / (s.cwDiv * (NK.quality.tier >= 1 ? 1.3 : 1.75)), (s.cwMin || 4.6) * (NK.quality.tier >= 1 ? 0.75 : 0.58), 8), ch = cw * 1.9, padX = cw * 2.5, padY = ch * 1.6;   /* dense cells (round 18): each character nearly a pixel */
+    const cap = (cap100 * fs) / 100, cw0 = clamp(VW / (s.cwDiv * (NK.quality.tier >= 1 ? 1.3 : 1.75)), (s.cwMin || 4.6) * (NK.quality.tier >= 1 ? 0.75 : 0.58), 8), cw = Math.max(1.5, Math.min(cw0, cap / 16)),   /* (round 20: at least ~8 rows of cells to a capital, so a small title stays legible on a phone) */ ch = cw * 1.9, padX = cw * 2.5, padY = ch * 1.6;   /* dense cells (round 18): each character nearly a pixel */
     const bw = (w100 * fs) / 100 + 2 * padX, bh = n * cap + (n - 1) * gap * cap + 2 * padY, cols = Math.ceil(bw / cw), rows = Math.ceil(bh / ch), SX = 4, SY = 7, N = cols * rows;
-    Object.assign(this, { cols, rows, cw, ch, W: cols * cw, H: rows * ch });
+    Object.assign(this, { cols, rows, cw, ch, cap, W: cols * cw, H: rows * ch });
     const d = (this.dpr = NK.quality.dpr);
     this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.cv.style.width = this.W + "px"; this.cv.style.height = this.H + "px";
     this.x.setTransform(d, 0, 0, d, 0, 0); this.A = NK.glyphs(ch * 0.95);

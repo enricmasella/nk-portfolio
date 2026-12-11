@@ -388,6 +388,7 @@ html.tall .rstrip b{margin:0}
 /* skills: title up top, legend chips at the bottom, the constellation in between */
 html.tall .it--scap{--h:calc(var(--vh) - var(--dock) - 74px);width:var(--vw);height:var(--h);top:calc(64px + var(--h)/2);padding:0 var(--padr) 0 var(--pad);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
 html.tall .it--scap .big2{font-size:clamp(34px,11vw,52px);margin:8px 0 0}
+html.tall.in-world .it--scap{--h:calc(var(--vh) - var(--dock) - 126px);top:calc(116px + var(--h)/2)}   /* (round 20: under the way back to the worlds) */
 html.tall .skills__lg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 html.tall .skills__lg button{border:1px solid var(--l2);padding:.55em .75em;background:rgba(0,0,0,.55);font-size:12px;letter-spacing:.1em}
 html.tall .skills__lg button i{display:none}
