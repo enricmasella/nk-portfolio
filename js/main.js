@@ -47,14 +47,19 @@ const wireHome = () => $$("[data-home]").forEach((b) => {
 });
 
 (async () => {
-  await NK.ready;
+  /* round 26 (NK: "un loader real que cargue todos los elementos pesados"): the loader counts the real steps of the build; it only appears if they take a while */
+  const boot = $("#boot"), bar = boot && $("[data-bar] b", boot), num = boot && $("[data-n]", boot), N = NK.boots.length + 5; let done = 0;
+  const show = boot && setTimeout(() => boot.classList.add("is-on"), 350);
+  const step = () => { done++; if (boot) { const p = Math.round((done / N) * 100), k = Math.round((done / N) * 20); boot.dataset.p = p; bar.textContent = "#".repeat(k); bar.nextSibling.textContent = "-".repeat(20 - k) + "]"; num.textContent = String(p).padStart(3, "0"); } return done < N ? NK.pause() : null; };
+  await NK.ready; NK.booting = true; await step();
   const hint = $("#hint [data-i18n]"); if (hint) hint.dataset.i18n = NK.touch ? "hint.swipe" : "hint.scroll";
-  B.build();
-  I.applyDom();
-  if (!NK.FLAT) NK.decode.init();
-  for (const f of NK.boots) { try { await f(); } catch (e) { console.error(e); } }
+  B.build(); await step();
+  I.applyDom(); await step();
+  if (!NK.FLAT) NK.decode.init(); await step();
+  for (const f of NK.boots) { try { await f(); } catch (e) { console.error(e); } await step(); }
   I.onLang(() => { B.fmtNums(); if (!NK.FLAT) NK.decode.refresh(); });
-  wireLang(); wireSimple(); wireHome(); wireMode(); NK.stage.init();
+  wireLang(); wireSimple(); wireHome(); wireMode(); NK.stage.init(); step();
+  NK.booting = false; clearTimeout(show);
   /* the logo goes to the start: in the landing, the hero; in the experience, the way back to the landing (the camera flies there); in the middle of a transition it does nothing */
   const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); const n = NK.stage.name; if (n === "landing") NK.goto(0); else if (n === "exp") NK.stage.home(); else if (n === "explain") NK.stage.back(); });
   NK.openHash();

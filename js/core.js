@@ -74,7 +74,7 @@ const loops = []; let lastT = 0, ema = 0, qn = 0, lastQ = 0, bad = 0, tv = 0;
 NK.onFrame = (fn, first) => (first ? loops.unshift(fn) : loops.push(fn));   /* first: runs before the others (the stage decides the camera before the flight draws it) */
 const tick = (now) => {
   const t = now / 1000, dt = Math.min(0.05, Math.max(0.001, t - (lastT || t - 0.016))); lastT = t;
-  tv += dt; for (let i = 0; i < loops.length; i++) loops[i](tv, dt);
+  tv += dt; if (!NK.booting) for (let i = 0; i < loops.length; i++) loops[i](tv, dt);   /* (round 26: while the page builds in steps nothing half-built is drawn) */
   if (!Q.fixed && !document.hidden && NK.started) {
     /* frames are counted over each second, from 3s after the page is up (the load itself stutters): three seconds in a row under 24 fps step the quality down (seconds, not frames, so a slow device is helped soon) */
     if (!qn) qn = now + 3000;
@@ -109,6 +109,9 @@ NK.ready = (async () => {
   return NK;
 })();
 const boots = []; NK.boot = (fn) => boots.push(fn); NK.boots = boots;
+/* round 26: the build is cut into steps; between two of them the browser gets the thread back (and, every ~12 ms of work, a frame: the loader moves, the page never freezes) */
+let pT = 0; NK.booting = false;
+NK.pause = () => { const now = performance.now(); if (now - pT > 12) { pT = now; return new Promise((r) => requestAnimationFrame(() => { pT = performance.now(); setTimeout(r, 0); })); } return new Promise((r) => setTimeout(r, 0)); };
 NK.started = false; NK.startAt = 0;
 
 /* ───────── smooth scroll: native scroll gives the height, a lerped value drives everything that moves ───────── */
@@ -306,11 +309,14 @@ NK.decode = (() => {
     gain: 1,
     /* scrambled text is noise for a screen reader: headings carry the finished text as their label, anything else hides the noise and has a hidden twin */
     init(scope = document) {
+      const add = [];
       $$("[data-dc]", scope).forEach((el) => {
         if (el.__dc) return; const text = norm(el.dataset.i18n ? I.t(el.dataset.i18n) : el.textContent); const it = (el.__dc = { el, text, p: -1, tick: -1, sr: null });
         if (!/^H[1-6]$/.test(el.tagName)) { it.sr = document.createElement("span"); it.sr.className = "sr"; el.setAttribute("aria-hidden", "true"); el.after(it.sr); }
-        el.textContent = text; say(it); lock(it); items.push(it);
+        el.textContent = text; say(it); items.push(it); if (it.el.dataset.dc === "line") { el.style.minWidth = ""; add.push(it); }
       });
+      /* round 26: the widths are read all together, after every text is in (one layout, not one per heading) */
+      const ws = add.map((it) => Math.ceil(it.el.offsetWidth)); add.forEach((it, i) => { it.el.style.minWidth = ws[i] + "px"; });
     },
     /* after a language change: new text, new locked width, forced redraw */
     refresh() { for (const it of items) { if (it.el.dataset.i18n) it.text = norm(I.t(it.el.dataset.i18n)); say(it); lock(it); it.p = -1; it.tick = -1; } },
@@ -508,6 +514,7 @@ NK.Portrait = class {
     NK.onQuality(() => this.size()); NK.onMode(() => this.size());
     el.addEventListener("pointerenter", () => { this.hover = true; }); el.addEventListener("pointerleave", () => { this.hover = false; });
     el.addEventListener("pointermove", (e) => this.point(e), { passive: true });
+    this.onScr = true; if (window.IntersectionObserver) { this.io = new IntersectionObserver((es) => { this.onScr = es[es.length - 1].isIntersecting; }, { rootMargin: "40px" }); this.io.observe(el); }
     NK.onFrame((t) => this.frame(t));
   }
   point(e) { const r = this.cv.getBoundingClientRect(), sx = this.w / Math.max(r.width, 1), sy = this.h / Math.max(r.height, 1); this.pos.x = (e.clientX - r.left) * sx; this.pos.y = (e.clientY - r.top) * sy; }
@@ -554,7 +561,8 @@ NK.Portrait = class {
       m[i] = v > 0 ? v * 0.42 * (0.6 + 0.4 * hash(c, r, 6)) : hash(c, r, 9) > 0.9 ? 0.1 + 0.08 * hash(c, r, 10) : 0;
     }
   }
-  visible() { const it = this.it || (this.it = this.el.closest(".it") || this.el); if (it.style.visibility === "hidden") return false; const r = this.el.getBoundingClientRect();   /* hidden by the flight (the experience, the worlds): nothing to draw */ return r.bottom > -40 && r.top < NK.VH + 40 && r.right > -40 && r.left < NK.VW + 40; }
+  visible() { const it = this.it || (this.it = this.el.closest(".it") || this.el); if (it.style.visibility === "hidden") return false; if (this.io) return this.onScr;   /* (round 26: the browser says when it is on screen; reading the layout here every frame forced one mid-frame) */
+    const r = this.el.getBoundingClientRect();   /* hidden by the flight (the experience, the worlds): nothing to draw */ return r.bottom > -40 && r.top < NK.VH + 40 && r.right > -40 && r.left < NK.VW + 40; }
   frame(t) {
     if (!NK.started || !this.w || !this.visible()) return;
     if (Q.tier >= 1 && (this.fk = (this.fk || 0) + 1) % 3) return;   /* a slower device: one frame in three */

@@ -45,6 +45,12 @@ html.flat .deep{display:none}
 /* nothing shows until the photo, the fonts and the first frame are ready; then it all arrives together */
 #sky,#view,.fx,.hud-top,.dock,.hint{transition:opacity .9s ease .15s}
 html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
+/* round 26: the loader. The build of the page runs in steps and this counts them; it only shows when they take a while (a phone): on a fast machine the site is up before it would appear */
+.boot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;font:400 12px/1 var(--mono);letter-spacing:.14em;color:var(--steel6);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.boot b{font-weight:400;color:var(--red)}.boot__n{color:var(--w);margin-left:1em}
+.boot.is-on{opacity:1}
+html[data-ready] .boot{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+@media (prefers-reduced-motion:reduce){.boot{transition:none}}
 
 /* ───────── small type and parts ───────── */
 .tag{display:inline-flex;align-items:center;gap:.6em;font-size:12px;line-height:1;letter-spacing:.16em;color:var(--steel4);text-transform:lowercase;white-space:nowrap}

@@ -50,6 +50,7 @@
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<div class="boot" id="boot" aria-hidden="true" data-p="0"><span data-bar>[<b></b>--------------------]</span><span class="boot__n" data-n>000</span></div>
 
 <canvas id="sky" class="field" aria-hidden="true"></canvas>
 <canvas id="wave" class="field wavecv" aria-hidden="true"></canvas>
@@ -169,6 +170,7 @@
 </nav>
 
 <noscript>
+<style>.boot{display:none}</style>
   <div style="position:relative;z-index:9;max-width:640px;margin:0 auto;padding:96px 20px 120px;font:14px/1.8 ui-monospace,Menlo,Consolas,monospace;color:#fff">
     <h1 style="font:700 clamp(40px,12vw,84px)/.95 Tektur,Impact,sans-serif;text-transform:uppercase;margin:0 0 12px">Enric Masella</h1>
     <p style="margin:0 0 6px">Aspiring full-stack developer · Girona, Catalonia</p>

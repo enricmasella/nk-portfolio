@@ -7,7 +7,7 @@ const { clamp, lerp, smooth, hash, FLAT, reduced, RAMP } = NK;
 const world = B.world, view = $("#view"), sk = D.skills, Q = NK.quality;
 let P = 900;   /* the lens: 900 px of perspective; a flight opens it wider (B.fov) */
 
-NK.boot(() => {
+NK.boot(async () => {
   NK.decode.gain = reduced ? 1 : 0;
   /* the camera: every place is a plan of legs [from, to, weight] (weight = how much scroll the leg takes, in screens; equal ends = a hold).
      land: the hero, then the mode selector (the scroll ends there). Then the experience: hub = the selector of worlds (nothing to scroll), and the four worlds,
@@ -78,7 +78,8 @@ NK.boot(() => {
   }
 
   /* ───────── the flight ───────── */
-  items.forEach((it) => { if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); } });
+  for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
+  heroPlace();   /* (the names are placed again once their type is built: the timer above may have come between two steps) */
   /* on a phone the stops that hold several pieces are stacked by their real heights (so no language or font size makes two of them overlap) */
   const stacks = [[".it--about", ".it--tg1"], [".it--tg2", ".it--tg3"], [".it--me", ".it--me1"], [".it--me2"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
   const singles = items.filter((it) => it.el.matches(".it--contact"));
