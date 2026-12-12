@@ -18,7 +18,7 @@ const wireSimple = () => {
   const sync = () => links.forEach((a) => { a.href = base(); });
   sync(); I.onLang(sync);
   links.forEach((a) => {
-    a.addEventListener("click", () => { const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase(), s = alias[h] || h; a.href = base() + (known.includes(s) ? "#" + s : ""); });
+    a.addEventListener("click", () => { const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase().split("/")[0], s = alias[h] || h; a.href = base() + (known.includes(s) ? "#" + s : ""); });
     const w = $("span[data-i18n]", a); if (w) a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") NK.scramble(w, { duration: 360 }); });
   });
 };

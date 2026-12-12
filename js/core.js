@@ -94,10 +94,19 @@ addEventListener("pointerdown", (e) => { mouse.down = true; mouse.touch = e.poin
 addEventListener("pointerup", () => { mouse.down = false; }, { passive: true });
 const finger = (e) => { const q = e.touches && e.touches[0]; if (!q) return; mouse.x = q.clientX; mouse.y = q.clientY; mouse.moved = true; mouse.at = performance.now(); mouse.touch = true; };
 addEventListener("touchstart", finger, { passive: true }); addEventListener("touchmove", finger, { passive: true });
+/* round 28: a phone's tilt steers the view (the stars, the portrait, the worlds lean with it), measured from however it is held: the rest pose follows slowly.
+   (Where the browser asks leave for it, iOS, it is not asked: the slow sway stays) */
+const tilt = (NK.tilt = { on: false, at: -1e9, b: 0, g: 0, rb: null, rg: null });
+if (touch && !reduced) addEventListener("deviceorientation", (e) => {
+  if (e.beta == null || e.gamma == null) return; const now = performance.now();
+  if (tilt.rb === null || now - tilt.at > 3000) { tilt.rb = e.beta; tilt.rg = e.gamma; }
+  tilt.rb += (e.beta - tilt.rb) * 0.004; tilt.rg += (e.gamma - tilt.rg) * 0.004;
+  tilt.b = e.beta - tilt.rb; tilt.g = e.gamma - tilt.rg; tilt.at = now; tilt.on = true;
+}, { passive: true });
 NK.onFrame((t, dt) => {
-  const now = performance.now(), idle = touch && now - mouse.at > 2200;
-  /* with no pointer (a phone) the view sways on its own, slowly; a finger on the glass takes over */
-  const tx = idle ? NK.VW * (0.5 + 0.3 * Math.sin(t * 0.23)) : mouse.x, ty = idle ? NK.VH * (0.5 + 0.22 * Math.sin(t * 0.31 + 1.3)) : mouse.y;
+  const now = performance.now(), idle = touch && now - mouse.at > 2200, tl = idle && tilt.on && now - tilt.at < 1500;
+  /* with no pointer (a phone) the view leans with the phone's tilt, or else sways on its own, slowly; a finger on the glass takes over */
+  const tx = tl ? NK.VW * (0.5 + 0.42 * clamp(tilt.g / 26, -1, 1)) : idle ? NK.VW * (0.5 + 0.3 * Math.sin(t * 0.23)) : mouse.x, ty = tl ? NK.VH * (0.5 + 0.34 * clamp(tilt.b / 26, -1, 1)) : idle ? NK.VH * (0.5 + 0.22 * Math.sin(t * 0.31 + 1.3)) : mouse.y;
   const k = 1 - Math.pow(1 - (idle ? 0.05 : 0.16), dt * 60);
   mouse.sx += (tx - mouse.sx) * k; mouse.sy += (ty - mouse.sy) * k;
   mouse.nx = (mouse.sx / NK.VW) * 2 - 1; mouse.ny = (mouse.sy / NK.VH) * 2 - 1;
@@ -473,7 +482,7 @@ NK.sections = [];
 /* where the page opens: the landing (the hero, then the mode selector), or straight into the experience when the address names one of its sections (or asks for it with ?mode=experience) */
 NK.entry = (() => {
   const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase(), m = (location.search.match(/[?&]mode=(\w+)/) || [])[1];
-  return m === "experience" || ["about", "system", "work", "project", "skills", "contact"].includes(h) ? "exp" : "land";
+  return m === "experience" || ["about", "system", "work", "project", "skills", "contact"].includes(h.split("/")[0]) ? "exp" : "land";   /* (#work/<project>: round 28) */
 })();
 NK.dock = () => {
   const dock = $("#dock"), a = $("[data-links]", dock), clock = $("[data-clock]", dock), sc = $("[data-sc]", dock), xy = $("[data-xy]", dock);
@@ -504,7 +513,8 @@ NK.dock = () => {
     const here = links.findIndex((l) => l.here && l.here()), hereAll = here >= 0 ? NK.sections.indexOf(links[here]) : -1; if (hereAll >= 0) { now = here; nowAll = hereAll; }
     if (now !== cur) { const first = cur < 0; cur = now; btn.forEach((b, i) => { b.classList.toggle("on", i === now); if (i === now) { b.setAttribute("aria-current", "true"); if (!first) NK.scramble(b, { duration: 480 }); } else b.removeAttribute("aria-current"); }); }
     const h = NK.sections[nowAll] ? NK.sections[nowAll].hash : "", tn = performance.now();
-    if (h !== hashNow && tn - hashAt > 500 && NK.hashReady) { hashAt = tn; hashNow = h; try { history.replaceState(null, "", "#" + h); } catch (e) {} }
+    /* (round 28: in the worlds the address is nav.js's, one step per place; here it only follows the landing's sections, keeping the history's step as it is) */
+    if (h !== hashNow && tn - hashAt > 500 && NK.hashReady && !(NK.nav && NK.stage && NK.stage.name !== "landing")) { hashAt = tn; hashNow = h; try { history.replaceState(history.state, "", "#" + h); } catch (e) {} }
   });
 };
 /* open the section named in the address, if there is one (called once the world exists) */

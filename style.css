@@ -388,10 +388,12 @@ html.tall .pj__fig dt{font-size:26px}
 /* the ring: a bottom sheet */
 html.tall .rlab{font-size:12px;padding:.5em .65em}
 html.tall .rcore b{font-size:24px}
-html.tall .pdl{width:calc(100vw - 8px);max-height:calc(var(--vh)*.63 - 54px);gap:12px;align-content:start;padding:14px var(--padr) 14px var(--pad);}
+/* (round 28: on a phone a project ends above the two buttons at the bottom, the way back and the way on, and fades out where it goes on scrolling) */
+html.tall .pdl{width:calc(100vw - 8px);max-height:calc(var(--vh)*.63 - 110px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent);gap:12px;align-content:start;padding:14px var(--padr) 14px var(--pad);}
 html.tall .rdet__h{font-size:clamp(28px,9vw,40px)}
 html.tall .rdet__p{font-size:12.5px;line-height:1.65}
-html.tall .rtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--padr)*-1) 0 calc(var(--pad)*-1);padding:0 var(--padr) 0 var(--pad)}
+html.tall .rtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--padr)*-1) 0 calc(var(--pad)*-1);padding:0 var(--padr) 0 var(--pad);scroll-snap-type:x proximity;--fl:0px;--fr:28px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+html.tall .rtab{scroll-snap-align:center}   /* (round 28: the row fades out where there are more projects, and stops on one) */
 html.tall .rtabs::-webkit-scrollbar{display:none}
 html.tall .rstats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
 html.tall .rstrip{grid-auto-flow:row;grid-auto-columns:auto}
@@ -511,3 +513,45 @@ html.tall .it--contact .mail{margin-top:106px}
 @media (max-height:820px){html:not(.tall):not(.short) .pdl{gap:9px}html:not(.tall):not(.short) .pd__art{width:min(160px,45%)}html:not(.tall):not(.short) .rdet__p{line-height:1.55}html:not(.tall):not(.short) .rtab{min-height:28px}html:not(.tall):not(.short) .rdet__h{font-size:clamp(26px,2.4vw,38px)}}
 /* phones: while a project is open its tabs do the ring's job, so the ring's names and caption step aside */
 html.tall .rlabs.is-pick .rlab,html.tall .rlabs.is-pick .rcore{visibility:hidden!important}
+
+/* ───────── round 28: the terminal ("/" or >_): a command line that drops from the top ───────── */
+.hud-term{font:400 11px/1 var(--mono);letter-spacing:.06em;color:var(--steel4);border:1px solid var(--l2);background:rgba(0,0,0,.6);min-width:34px;min-height:24px;align-self:stretch;padding:0 .7em;   /* (as tall as the language buttons, never taller: the top bar's height sets the room the worlds get) */
+  cursor:pointer;transition:color .2s,border-color .2s}
+.hud-term:hover,.hud-term:focus-visible,html.term-on .hud-term{color:#fff;border-color:#fff}
+.term{position:fixed;z-index:60;left:50%;top:calc(var(--pad, 24px) + 44px);width:min(760px,calc(100vw - 24px));transform:translate(-50%,-14px);opacity:0;visibility:hidden;pointer-events:none;
+  background:rgba(0,0,0,.94);border:1px solid var(--l2);border-bottom-color:var(--red);font:400 14px/1.55 var(--mono);color:var(--steel4);
+  transition:opacity .22s ease,transform .32s cubic-bezier(.16,1,.3,1),visibility 0s .32s}
+html.term-on .term{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .22s ease,transform .32s cubic-bezier(.16,1,.3,1),visibility 0s}
+.term__bar{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.55em .9em;border-bottom:1px solid var(--l1);font-size:11px;letter-spacing:.14em;text-transform:lowercase}
+.term__t b{font-weight:400;color:var(--red)}
+.term__x{font:inherit;color:var(--steel4);background:none;border:0;min-height:32px;padding:0 .2em;cursor:pointer}.term__x:hover{color:#fff}
+.term__out,.term__line{letter-spacing:.02em}
+.term__out{max-height:min(46vh,420px);overflow:auto;padding:.7em .9em .2em;overscroll-behavior:contain}
+.term__l{margin:0 0 .25em;white-space:pre-wrap;word-break:break-word}
+.term__l.is-cmd{color:#fff}.term__l.is-dim{color:var(--steel5)}.term__l.is-err{color:#ff6b6b}
+.term__l.is-row{display:grid;grid-template-columns:minmax(0,21em) 1fr;gap:1.2em}
+.term__c{color:#fff}.term__d{color:var(--steel5)}
+.term__ps{color:var(--red);white-space:nowrap}.term__ps span{color:var(--steel4)}
+.term__line{display:flex;align-items:center;gap:.6em;padding:.45em .9em .75em}
+.term__line input{flex:1;min-width:0;font:inherit;color:#fff;background:none;border:0;outline:0;caret-color:var(--red);padding:.35em 0}
+.term__line:focus-within{box-shadow:inset 0 -1px 0 var(--l2)}
+@media (max-width:640px){.term{top:56px;font-size:13px}.term__l.is-row{grid-template-columns:1fr;gap:0;margin-bottom:.55em}.term__ps span{display:none}.term__line input{font-size:16px}}   /* (16 px on a phone: no zoom when it takes the focus) */
+@media (prefers-reduced-motion:reduce){.term,html.term-on .term{transition:none}}
+
+/* ───────── round 28: the compass (the stops of the world you are in, on the right edge) and the way on to the next world ───────── */
+.compass{position:fixed;right:max(10px,1.6vw);top:50%;transform:translate(6px,-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;visibility:hidden;transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
+.compass.is-on{opacity:1;visibility:visible;transform:translate(0,-50%);transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s}
+.compass__stops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;position:relative}
+.compass__rail{position:absolute;top:22px;bottom:44px;left:50%;width:1px;background:var(--l2);transform:translateX(-.5px)}
+.compass__run{position:absolute;inset:0;background:var(--red);transform-origin:top;transform:scaleY(0)}
+.compass [data-stop]{display:grid;place-items:center;width:28px;height:28px;padding:0;background:none;border:0;cursor:pointer}
+.compass [data-stop] i{width:7px;height:7px;border:1px solid var(--steel4);background:#000;transition:background .2s,border-color .2s,transform .25s cubic-bezier(.16,1,.3,1)}
+.compass [data-stop]:hover i,.compass [data-stop]:focus-visible i{border-color:#fff;transform:scale(1.3)}
+.compass [data-stop][aria-current] i{background:var(--red);border-color:var(--red);transform:scale(1.3)}
+.compass__n{font:400 11px/1 var(--mono);letter-spacing:.06em;color:var(--steel5);writing-mode:vertical-rl;margin-top:4px}
+.nextw{position:fixed;right:var(--pad);bottom:calc(var(--dock) + 14px);z-index:8;display:inline-flex;align-items:center;gap:.7em;min-height:44px;padding:0 .9em 0 1.1em;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--l2);color:var(--steel4);font:400 12px/1 var(--mono);letter-spacing:.2em;text-transform:lowercase;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s,border-color .2s,color .2s}
+.nextw.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,border-color .2s,color .2s}
+.nextw>span[aria-hidden]{color:var(--red);font-size:12px}
+.nextw:hover,.nextw:focus-visible{color:#fff;border-color:#fff}
+html.short .nextw{bottom:max(0px,calc((var(--dock) - 44px) / 2))}
+@media (max-width:640px){.nextw{letter-spacing:.12em;padding:0 .75em 0 .9em}.compass{right:2px}}

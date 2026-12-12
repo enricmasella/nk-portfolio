@@ -22,7 +22,7 @@ NK.boot(async () => {
   };
   const START = { hub: ZH, about: ZA, work: ZR, skills: ZP, hello: ZE }, HASHW = { system: "hub", about: "about", work: "work", project: "work", skills: "skills", contact: "hello" };
   const h0 = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
-  let plan = PLANS[NK.entry === "exp" ? HASHW[h0] || "hub" : "land"];
+  let plan = PLANS[NK.entry === "exp" ? HASHW[h0.split("/")[0]] || "hub" : "land"];
   /* camOv: a camera that a trip or the stage drives (null = the scroll drives it); fov: how much wider the lens is (0..1, a little in the stage's flights); warp, roll: kept for the stage, unused
      (the stars trail by the camera's real speed, and nothing rolls: rotating the page every frame cost a third of the frame rate);
      restK: how much of the experience is shown (the landing only shows the hero and the selector); at: the world the camera is in */

@@ -1110,10 +1110,97 @@ const stringsStage = {
 };
 
 
+/* round 28: the terminal ("/" or >_). Every line here is a BORRADOR (new copy, not NK's): revisar */
+const stringsTerm = {
+  en: {
+    "term.open": "open the terminal",   // BORRADOR
+    "term.title": "terminal",   // BORRADOR
+    "term.hello": "type help to see what you can do here. Esc closes.",   // BORRADOR
+    "term.help": "commands:",   // BORRADOR
+    "term.h.worlds": "fly to a world",   // BORRADOR
+    "term.h.open": "open a project: {list}",   // BORRADOR
+    "term.h.cv": "download my CV",   // BORRADOR
+    "term.h.email": "copy my email",   // BORRADOR
+    "term.h.links": "github, linkedin, instagram",   // BORRADOR
+    "term.h.lang": "change the language: ca, es, en",   // BORRADOR
+    "term.h.home": "back to the start",   // BORRADOR
+    "term.h.simple": "the simple version of this site",   // BORRADOR
+    "term.h.clear": "clear the screen",   // BORRADOR
+    "term.h.exit": "close (or Esc)",   // BORRADOR
+    "term.flying": "flying to {where}…",   // BORRADOR
+    "term.opening": "opening {what}…",   // BORRADOR
+    "term.copied": "copied: {email}",   // BORRADOR
+    "term.nocopy": "my email: {email}",   // BORRADOR
+    "term.lang": "language: {lang}",   // BORRADOR
+    "term.unknown": "command not found: {cmd}. Type help.",   // BORRADOR
+    "term.noproj": "no project called {name}. Try: {list}",   // BORRADOR
+    "term.prompt": "command",   // BORRADOR
+    "compass.label": "where you are in this world",   // BORRADOR (ronda 28: brújula)
+    "compass.part": "part {n} of {total}",   // BORRADOR (ronda 28: brújula)
+    "compass.next": "next: {world}"   // BORRADOR (ronda 28: brújula)
+  },
+  es: {
+    "term.open": "abrir la terminal",   // BORRADOR
+    "term.title": "terminal",   // BORRADOR
+    "term.hello": "escribe help para ver qué puedes hacer aquí. Esc cierra.",   // BORRADOR
+    "term.help": "comandos:",   // BORRADOR
+    "term.h.worlds": "volar a un mundo",   // BORRADOR
+    "term.h.open": "abrir un proyecto: {list}",   // BORRADOR
+    "term.h.cv": "descargar mi CV",   // BORRADOR
+    "term.h.email": "copiar mi correo",   // BORRADOR
+    "term.h.links": "github, linkedin, instagram",   // BORRADOR
+    "term.h.lang": "cambiar el idioma: ca, es, en",   // BORRADOR
+    "term.h.home": "volver al inicio",   // BORRADOR
+    "term.h.simple": "la versión simple de esta web",   // BORRADOR
+    "term.h.clear": "limpiar la pantalla",   // BORRADOR
+    "term.h.exit": "cerrar (o Esc)",   // BORRADOR
+    "term.flying": "volando a {where}…",   // BORRADOR
+    "term.opening": "abriendo {what}…",   // BORRADOR
+    "term.copied": "copiado: {email}",   // BORRADOR
+    "term.nocopy": "mi correo: {email}",   // BORRADOR
+    "term.lang": "idioma: {lang}",   // BORRADOR
+    "term.unknown": "comando no encontrado: {cmd}. Escribe help.",   // BORRADOR
+    "term.noproj": "no hay ningún proyecto llamado {name}. Prueba: {list}",   // BORRADOR
+    "term.prompt": "comando",   // BORRADOR
+    "compass.label": "dónde estás en este mundo",   // BORRADOR (ronda 28: brújula)
+    "compass.part": "parte {n} de {total}",   // BORRADOR (ronda 28: brújula)
+    "compass.next": "siguiente: {world}"   // BORRADOR (ronda 28: brújula)
+  },
+  ca: {
+    "term.open": "obrir el terminal",   // BORRADOR
+    "term.title": "terminal",   // BORRADOR
+    "term.hello": "escriu help per veure què pots fer aquí. Esc tanca.",   // BORRADOR
+    "term.help": "ordres:",   // BORRADOR
+    "term.h.worlds": "volar a un món",   // BORRADOR
+    "term.h.open": "obrir un projecte: {list}",   // BORRADOR
+    "term.h.cv": "descarregar el meu CV",   // BORRADOR
+    "term.h.email": "copiar el meu correu",   // BORRADOR
+    "term.h.links": "github, linkedin, instagram",   // BORRADOR
+    "term.h.lang": "canviar l'idioma: ca, es, en",   // BORRADOR
+    "term.h.home": "tornar a l'inici",   // BORRADOR
+    "term.h.simple": "la versió simple d'aquesta web",   // BORRADOR
+    "term.h.clear": "netejar la pantalla",   // BORRADOR
+    "term.h.exit": "tancar (o Esc)",   // BORRADOR
+    "term.flying": "volant a {where}…",   // BORRADOR
+    "term.opening": "obrint {what}…",   // BORRADOR
+    "term.copied": "copiat: {email}",   // BORRADOR
+    "term.nocopy": "el meu correu: {email}",   // BORRADOR
+    "term.lang": "idioma: {lang}",   // BORRADOR
+    "term.unknown": "ordre no trobada: {cmd}. Escriu help.",   // BORRADOR
+    "term.noproj": "no hi ha cap projecte anomenat {name}. Prova: {list}",   // BORRADOR
+    "term.prompt": "ordre",   // BORRADOR
+    "compass.label": "on ets en aquest món",   // BORRADOR (ronda 28: brújula)
+    "compass.part": "part {n} de {total}",   // BORRADOR (ronda 28: brújula)
+    "compass.next": "següent: {world}"   // BORRADOR (ronda 28: brújula)
+  }
+};
+
+
 registerStrings(strings);
 registerStrings(stringsHero);
 registerStrings(stringsDock);
 registerStrings(stringsSeason);
+registerStrings(stringsTerm);
 registerStrings(stringsProjects);
 registerStrings(stringsTimeline);
 registerStrings(stringsPaddock);

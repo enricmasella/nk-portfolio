@@ -44,6 +44,11 @@ NK.boot(() => {
     if (pi) { const h = pi.el.offsetHeight || 220; pi.pt[1] = (low - h / 2 - H / 2) / H; }
     pd.forEach((it) => { if (it) it.pt[1] = (0.37 * H + low) / 2 / H - 0.5; });
   };
+  /* round 28: on a phone the row of projects (one line, it scrolls sideways) brings the one you are in into view, and fades out on the side where there are more */
+  const rowEdge = (row) => { const max = row.scrollWidth - row.clientWidth; row.style.setProperty("--fl", row.scrollLeft > 2 ? "28px" : "0px"); row.style.setProperty("--fr", row.scrollLeft < max - 2 ? "28px" : "0px"); };
+  const rowTo = (k) => { const row = pd[k] && $(".rtabs", pd[k].el), tab = row && $('.rtab[data-k="' + k + '"]', row); if (!row || !tab) return; row.scrollLeft = Math.max(0, tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2); rowEdge(row); };
+  pd.forEach((it) => { const row = it && $(".rtabs", it.el); if (row) { row.addEventListener("scroll", () => rowEdge(row), { passive: true }); rowEdge(row); } });
+  NK.onResize(() => { if (sel >= 0) rowTo(sel); });
   /* choosing a project: the camera glides through depth to its layer (choosing the one you are at, or Escape, × close: back to the caption) */
   const select = (k) => {
     if (B.at !== "work" || B.fly) return;
@@ -57,6 +62,7 @@ NK.boot(() => {
   const became = (k) => {
     sel = k; labels();
     if (live) live.textContent = k >= 0 ? D.projects[k].name + " \u00b7 " + I.t("proj." + D.projects[k].id + ".type") : I.t("ring.core", { n: NS });
+    if (k >= 0) rowTo(k);
     if (k >= 0) { const e = pd[k].el, h = $("[data-name]", e), sm = $("[data-sum]", e); if (h) NK.decode.play(h, h.textContent, { duration: 650, delay: 120 }); if (sm) NK.decode.play(sm, sm.textContent, { duration: 950, delay: 220 }); e.scrollTop = 0; }
   };
   labels(); placeTall();
