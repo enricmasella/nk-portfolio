@@ -299,19 +299,28 @@ NK.boot(async () => {
     /* it never leaves the screen: the room it has (right of the legend, clear of the bars; a phone: its free band), and the scale at which every name it shows fits there,
        over a whole turn while it turns (so it does not breathe), for the view it stands in once a category is chosen */
     {
-      const rL = small ? (ft ? 8 : sm ? lsm + 46 : 8) : le + 90, rR = VW - 14, rT = ft ? fitC.a + 44 : sm ? 90 : 96, rB = ft ? fitC.b - 44 : sm ? VH - 96 : VH - 100, fsN = small ? 12 : 15;   /* (inside where it fades out near the legend and the bars) */
+      const rL = small ? (ft ? 8 : sm ? lsm + 46 : 8) : le + 90, rR = VW - 14, rT = ft ? fitC.a + 22 : sm ? 90 : 96, rB = ft ? fitC.b - 22 : sm ? VH - 96 : VH - 100, fsN = small ? (tall ? 13.5 : 12) : 15;   /* (inside where it fades out near the legend and the bars) */
       const fx0 = (ft ? fitC.fx : fsm) * zx * V.zoom, fy0 = (ft ? fitC.fy : fsm) * zy * V.zoom;
-      const ext = (ys, pt, list) => { let xr = 1, xl = 1, yt = 1, yb = 1; const c2 = Math.cos(pt), s2 = Math.sin(pt);
+      const ext = (ys, pt, list) => { let xr = 1, xl = 1, yt = 1, yb = 1, sH = 9, sV = 9; const c2 = Math.cos(pt), s2 = Math.sin(pt), R = rR - ox, L = ox - rL, T = cyy - rT, Bm = rB - cyy;
         for (const y0 of ys) { const c1 = Math.cos(y0), s1 = Math.sin(y0); for (const n of list) { const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * c1 + dz * s1, z1 = -dx * s1 + dz * c1, y2 = dy * c2 - z1 * s2, zc = dy * s2 + z1 * c2 + base;
           if (zc > 480) continue; const sc = P / (P - (base + (zc - base) * CDZ)), X = x1 * sc * fx0, Y = y2 * sc * fy0, w = n.label.length * fsN * 0.62 * Math.min(1.25, sc) + 14;
-          xr = Math.max(xr, X + w); xl = Math.max(xl, -X + 10); yt = Math.max(yt, -Y + fsN); yb = Math.max(yb, Y + fsN); } }
-        return Math.min(1.2, (rR - ox) / xr, (ox - rL) / xl, (cyy - rT) / yt, (rB - cyy) / yb); };
-      const cyy = o.ay; let tgt;
-      if (!foc) { const key = VW + "x" + VH + ":" + Math.round(base / 40) + ":" + fx0.toFixed(2) + ":" + nodes.length + ":" + V.pit.toFixed(2); if (key !== V.fk) { V.fk = key; const ys = []; for (let q = 0; q < 24; q++) ys.push((q / 24) * Math.PI * 2); V.fr = Math.min(ext(ys, -0.12, nodes.filter((n) => n.kind !== "skill")), ext(ys, -0.04, nodes.filter((n) => n.kind !== "skill"))); } tgt = V.fr; }
+          /* (round 29: on a phone a name stands on the inner side of its point, as it is drawn: the right half's to its left, the left half's to its right; it was counted always to the right, which held the cloud at half its room) */
+          if (tall) {   /* exactly: the scale at which this point and its name (on the point's inner side, a fixed width) still fit; a point near the middle limits nothing by its position */
+            const inR = X > VW * 0.02, wr = inR ? 12 : w, wl = inR ? w : 12;
+            if (X > 0.5) sH = Math.min(sH, (R - wr) / X); else if (X < -0.5) sH = Math.min(sH, (L - wl) / -X);
+            if (Y > 0.5) sV = Math.min(sV, (Bm - fsN) / Y); else if (Y < -0.5) sV = Math.min(sV, (T - fsN) / -Y);
+          } else { xr = Math.max(xr, X + w); xl = Math.max(xl, -X + 10); yt = Math.max(yt, -Y + fsN); yb = Math.max(yb, Y + fsN); } } }
+        const fh = tall ? Math.min(2.6, sH) : Math.min(1.2, R / xr, L / xl); extH = Math.min(extH, fh);
+        return Math.min(fh, tall ? sV : Math.min(T / yt, Bm / yb)); };   /* (round 29: on a phone, names stand on the inner side of their points, as they are drawn; counted always to the right, as on a wide screen, they held the cloud at half its room) */
+      let extH = 9;
+      const cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay; let tgt;   /* (round 29: on a phone, once there, it stands in the middle of its band: it stood 50 px low, and the bottom held it small) */
+      if (!foc) { const key = VW + "x" + VH + ":" + Math.round(base / 40) + ":" + fx0.toFixed(2) + ":" + nodes.length + ":" + V.pit.toFixed(2); if (key !== V.fk) { V.fk = key; const ys = []; for (let q = 0; q < 24; q++) ys.push((q / 24) * Math.PI * 2); V.fr = Math.min(ext(ys, -0.12, nodes.filter((n) => n.kind !== "skill")), ext(ys, -0.04, nodes.filter((n) => n.kind !== "skill"))); V.frH = extH; } tgt = V.fr; extH = V.frH; }
       else tgt = ext([yaw], pit, nodes.filter((n) => n.cat === selCat));
       V.fit += (Math.max(0.3, tgt) - V.fit) * (V.fit > tgt ? 0.35 : ek);
+      /* (round 29: on a phone the cloud also widens on its own to the width it has, up to 2.6 times as wide as tall: it is a tall cloud, and stood in a narrow column in the middle) */
+      const tgtH = tall ? Math.min(extH, tgt * 2.6) : tgt; V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH ? 0.35 : ek);
     }
-    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * V.fit, fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = o.ay;
+    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * (tall ? V.fitH || V.fit : V.fit), fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay;
     for (const n of nodes) {
       const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * cyw + dz * syw, z1 = -dx * syw + dz * cyw, y2 = dy * cp - z1 * sp, z2 = dy * sp + z1 * cp, zc = z2 + base;
       n.zc = zc; if (zc > 560) { n.sx = 1e5; n.a = 0; continue; }
@@ -319,7 +328,7 @@ NK.boot(async () => {
       n.a = smooth(-9800, -7000, zc) * (1 - smooth(260, 540, zc)) * o.al * (k > 0.5 || !o.lit ? 1 : 1.15) * (k > 0.5 ? 1 : 0.88) * smooth(-6, 56, n.sx) * smooth(VW + 6, VW - 56, n.sx);
       let mk = 1;   /* in its world, where its legend and the bars are, it keeps clear (the selector has no legend) */
       if (!small) mk = smooth(le - 10, le + 90, n.sx) * smooth(40, 96, n.sy) * smooth(VH, VH - 100, n.sy);   /* nothing under the legend, the bar or the dock */
-      else if (ft) mk = smooth(fitC.a - 6, fitC.a + 44, n.sy) * smooth(fitC.b + 6, fitC.b - 44, n.sy);   /* a phone: only inside the free band */
+      else if (ft) mk = smooth(fitC.a - 6, fitC.a + 22, n.sy) * smooth(fitC.b + 6, fitC.b - 22, n.sy);   /* a phone: only inside the free band */
       else if (sm) mk = smooth(lsm - 14, lsm + 46, n.sx) * smooth(44, 90, n.sy) * smooth(VH - 36, VH - 96, n.sy);   /* a phone on its side: right of the legend, clear of the bar and the dock */
       n.a *= lerp(1, mk, k);
       if (n.kind === "skill") { n.vis += ((selCat === n.cat ? 1 : 0) - n.vis) * ek; n.a *= n.vis; }   /* a category's skills show only once it is chosen */
@@ -396,7 +405,7 @@ NK.boot(async () => {
     const px_ = mini ? 3 : 5, py_ = mini ? 0 : 2, rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + px_ && x0 + w > r[0] - px_ && y0 < r[3] + py_ && y0 + h > r[1] - py_) return false; return true; };
     g.textBaseline = "middle"; g.lineJoin = "round"; let names = 0; const shownNames = [];
     for (const n of want) {
-      const lit = on_(n) || n === sel, dim = hc >= 0 && !lit && n.kind !== "core" && n.kind !== "hub", s0 = clamp(n.sc * (small ? 1 : ls), 0.9, 1.25), fs0 = (small ? 12 * clamp(s0, 0.85, 1.3) * (ft ? clamp(fy * 1.3, 0.82, 1) : 1) : 14 * s0) * (n.kind === "hub" ? 0.94 : 1), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
+      const lit = on_(n) || n === sel, dim = hc >= 0 && !lit && n.kind !== "core" && n.kind !== "hub", s0 = clamp(n.sc * (small ? 1 : ls), 0.9, 1.25), fs0 = (small ? (tall ? 13.5 * clamp(s0, 0.95, 1.3) : 12 * clamp(s0, 0.85, 1.3) * (ft ? clamp(fy * 1.3, 0.82, 1) : 1)) : 14 * s0)   /* (round 29: on a phone 13.5 px, whatever the band) */ * (n.kind === "hub" ? 0.94 : 1), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
       /* far away (on the selector) its names keep a size you can read, and step aside from each other */
       const fs = Math.round(mini ? Math.max(n.kind === "skill" ? 7 : 8, fs0 * o.rs) : fs0), s = mini ? Math.max(0.6, o.rs) : s0;
       const w = lbl.length * fs * 0.6, y0 = n.sy - fs * 0.62;
@@ -1066,7 +1075,9 @@ NK.boot(async () => {
         continue;
       }
       const wo = it.w && SPC[it.w] ? SPC[it.w] : SPC.hub, zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam - wo.wz, fi = it.fi, fo = it.fo;
-      let op = (1 - smooth(fo, fo + 360, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : restG);
+      /* (round 29: on a phone a layer of work the camera passes is gone in a short way: it grew over the next one, half there, its words across the project) */
+      const fo0 = tall && it.pdl ? fo * 0.4 : fo, foW = tall && it.pdl ? 150 : 360;
+      let op = (1 - smooth(fo0, fo0 + foW, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : restG);
       if (it.pdl) op *= B.ringVis * (B.pdFade === undefined ? 1 : B.pdFade);   /* the ring's layers: only in the work (and fading in after a jump to a project) */
       if (it.w) op *= wv(it.w);   /* and every piece only in its own world */
       if (B.flyDim) op *= 1 - 0.92 * B.flyDim;

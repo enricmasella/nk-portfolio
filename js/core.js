@@ -91,7 +91,7 @@ const tick = (now) => {
 const mouse = (NK.mouse = { x: innerWidth * 0.62, y: innerHeight * 0.46, sx: innerWidth * 0.62, sy: innerHeight * 0.46, nx: 0.24, ny: -0.08, moved: false, at: -1e9, down: false, touch: false });
 addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.moved = true; mouse.at = performance.now(); mouse.touch = e.pointerType === "touch"; }, { passive: true });
 addEventListener("pointerdown", (e) => { mouse.down = true; mouse.touch = e.pointerType === "touch"; }, { passive: true });
-addEventListener("pointerup", () => { mouse.down = false; }, { passive: true });
+for (const ev of ["pointerup", "pointercancel", "touchend", "touchcancel"]) addEventListener(ev, () => { mouse.down = false; }, { passive: true });   /* (round 29: a touch that turns into a scroll ends with pointercancel, not pointerup: the finger stayed "down" for good) */
 const finger = (e) => { const q = e.touches && e.touches[0]; if (!q) return; mouse.x = q.clientX; mouse.y = q.clientY; mouse.moved = true; mouse.at = performance.now(); mouse.touch = true; };
 addEventListener("touchstart", finger, { passive: true }); addEventListener("touchmove", finger, { passive: true });
 /* round 28: a phone's tilt steers the view (the stars, the portrait, the worlds lean with it), measured from however it is held: the rest pose follows slowly.
@@ -106,8 +106,8 @@ if (touch && !reduced) addEventListener("deviceorientation", (e) => {
 NK.onFrame((t, dt) => {
   const now = performance.now(), idle = touch && now - mouse.at > 2200, tl = idle && tilt.on && now - tilt.at < 1500;
   /* with no pointer (a phone) the view leans with the phone's tilt, or else sways on its own, slowly; a finger on the glass takes over */
-  const tx = tl ? NK.VW * (0.5 + 0.42 * clamp(tilt.g / 26, -1, 1)) : idle ? NK.VW * (0.5 + 0.3 * Math.sin(t * 0.23)) : mouse.x, ty = tl ? NK.VH * (0.5 + 0.34 * clamp(tilt.b / 26, -1, 1)) : idle ? NK.VH * (0.5 + 0.22 * Math.sin(t * 0.31 + 1.3)) : mouse.y;
-  const k = 1 - Math.pow(1 - (idle ? 0.05 : 0.16), dt * 60);
+  const tx = tl ? NK.VW * (0.5 + 0.46 * clamp(tilt.g / 11, -1, 1)) : idle ? NK.VW * (0.5 + 0.3 * Math.sin(t * 0.23)) : mouse.x, ty = tl ? NK.VH * (0.5 + 0.36 * clamp(tilt.b / 11, -1, 1)) : idle ? NK.VH * (0.5 + 0.22 * Math.sin(t * 0.31 + 1.3)) : mouse.y;
+  const k = 1 - Math.pow(1 - (tl ? 0.14 : idle ? 0.05 : 0.16), dt * 60);   /* (round 29: the tilt answers quickly, and 11° is the whole way: it asked for too much leaning) */
   mouse.sx += (tx - mouse.sx) * k; mouse.sy += (ty - mouse.sy) * k;
   mouse.nx = (mouse.sx / NK.VW) * 2 - 1; mouse.ny = (mouse.sy / NK.VH) * 2 - 1;
 });

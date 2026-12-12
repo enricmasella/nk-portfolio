@@ -37,6 +37,23 @@
   vis(nav, false); vis(next, false);
   I.onLang(() => { built = ""; });
 
+  /* round 29 (NK: "en work los textos y el anillo ... hacen cosas raras en móvil"): on a touch screen a swipe that comes to rest between two stops carries on to the stop it was
+     heading for (the next one in the swipe's direction), so you are never left between two layers, both half there */
+  /* (it watches the scroll itself, not the touch events: a scroll that moved and has come to rest, with no finger on the glass, is a swipe that ended) */
+  let lastY = scrollY, still = 0, from = null, finger = false;
+  addEventListener("touchstart", () => { finger = true; }, { passive: true });
+  for (const ev of ["touchend", "touchcancel"]) addEventListener(ev, () => { finger = false; still = 0; }, { passive: true });
+  NK.onFrame((t, dt) => {
+    if (!NK.touch) return;
+    const y = scrollY; if (Math.abs(y - lastY) > 0.5) { if (from === null) from = lastY; lastY = y; still = 0; return; }
+    if (from === null || finger || (still += dt || 0.016) < 0.14) return;
+    const y0 = from; from = null;
+    const w = NK.stage && NK.stage.name === "exp" && !B.fly ? B.at : null; if (w !== "about" && w !== "work") return;
+    const st = stopsOf(w), P = B.PLANS[w], vh = NK.scroll.vh; if (st.length < 2 || st.some((q) => Math.abs(q - y) <= 6)) return;
+    if (P.legs.some((l, i) => l[0] === l[1] && y >= P.cum[i] * vh - 2 && y <= (P.cum[i] + l[2]) * vh + 2)) return;   /* (anywhere the camera holds still is a place to rest: only a swipe left in a stretch where it moves carries on) */
+    const to = y > y0 ? st.find((q) => q > y) : [...st].reverse().find((q) => q < y);
+    if (to !== undefined) B.glideTo(to);
+  });
   NK.onFrame(() => {
     const S = NK.scroll; if (!S) return;
     const exp = NK.stage && NK.stage.name === "exp", w = exp && !B.fly ? B.at : null;

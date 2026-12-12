@@ -94,7 +94,7 @@ NK.boot(() => {
     ZB.fill(0); SB.fill(-1); field.D.fill(0); field.Hot.fill(0);
     const W = NK.VW, H = NK.VH, cw = field.cw, ch = field.ch, tall = NK.tall, m = NK.mouse, hm = home();
     const Rpx = hm.r, K2 = 9, K1 = (Rpx * K2) / 3, cx = hm.x, cy = hm.y;
-    const { TH, PH } = samples(Rpx, cw); let cells = 0;
+    const { TH, PH } = samples(Rpx, cw); let cells = 0, rT = 1e9, rB = -1;
     const A = A0 + 0.1 * Math.sin(T * 0.4) + (tall ? 0 : m.ny * 0.14), Bb = B0 + 0.1 * Math.sin(T * 0.31) + (tall ? 0 : m.nx * 0.2), sA = Math.sin(A), cA = Math.cos(A), sB = Math.sin(Bb), cB = Math.cos(Bb), Ls = cB * cA - sA;
     for (let pi = 0; pi < PH.length; pi++) {
       const base = PH[pi], k = Math.floor(base / SEG), fr = base / SEG - k; if (fr < GAP || fr > 1 - GAP) continue;
@@ -104,19 +104,27 @@ NK.boot(() => {
         const st = TH[ti][0], ct = TH[ti][1], rx = 2.15 + 0.85 * ct, ry = 0.85 * st;
         const x = rx * cpB - ry * cA * sB, y = rx * spB + ry * cA * cB, z = K2 + rx * zq + ry * sA, ooz = 1 / z;
         const c = ((cx + K1 * ooz * x) / cw) | 0, r = ((cy - K1 * ooz * y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
-        const i = r * cols + c; if (ooz <= ZB[i]) continue; if (!ZB[i]) cells++; ZB[i] = ooz; SB[i] = k;
+        const i = r * cols + c; if (ooz <= ZB[i]) continue; if (!ZB[i]) { cells++; if (r < rT) rT = r; if (r > rB) rB = r; } ZB[i] = ooz; SB[i] = k;
         let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.72; if (on) { d = k === sel ? Math.max(d, 0.5) : Math.min(1, d * 1.1 + 0.07); if (k === sel) field.Hot[i] = 1; }   /* the pointer only lifts it a little (round 19: subtler); red is for the open project */ field.D[i] = d;
       }
     }
-    B.ringCells = cells; B.ringPts = PH.length * TH.length;
+    B.ringCells = cells; B.ringPts = PH.length * TH.length; if (rB >= 0) B.ringBox = [0, rT * ch, W, (rB + 1) * ch];   /* (the rows the ring covers on screen: on a phone its names keep out of them) */
     field.draw(0.92);
     if (!withLabels) return;
     // the labels ride on the ring, just outside it; they never leave the screen
     const lay = tall ? (sel >= 0 ? pd[sel] : pi) : null, yMax = lay && lay.el.style.visibility === "visible" ? layTop(lay) - 14 : tall ? H - 190 : H - 64;
     const place = (el, k, ph, R) => { const sp = Math.sin(ph), cp = Math.cos(ph), x = R * (cB * cp + sA * sB * sp), y = R * (sB * cp - sA * cB * sp), z = K2 + cA * R * sp, hw = (labW[k] || 120) / 2 + 8;
-      const px = clamp(cx + (K1 * x) / z, hw, W - hw), py = clamp(cy - (K1 * y) / z, 70, Math.max(80, yMax));
-      el.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; el.style.opacity = (0.74 + 0.26 * smooth(K2 + 2.2, K2 - 1.6, z)).toFixed(2); };   /* (the far ones dim, but stay readable) */
+      let px = clamp(cx + (K1 * x) / z, hw, W - hw), py = clamp(cy - (K1 * y) / z, 70, Math.max(80, yMax));
+      /* round 29: on a phone the ring takes nearly the whole width, so a name beside it was pushed back onto it: there each name goes just above the ring (the back half) or just below it (the front half), and slides along as it turns */
+      const op = (0.74 + 0.26 * smooth(K2 + 2.2, K2 - 1.6, z)).toFixed(2);   /* (the far ones dim, but stay readable) */
+      if (tall && B.ringBox) { const bx = B.ringBox, top = sp > 0; LP.push({ el, px, py: top ? bx[1] - 18 : bx[3] + 18, hw: hw - 8, top, op }); return; }
+      el.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; el.style.opacity = op; };
+    const LP = [];
     lab.forEach((b, k) => place(b, k, (k + 0.5) * SEG + spin, 3.62));
+    /* (a phone: two names on the same side that would touch: the one further out goes one row further from the ring) */
+    for (const top of [true, false]) { const g = LP.filter((q) => q.top === top).sort((a, b) => a.px - b.px), rows = [];
+      for (const q of g) { let r = 0; while (rows[r] && rows[r].some((o) => Math.abs(o.px - q.px) < o.hw + q.hw + 10)) r++; (rows[r] = rows[r] || []).push(q); q.py += (top ? -1 : 1) * r * ((q.el.__h || (q.el.__h = q.el.offsetHeight)) + 2); } }
+    for (const q of LP) { const py = clamp(q.py, 70, Math.max(80, yMax)); q.el.style.transform = "translate3d(" + q.px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; q.el.style.opacity = q.op; }
     core.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0) translate(-50%,-50%)";
   };
 
