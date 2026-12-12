@@ -35,7 +35,7 @@ const tools = [
     inputSchema: { type: "object", properties: { lang: LANG_IN } },
     execute: ({ lang } = {}) => { const l = pickLang(lang);
       return out({ name: D.name, alias: "NK", role: tr(l, "hero.rowRole"), place: "Girona, Catalonia", about: tr(l, "about.me.lead"), availability: tr(l, "hero.mail"),
-        languages: [tr(l, "hero.lv.es"), tr(l, "hero.lv.ca"), tr(l, "hero.lv.en")], approach: [tr(l, "hero.rowAi"), tr(l, "hero.rowSlop")] }); } },
+        languages: [tr(l, "hero.lv.es"), tr(l, "hero.lv.ca"), tr(l, "hero.lv.en")] }); } },
   { name: "list_projects",
     description: "Enric's projects, in the order he shows them: name, status (live or in development), type, a one-line summary, stack and links (site or code).",
     inputSchema: { type: "object", properties: { lang: LANG_IN } },

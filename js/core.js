@@ -473,11 +473,9 @@ NK.art = (canvas, kind, opt = {}) => {
 };
 
 /* markup of the framed portrait (the canvas is driven by NK.Portrait) */
-NK.frameHTML = () => '<figure class="frame bk" data-frame role="img" data-i18n-attr="aria-label:' + (NK.img.portrait ? "hero.photoAlt" : "hero.monoAlt") + '"><canvas aria-hidden="true"></canvas><span class="ruler ruler--t"></span><span class="ruler ruler--l"></span>' +
-  '<span class="ft ft--tl" aria-hidden="true"><i class="dot live"></i>nk</span>' +
-  '<span class="ft ft--bl" data-pxy aria-hidden="true">x 000 y 000</span><span class="ft ft--br" aria-hidden="true" data-i18n="frame.place">girona, cat</span><i class="reticle" data-rt aria-hidden="true"></i></figure>';
+NK.frameHTML = () => '<figure class="frame bk" data-frame role="img" data-i18n-attr="aria-label:' + (NK.img.portrait ? "hero.photoAlt" : "hero.monoAlt") + '"><canvas aria-hidden="true"></canvas><i class="reticle" data-rt aria-hidden="true"></i></figure>';   /* (round 30: no rulers, no coordinates, no labels on the frame: a portrait, not a HUD) */
 
-/* ───────── the dock (bottom bar): sections, clock, readouts; the section in view is also the #hash of the address ───────── */
+/* ───────── the dock (bottom bar): my name, the sections, the CV (round 30: no clock, no scroll %, no coordinates); the section in view is also the #hash of the address ───────── */
 NK.sections = [];
 /* where the page opens: the landing (the hero, then the mode selector), or straight into the experience when the address names one of its sections (or asks for it with ?mode=experience) */
 NK.entry = (() => {
@@ -485,7 +483,7 @@ NK.entry = (() => {
   return m === "experience" || ["about", "system", "work", "project", "skills", "contact"].includes(h.split("/")[0]) ? "exp" : "land";   /* (#work/<project>: round 28) */
 })();
 NK.dock = () => {
-  const dock = $("#dock"), a = $("[data-links]", dock), clock = $("[data-clock]", dock), sc = $("[data-sc]", dock), xy = $("[data-xy]", dock);
+  const dock = $("#dock"), a = $("[data-links]", dock);
   let links = [], btn = [], cur = -1;
   const ypos = (s) => (typeof s.y === "function" ? s.y() : s.y);
   /* the letters scramble when the mouse comes in, when a button is pressed and when its section arrives; the first time they type themselves in */
@@ -504,9 +502,6 @@ NK.dock = () => {
   let lastSec = -1, hashAt = 0, hashNow = "";
   NK.onFrame(() => {
     const S = NK.scroll; if (!S) return;
-    sc.textContent = "scroll " + pad(S.p * 100, 3) + "%"; xy.textContent = "x " + pad(mouse.x, 4) + " y " + pad(mouse.y, 4);
-    const d = new Date(), sec = d.getSeconds();
-    if (sec !== lastSec) { lastSec = sec; const off = -d.getTimezoneOffset() / 60; clock.textContent = "gmt" + (off >= 0 ? "+" : "") + off + " " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2) + ":" + pad(sec, 2); }
     /* the section in view: the last one whose start is already behind the middle of the screen */
     let now = 0, nowAll = 0; links.forEach((l, i) => { if (S.y >= ypos(l) - S.vh * 0.45) now = i; }); NK.sections.forEach((s, i) => { if (S.y >= ypos(s) - S.vh * 0.45) nowAll = i; });
     /* in the experience the dock names worlds: the one you are in (or flying to) is the current one, whatever the scroll */
@@ -529,7 +524,7 @@ NK.Portrait = class {
   constructor(el, opt = {}) {
     this.el = el; this.cv = $("canvas", el); this.cx = this.cv.getContext("2d"); this.o = Object.assign({ introMs: 2200 }, opt);
     this.img = NK.img.portrait || null; this.ascii = 0; this.intro = reduced ? 1 : 0; this.t0 = null; this.hover = false; this.pos = { x: 0, y: 0 };
-    this.rt = $("[data-rt]", el); this.xyEl = $("[data-pxy]", el);
+    this.rt = $("[data-rt]", el); this.xyEl = null;
     this.panel = document.createElement("canvas"); this.layer = document.createElement("canvas"); this.lx = this.layer.getContext("2d"); this.size();
     if (window.ResizeObserver) new ResizeObserver(() => this.size()).observe(el);
     NK.onQuality(() => this.size()); NK.onMode(() => this.size());
@@ -549,11 +544,7 @@ NK.Portrait = class {
   makePanel() {
     const d = this.dpr, x = this.panel.getContext("2d"), w = this.w, h = this.h; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
     x.fillStyle = "#050506"; x.fillRect(0, 0, w, h);
-    const g = x.createRadialGradient(w * 0.5, h * 0.55, 0, w * 0.5, h * 0.55, Math.max(w, h) * 0.75); g.addColorStop(0, "#1b1c22"); g.addColorStop(0.55, "#0a0a0d"); g.addColorStop(1, "#050506"); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    x.strokeStyle = "rgba(255,255,255,.07)"; x.lineWidth = 1; const hx = w * 0.5, hy = h * 0.46;
-    for (const k of [0.34, 0.52, 0.74]) { x.beginPath(); x.arc(hx, hy, h * k, 0, Math.PI * 2); x.stroke(); }
-    x.fillStyle = "rgba(255,255,255,.09)"; for (let yy = 8; yy < h; yy += 16) for (let xx = 8; xx < w; xx += 16) x.fillRect(xx, yy, 1, 1);
-    x.fillStyle = "rgba(0,0,0,.18)"; for (let yy = 0; yy < h; yy += 3) x.fillRect(0, yy, w, 1);
+    /* (round 30: no vignette, no target circles, no dot grid, no scanlines behind the face: a flat dark field, the letters carry it) */
   }
   /* one number per character cell: the brightness of the photo, or the density of the monogram (blocks of "@" with a soft halo and a few stray dots) */
   makeMap() {

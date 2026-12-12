@@ -126,8 +126,8 @@ const NAV = [
 
 const strings = {
   en: {
-    "meta.title": "Enric Masella — Aspiring Full-Stack Developer",
-    "meta.description": "Aspiring full-stack developer in Girona. AI-augmented, human-driven, anti-AI slop. Projects: Protecsol Karting Cup (live), NK_Chess, uni and SnapRoulette.",
+    "meta.title": "Enric Masella, full-stack developer in training",
+    "meta.description": "I'm Enric, a DAW student in Girona learning full-stack development. Projects: Protecsol Karting Cup (live), NK_Chess, uni and SnapRoulette.",
     "a11y.skip": "Skip to content",
     "a11y.primaryNav": "Primary",
     "a11y.language": "Language",
@@ -145,8 +145,8 @@ const strings = {
     "proj.code": "see the code"
   },
   es: {
-    "meta.title": "Enric Masella — Desarrollador Full-Stack en formación",
-    "meta.description": "Desarrollador full-stack en formación en Girona. Con IA pero guiado por humanos, anti-AI slop. Proyectos: Protecsol Karting Cup (publicado), NK_Chess, uni y SnapRoulette.",
+    "meta.title": "Enric Masella, desarrollador full-stack en formación",
+    "meta.description": "Soy Enric, estudio DAW en Girona y aprendo desarrollo full-stack. Proyectos: Protecsol Karting Cup (publicado), NK_Chess, uni y SnapRoulette.",
     "a11y.skip": "Saltar al contenido",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -164,8 +164,8 @@ const strings = {
     "proj.code": "ver el código"
   },
   ca: {
-    "meta.title": "Enric Masella — Desenvolupador Full-Stack en formació",
-    "meta.description": "Desenvolupador full-stack en formació a Girona. Amb IA però guiat per humans, anti-AI slop. Projectes: Protecsol Karting Cup (publicat), NK_Chess, uni i SnapRoulette.",
+    "meta.title": "Enric Masella, desenvolupador full-stack en formació",
+    "meta.description": "Sóc l'Enric, estudio DAW a Girona i aprenc desenvolupament full-stack. Projectes: Protecsol Karting Cup (publicat), NK_Chess, uni i SnapRoulette.",
     "a11y.skip": "Salta al contingut",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -187,10 +187,8 @@ const strings = {
 
 const stringsHero = {
   en: {
-    "hero.logoLabel": "Enric Masella — back to top",
+    "hero.logoLabel": "Enric Masella, back to top",
     "hero.rowRole": "Aspiring Full-Stack Developer",
-    "hero.rowAi": "AI-Augmented, Human-Driven",
-    "hero.rowSlop": "Anti-AI Slop",
     "hero.p1.eyebrow": "projects",
     "hero.p1.live": "live",
     "hero.p1.dev": "in development",
@@ -206,10 +204,8 @@ const stringsHero = {
     "hero.monoAlt": "Portrait frame with the initials NK drawn in characters."
   },
   es: {
-    "hero.logoLabel": "Enric Masella — volver arriba",
+    "hero.logoLabel": "Enric Masella, volver arriba",
     "hero.rowRole": "Desarrollador Full-Stack en formación",
-    "hero.rowAi": "Aumentado con IA, guiado por humanos",
-    "hero.rowSlop": "Anti-AI Slop",
     "hero.p1.eyebrow": "proyectos",
     "hero.p1.live": "publicado",
     "hero.p1.dev": "en desarrollo",
@@ -225,10 +221,8 @@ const stringsHero = {
     "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres."
   },
   ca: {
-    "hero.logoLabel": "Enric Masella — torna a dalt",
+    "hero.logoLabel": "Enric Masella, torna a dalt",
     "hero.rowRole": "Desenvolupador Full-Stack en formació",
-    "hero.rowAi": "Augmentat amb IA, guiat per humans",
-    "hero.rowSlop": "Anti-AI Slop",
     "hero.p1.eyebrow": "projectes",
     "hero.p1.live": "publicat",
     "hero.p1.dev": "en desenvolupament",
@@ -314,14 +308,14 @@ const stringsProjects = {
 
     "proj.pkc.area": "web development",
     "proj.pkc.type": "championship platform",
-    "proj.pkc.summary": "Protecsol Karting Cup is the amateur karting championship of Empuriabrava. Calendar, registration and live rankings live in one site that Enric built end to end — database, PHP backend, React frontend and SEO.",
+    "proj.pkc.summary": "Protecsol Karting Cup is the amateur karting championship of Empuriabrava. Calendar, registration and live rankings live in one site I built end to end: database, PHP backend, React frontend and SEO.",
     "proj.pkc.meet3": "2026 season",
     "proj.pkc.alt": "Illustration of the Protecsol Karting Cup website layout",
     "proj.pkc.strip": "How the live site is made",
     "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Database", "proj.pkc.s1.bottom": "data layer",
     "proj.pkc.s2.top": "back end", "proj.pkc.s2.name": "PHP", "proj.pkc.s2.bottom": "MVC",
     "proj.pkc.s3.top": "online", "proj.pkc.s3.name": "Live site", "proj.pkc.s3.bottom": "2026 season",
-    "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interface", "proj.pkc.s4.bottom": "React · TypeScript",
+    "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interface", "proj.pkc.s4.bottom": "React, TypeScript",
     "proj.pkc.s5.top": "visibility", "proj.pkc.s5.name": "SEO", "proj.pkc.s5.bottom": "search & sharing",
 
     "proj.chess.area": "chess education",
@@ -382,14 +376,14 @@ const stringsProjects = {
 
     "proj.pkc.area": "desarrollo web",
     "proj.pkc.type": "plataforma de campeonato",
-    "proj.pkc.summary": "Protecsol Karting Cup es el campeonato amateur de karting de Empuriabrava. El calendario, las inscripciones y las clasificaciones en directo están en una sola web que Enric ha desarrollado de principio a fin: base de datos, backend en PHP, frontend en React y SEO.",
+    "proj.pkc.summary": "Protecsol Karting Cup es el campeonato amateur de karting de Empuriabrava. El calendario, las inscripciones y las clasificaciones en directo están en una sola web que he hecho yo de principio a fin: base de datos, backend en PHP, frontend en React y SEO.",
     "proj.pkc.meet3": "temporada 2026",
     "proj.pkc.alt": "Ilustración del diseño de la web de Protecsol Karting Cup",
     "proj.pkc.strip": "Cómo está hecha la web",
     "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Base de datos", "proj.pkc.s1.bottom": "capa de datos",
     "proj.pkc.s2.top": "back end", "proj.pkc.s2.name": "PHP", "proj.pkc.s2.bottom": "MVC",
     "proj.pkc.s3.top": "online", "proj.pkc.s3.name": "Web publicada", "proj.pkc.s3.bottom": "temporada 2026",
-    "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interfaz", "proj.pkc.s4.bottom": "React · TypeScript",
+    "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interfaz", "proj.pkc.s4.bottom": "React, TypeScript",
     "proj.pkc.s5.top": "visibilidad", "proj.pkc.s5.name": "SEO", "proj.pkc.s5.bottom": "buscadores y redes",
 
     "proj.chess.area": "ajedrez educativo",
@@ -450,14 +444,14 @@ const stringsProjects = {
 
     "proj.pkc.area": "programació web",
     "proj.pkc.type": "plataforma de campionat",
-    "proj.pkc.summary": "Protecsol Karting Cup és el campionat amateur de karting d'Empuriabrava. El calendari, les inscripcions i les classificacions en directe són en un sol lloc web que l'Enric ha desenvolupat de dalt a baix: base de dades, backend en PHP, frontend en React i SEO.",
+    "proj.pkc.summary": "Protecsol Karting Cup és el campionat amateur de karting d'Empuriabrava. El calendari, les inscripcions i les classificacions en directe són en un sol lloc web que he fet jo de dalt a baix: base de dades, backend en PHP, frontend en React i SEO.",
     "proj.pkc.meet3": "temporada 2026",
     "proj.pkc.alt": "Il·lustració del disseny del lloc web de Protecsol Karting Cup",
     "proj.pkc.strip": "Com està fet el lloc web",
     "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Base de dades", "proj.pkc.s1.bottom": "capa de dades",
     "proj.pkc.s2.top": "back end", "proj.pkc.s2.name": "PHP", "proj.pkc.s2.bottom": "MVC",
     "proj.pkc.s3.top": "en línia", "proj.pkc.s3.name": "Lloc web publicat", "proj.pkc.s3.bottom": "temporada 2026",
-    "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interfície", "proj.pkc.s4.bottom": "React · TypeScript",
+    "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interfície", "proj.pkc.s4.bottom": "React, TypeScript",
     "proj.pkc.s5.top": "visibilitat", "proj.pkc.s5.name": "SEO", "proj.pkc.s5.bottom": "cercadors i xarxes",
 
     "proj.chess.area": "escacs educatius",
@@ -506,26 +500,26 @@ const stringsTimeline = {
     "timeline.head2": "to building",
     "timeline.listLabel": "The path so far",
     "timeline.r1.label": "studies",
-    "timeline.r1.lead": "Learning by building.",
-    "timeline.r1.body": "Enric studies DAW (Web Application Development) and plans to continue into DAM. With a science background, he approaches technical problems analytically and looks for logical, efficient solutions. Martial arts and music gave him discipline and focus.",
+    "timeline.r1.lead": "Studying DAW.",
+    "timeline.r1.body": "I'm studying DAW (web application development) and want to go on to DAM. I come from science, so I like to take a problem apart before I write any code. Martial arts and music gave me discipline.",
     "timeline.r1.alt": "Roadmap drawn as a diagram: DAW now, DAM planned next, on a grid",
     "timeline.r2.label": "skills",
     "timeline.r2.lead": "Grouped by area.",
-    "timeline.r2.body": "What Enric has worked with, and what he is still exploring.",
+    "timeline.r2.body": "What I've worked with, and what I'm still trying out.",
     "timeline.r3.label": "languages",
     "timeline.r3.lead": "Five languages.",
     "timeline.r3.body": "Spanish and Catalan are native, English is C1, Italian is upper-intermediate and French intermediate.",
-    "timeline.r3.alt": "Five language codes — ES, CA, EN, IT and FR — each above a row of level markers, the fullest for Spanish and Catalan",
+    "timeline.r3.alt": "Five language codes (ES, CA, EN, IT and FR), each above a row of level markers, the fullest for Spanish and Catalan",
     "timeline.r4.label": "frontend",
     "timeline.r4.alt": "Sketch of interface components: a button, a toggle, a slider and a row of cards",
     "timeline.r5.label": "projects",
-    "timeline.r5.lead": "Four projects, four different problems.",
+    "timeline.r5.lead": "Four projects.",
     "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students and a real-time multiplayer game. One is live; three are in development.",
     "timeline.r5.alt": "Four small line drawings, one per project: a website, a chessboard, a calculator and a game room",
     "timeline.r6.label": "exploring",
     "timeline.r7.label": "next",
     "timeline.r7.lead": "What's next.",
-    "timeline.r7.body": "An internship to contribute from the first day and keep learning, then DAM on the way to a full-stack profile. New projects will be added here as they become official.",
+    "timeline.r7.body": "I'm looking for an internship, and after that I'll do DAM. New projects go here once they're official.",
     "timeline.r7.alt": "A stylised circuit map seen from above, with one lap lit in red",
     "timeline.art.now": "now",
     "timeline.art.planned": "planned",
@@ -538,19 +532,19 @@ const stringsTimeline = {
     "skills.cat.ops": "DevOps & Systems",
     "skills.cat.vcs": "Version control",
     "skills.cat.ai": "AI & workflow",
-    "skills.exploringNote": "learning, not claiming"
+    "skills.exploringNote": "still learning"
   },
   es: {
     "timeline.head1": "de aprender",
     "timeline.head2": "a construir",
     "timeline.listLabel": "Trayectoria hasta ahora",
     "timeline.r1.label": "estudios",
-    "timeline.r1.lead": "Aprender construyendo.",
-    "timeline.r1.body": "Enric estudia DAW (Desarrollo de Aplicaciones Web) y piensa seguir con DAM. Con base científica, afronta los problemas técnicos de forma analítica y busca soluciones lógicas y eficientes. Las artes marciales y la música le han dado disciplina y foco.",
+    "timeline.r1.lead": "Estudio DAW.",
+    "timeline.r1.body": "Estudio DAW (Desarrollo de Aplicaciones Web) y quiero seguir con DAM. Vengo de ciencias, así que antes de escribir código me gusta desmontar el problema. Las artes marciales y la música me han dado disciplina.",
     "timeline.r1.alt": "Hoja de ruta dibujada como diagrama: DAW ahora y DAM previsto después, sobre una cuadrícula",
     "timeline.r2.label": "habilidades",
     "timeline.r2.lead": "Agrupadas por áreas.",
-    "timeline.r2.body": "Con lo que Enric ha trabajado y lo que todavía está explorando.",
+    "timeline.r2.body": "Con lo que he trabajado y lo que aún estoy probando.",
     "timeline.r3.label": "idiomas",
     "timeline.r3.lead": "Cinco idiomas.",
     "timeline.r3.body": "Español y catalán son nativos, el inglés es C1, el italiano es de nivel intermedio-alto y el francés, intermedio.",
@@ -558,13 +552,13 @@ const stringsTimeline = {
     "timeline.r4.label": "frontend",
     "timeline.r4.alt": "Boceto de componentes de interfaz: un botón, un interruptor, un deslizador y una fila de tarjetas",
     "timeline.r5.label": "proyectos",
-    "timeline.r5.lead": "Cuatro proyectos, cuatro problemas distintos.",
+    "timeline.r5.lead": "Cuatro proyectos.",
     "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes y un juego multijugador en tiempo real. Uno está publicado; tres están en desarrollo.",
     "timeline.r5.alt": "Cuatro pequeños dibujos de líneas, uno por proyecto: una web, un tablero de ajedrez, una calculadora y una sala de juego",
     "timeline.r6.label": "explorando",
     "timeline.r7.label": "siguiente",
     "timeline.r7.lead": "Lo que viene.",
-    "timeline.r7.body": "Unas prácticas donde aportar desde el primer día y seguir aprendiendo, y después DAM para avanzar hacia un perfil full-stack. Los nuevos proyectos se irán añadiendo aquí cuando sean oficiales.",
+    "timeline.r7.body": "Busco prácticas, y después haré DAM. Los proyectos nuevos irán aquí cuando sean oficiales.",
     "timeline.r7.alt": "Un mapa estilizado de un circuito visto desde arriba, con una vuelta iluminada en rojo",
     "timeline.art.now": "ahora",
     "timeline.art.planned": "previsto",
@@ -577,19 +571,19 @@ const stringsTimeline = {
     "skills.cat.ops": "DevOps y sistemas",
     "skills.cat.vcs": "Control de versiones",
     "skills.cat.ai": "IA y flujo de trabajo",
-    "skills.exploringNote": "aprendiendo, sin presumir"
+    "skills.exploringNote": "aún aprendiendo"
   },
   ca: {
     "timeline.head1": "d'aprendre",
     "timeline.head2": "a construir",
     "timeline.listLabel": "Trajectòria fins ara",
     "timeline.r1.label": "estudis",
-    "timeline.r1.lead": "Aprendre construint.",
-    "timeline.r1.body": "L'Enric estudia DAW (Desenvolupament d'Aplicacions Web) i pensa continuar amb DAM. Amb base científica, afronta els problemes tècnics de manera analítica i busca solucions lògiques i eficients. Les arts marcials i la música li han donat disciplina i focus.",
+    "timeline.r1.lead": "Estudio DAW.",
+    "timeline.r1.body": "Estudio DAW (Desenvolupament d'Aplicacions Web) i vull continuar amb DAM. Vinc de ciències, així que abans d'escriure codi m'agrada desmuntar el problema. Les arts marcials i la música m'han donat disciplina.",
     "timeline.r1.alt": "Full de ruta dibuixat com a diagrama: DAW ara i DAM previst després, sobre una quadrícula",
     "timeline.r2.label": "habilitats",
     "timeline.r2.lead": "Agrupades per àrees.",
-    "timeline.r2.body": "Amb el que l'Enric ha treballat i el que encara està explorant.",
+    "timeline.r2.body": "Amb el que he treballat i el que encara estic provant.",
     "timeline.r3.label": "idiomes",
     "timeline.r3.lead": "Cinc idiomes.",
     "timeline.r3.body": "Castellà i català són natius, l'anglès és C1, l'italià és de nivell intermedi-alt i el francès, intermedi.",
@@ -597,13 +591,13 @@ const stringsTimeline = {
     "timeline.r4.label": "frontend",
     "timeline.r4.alt": "Esbós de components d'interfície: un botó, un interruptor, un lliscador i una fila de targetes",
     "timeline.r5.label": "projectes",
-    "timeline.r5.lead": "Quatre projectes, quatre problemes diferents.",
+    "timeline.r5.lead": "Quatre projectes.",
     "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants i un joc multijugador en temps real. Un està publicat; tres estan en desenvolupament.",
     "timeline.r5.alt": "Quatre petits dibuixos de línies, un per projecte: un lloc web, un tauler d'escacs, una calculadora i una sala de joc",
     "timeline.r6.label": "explorant",
     "timeline.r7.label": "següent",
     "timeline.r7.lead": "El que ve.",
-    "timeline.r7.body": "Unes pràctiques on aportar des del primer dia i continuar aprenent, i després DAM per avançar cap a un perfil full-stack. Els nous projectes s'aniran afegint aquí quan siguin oficials.",
+    "timeline.r7.body": "Busco pràctiques, i després faré DAM. Els projectes nous aniran aquí quan siguin oficials.",
     "timeline.r7.alt": "Un mapa estilitzat d'un circuit vist des de dalt, amb una volta il·luminada en vermell",
     "timeline.art.now": "ara",
     "timeline.art.planned": "previst",
@@ -616,7 +610,7 @@ const stringsTimeline = {
     "skills.cat.ops": "DevOps i sistemes",
     "skills.cat.vcs": "Control de versions",
     "skills.cat.ai": "IA i flux de treball",
-    "skills.exploringNote": "aprenent, sense presumir"
+    "skills.exploringNote": "encara aprenent"
   }
 };
 
@@ -649,8 +643,8 @@ const stringsPaddock = {
 const stringsFooter = {
   en: {
     "footer.logo.alt": "Enric Masella",
-    "footer.head1": "keep",
-    "footer.head2": "building",
+    "footer.head1": "enric",
+    "footer.head2": "masella",
     "footer.nav.label": "Page sections",
     "footer.fig.alt": "Stylised 3D portrait of Enric Masella",
     "footer.copy": "© 2026 Enric Masella. All rights reserved.",
@@ -662,8 +656,8 @@ const stringsFooter = {
   },
   es: {
     "footer.logo.alt": "Enric Masella",
-    "footer.head1": "sigue",
-    "footer.head2": "construyendo",
+    "footer.head1": "enric",
+    "footer.head2": "masella",
     "footer.nav.label": "Secciones de la página",
     "footer.fig.alt": "Retrato 3D estilizado de Enric Masella",
     "footer.copy": "© 2026 Enric Masella. Todos los derechos reservados.",
@@ -675,8 +669,8 @@ const stringsFooter = {
   },
   ca: {
     "footer.logo.alt": "Enric Masella",
-    "footer.head1": "segueix",
-    "footer.head2": "construint",
+    "footer.head1": "enric",
+    "footer.head2": "masella",
     "footer.nav.label": "Seccions de la pàgina",
     "footer.fig.alt": "Retrat 3D estilitzat d'Enric Masella",
     "footer.copy": "© 2026 Enric Masella. Tots els drets reservats.",
@@ -694,11 +688,11 @@ const stringsFooter = {
 // ─────────────────────────────────────────────────────────────────
 const stringsWorld = {
   en: {
-    "hint.scroll": "scroll to fly",
-    "hint.swipe": "swipe up to fly",
+    "hint.scroll": "scroll to go on",
+    "hint.swipe": "swipe up to go on",
     "hint.modes": "scroll to see the modes",   // BORRADOR (ronda 25): revisar copy
     "hint.modesSwipe": "swipe up to see the modes",   // BORRADOR
-    "hint.aria": "scroll down, or press here to fly on",
+    "hint.aria": "scroll down, or press here to go on",
     "back.worlds.aria": "back to the selector of worlds",
     "mode.btn": "mode",
     "mode.aria": "change the mode: experience, simple or chat",
@@ -712,13 +706,13 @@ const stringsWorld = {
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.internship": "an internship",
-    "about.langs.more": "IT upper-intermediate · FR intermediate",
+    "about.langs.more": "IT upper-intermediate, FR intermediate",
     "about.me.head1": "a bit more",
     "about.me.head2": "about me",
     "about.me.label": "who",
-    "about.me.lead": "I'm Enric, NK online: an aspiring full-stack developer from Girona. I'm still learning and I say so: one project live, three in development, no invented experience.",
+    "about.me.lead": "I'm Enric, NK online. I'm from Girona and I'm learning to be a full-stack developer. One project is live and three are in development.",
     "about.me.f1.label": "background",
-    "about.me.f1": "Science. I break problems down analytically and look for the logical, efficient fix.",
+    "about.me.f1": "I come from science: I take a problem apart before I solve it.",
     "about.me.f2.label": "discipline",
     "about.me.f2": "Martial arts and music gave me focus and routine.",
     "about.me.f3.label": "off the keyboard",
@@ -729,7 +723,7 @@ const stringsWorld = {
     "ring.core": "{n} projects",
     "sys.head": "worlds",
     "sys.enter": "enter",
-    "sys.go": "fly there",
+    "sys.go": "go there",
     "ring.close": "close",
     "ring.aria": "Project details",
     "ring.open": "open {name}",
@@ -737,7 +731,7 @@ const stringsWorld = {
     "art.chess": "lines & exercises",
     "art.uni": "access marks",
     "art.snap": "private room",
-    "proj.pkc.blurb": "The amateur karting championship of Empuriabrava. Calendar, registration and live rankings in one site that Enric built end to end.",
+    "proj.pkc.blurb": "The amateur karting championship of Empuriabrava. Calendar, registration and live rankings in one site I built end to end.",
     "proj.chess.blurb": "A chess learning platform. Courses are built from studies and lines; exercises come from those lines and their traps, audited with Stockfish 19.",
     "proj.uni.blurb": "Free tools for students taking the PAU, the Spanish university entrance exams: grades, weightings and access marks without the spreadsheet.",
     "proj.snap.blurb": "Players join private rooms and try to guess who sent a photo or video before it disappears. Real time.",
@@ -747,15 +741,15 @@ const stringsWorld = {
     "common.copyFail": "select + ctrl c",
     "skills.note.near": "bright, near: worked with.",
     "skills.note.far": "dim, far: exploring.",
-    "skills.hoverHint": "hover to light up · click to focus · drag to rotate",
+    "skills.hoverHint": "hover a skill to light it, click to focus it, drag to turn",
     "skills.title": "constellation",
     "proj.how": "how it is made",
     "skills.tapHint": "tap a point or a group to focus it",
     "skills.usedIn": "used in"
   },
   es: {
-    "hint.scroll": "desplázate para volar",
-    "hint.swipe": "desliza hacia arriba para volar",
+    "hint.scroll": "desplázate para seguir",
+    "hint.swipe": "desliza hacia arriba para seguir",
     "hint.modes": "desplázate para ver los modos",   // BORRADOR (ronda 25)
     "hint.modesSwipe": "desliza hacia arriba para ver los modos",   // BORRADOR
     "hint.aria": "desplázate hacia abajo, o pulsa aquí para avanzar",
@@ -772,13 +766,13 @@ const stringsWorld = {
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.internship": "unas prácticas",
-    "about.langs.more": "IT intermedio alto · FR intermedio",
+    "about.langs.more": "IT intermedio alto, FR intermedio",
     "about.me.head1": "un poco más",
     "about.me.head2": "sobre mí",
     "about.me.label": "quién",
-    "about.me.lead": "Soy Enric, NK en internet: aspirante a desarrollador full-stack de Girona. Sigo aprendiendo y lo digo: un proyecto publicado, tres en desarrollo y ninguna experiencia inventada.",
+    "about.me.lead": "Soy Enric, NK en internet. Soy de Girona y estoy aprendiendo a ser desarrollador full-stack. Tengo un proyecto publicado y tres en desarrollo.",
     "about.me.f1.label": "base",
-    "about.me.f1": "Ciencias. Descompongo los problemas de forma analítica y busco la solución lógica y eficiente.",
+    "about.me.f1": "Vengo de ciencias: desmonto el problema antes de resolverlo.",
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Las artes marciales y la música me han dado foco y constancia.",
     "about.me.f3.label": "fuera del teclado",
@@ -789,7 +783,7 @@ const stringsWorld = {
     "ring.core": "{n} proyectos",
     "sys.head": "mundos",
     "sys.enter": "entrar",
-    "sys.go": "volar allí",
+    "sys.go": "ir allí",
     "ring.close": "cerrar",
     "ring.aria": "Detalles del proyecto",
     "ring.open": "abrir {name}",
@@ -797,7 +791,7 @@ const stringsWorld = {
     "art.chess": "líneas y ejercicios",
     "art.uni": "notas de acceso",
     "art.snap": "sala privada",
-    "proj.pkc.blurb": "El campeonato amateur de karting de Empuriabrava. Calendario, inscripciones y clasificaciones en directo en una sola web que Enric ha desarrollado de principio a fin.",
+    "proj.pkc.blurb": "El campeonato amateur de karting de Empuriabrava. Calendario, inscripciones y clasificaciones en directo en una sola web que he hecho yo de principio a fin.",
     "proj.chess.blurb": "Una plataforma para aprender ajedrez. Los cursos se construyen con estudios y líneas; los ejercicios salen de esas líneas y sus trampas, auditados con Stockfish 19.",
     "proj.uni.blurb": "Herramientas gratuitas para estudiantes de la PAU: notas, ponderaciones y notas de acceso sin hojas de cálculo.",
     "proj.snap.blurb": "Los jugadores entran en salas privadas e intentan adivinar quién ha enviado una foto o un vídeo antes de que desaparezca. En tiempo real.",
@@ -807,15 +801,15 @@ const stringsWorld = {
     "common.copyFail": "selecciona + ctrl c",
     "skills.note.near": "brillante y cerca: trabajado con.",
     "skills.note.far": "tenue y lejos: explorando.",
-    "skills.hoverHint": "pasa el cursor para iluminar · clic para enfocar · arrastra para girar",
+    "skills.hoverHint": "pasa el cursor por una habilidad para iluminarla, haz clic para enfocarla, arrastra para girar",
     "skills.title": "constelación",
     "proj.how": "cómo está hecho",
     "skills.tapHint": "toca un punto o un grupo para enfocarlo",
     "skills.usedIn": "usado en"
   },
   ca: {
-    "hint.scroll": "desplaça per volar",
-    "hint.swipe": "llisca cap amunt per volar",
+    "hint.scroll": "desplaça't per seguir",
+    "hint.swipe": "llisca cap amunt per seguir",
     "hint.modes": "desplaça't per veure els modes",   // BORRADOR (ronda 25)
     "hint.modesSwipe": "llisca cap amunt per veure els modes",   // BORRADOR
     "hint.aria": "desplaça't cap avall, o prem aquí per avançar",
@@ -832,13 +826,13 @@ const stringsWorld = {
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.internship": "unes pràctiques",
-    "about.langs.more": "IT intermedi alt · FR intermedi",
+    "about.langs.more": "IT intermedi alt, FR intermedi",
     "about.me.head1": "una mica més",
     "about.me.head2": "sobre mi",
     "about.me.label": "qui",
-    "about.me.lead": "Sóc l'Enric, NK a internet: aspirant a desenvolupador full-stack de Girona. Continuo aprenent i ho dic: un projecte publicat, tres en desenvolupament i cap experiència inventada.",
+    "about.me.lead": "Sóc l'Enric, NK a internet. Sóc de Girona i estic aprenent a ser desenvolupador full-stack. Tinc un projecte publicat i tres en desenvolupament.",
     "about.me.f1.label": "base",
-    "about.me.f1": "Ciències. Descomponc els problemes de manera analítica i busco la solució lògica i eficient.",
+    "about.me.f1": "Vinc de ciències: desmunto el problema abans de resoldre'l.",
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Les arts marcials i la música m'han donat focus i constància.",
     "about.me.f3.label": "fora del teclat",
@@ -849,7 +843,7 @@ const stringsWorld = {
     "ring.core": "{n} projectes",
     "sys.head": "mons",
     "sys.enter": "entrar",
-    "sys.go": "volar-hi",
+    "sys.go": "anar-hi",
     "ring.close": "tancar",
     "ring.aria": "Detalls del projecte",
     "ring.open": "obrir {name}",
@@ -857,7 +851,7 @@ const stringsWorld = {
     "art.chess": "línies i exercicis",
     "art.uni": "notes d'accés",
     "art.snap": "sala privada",
-    "proj.pkc.blurb": "El campionat amateur de karting d'Empuriabrava. Calendari, inscripcions i classificacions en directe en un sol lloc web que l'Enric ha desenvolupat de dalt a baix.",
+    "proj.pkc.blurb": "El campionat amateur de karting d'Empuriabrava. Calendari, inscripcions i classificacions en directe en un sol lloc web que he fet jo de dalt a baix.",
     "proj.chess.blurb": "Una plataforma per aprendre escacs. Els cursos es construeixen amb estudis i línies; els exercicis surten d'aquestes línies i les seves trampes, auditats amb Stockfish 19.",
     "proj.uni.blurb": "Eines gratuïtes per a estudiants de la PAU: notes, ponderacions i notes d'accés sense fulls de càlcul.",
     "proj.snap.blurb": "Els jugadors entren a sales privades i intenten endevinar qui ha enviat una foto o un vídeo abans que desaparegui. En temps real.",
@@ -867,7 +861,7 @@ const stringsWorld = {
     "common.copyFail": "selecciona + ctrl c",
     "skills.note.near": "brillant i a prop: treballat amb.",
     "skills.note.far": "tènue i lluny: explorant.",
-    "skills.hoverHint": "passa el cursor per il·luminar · clic per enfocar · arrossega per girar",
+    "skills.hoverHint": "passa el cursor per una habilitat per il·luminar-la, fes clic per enfocar-la, arrossega per girar",
     "skills.title": "constel·lació",
     "proj.how": "com està fet",
     "skills.tapHint": "toca un punt o un grup per enfocar-lo",
@@ -882,10 +876,10 @@ const stringsWorld = {
 const stringsSimple = {
   en: {
     "simple.btn": "simple mode",
-    "simple.hint": "All the info, clear and quick. No effects.",
+    "simple.hint": "Everything on one page, without effects.",
     "simple.hud": "simple",
     "simple.aria": "Open the simple version of this portfolio",
-    "simple.title": "Enric Masella — Simple mode",
+    "simple.title": "Enric Masella, simple mode",
     "simple.desc": "Enric Masella's portfolio in a plain, quick-to-read version: about, projects, skills and contact on one page.",
     "simple.full": "full experience",
     "simple.full.aria": "Go to the full interactive experience",
@@ -904,10 +898,10 @@ const stringsSimple = {
   },
   es: {
     "simple.btn": "modo simple",
-    "simple.hint": "Toda la info, clara y rápida. Sin efectos.",
+    "simple.hint": "Todo en una página, sin efectos.",
     "simple.hud": "simple",
     "simple.aria": "Abrir la versión simple de este portfolio",
-    "simple.title": "Enric Masella — Modo simple",
+    "simple.title": "Enric Masella, modo simple",
     "simple.desc": "El portfolio de Enric Masella en una versión sencilla y rápida de leer: sobre mí, proyectos, habilidades y contacto en una sola página.",
     "simple.full": "experiencia completa",
     "simple.full.aria": "Ir a la experiencia interactiva completa",
@@ -926,10 +920,10 @@ const stringsSimple = {
   },
   ca: {
     "simple.btn": "mode simple",
-    "simple.hint": "Tota la info, clara i ràpida. Sense efectes.",
+    "simple.hint": "Tot en una pàgina, sense efectes.",
     "simple.hud": "simple",
     "simple.aria": "Obrir la versió simple d'aquest portfolio",
-    "simple.title": "Enric Masella — Mode simple",
+    "simple.title": "Enric Masella, mode simple",
     "simple.desc": "El portfolio d'Enric Masella en una versió senzilla i ràpida de llegir: sobre mi, projectes, habilitats i contacte en una sola pàgina.",
     "simple.full": "experiència completa",
     "simple.full.aria": "Anar a l'experiència interactiva completa",
@@ -956,18 +950,18 @@ const stringsStage = {
     "stage.enter": "enter",
     "stage.chosen": "you chose",
     "stage.exp.name": "experience mode",
-    "stage.exp.hint": "Fly through the work in 3D. The full show.",
-    "stage.exp.desc": "The whole portfolio as a 3D flight. Scroll and the camera takes you from one section to the next.",
+    "stage.exp.hint": "The portfolio as a 3D flight.",
+    "stage.exp.desc": "You scroll and the camera moves from one section to the next.",
     "stage.exp.t1": "3d flight",
     "stage.exp.t2": "scroll to move",
     "stage.exp.t3": "interactive skills",
-    "stage.simple.desc": "One clean page with everything: who I am, what I have built and how to reach me. No animation, quick to read, light on any device.",
+    "stage.simple.desc": "One page with everything: who I am, what I've built and how to reach me. No animations, so it loads fast on any device.",
     "stage.simple.t1": "no effects",
     "stage.simple.t2": "one page",
     "stage.simple.t3": "quick to read",
     "stage.chat.name": "chat mode",
     "stage.chat.hint": "Ask what you want to know.",
-    "stage.chat.desc": "Ask in your own words and get answers about my projects, my stack and my availability.",
+    "stage.chat.desc": "Ask in your own words about my projects, my stack or when I'm available.",
     "stage.chat.t1": "ask anything",
     "stage.chat.t2": "short answers",
     "stage.chat.t3": "real data only",
@@ -1008,18 +1002,18 @@ const stringsStage = {
     "stage.enter": "entrar",
     "stage.chosen": "has elegido",
     "stage.exp.name": "modo experience",
-    "stage.exp.hint": "Vuela por el trabajo en 3D. El show completo.",
-    "stage.exp.desc": "Todo el portfolio como un vuelo en 3D. Haces scroll y la cámara te lleva de una sección a la siguiente.",
+    "stage.exp.hint": "El portfolio como un vuelo en 3D.",
+    "stage.exp.desc": "Haces scroll y la cámara pasa de una sección a la siguiente.",
     "stage.exp.t1": "vuelo 3d",
     "stage.exp.t2": "scroll para moverte",
     "stage.exp.t3": "habilidades interactivas",
-    "stage.simple.desc": "Una página limpia con todo: quién soy, qué he hecho y cómo contactarme. Sin animaciones, rápida de leer y ligera en cualquier dispositivo.",
+    "stage.simple.desc": "Una página con todo: quién soy, qué he hecho y cómo contactarme. Sin animaciones, así que carga rápido en cualquier dispositivo.",
     "stage.simple.t1": "sin efectos",
     "stage.simple.t2": "una página",
     "stage.simple.t3": "rápido de leer",
     "stage.chat.name": "modo chat",
     "stage.chat.hint": "Pregunta lo que quieras saber.",
-    "stage.chat.desc": "Pregunta con tus palabras y obtén respuestas sobre mis proyectos, mi stack y mi disponibilidad.",
+    "stage.chat.desc": "Pregunta con tus palabras por mis proyectos, mi stack o mi disponibilidad.",
     "stage.chat.t1": "pregunta lo que quieras",
     "stage.chat.t2": "respuestas cortas",
     "stage.chat.t3": "solo datos reales",
@@ -1060,18 +1054,18 @@ const stringsStage = {
     "stage.enter": "entrar",
     "stage.chosen": "has triat",
     "stage.exp.name": "mode experience",
-    "stage.exp.hint": "Vola pel treball en 3D. L'espectacle complet.",
-    "stage.exp.desc": "Tot el portfolio com un vol en 3D. Fas scroll i la càmera et porta d'una secció a la següent.",
+    "stage.exp.hint": "El portfolio com un vol en 3D.",
+    "stage.exp.desc": "Fas scroll i la càmera passa d'una secció a la següent.",
     "stage.exp.t1": "vol 3d",
     "stage.exp.t2": "scroll per moure't",
     "stage.exp.t3": "habilitats interactives",
-    "stage.simple.desc": "Una pàgina neta amb tot: qui sóc, què he fet i com contactar-me. Sense animacions, ràpida de llegir i lleugera a qualsevol dispositiu.",
+    "stage.simple.desc": "Una pàgina amb tot: qui sóc, què he fet i com contactar-me. Sense animacions, així que carrega ràpid a qualsevol dispositiu.",
     "stage.simple.t1": "sense efectes",
     "stage.simple.t2": "una pàgina",
     "stage.simple.t3": "ràpid de llegir",
     "stage.chat.name": "mode chat",
     "stage.chat.hint": "Pregunta el que vulguis saber.",
-    "stage.chat.desc": "Pregunta amb les teves paraules i rep respostes sobre els meus projectes, el meu stack i la meva disponibilitat.",
+    "stage.chat.desc": "Pregunta amb les teves paraules pels meus projectes, el meu stack o la meva disponibilitat.",
     "stage.chat.t1": "pregunta el que vulguis",
     "stage.chat.t2": "respostes curtes",
     "stage.chat.t3": "només dades reals",
@@ -1117,7 +1111,7 @@ const stringsTerm = {
     "term.title": "terminal",   // BORRADOR
     "term.hello": "type help to see what you can do here. Esc closes.",   // BORRADOR
     "term.help": "commands:",   // BORRADOR
-    "term.h.worlds": "fly to a world",   // BORRADOR
+    "term.h.worlds": "go to a world",   // BORRADOR
     "term.h.open": "open a project: {list}",   // BORRADOR
     "term.h.cv": "download my CV",   // BORRADOR
     "term.h.email": "copy my email",   // BORRADOR
@@ -1127,7 +1121,7 @@ const stringsTerm = {
     "term.h.simple": "the simple version of this site",   // BORRADOR
     "term.h.clear": "clear the screen",   // BORRADOR
     "term.h.exit": "close (or Esc)",   // BORRADOR
-    "term.flying": "flying to {where}…",   // BORRADOR
+    "term.flying": "going to {where}…",   // BORRADOR
     "term.opening": "opening {what}…",   // BORRADOR
     "term.copied": "copied: {email}",   // BORRADOR
     "term.nocopy": "my email: {email}",   // BORRADOR
@@ -1144,7 +1138,7 @@ const stringsTerm = {
     "term.title": "terminal",   // BORRADOR
     "term.hello": "escribe help para ver qué puedes hacer aquí. Esc cierra.",   // BORRADOR
     "term.help": "comandos:",   // BORRADOR
-    "term.h.worlds": "volar a un mundo",   // BORRADOR
+    "term.h.worlds": "ir a un mundo",   // BORRADOR
     "term.h.open": "abrir un proyecto: {list}",   // BORRADOR
     "term.h.cv": "descargar mi CV",   // BORRADOR
     "term.h.email": "copiar mi correo",   // BORRADOR
@@ -1154,7 +1148,7 @@ const stringsTerm = {
     "term.h.simple": "la versión simple de esta web",   // BORRADOR
     "term.h.clear": "limpiar la pantalla",   // BORRADOR
     "term.h.exit": "cerrar (o Esc)",   // BORRADOR
-    "term.flying": "volando a {where}…",   // BORRADOR
+    "term.flying": "yendo a {where}…",   // BORRADOR
     "term.opening": "abriendo {what}…",   // BORRADOR
     "term.copied": "copiado: {email}",   // BORRADOR
     "term.nocopy": "mi correo: {email}",   // BORRADOR
@@ -1171,7 +1165,7 @@ const stringsTerm = {
     "term.title": "terminal",   // BORRADOR
     "term.hello": "escriu help per veure què pots fer aquí. Esc tanca.",   // BORRADOR
     "term.help": "ordres:",   // BORRADOR
-    "term.h.worlds": "volar a un món",   // BORRADOR
+    "term.h.worlds": "anar a un món",   // BORRADOR
     "term.h.open": "obrir un projecte: {list}",   // BORRADOR
     "term.h.cv": "descarregar el meu CV",   // BORRADOR
     "term.h.email": "copiar el meu correu",   // BORRADOR
@@ -1181,7 +1175,7 @@ const stringsTerm = {
     "term.h.simple": "la versió simple d'aquesta web",   // BORRADOR
     "term.h.clear": "netejar la pantalla",   // BORRADOR
     "term.h.exit": "tancar (o Esc)",   // BORRADOR
-    "term.flying": "volant a {where}…",   // BORRADOR
+    "term.flying": "anant a {where}…",   // BORRADOR
     "term.opening": "obrint {what}…",   // BORRADOR
     "term.copied": "copiat: {email}",   // BORRADOR
     "term.nocopy": "el meu correu: {email}",   // BORRADOR

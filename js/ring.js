@@ -115,16 +115,9 @@ NK.boot(() => {
     const lay = tall ? (sel >= 0 ? pd[sel] : pi) : null, yMax = lay && lay.el.style.visibility === "visible" ? layTop(lay) - 14 : tall ? H - 190 : H - 64;
     const place = (el, k, ph, R) => { const sp = Math.sin(ph), cp = Math.cos(ph), x = R * (cB * cp + sA * sB * sp), y = R * (sB * cp - sA * cB * sp), z = K2 + cA * R * sp, hw = (labW[k] || 120) / 2 + 8;
       let px = clamp(cx + (K1 * x) / z, hw, W - hw), py = clamp(cy - (K1 * y) / z, 70, Math.max(80, yMax));
-      /* round 29: on a phone the ring takes nearly the whole width, so a name beside it was pushed back onto it: there each name goes just above the ring (the back half) or just below it (the front half), and slides along as it turns */
       const op = (0.74 + 0.26 * smooth(K2 + 2.2, K2 - 1.6, z)).toFixed(2);   /* (the far ones dim, but stay readable) */
-      if (tall && B.ringBox) { const bx = B.ringBox, top = sp > 0; LP.push({ el, px, py: top ? bx[1] - 18 : bx[3] + 18, hw: hw - 8, top, op }); return; }
       el.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; el.style.opacity = op; };
-    const LP = [];
     lab.forEach((b, k) => place(b, k, (k + 0.5) * SEG + spin, 3.62));
-    /* (a phone: two names on the same side that would touch: the one further out goes one row further from the ring) */
-    for (const top of [true, false]) { const g = LP.filter((q) => q.top === top).sort((a, b) => a.px - b.px), rows = [];
-      for (const q of g) { let r = 0; while (rows[r] && rows[r].some((o) => Math.abs(o.px - q.px) < o.hw + q.hw + 10)) r++; (rows[r] = rows[r] || []).push(q); q.py += (top ? -1 : 1) * r * ((q.el.__h || (q.el.__h = q.el.offsetHeight)) + 2); } }
-    for (const q of LP) { const py = clamp(q.py, 70, Math.max(80, yMax)); q.el.style.transform = "translate3d(" + q.px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; q.el.style.opacity = q.op; }
     core.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0) translate(-50%,-50%)";
   };
 

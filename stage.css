@@ -39,7 +39,7 @@ html.stage-lock{overflow:hidden}
 .xp__d{font-size:13px;line-height:1.75;color:#c9cad0;max-width:52ch}
 .xp__t{display:flex;flex-wrap:wrap;gap:6px}
 .xp__ask{grid-area:ask;display:grid;gap:12px;visibility:hidden}
-.xp__q{font-size:12px;letter-spacing:.14em;color:var(--steel4);text-transform:lowercase}
+.xp__q{font-size:12px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
 .xp__q::before{content:"> ";color:var(--red)}
 .xp__btns{display:flex;flex-wrap:wrap;gap:10px}
 .xp__btns .btn{min-height:42px}
@@ -50,9 +50,9 @@ html.stage-lock{overflow:hidden}
 /* the confirm button when it is pressed: it lights up, a red sweep runs through it and a ring opens out of its dot, across the frame */
 .xp__yes.is-go{background:#fff;color:#000;border-color:#fff;pointer-events:none;animation:go-glow .7s ease-out both}
 .xp__yes.is-go .dot{background:#000;box-shadow:none}
-.xp__yes.is-go::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,26,26,.95) 50%,transparent) -80% 0/60% 100% no-repeat;animation:go-sweep .6s ease-out .04s both}
+.xp__yes.is-go::after{content:none}
 .xp__yes.is-go::before{content:"";position:absolute;left:1.15em;top:50%;width:12px;height:12px;margin:-6px 0 0 -3px;border:1px solid var(--red);opacity:.9;animation:go-ring .9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes go-glow{0%{box-shadow:0 0 0 0 rgba(255,26,26,0)}30%{box-shadow:0 0 0 1px #fff,0 0 34px 6px rgba(255,26,26,.75)}100%{box-shadow:0 0 0 1px #fff,0 0 22px 2px rgba(255,26,26,.35)}}
+@keyframes go-glow{0%{box-shadow:0 0 0 0 #fff}100%{box-shadow:0 0 0 1px #fff}}
 @keyframes go-sweep{to{background-position:190% 0}}
 @keyframes go-ring{to{transform:scale(46);opacity:0}}
 
@@ -68,7 +68,7 @@ html.stage-lock{overflow:hidden}
 /* the conversation: a log that scrolls inside the box, suggested questions, the question line */
 .chatx__log{list-style:none;margin:0;padding:0 4px 0 0;width:100%;flex:0 1 auto;min-height:64px;max-height:min(40vh,340px);overflow-y:auto;display:grid;gap:12px;align-content:start;scrollbar-width:thin;scrollbar-color:var(--l3) transparent;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px);padding-top:14px}   /* older lines fade out under the heading */
 .chatx__m{display:grid;grid-template-columns:3.2em 1fr;gap:10px;font-size:13px;line-height:1.6;color:#c9cad0}
-.chatx__who{font-size:11px;letter-spacing:.14em;color:var(--steel4);padding-top:.2em;text-transform:lowercase}
+.chatx__who{font-size:11px;letter-spacing:.06em;color:var(--steel4);padding-top:.2em;text-transform:lowercase}
 .chatx__m--me .chatx__who{color:var(--red)}
 .chatx__m--you .chatx__t{color:#fff}
 .chatx__t{min-width:0;overflow-wrap:anywhere}
@@ -94,12 +94,12 @@ html.stage-lock{overflow:hidden}
 /* ───────── the scan line that closes the landing when simple mode is chosen (simple.css opens the page with the same line) ───────── */
 .veil{position:fixed;inset:0;z-index:9;pointer-events:none;visibility:hidden}
 .veil__cover{position:absolute;inset:0;background:#000;clip-path:inset(0 0 100% 0)}
-.veil__line{position:absolute;left:0;right:0;top:0;height:2px;background:var(--red);box-shadow:0 0 18px 2px rgba(255,26,26,.8),0 0 60px 8px rgba(255,26,26,.35)}
+.veil__line{position:absolute;left:0;right:0;top:0;height:2px;background:var(--red);box-shadow:none}
 
 /* ───────── the way back from simple mode: that page closes with the same line, this one opens with it, uncovering the hero from the top once it is ready ───────── */
 @media (prefers-reduced-motion:no-preference){
   html.arrive::before{content:"";position:fixed;inset:0;z-index:99;background:#000;pointer-events:none;animation:arrive-cover 1.2s cubic-bezier(.55,.05,.3,1) .1s both}
-  html.arrive::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:100;background:var(--red);box-shadow:0 0 18px 2px rgba(255,26,26,.8),0 0 60px 8px rgba(255,26,26,.35);pointer-events:none;animation:arrive-line 1.2s cubic-bezier(.55,.05,.3,1) .1s both}
+  html.arrive::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:100;background:var(--red);box-shadow:none;pointer-events:none;animation:arrive-line 1.2s cubic-bezier(.55,.05,.3,1) .1s both}
   html.arrive:not([data-ready])::before,html.arrive:not([data-ready])::after{animation-play-state:paused}   /* it waits for the hero to be ready, so the line is seen */
   html.arrive:not([data-ready])::after{opacity:0}
 }
@@ -177,7 +177,7 @@ html.flat #xp,html.flat #chat{z-index:6}
 .xp__frame,.chatx__box{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .xp__frame.bk::before,.chatx__box.bk::before{display:none}
 .xp__in,.chatx__box{text-shadow:0 0 22px rgba(0,0,0,.95),0 0 3px #000}
-#xp{background-image:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.6),transparent 72%)}
+#xp{background-image:none}
 
 /* round 13 · the selector floats in the space: no card, no box, no corners; the drawing is what you choose.
    Pointing at one mode dims the other two (the box never moves); the dash only changes ink. */
