@@ -101,8 +101,6 @@ html.short .back-w{bottom:max(0px,calc((var(--dock) - 44px) / 2));z-index:8}   /
 html:not(.tall):not(.short) .back-w{bottom:max(0px,calc((var(--dock) - 44px) / 2));background:none;border-color:transparent;padding-left:0}
 html:not(.tall):not(.short) .back-w:hover,html:not(.tall):not(.short) .back-w:focus-visible{border-color:transparent}
 html.in-world:not(.tall):not(.short) .dock__me{visibility:hidden}
-html:not(.tall):not(.short) .back-w>span[aria-hidden]:nth-child(2){display:none}
-html:not(.tall):not(.short) .back-w::before{content:"esc";color:var(--red);letter-spacing:0}   /* (round 30b: in the key bar it is a key too: Escape really goes back) */
 html.in-world .back-w{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,border-color .2s,color .2s}
 .lang{display:flex;gap:2px}
 .lang button{font-size:12px;letter-spacing:.06em;padding:.7em .75em;color:var(--steel4);text-transform:uppercase;border:1px solid transparent;line-height:1}
@@ -118,13 +116,16 @@ html.in-world .back-w{opacity:1;visibility:visible;transform:none;pointer-events
 .dock__cv{color:var(--steel4);text-decoration:none;padding:.9em 0;transition:color .2s}.dock__cv:hover,.dock__cv:focus-visible{color:#fff}
 .dock__r{justify-content:flex-end}
 .dock__c{display:flex;gap:0;align-items:stretch}
-/* round 30b (NK chose "TUI con teclas"): the bar is the key row of a text-mode program (Midnight Commander, htop): each section is "N label",
-   N in red (and the key 1-5 really takes you there), the one you are in in inverse video: a white block, black letters. No glow, no line, no square */
-.dock__c button{--kx:.9em;--kw:1.55em;font:inherit;letter-spacing:.04em;padding:0 .9em 0 calc(var(--kx) + var(--kw));color:var(--steel4);text-transform:lowercase;position:relative;isolation:isolate;line-height:1;transition:color .15s}
-.dock__c button::before{content:attr(data-k);position:absolute;left:var(--kx);top:50%;transform:translateY(-50%);color:var(--red);letter-spacing:0}
+/* round 30c (NK chose "C · selector con corchetes" out of six drawn styles): the section you are in stands between red brackets, white,
+   with a red cursor blinking before the closing one: [trabajo_]. The others are plain steel words. The padding is the same for all, so nothing moves */
+.dock__c button{--bl:1.45ch;--br:3.1ch;font:inherit;letter-spacing:.04em;padding:0 var(--br) 0 var(--bl);color:var(--steel4);text-transform:lowercase;position:relative;line-height:1;transition:color .15s}
 .dock__c button:hover{color:#fff}
-.dock__c button.on{color:#000}
-.dock__c button.on::after{content:"";position:absolute;z-index:-1;left:calc(var(--kx) + var(--kw) - .38em);right:.52em;top:50%;height:1.75em;transform:translateY(-50%);background:#fff}
+.dock__c button.on{color:#fff}
+.dock__c button.on::before,.dock__c button.on::after{position:absolute;top:50%;transform:translateY(-50%);color:var(--red);letter-spacing:0}
+.dock__c button.on::before{content:"[";left:calc(var(--bl) - 1.15ch)}
+.dock__c button.on::after{content:"_]";right:calc(var(--br) - 2.2ch)}
+@media (prefers-reduced-motion:no-preference){.dock__c button.on::after{animation:dock-cur 1.06s steps(1) infinite}}
+@keyframes dock-cur{50%{content:"\00a0]"}}
 /* the scroll hint (round 19): a button at the bottom centre; three characters fall in turn to show the way down; pressing it flies you on */
 .hint{position:fixed;left:50%;bottom:max(0px,calc((var(--dock) - 44px) / 2));z-index:8;transform:translateX(-50%);display:flex;flex-direction:row;align-items:center;gap:10px;padding:6px 16px;min-height:44px;white-space:nowrap;background:none;border:0;color:var(--steel4);font:400 11px/1 var(--mono);letter-spacing:.06em;text-transform:lowercase;cursor:pointer;transition:opacity .6s,color .2s}
 .hint:hover,.hint:focus-visible{color:#fff}
@@ -365,11 +366,10 @@ html.tall .logo{--lh:58px}
 html.tall .dock{grid-template-columns:1fr;justify-items:center}
 html.tall .dock__l,html.tall .dock__r{display:none}
 html.tall .dock__c{gap:0}
-html.tall .dock__c button{--kx:.28em;--kw:.95em;padding:0 .28em 0 calc(var(--kx) + var(--kw));font-size:12px;letter-spacing:0}
+html.tall .dock__c button{--bl:1.05ch;--br:2.45ch;font-size:12px;letter-spacing:0}   /* (on a phone the brackets may reach into the gap beside them: the neighbours are plain words) */
 html.tall .dock__c button{white-space:nowrap}
-html.tall .dock__c button.on::after{left:calc(var(--kx) + var(--kw) - .22em);right:.06em}
-@media (max-width:379px){html.tall .dock__c button{--kx:.2em;--kw:.85em;padding-right:.2em}html.tall .dock__c button.on::after{left:calc(var(--kx) + var(--kw) - .16em);right:.04em}}
-@media (max-width:339px){html.tall .dock__c button{--kx:.16em;--kw:.8em;padding-right:.16em;font-size:11px}}
+@media (max-width:379px){html.tall .dock__c button{--bl:.9ch;--br:1.75ch;font-size:11.5px}}
+@media (max-width:339px){html.tall .dock__c button{--bl:.85ch;--br:1.7ch;font-size:11px}}
 html.tall .hint{letter-spacing:.06em}
 html.tall .it--nameL{left:calc(var(--vw)/2);top:calc(66px + var(--cap)/2 + var(--hy))}
 html.tall .it--frame{width:var(--fw);top:calc(83px + var(--sg) + var(--cap) + var(--fw)*.625 + var(--hy))}
