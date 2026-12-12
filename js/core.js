@@ -491,13 +491,20 @@ NK.dock = () => {
   /* the buttons follow NK.sections: the landing has none, the experience has its four (the flight calls this again when the plan changes) */
   const build = () => {
     links = NK.sections.filter((s) => s.dock); cur = -1;
-    a.innerHTML = links.map((l, i) => '<button type="button" data-i="' + i + '" data-i18n="' + l.key + '"></button>').join("");
+    a.innerHTML = links.map((l, i) => '<button type="button" data-i="' + i + '" data-k="' + (i + 1) + '" aria-keyshortcuts="' + (i + 1) + '" data-i18n="' + l.key + '"></button>').join("");   /* (round 30b: data-k = the key number the bar shows in red, and the key that takes you there) */
     I.applyDom(a); btn = $$("button", a);
     btn.forEach((b, i) => { hov(b); NK.scramble(b, { duration: 520, delay: 700 + i * 70, hidden: true }); });
   };
   NK.dock.rebuild = build; build();
   $$("[data-scr]").forEach(hov);
   a.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; NK.scramble(b, { duration: 480 }); const l = links[+b.dataset.i]; if (l.go) l.go(); else NK.goto(ypos(l)); });
+  /* round 30b: like the key bar of a text-mode program, the numbers 1-5 press the bar's buttons (not while typing, not with a modifier, not where the bar has none) */
+  document.addEventListener("keydown", (e) => {
+    if (!/^[1-9]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
+    const t = e.target; if (t && t.closest && t.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']")) return;
+    const b = btn[+e.key - 1]; if (!b || !b.isConnected || getComputedStyle(dock).visibility === "hidden") return;
+    e.preventDefault(); b.click();
+  });
   const pad = (n, l) => String(Math.round(n)).padStart(l, "0");
   let lastSec = -1, hashAt = 0, hashNow = "";
   NK.onFrame(() => {
