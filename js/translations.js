@@ -1009,7 +1009,9 @@ const stringsStage = {
     "boss.ai": "the browser's AI spoke through ???",   // BORRADOR (ronda 31: ???)
     "boss.skip": "[esc] skip",   // BORRADOR (ronda 34)
     "boss.skipT": "tap to skip",   // BORRADOR (ronda 34)
-    "chat.sound": "sound"   // BORRADOR (ronda 34)
+    "chat.sound": "sound",   // BORRADOR (ronda 34)
+    "boss.warn": "something approaches",   // BORRADOR (ronda 37)
+    "boss.title": "guardian of the portfolio"   // BORRADOR (ronda 37)
   },
   es: {
     "stage.pick": "elige cómo explorar",
@@ -1075,7 +1077,9 @@ const stringsStage = {
     "boss.ai": "la IA de tu navegador habló a través de ???",   // BORRADOR (ronda 31: ???)
     "boss.skip": "[esc] saltar",   // BORRADOR (ronda 34)
     "boss.skipT": "toca para saltar",   // BORRADOR (ronda 34)
-    "chat.sound": "sonido"   // BORRADOR (ronda 34)
+    "chat.sound": "sonido",   // BORRADOR (ronda 34)
+    "boss.warn": "algo se acerca",   // BORRADOR (ronda 37)
+    "boss.title": "guardián del portafolio"   // BORRADOR (ronda 37)
   },
   ca: {
     "stage.pick": "tria com explorar",
@@ -1141,7 +1145,9 @@ const stringsStage = {
     "boss.ai": "la IA del teu navegador ha parlat a través de ???",   // BORRADOR (ronda 31: ???)
     "boss.skip": "[esc] saltar",   // BORRADOR (ronda 34)
     "boss.skipT": "toca per saltar",   // BORRADOR (ronda 34)
-    "chat.sound": "so"   // BORRADOR (ronda 34)
+    "chat.sound": "so",   // BORRADOR (ronda 34)
+    "boss.warn": "alguna cosa s'acosta",   // BORRADOR (ronda 37)
+    "boss.title": "guardià del portafoli"   // BORRADOR (ronda 37)
   }
 };
 

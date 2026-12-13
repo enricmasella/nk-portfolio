@@ -10,12 +10,12 @@ const NK = window.NK; if (!NK || !NK.Eye) return;
 const { clamp, lerp, smooth: W, reduced } = NK, Q = NK.quality, root = document.documentElement, $ = NK.$;
 
 const TL = {
-  full: [["dim", 0.5], ["thrust", 0.9], ["dive", 1.2], ["blaze", 1.1], ["pop", 1.1], ["wake", 1.6]],   /* (round 33: always the whole entrance, the flight included; it rises to the middle, no zoom) */
+  full: [["dim", 0.4], ["warn", 1.5], ["thrust", 0.8], ["dive", 1.1], ["blaze", 0.8], ["pop", 1.4], ["wake", 2.0]],   /* (round 37: a boss scene: bars, a WARNING, the flight, the fire, the rise, the eye and its name) */   /* (round 33: always the whole entrance, the flight included; it rises to the middle, no zoom) */
   still: [["dim", 0.3], ["pop", 0.5], ["wake", 0.4]]
 };
 TL.again = TL.full.map(([n, l]) => [n, +(l / 1.5).toFixed(3)]);   /* round 34: the second time in a session, the same entrance at 1.5x (it still flies) */
 const S = { on: false, phase: "off", tl: TL.full, t0: 0, t: 0, len: 0, leaving: false, l0: 0, fireH: 0, horn: 0, hornY: 0, fly: null, shake: 0, flare: 0, ready: null, gone: null, woke: false, wakeFns: [] };
-let el, dim, cv, g, ecv, eye, fireA = null, dots = null, parts = [], zoomE = 1;
+let flash, el, dim, cv, g, ecv, eye, fireA = null, dots = null, parts = [], zoomE = 1;
 let ECY = 0, HS = 1, WX = 1, VW = 0, VH = 0, EW = 0, EX = 0, EY = 0, HW = 0, HH = 0, HX = 0, HY = 0, fcw = 9, fch = 15, fcols = 0, frows = 0;
 
 const FIRE = ["rgba(115,8,8,.55)", "rgba(205,18,18,.75)", "rgba(255,48,28,.86)", "rgba(255,128,62,.92)"];
@@ -34,7 +34,7 @@ const layout = () => {
   const low = NK.tall && VH < 720, top = VH * 0.02, stack = sh > 40 ? 26 + sh + 18 : NK.tall ? (low ? 300 : 420) : 370, d0 = Q.dpr;
   /* round 36 (NK: "haz el cornicello más ancho, el ojo tiene que quedar dentro integrado"): the symbol is drawn WX times wider than it is tall-true; the
      eye keeps its size, so it sits inside the body with horn on both sides. The crown's arms reach 31.5 units left of the eye's column: they fit the screen */
-  WX = NK.tall ? 1.32 : 1.4; const fitW = (VW * (NK.tall ? 0.98 : 0.92)) / 63 / WX;
+  WX = NK.tall ? 1.36 : 1.6;   /* (round 37, NK: "está como muy delgado": wider again) */ const fitW = (VW * (NK.tall ? 0.98 : 0.92)) / 63 / WX;
   if (NK.short) { HS = Math.min((VH * 1.7) / 161, fitW); ECY = VH * 0.22; }   /* (a phone on its side: no room for it all; the eye high, the crown cut) */
   else { HS = Math.min((VH - stack - 18 - top) / 82.8, (VH * 1.55) / 161, fitW); ECY = top + 74.375 * HS; }
   const cy = ECY;
@@ -59,30 +59,37 @@ const straight = (vv) => {
   if (!CEN) { const { SRC, GC, GR } = NK.logoMark; CEN = new Float32Array(GR); for (let y = 0; y < GR; y++) { let sw = 0, sx = 0; for (let x = 10; x < Math.min(GC, 54); x++) { const q = SRC[y * GC + x]; if (q > 0.25) { sw += q; sx += q * x; } } CEN[y] = sw ? sx / sw : SPOT[0]; } }
   const y = Math.max(0, Math.min(CEN.length - 1, Math.round(vv))); return (CEN[y] - SPOT[0]) * k;
 };
-let hB = null, hA = null, hD = null, hcols = 0, hrows = 0, hKey = "", hC = null, hFs = 7.5;
+/* round 37 (NK: "está como muy delgado el cornicello"): the symbol thickened: every cell takes the brightest of its neighbours (a little dimmer), once */
+let SRC2 = null;
+const thick = () => { if (SRC2) return SRC2; const { SRC, GC, GR } = NK.logoMark; SRC2 = new Float32Array(SRC.length);
+  for (let y = 0; y < GR; y++) for (let x = 0; x < GC; x++) { let m = SRC[y * GC + x]; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < GC && yy < GR) m = Math.max(m, SRC[yy * GC + xx] * 0.86); } SRC2[y * GC + x] = m; }
+  return SRC2; };
+let hH = null, hB = null, hA = null, hD = null, hcols = 0, hrows = 0, hKey = "", hC = null, hFs = 7.5;
 const drawHorn = (v, k, dy) => {
-  const { SRC, GC, GR } = NK.logoMark;
-  const A0 = NK.glyphs(hFs, true); if (A0 !== hA) { hA = A0;   /* (round 34: the atlas is cached; asking for .ok, which it never has, made it all again every frame) */ hcols = Math.ceil(VW / hA.cw); hrows = Math.ceil(VH / hA.ch); hD = new Float32Array(hcols * hrows); hKey = ""; }
+  const { GC, GR } = NK.logoMark, SRC = thick();
+  const A0 = NK.glyphs(hFs, true, true); if (A0 !== hA) { hA = A0;   /* (round 34: the atlas is cached; asking for .ok, which it never has, made it all again every frame) */ hcols = Math.ceil(VW / hA.cw); hrows = Math.ceil(VH / hA.ch); hD = new Float32Array(hcols * hrows); hH = new Float32Array(hcols * hrows); hKey = ""; }
   if (!hC) { hC = document.createElement("canvas"); }
   const eyeIn = zoomE, key = v.sx.toFixed(3) + "|" + v.x.toFixed(1) + "|" + v.y.toFixed(1) + "|" + k.toFixed(2) + "|" + eyeIn.toFixed(2);   /* (round 34: not where it is on its way up: it is drawn once and moved) */
   if (key !== hKey) {   /* (only when the view or the light changes: while ??? talks it is one picture) */
-    hKey = key; S.hornDraws = (S.hornDraws || 0) + 1; const cw = hA.cw, ch = hA.ch, gain = 0.82 * k;   /* (round 33: a figure, not a background: brighter) */
+    hKey = key; S.hornDraws = (S.hornDraws || 0) + 1; const cw = hA.cw, ch = hA.ch, gain = 0.95 * k; let fs1 = 0, fn1 = 0;   /* (round 33: a figure, not a background: brighter) */
     for (let r = 0; r < hrows; r++) { const vv = ((r + 0.5) * ch - v.y) / v.s / 1.75 - 0.5;
       const sh = straight(vv);   /* (round 35: under the eye the horn bends away to the right; straightened there, so its body goes on under the eye) */
       for (let c = 0; c < hcols; c++) { const u = ((c + 0.5) * cw - v.x) / v.sx - 0.5 + sh, i = r * hcols + c;
-        if (u < -1 || vv < -1 || u > GC || vv > GR) { hD[i] = 0; continue; }
+        if (u < -1 || vv < -1 || u > GC || vv > GR) { hD[i] = 0; hH[i] = 0; continue; }
         const x0 = Math.floor(u), y0 = Math.floor(vv), fx = u - x0, fy = vv - y0, at = (x, y) => (x < 0 || y < 0 || x >= GC || y >= GR ? 0 : SRC[y * GC + x]);
         const val0 = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
-        const val = val0; let o = val < 0.1 ? 0 : Math.min(0.95, (0.18 + 0.82 * val) * gain * (0.8 + 0.4 * rnd(c, r)));
+        const val = val0; let o = val < 0.06 ? 0 : Math.min(0.95, (0.24 + 0.76 * val) * gain * (0.86 + 0.28 * rnd(c, r)) * W(0.06, 0.32, val));   /* (round 37: solid, brighter; a soft edge, not stairs) */
+        hH[i] = 0; if (o > 0.05 && (at(Math.round(u - 1.6), y0) < 0.08 || at(Math.round(u + 1.6), y0) < 0.08 || at(x0, Math.round(vv - 1.1)) < 0.08 || at(x0, Math.round(vv + 1.1)) < 0.08)) { hH[i] = 1; o = Math.max(o, 0.78 * gain); }   /* (round 37: a red rim of firelight round its outline) */
         if (o && eyeIn > 0.01) {   /* the socket: darker as it nears the eye (it is set into the horn), a brow of light over it */
           const ex = ((c + 0.5) * cw - VW / 2) / (EW * 0.56), ey = ((r + 0.5) * ch - ECY) / (EW * 0.25), dd = Math.hypot(ex, ey);
           o *= 1 - eyeIn * (ey > 0 ? 0.22 : 0.88) * (1 - W(0.84, ey > 0 ? 1.15 : 1.6, dd));   /* (round 35: under the eye only a thin shadow: "que no esté tan negro") */
           if (ey > 0.95) o = Math.min(0.95, Math.max(o, eyeIn * W(0.95, 1.5, ey) * (0.34 + 0.4 * val) * gain * (0.8 + 0.4 * rnd(c, r))));   /* (round 35: the neck under the eye is a dark band in the symbol: lifted to a floor so it reads, "que no esté tan negro") */
         }
-        hD[i] = o; } }
+        hD[i] = o; if (o >= 0.05) { fs1 += o; fn1++; } } }
+    S.fill = fn1 ? +(fs1 / fn1 / 0.95).toFixed(3) : 0;
     const d = Q.dpr; if (hC.width !== cv.width || hC.height !== cv.height) { hC.width = cv.width; hC.height = cv.height; }
     const x = hC.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, VW, VH); if (!hB || hB.length !== hD.length) hB = new Uint8Array(hD.length); for (let i = 0; i < hD.length; i++) hB[i] = hD[i] >= 0.05 ? 1 : 0;
-    NK.stamp(x, hA, hD, null, hcols, hrows, hA.cw, hA.ch, 0.05, hB);   /* (round 35: its cells are solid black behind their characters: the fire behind does not show through the body) */
+    NK.stamp(x, hA, hD, hH, hcols, hrows, hA.cw, hA.ch, 0.05, hB);   /* (round 35: its cells are solid black behind their characters: the fire behind does not show through the body) */
   }
   if (dy < VH) g.drawImage(hC, 0, Math.round(dy * Q.dpr) / Q.dpr, VW, VH);
 };
@@ -120,6 +127,20 @@ const drawFire = (t, H, q, side = 0) => {
   S.fire = { base: +(base / fcols).toFixed(3), side: +(sd / Math.max(1, ns)).toFixed(3), mid: +(md / Math.max(1, nm)).toFixed(3) };
   if (!NK.glyphQuads(g, fireA, buf, m, fcw, fch, VW, VH)) for (let k = 0; k < m; k += 4) fireA.put(g, buf[k + 2], buf[k + 3], buf[k] + fcw / 2, buf[k + 1] + fch / 2);
 };
+/* round 37: light rays from behind the cornicello, characters along lines out from the eye, turning slowly, some brighter (they breathe); one GPU draw */
+const drawRays = (t, K, dy) => {
+  if (!fireA || !fireA.ok) fireA = NK.charAtlas("700", +(fch * 0.9).toFixed(1), NK.RAMP, FIRE);
+  const N = Q.tier >= 1 ? 22 : 34, R = Math.hypot(VW, VH) * 0.75, step = fch * 1.05, cx = VW / 2, cy = ECY + dy, buf = NK.glyphBuf(N * Math.ceil(R / step) * 4); let m = 0;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + t * 0.06, w = fbm(i * 1.7, t * 0.35), lit = K * (0.35 + 0.65 * w) * (i % 2 ? 0.6 : 1); if (lit < 0.12) continue;
+    const ca = Math.cos(a), sa = Math.sin(a) * 0.88;
+    for (let r = EW * 0.62; r < R; r += step) { const x = cx + ca * r, y = cy + sa * r; if (x < -fcw || y < -fch || x > VW || y > VH) continue;
+      const v = lit * (1 - r / R) * (0.75 + 0.25 * Math.sin(r * 0.05 - t * 6 + i)); if (v < 0.08) continue;
+      buf[m++] = x - fcw / 2; buf[m++] = y - fch / 2; buf[m++] = 1 + Math.min(8, (v * 12) | 0); buf[m++] = Math.min(3, (v * 4.4) | 0); }
+  }
+  S.rays = m / 4;
+  if (!NK.glyphQuads(g, fireA, buf, m, fcw, fch, VW, VH)) for (let q = 0; q < m; q += 4) fireA.put(g, buf[q + 2], buf[q + 3], buf[q] + fcw / 2, buf[q + 1] + fch / 2);
+};
 /* round 32: the shockwave of its opening */
 const drawWave = (w) => {   /* a ring of characters running out from the eye */
   if (w <= 0 || w >= 1) return; if (!fireA || !fireA.ok) fireA = NK.charAtlas("700", +(fch * 0.9).toFixed(1), NK.RAMP, FIRE);
@@ -151,6 +172,7 @@ const frame = (tt) => {
   const rect = NK.logoMark.rect() || { left: 16, top: 24, width: 30, height: 76 };
   let dimK = 1, fireH = S.fireH, hornK = S.horn, hornY = 0; S.fly = null;
   if (ph === "dim") { dimK = W(0, 1, k); fireH = 0; hornK = 0; }
+  else if (ph === "warn") { fireH = 0; hornK = 0; if (!reduced && Math.sin(k * Math.PI * 3) > 0.96) S.shake = Math.max(S.shake, 0.22); }   /* (round 37: the WARNING (CSS), the floor shudders with it) */
   else if (ph === "thrust" || ph === "dive") {
     if (!dots) dots = bakeDots(rect.height);
     let x, y, rot = 0, sc = 1;
@@ -166,7 +188,7 @@ const frame = (tt) => {
   } else if (ph === "blaze") { fireH = 1.7 * W(0, 1, k); hornK = 0; }
   else if (ph === "pop") {   /* round 32: it bursts up out of the fire, from below the screen (NK: "tendría que popear de abajo a arriba") */
     const still = S.tl === TL.still; fireH = lerp(still ? 0.34 : 1.7, 0.42, W(0.2, 1, k)); zoomE = 0; eye.openTo = 0; eye.lock = 0;
-    if (still) { hornK = W(0, 1, k); } else { hornK = 1; const e = clamp((k - 0.14) / 0.56); hornY = (1 - back(e)) * VH * 1.15;   /* (a beat of fire first, then it tears up) */
+    if (still) { hornK = W(0, 1, k); } else { hornK = 1; if (k < 0.72) S.shake = Math.max(S.shake, 0.42);   /* (round 37: the ground rumbles while it rises) */ const e = clamp((k - 0.14) / 0.56); hornY = (1 - back(e)) * VH * 1.15;   /* (a beat of fire first, then it tears up) */
       if (k < 0.55 && !reduced) for (let q = 0; q < 6; q++) spark(VW * (0.3 + Math.random() * 0.4), VH * (0.7 + Math.random() * 0.25), (Math.random() - 0.5) * 420, -380 - Math.random() * 520, 0.5 + Math.random() * 0.5);   /* (it tears through the fire) */
       if (k > 0.6 && !S.landed) { S.landed = 1; S.shake = 0.9; sfx("thud"); } }
   }
@@ -174,7 +196,7 @@ const frame = (tt) => {
     fireH = 0.34 + 0.08 * (1 - k); hornK = 1; zoomE = W(0, 0.35, k); const fast = S.tl === TL.still, a = fast ? 0.2 : 0.38, b = fast ? 0.32 : 0.5;
     eye.fx.seam = W(0, a, k) * (1 - W(b, b + 0.12, k));
     if (k < a) { eye.lock = 0; S.shake = Math.max(S.shake, 0.25 * W(0, a, k)); }
-    else { const e = (k - a) / (b - a); eye.lock = k < b ? Math.min(1.16, 1.16 * Math.sin(Math.min(1, e) * Math.PI / 2)) : 1 + 0.16 * Math.max(0, 1 - (k - b) / 0.2); if (!S.snapped) { S.snapped = 1; S.flare = 1; S.shake = 1; S.waveT = performance.now() / 1000; sfx("roar"); } }
+    else { const e = (k - a) / (b - a); eye.lock = k < b ? Math.min(1.16, 1.16 * Math.sin(Math.min(1, e) * Math.PI / 2)) : 1 + 0.16 * Math.max(0, 1 - (k - b) / 0.2); if (!S.snapped) { S.snapped = 1; S.flare = 1; S.shake = 1; S.waveT = performance.now() / 1000; S.flashT = S.waveT; S.burst = 1; sfx("roar"); sfx("slam"); } }
     eye.fx.dil = k < a ? 0.34 : 0.34 * (1 - W(b, 0.9, k)); eye.fx.glow = k < a ? 0 : 1.1 * (1 - W(a, 0.95, k)); eye.openTo = 1;
   }
   else if (ph === "live") { fireH = 0.34; hornK = 1; zoomE = 1; eye.openTo = 1; if (eye.lock != null) { eye.lock = null; eye.open = 1; } eye.fx.seam = eye.fx.glow = eye.fx.dil = 0; }
@@ -183,6 +205,17 @@ const frame = (tt) => {
     if (k > 0.55 && !S.dropped) { S.dropped = 1; dropLogo(); }
     if (k >= 1) { stop(); return; }
   }
+  /* round 37: the scene round it: black bars while it comes (they open as the eye does), its name slammed in, a health bar that stays, one white flash,
+     the picture split red and cyan for a moment, light rays burning behind it */
+  const snapK = ph === "wake" ? (S.tl === TL.still ? 0.2 : 0.38) : 1, opened = (ph === "wake" && k >= snapK) || ph === "live";
+  const flags = { bars: !reduced && ["dim", "warn", "thrust", "dive", "blaze", "pop"].includes(ph) || (ph === "wake" && k < snapK && !reduced), title: ph === "wake" && k >= snapK && k < 0.9, hp: opened };
+  for (const f in flags) { const v = flags[f] ? "1" : ""; if (el.dataset[f] !== v) el.dataset[f] = v; }
+  root.classList.toggle("boss-title", flags.title);   /* (the words wait under its name: ??? speaks once the card has gone) */
+  if (ph === "wake" && (k >= 0.88 || S.tl === TL.still) && !S.woke) wakeNow();
+  const fl = S.flashT && !reduced ? Math.max(0, 1 - (now - S.flashT) / 0.38) : 0; flash.style.opacity = (0.92 * fl * fl).toFixed(3);
+  const ca = S.flashT && !reduced && now - S.flashT < 0.45; if (ca !== S.ca) { S.ca = ca; cv.style.filter = ca ? "drop-shadow(5px 0 rgba(255,0,40,.8)) drop-shadow(-5px 0 rgba(0,220,255,.5))" : ""; }
+  S.burst = Math.max(0, (S.burst || 0) - dt * 0.9);
+  const raysK = reduced ? 0 : ph === "pop" ? 0.55 * W(0.35, 0.9, k) : ph === "wake" ? 0.55 + 0.45 * S.burst : ph === "live" ? 0.3 : ph === "leave" ? 0.3 * (1 - W(0, 0.5, k)) : 0;
   if (ph === "live" || ph === "wake") { S.flare = Math.max(0, S.flare - dt * 0.45); fireH += 0.48 * S.flare * (0.85 + 0.15 * Math.sin(now * 13)); }
   S.fireH = fireH; S.horn = hornK; S.hornY = hornY; if (NK.sfx) NK.sfx.fire(reduced ? 0 : Math.min(1, fireH / 1.2) * (ph === "leave" ? 1 - k : 1));
   if (reduced) S.shake = 0;
@@ -195,6 +228,7 @@ const frame = (tt) => {
   if (hornK > 0.001) {   /* the cornicello: it pops (scale), then the view closes in on its body */
     drawHorn(viewEye(), Math.min(1, hornK), hornY);
   }
+  S.rays = 0; if (raysK > 0.01 && hornK > 0.001) { g.globalCompositeOperation = "destination-over"; drawRays(now, raysK, hornY); g.globalCompositeOperation = "source-over"; }
   const talk = NK.stage && NK.stage.talk; if (talk && (!S.br || NK.fno % 20 === 0)) { const b = $("#chat .chatx__bubble") || $("#chat .chatx__box"); S.br = b ? b.getBoundingClientRect() : null;   /* (round 35: the bubble's own top: the box's starts 38px higher, and that dark band sat right under the eye) */ } if (!talk) S.br = null;   /* (the words' box, read now and then: reading it every frame while they are typed in forces a layout) */
   const br = S.br;
   if (br && hornK > 0.001) {   /* the cornicello fades out above the words, so they read clean (no panel: round 13). Round 34: its tail burns away there: a ragged
@@ -230,15 +264,18 @@ const frame = (tt) => {
 const onPhase = (ph) => {
   if (ph === "thrust" || (ph === "pop" && S.tl === TL.still)) root.classList.add("boss-gone");
   if (ph === "thrust" || ph === "dive") sfx("whoosh");
-  if (ph === "wake" && !S.woke) { S.woke = true; S.wakeFns.forEach((f) => { try { f(); } catch (e) {} }); }
+  if (ph === "warn") sfx("alarm"); if (ph === "pop" && S.tl !== TL.still) sfx("rumble");
+  if (ph === "live" && !S.woke) wakeNow();
   if (ph === "live") { root.classList.remove("boss-intro"); try { sessionStorage.setItem("nk:boss", "1"); } catch (e) {} const f = S.ready; S.ready = null; if (f) setTimeout(f, 0); }   /* (next turn: the key that skipped must not also leave) */
 };
+const wakeNow = () => { S.woke = true; S.wakeFns.forEach((f) => { try { f(); } catch (e) {} }); };
 const dropLogo = () => {
   root.classList.remove("boss-gone"); const a = $(".logo"); if (!a || reduced) return;
   a.classList.remove("logo--drop"); void a.offsetWidth; a.classList.add("logo--drop"); setTimeout(() => a.classList.remove("logo--drop"), 900);
 };
 const stop = () => {
-  S.on = false; S.phase = "off"; el.dataset.phase = "off"; NK.covered = false; root.classList.remove("boss-on", "boss-intro", "boss-gone"); parts = [];
+  ["bars", "title", "hp"].forEach((f) => { el.dataset[f] = ""; }); cv.style.filter = ""; S.ca = false; flash.style.opacity = "0";
+  S.on = false; S.phase = "off"; el.dataset.phase = "off"; NK.covered = false; root.classList.remove("boss-on", "boss-intro", "boss-gone", "boss-title"); parts = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); dim.style.opacity = "0";
   if (NK.sfx) NK.sfx.fire(0); const f = S.gone; S.gone = null; if (f) f();
 };
@@ -249,7 +286,7 @@ const play = (onReady) => {
   if (!el) return onReady && onReady();
   let seen = false; try { seen = sessionStorage.getItem("nk:boss") === "1"; } catch (e) {}
   S.tl = reduced ? TL.still : seen ? TL.again : TL.full;
-  layout(); Object.assign(S, { on: true, leaving: false, t0: performance.now() / 1000, last: 0, fireH: 0, horn: 0, flare: 0, shake: 0, hit: 0, dropped: 0, landed: 0, snapped: 0, waveT: 0, skipped: 0, woke: false, ready: onReady || null, typing: false, look: null, hornDraws: 0, tail: 0 });
+  layout(); Object.assign(S, { on: true, leaving: false, t0: performance.now() / 1000, last: 0, fireH: 0, horn: 0, flare: 0, shake: 0, hit: 0, dropped: 0, landed: 0, snapped: 0, waveT: 0, flashT: 0, burst: 0, skipped: 0, woke: false, ready: onReady || null, typing: false, look: null, hornDraws: 0, tail: 0 });
   eye.open = 0; eye.openTo = 0; eye.mood("calm"); eye.drops = []; parts = []; zoomE = S.tl === TL.still ? 1 : 0; eye.lock = null; eye.fx.seam = eye.fx.glow = eye.fx.dil = 0;
   root.classList.add("boss-on", "boss-intro"); S.phase = ""; frame();
 };
@@ -267,7 +304,8 @@ const leave = (onGone) => {
 
 const init = () => {
   el = $("#boss"); if (!el) return;
-  dim = $(".boss__dim", el); cv = $(".boss__cv", el); ecv = $(".boss__eye", el); if (!dim || !cv || !ecv || !NK.logoMark) { el = null; return; }
+  dim = $(".boss__dim", el); cv = $(".boss__cv", el); ecv = $(".boss__eye", el); flash = $(".boss__flash", el) || document.createElement("i"); if (!dim || !cv || !ecv || !NK.logoMark) { el = null; return; }
+  const wv = $(".boss__warn", el); if (wv) wv.setAttribute("data-stripe", "/ ".repeat(160));   /* (the hazard stripes of the WARNING are characters too) */
   g = cv.getContext("2d"); eye = new NK.Eye(ecv);
   NK.onFrame(frame); NK.onResize(() => { if (S.on) layout(); }); NK.onQuality(() => { if (S.on) layout(); });
   el.addEventListener("click", skip);
@@ -277,7 +315,7 @@ const init = () => {
     flare: () => { S.flare = 1; },
     lookAt: (x, y) => { S.look = x == null ? null : { x, y }; },
     seek: (t) => { if (S.on && !S.leaving) S.t0 = performance.now() / 1000 - t; },   /* (for looking at one moment of the entrance: tests and screenshots) */ typing: (on) => { S.typing = !!on; eye.squint(!!on); if (on) eye.lookAt(null); },
-    state: () => ({ look: S.look, hornDraws: S.hornDraws || 0, tail: S.tail || 0, cap: cap(), hornBox: (() => { const v = viewEye(); return { top: Math.round(v.y + (S.hornY || 0)), l: Math.round(v.x + 2 * v.sx), r: Math.round(v.x + 62 * v.sx), crown: Math.round(v.y + 15 * 1.75 * v.s + (S.hornY || 0)), eyeY: Math.round(ECY), body: Math.round(BODY * v.sx), bodyX: Math.round(v.x + SPOT[0] * v.sx) }; })(), ms: +(S.ms || 0).toFixed(2), hornY: +(S.hornY || 0).toFixed(1), wave: +(S.wave || 0).toFixed(3), fire: S.fire || { base: 0, side: 0, mid: 0 }, cracks: S.cracks || 0, sparks: parts.length, on: S.on, phase: S.phase, fireH: +S.fireH.toFixed(3), horn: +S.horn.toFixed(3), fly: S.fly ? { x: Math.round(S.fly.x), y: Math.round(S.fly.y) } : null, again: S.tl === TL.again })
+    state: () => ({ rays: S.rays || 0, fill: S.fill || 0, look: S.look, hornDraws: S.hornDraws || 0, tail: S.tail || 0, cap: cap(), hornBox: (() => { const v = viewEye(); return { top: Math.round(v.y + (S.hornY || 0)), l: Math.round(v.x + 2 * v.sx), r: Math.round(v.x + 62 * v.sx), crown: Math.round(v.y + 15 * 1.75 * v.s + (S.hornY || 0)), eyeY: Math.round(ECY), body: Math.round(BODY * v.sx), bodyX: Math.round(v.x + SPOT[0] * v.sx) }; })(), ms: +(S.ms || 0).toFixed(2), hornY: +(S.hornY || 0).toFixed(1), wave: +(S.wave || 0).toFixed(3), fire: S.fire || { base: 0, side: 0, mid: 0 }, cracks: S.cracks || 0, sparks: parts.length, on: S.on, phase: S.phase, fireH: +S.fireH.toFixed(3), horn: +S.horn.toFixed(3), fly: S.fly ? { x: Math.round(S.fly.x), y: Math.round(S.fly.y) } : null, again: S.tl === TL.again })
   };
 };
 document.readyState === "loading" ? addEventListener("DOMContentLoaded", init) : init();

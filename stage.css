@@ -64,11 +64,49 @@ html.boss-intro .boss{pointer-events:auto;cursor:pointer}   /* (a click skips th
 .boss__dim{position:absolute;inset:0;background:#000;opacity:0}
 .boss__cv{position:absolute;left:0;top:0}
 .boss__eye{position:absolute;left:0;top:0}
+/* round 37 (NK: "los efectos son penosos, nada espectacular: recrea una escena de aparición de boss"): the scene round it. Cinema bars close in and open
+   as the eye does; a WARNING (slow blink, once a second); its name slams in; a health bar stays at the top; one white flash */
+.boss__vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(255,26,26,.38) 100%);opacity:0;transition:opacity .4s;pointer-events:none}
+.boss[data-phase="warn"] .boss__vig{opacity:1}
+.boss__bar{position:absolute;left:0;right:0;height:11vh;background:#000;transform:scaleY(0);transition:transform .55s cubic-bezier(.7,0,.3,1);z-index:2;pointer-events:none}
+.boss__bar--t{top:0;transform-origin:top;border-bottom:1px solid rgba(255,26,26,.35)}
+.boss__bar--b{bottom:0;transform-origin:bottom;border-top:1px solid rgba(255,26,26,.35)}
+.boss[data-bars="1"] .boss__bar{transform:none}
+.boss__warn{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:14px 0;background:rgba(0,0,0,.78);text-align:center;opacity:0;z-index:3;pointer-events:none;overflow:hidden}
+.boss__warn::before,.boss__warn::after{content:attr(data-stripe);display:block;white-space:nowrap;overflow:hidden;color:var(--red);font:700 15px/1 var(--mono);letter-spacing:.1em}
+.boss__warn::before{margin-bottom:12px}
+.boss__warn::after{margin-top:12px;direction:rtl}
+.boss__wt{margin:0;font:700 clamp(52px,11vw,150px)/1 var(--disp);color:var(--red);letter-spacing:.14em;text-shadow:0 0 30px rgba(255,26,26,.55)}
+.boss__ws{margin:10px 0 0;font:400 clamp(12px,1.3vw,16px)/1 var(--mono);color:#fff;letter-spacing:.32em}
+.boss[data-phase="warn"] .boss__warn{opacity:1;animation:boss-warn 1s steps(1,end) infinite}
+@keyframes boss-warn{0%{opacity:1}72%{opacity:.18}}
+.boss__title{position:absolute;left:0;right:0;top:calc(var(--boss-eyeb,60vh) + 34px);text-align:center;opacity:0;transition:opacity .35s;z-index:3;pointer-events:none}
+.boss[data-title="1"] .boss__title{opacity:1}
+.boss__tn{margin:0;font:700 clamp(64px,9vw,128px)/.9 var(--disp);color:#fff;letter-spacing:.1em;text-shadow:0 0 26px rgba(255,26,26,.7),0 0 2px #000}
+.boss__tn::after{content:"";display:block;width:min(560px,74vw);height:3px;margin:12px auto 0;background:var(--red)}
+.boss__ts{margin:12px 0 0;font:400 clamp(13px,1.4vw,18px)/1 var(--mono);color:var(--red);letter-spacing:.34em}
+@media (prefers-reduced-motion:no-preference){
+  .boss[data-title="1"] .boss__tn{animation:boss-slam .42s cubic-bezier(.2,1.4,.4,1) both}
+  .boss[data-title="1"] .boss__tn::after{animation:boss-wipe .5s .12s cubic-bezier(.7,0,.3,1) both}
+  .boss[data-title="1"] .boss__ts{animation:boss-sub .5s .25s both}
+}
+@keyframes boss-slam{0%{transform:scale(2.4);letter-spacing:.5em;opacity:0}60%{opacity:1}100%{transform:none;letter-spacing:.1em}}
+@keyframes boss-wipe{0%{transform:scaleX(0)}100%{transform:none}}
+@keyframes boss-sub{0%{opacity:0;letter-spacing:.8em}100%{opacity:1}}
+.boss__hp{position:absolute;left:50%;top:max(22px,env(safe-area-inset-top,0px));width:min(560px,56vw);transform:translateX(-50%);opacity:0;transition:opacity .45s;z-index:3;pointer-events:none}
+html.tall .boss__hp{top:max(66px,env(safe-area-inset-top,0px));width:80vw}
+.boss[data-hp="1"] .boss__hp{opacity:1}
+.boss__hpn{margin:0 0 6px;display:flex;align-items:baseline;gap:.8em;font:700 13px/1 var(--disp);color:#fff;letter-spacing:.08em}
+.boss__hpn span+span{font:400 11px/1 var(--mono);color:var(--steel4);letter-spacing:.12em}
+.boss__hpb{display:block;height:9px;padding:1px;border:1px solid #fff;background:#000}
+.boss__hpb b{display:block;height:100%;width:0;background:var(--red);transition:width 1.1s cubic-bezier(.2,.8,.2,1) .2s}
+.boss[data-hp="1"] .boss__hpb b{width:100%}
+.boss__flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
 /* round 34: how to skip the entrance, small, at the bottom; a touch screen says tap */
 .boss__skip{position:absolute;right:max(var(--padr),20px);bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--steel4);opacity:0;transition:opacity .4s;pointer-events:none}
 .boss__skip span+span,html.touch .boss__skip span:first-child{display:none}
 html.touch .boss__skip span+span{display:inline}
-html.boss-intro .boss[data-phase="thrust"] .boss__skip,html.boss-intro .boss[data-phase="dive"] .boss__skip,html.boss-intro .boss[data-phase="blaze"] .boss__skip,html.boss-intro .boss[data-phase="pop"] .boss__skip,html.boss-intro .boss[data-phase="dim"] .boss__skip{opacity:.8}
+html.boss-intro .boss[data-phase="thrust"] .boss__skip,html.boss-intro .boss[data-phase="dive"] .boss__skip,html.boss-intro .boss[data-phase="blaze"] .boss__skip,html.boss-intro .boss[data-phase="pop"] .boss__skip,html.boss-intro .boss[data-phase="dim"] .boss__skip,html.boss-intro .boss[data-phase="warn"] .boss__skip{opacity:.8}
 html.boss-gone .logo{visibility:hidden}
 html.boss-on .dock,html.boss-on .hud-top .back-w,html.boss-on .hint{visibility:hidden}
 @keyframes logo-drop{0%{transform:translateY(-170px)}62%{transform:translateY(6px)}80%{transform:translateY(-3px)}100%{transform:none}}
@@ -242,3 +280,5 @@ html.boss-on.short .chatx__box{gap:6px}
 .sel__go::after{width:28px;transition:background .2s}
 .sel__card:hover .sel__go::after,.sel__card:focus-visible .sel__go::after{width:28px}
 @media (prefers-reduced-motion:reduce){.sel__card>*{transition:none}}
+.boss__skip{z-index:5}
+html.boss-title #chat .chatx__box{opacity:0!important;transition:none}

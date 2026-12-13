@@ -33,6 +33,19 @@ const SFX = {
     const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.4); env(g, t, 0.005, 0.8, 0.45); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.5);
     const s = src(t, 0.3), f = ctx.createBiquadFilter(), h = ctx.createGain(); f.type = "lowpass"; f.frequency.value = 260; env(h, t, 0.004, 0.5, 0.25); s.connect(f); f.connect(h); h.connect(out);
   },
+  alarm(t) {   /* round 37: the WARNING: a two-tone klaxon, three times */
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "square"; f.type = "lowpass"; f.frequency.value = 1800;
+    for (let i = 0; i < 6; i++) o.frequency.setValueAtTime(i % 2 ? 520 : 740, t + i * 0.24);
+    g.gain.setValueAtTime(0.0001, t); for (let i = 0; i < 3; i++) { const s0 = t + i * 0.48; g.gain.exponentialRampToValueAtTime(0.1, s0 + 0.03); g.gain.setValueAtTime(0.1, s0 + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.47); }
+    o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + 1.5);
+  },
+  rumble(t) {   /* round 37: the ground as it rises: deep noise and a slow low tone */
+    const s = src(t, 1.5), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = "lowpass"; f.frequency.value = 140; env(g, t, 0.25, 0.9, 1.2); s.connect(f); f.connect(g); g.connect(out);
+    const o = ctx.createOscillator(), h = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(38, t); o.frequency.linearRampToValueAtTime(52, t + 1.3); env(h, t, 0.3, 0.5, 1.1); o.connect(h); h.connect(out); o.start(t); o.stop(t + 1.5);
+  },
+  slam(t) {   /* round 37: its name slammed in: a hit and a ringing, metal-like */
+    SFX.thud(t); [220, 331, 467].forEach((hz, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = hz; env(g, t, 0.005, 0.12 / (i + 1), 1.4); o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.6); });
+  },
   roar(t) {   /* the eye snaps open: three rough low saws, bent down, through a growl (fast tremolo) and a little distortion, with breath on top */
     const f = ctx.createBiquadFilter(), g = ctx.createGain(), ws = ctx.createWaveShaper(), trem = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
     const cur = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; cur[i] = Math.tanh(x * 3); } ws.curve = cur;
