@@ -83,7 +83,7 @@ const pick = (mode, card) => {
   setName("explain"); A = 0; aw = null;
   go(1, RATE.pick, settle);
 };
-let autoYes = false;   /* round 19: ?mode=chat (from the mode menu) goes through the chat's own explainer and confirms it */
+let autoYes = false, bossWait = false;   /* round 19: ?mode=chat (from the mode menu) goes through the chat's own explainer and confirms it */
 const settle = () => { measure(); setMorph(false); askTo(1, 450, 350); if (autoYes) { autoYes = false; setTimeout(yesPressed, 700); } };       /* the presentation is over: a beat, and then the question */
 const back = () => {
   if (S.name !== "explain" || !(X > 0)) return;
@@ -93,12 +93,14 @@ const yesPressed = () => {
   if (S.name !== "explain" || X < 1 || tw) return;
   yes.classList.add("is-go"); const w = $("span[data-i18n]", yes); if (w) NK.scramble(w, { duration: 460 });
   askTo(0, 240); setName("commit");
-  go(2, S.mode === "experience" ? RATE.enter : RATE.commit, arrive, 300);
+  /* round 31: chat mode is a boss: its entrance (boss.js) plays over the commit, and the chat begins when it is over */
+  const boss = S.mode === "chat" && NK.boss; if (boss) { bossWait = true; NK.boss.play(() => { bossWait = false; if (S.name === "commit" && S.mode === "chat" && !tw) arrive(); }); }
+  go(2, S.mode === "experience" ? RATE.enter : boss ? 700 : RATE.commit, arrive, boss ? 0 : 300);
 };
-const chatBack = () => { if (S.name !== "chat") return; setName("commit"); go(0, RATE.rewind, leave); };
+const chatBack = () => { if (S.name !== "chat") return; if (NK.boss) NK.boss.leave(); setName("commit"); go(0, RATE.rewind, leave); };
 /* back at the selector: everything as it was */
 const leave = () => {
-  X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null;
+  X = 0; A = 0; tw = aw = null; S.T = S.C = S.A = 0; S.mode = null; S.talk = false; bossWait = false;
   B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0;
   setMorph(false); inn.style.opacity = ""; inn.style.transform = ""; inn.style.filter = ""; inn.__t = inn.__o = null; yes.classList.remove("is-go");
   setName("landing");
@@ -119,7 +121,7 @@ const arrive = () => {
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = "simple.html?lang=" + I.getLang();
-  } else { setName("chat"); X = 2; const q = $("#chat-q", chat) || $('[data-act="chat-back"]', chat); if (q) q.focus({ preventScroll: true }); }   /* into the question box */
+  } else { if (bossWait) return; setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || $('[data-act="chat-back"]', chat); if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would cover the eye: the way back takes the focus, the box waits for a tap) */   /* into the question box */
 };
 
 /* ───────── the way back: the experience → the hero ─────────
@@ -202,7 +204,7 @@ const render = (t, now) => {
       setMorph(true);
       let r, fo = 1, ba = 0.88;
       if (C <= 0) { r = mixR(R0, R1, W(0.03, 0.6, T)); fo = W(0, 0.05, T); }
-      else if (mode === "chat") { r = mixR(R1, RC, W(0.08, 0.7, C)); fo = 1 - W(0.62, 0.9, C); }
+      else if (mode === "chat") { r = NK.boss ? R1 : mixR(R1, RC, W(0.08, 0.7, C)); fo = NK.boss ? 1 - W(0, 0.35, C) : 1 - W(0.62, 0.9, C); }   /* (round 31: under the boss the card just goes out) */
       else { r = mixR(R1, RV, W(0.06, 0.62, C)); fo = mode === "experience" ? 1 - W(0.55, 0.88, C) : 1; ba = mode === "experience" ? 0.88 * (1 - W(0.2, 0.7, C)) : 0.88; }
       frame.style.cssText = "left:" + r[0].toFixed(1) + "px;top:" + r[1].toFixed(1) + "px;width:" + r[2].toFixed(1) + "px;height:" + r[3].toFixed(1) + "px;opacity:" + fo.toFixed(3) + ";--ba:" + ba.toFixed(3);
     } else setMorph(false);
@@ -222,7 +224,7 @@ const render = (t, now) => {
 
   /* the place of chat */
   vis(chat, mode === "chat" && C > 0.55); cls(chat, "is-live", S.name === "chat");
-  { const k = mode === "chat" ? W(0.6, 0.9, C) : 0; put(chatBox, opx(k), rise(k, 12)); }
+  { const k = mode === "chat" ? (NK.boss ? (S.name === "chat" || NK.stage.talk ? 1 : 0) : W(0.6, 0.9, C)) : 0; put(chatBox, opx(k), rise(k, 12)); }   /* (round 31: the dialogue comes in when the eye wakes) */
 
   /* the scan line that closes the landing on its way to simple mode */
   const v = mode === "simple" ? W(0.42, 0.96, C) : 0; vis(veil, v > 0.001);

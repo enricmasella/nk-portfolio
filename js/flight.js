@@ -932,6 +932,7 @@ NK.boot(async () => {
   const dust = []; for (let i = 0; i < 18; i++) dust.push({ u: hash(i, 7, 3) * 2 - 1, v: hash(i, 8, 3) * 2 - 1, z0: hash(i, 9, 3) * 2600, c: RAMP[4 + ((hash(i, 10, 3) * 5) | 0)], hot: hash(i, 11, 3) > 0.82 });
   let perW = "", porW = "";
   NK.onFrame((t, dt) => {
+    if (NK.covered) return;   /* (round 31: under the boss of the chat mode nothing of the flight shows) */
     const S = NK.scroll; if (!S) return; const m = NK.mouse, now = performance.now(), T = reduced ? 0 : t, dtc = Math.min(dt || 0.016, 0.05);
     VW = NK.VW; VH = NK.VH; P = 900 - 330 * B.fov;
     { const pv = P.toFixed(1) + "px"; if (pv !== perW) { perW = pv; view.style.perspective = pv; } }
