@@ -64,6 +64,11 @@ html.boss-intro .boss{pointer-events:auto;cursor:pointer}   /* (a click skips th
 .boss__dim{position:absolute;inset:0;background:#000;opacity:0}
 .boss__cv{position:absolute;left:0;top:0}
 .boss__eye{position:absolute;left:0;top:0}
+/* round 34: how to skip the entrance, small, at the bottom; a touch screen says tap */
+.boss__skip{position:absolute;right:max(var(--padr),20px);bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--steel4);opacity:0;transition:opacity .4s;pointer-events:none}
+.boss__skip span+span,html.touch .boss__skip span:first-child{display:none}
+html.touch .boss__skip span+span{display:inline}
+html.boss-intro .boss[data-phase="thrust"] .boss__skip,html.boss-intro .boss[data-phase="dive"] .boss__skip,html.boss-intro .boss[data-phase="blaze"] .boss__skip,html.boss-intro .boss[data-phase="pop"] .boss__skip,html.boss-intro .boss[data-phase="dim"] .boss__skip{opacity:.8}
 html.boss-gone .logo{visibility:hidden}
 html.boss-on .dock,html.boss-on .hud-top .back-w,html.boss-on .hint{visibility:hidden}
 @keyframes logo-drop{0%{transform:translateY(-170px)}62%{transform:translateY(6px)}80%{transform:translateY(-3px)}100%{transform:none}}
@@ -108,11 +113,21 @@ html.boss-on.short .chatx__ctl,html.boss-on.hs .chatx__ctl{padding:8px 10px 6px;
 .chatx__links{display:flex;flex-wrap:wrap;gap:6px 14px}
 .chatx__links a{color:#fff;text-decoration:underline;text-decoration-color:var(--l3);text-underline-offset:3px;padding:.2em 0}
 .chatx__note{font-size:11px;color:var(--steel4)}
-.chatx__sug{flex:none;display:flex;flex-wrap:wrap;gap:4px 14px}
-.chatx__sug .chip{font-size:12px;padding:.4em 0;border:0;color:var(--steel4);background:none;cursor:pointer;line-height:1.2;min-height:28px}
-.chatx__sug .chip::before{content:"> ";color:var(--red)}
-.chatx__sug .chip:hover,.chatx__sug .chip:focus-visible{color:#fff}
-.chatx__form{flex:none;display:flex;align-items:center;gap:10px;border-top:1px solid var(--l1);padding-top:10px}
+/* round 34: the questions are choices in ???'s bubble, as in an RPG: a ▶ on the one you are on, arrows to move; they light up once it has finished talking */
+.chatx__sug{flex:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 16px;border-top:1px dashed var(--l2);padding-top:8px;transition:opacity .25s}
+.chatx__bubble:not(.is-done) .chatx__sug{opacity:.45}
+.chatx__sug .chip{display:flex;align-items:center;gap:.6em;text-align:left;font:inherit;font-size:12.5px;white-space:nowrap;padding:.35em 0;border:0;color:var(--steel4);background:none;cursor:pointer;line-height:1.25;min-height:30px}
+.chatx__sug .chip::before{content:"\25B6";color:var(--red);font-size:9px;visibility:hidden}
+.chatx__sug .chip:hover,.chatx__sug .chip:focus-visible{color:#fff;outline:none}
+.chatx__sug .chip:hover::before,.chatx__sug .chip:focus-visible::before{visibility:visible}
+.chatx__sug .chip:focus-visible{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+html.tall .chatx__sug,html.short .chatx__sug{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+html.tall .chatx__sug .chip{font-size:11.5px;letter-spacing:0;white-space:nowrap;min-height:28px;padding:.25em 0;gap:.45em}
+.chatx__snd{font:inherit;font-size:12px;color:var(--steel4);background:none;border:0;padding:.5em 0;cursor:pointer;min-height:32px}
+.chatx__snd::before{content:"[off] ";color:var(--steel5)}
+.chatx__snd[aria-pressed="true"]::before{content:"[on] ";color:var(--red)}
+.chatx__snd:hover,.chatx__snd:focus-visible{color:#fff}
+.chatx__form{flex:none;display:flex;align-items:center;gap:10px}
 .chatx__form .gt{color:var(--red);font-size:15px}
 .chatx__form input{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid var(--l3);color:#fff;font:inherit;font-size:15px;padding:.5em 0;outline:none}
 .chatx__form input:focus-visible{border-bottom-color:#fff}
@@ -169,7 +184,7 @@ html.tall.hs .xp__art{aspect-ratio:3.4}
 html.tall.hs .xp__d{font-size:12px;line-height:1.5}
 html.tall.hxs .xp__art{display:none}
 html.tall .chatx__box{max-height:62%;padding:12px 14px 10px;gap:8px}
-html.tall .chatx__say{font-size:15px;min-height:4.3em}
+html.tall .chatx__say{font-size:15px;min-height:3em}
 html.tall .chatx__p{display:none}
 
 /* ───────── short landscape (a phone on its side) ───────── */

@@ -73,7 +73,7 @@ class Eye {
     const d = Q.dpr, fs = fsIn || clamp(Math.round((w / 118) * 2) / 2, 4.5, 7.5) + (Q.tier >= 2 ? 1 : 0);   /* (about 200 characters across, whatever the size; the slowest devices a little coarser) */
     this.w = Math.round(w); this.eh = Math.round(w * 0.6); this.h = Math.round(this.eh * 1.6);   /* (round 32: rounder: 0.6 as tall as wide, was 0.44) */
     this.c.width = Math.round(this.w * d); this.c.height = Math.round(this.h * d); this.c.style.width = this.w + "px"; this.c.style.height = this.h + "px";
-    this.A = NK.glyphs(fs); this.cw = this.A.cw; this.ch = this.A.ch;
+    this.A = NK.glyphs(fs, true); this.cw = this.A.cw; this.ch = this.A.ch;
     this.cols = Math.ceil(this.w / this.cw); this.rows = Math.ceil(this.h / this.ch); const n = this.cols * this.rows;
     this.D = new Float32Array(n); this.H = new Float32Array(n); this.B = new Uint8Array(n);
     this.x.setTransform(d, 0, 0, d, 0, 0);

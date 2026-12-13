@@ -132,7 +132,10 @@ const typeOut = (text) => {
   const done = () => { if (bub && text !== "...") bub.classList.add("is-done"); };   /* (the ▼ of a finished line) */
   if (NK.reduced) { typeEl.textContent = text; done(); return; }
   const t0 = performance.now(), cps = 44;
-  const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1); typeEl.textContent = text.slice(0, n); if (n < text.length) typing = requestAnimationFrame(f); else done(); };
+  let last = 0;
+  const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1); typeEl.textContent = text.slice(0, n);
+    if (NK.sfx && n - last >= 2 && text !== "...") { last = n; if (/\S/.test(text[n - 1])) NK.sfx.play("blip"); }   /* (round 34: its words blip, when the sound is on) */
+    if (n < text.length) typing = requestAnimationFrame(f); else done(); };
   typing = requestAnimationFrame(f);
 };
 const show = (r) => {
@@ -164,6 +167,18 @@ const init = () => {
   if (NK.boss) NK.boss.onWake(greet); else greet();
   form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; input.value = ""; askQ(q); });
   sug.addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) askQ(t(b.dataset.q)); });
+  /* round 34: the choices are an RPG menu: arrows move between them (round and round), up from an empty question line goes to the last;
+     the eye looks at the one you point at or are on */
+  const chips = () => [...sug.querySelectorAll("button[data-q]")];
+  sug.addEventListener("keydown", (e) => { const L = chips(), i = L.indexOf(document.activeElement); if (i < 0) return;
+    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!step) return;
+    e.preventDefault(); L[(i + step + L.length) % L.length].focus(); });
+  input.addEventListener("keydown", (e) => { if (e.key === "ArrowUp" && !input.value) { const L = chips(); if (L.length && L[0].offsetParent) { e.preventDefault(); L[L.length - 1].focus(); } } });
+  const lookAt = (b) => { const B = NK.boss; if (!B || !B.lookAt) return; if (!b) return B.lookAt(null); const r = b.getBoundingClientRect(); B.lookAt(r.left + r.width / 2, r.top + r.height / 2); B.eye.twitch(); };
+  sug.addEventListener("pointerover", (e) => { const b = e.target.closest("button[data-q]"); if (b) lookAt(b); });
+  sug.addEventListener("pointerleave", () => lookAt(null));
+  sug.addEventListener("focusin", (e) => { const b = e.target.closest("button[data-q]"); if (b) lookAt(b); });
+  sug.addEventListener("focusout", (e) => { if (!sug.contains(e.relatedTarget)) lookAt(null); });
   /* the eye reads what you type while you type it (not just because the box has the focus), and looks up again a moment after */
   let idle = 0; const stopT = () => { clearTimeout(idle); if (NK.boss) NK.boss.typing(false); };
   input.addEventListener("input", () => { if (!NK.boss) return; NK.boss.typing(true); NK.boss.eye.twitch(); clearTimeout(idle); idle = setTimeout(stopT, 1400); });

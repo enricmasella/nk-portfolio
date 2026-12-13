@@ -1006,7 +1006,10 @@ const stringsStage = {
     "boss.name": "My name? You will never know it. To you I am ???.",   // BORRADOR (ronda 31: ???)
     "boss.thanks": "Do not thank me. Thank the human.",   // BORRADOR (ronda 31: ???)
     "boss.hello": "Spare me the greetings. Ask.",   // BORRADOR (ronda 31: ???)
-    "boss.ai": "the browser's AI spoke through ???"   // BORRADOR (ronda 31: ???)
+    "boss.ai": "the browser's AI spoke through ???",   // BORRADOR (ronda 31: ???)
+    "boss.skip": "[esc] skip",   // BORRADOR (ronda 34)
+    "boss.skipT": "tap to skip",   // BORRADOR (ronda 34)
+    "chat.sound": "sound"   // BORRADOR (ronda 34)
   },
   es: {
     "stage.pick": "elige cómo explorar",
@@ -1069,7 +1072,10 @@ const stringsStage = {
     "boss.name": "¿Mi nombre? Nunca lo sabrás. Para ti soy ???.",   // BORRADOR (ronda 31: ???)
     "boss.thanks": "No me des las gracias. Dáselas al humano.",   // BORRADOR (ronda 31: ???)
     "boss.hello": "Ahórrate los saludos. Pregunta.",   // BORRADOR (ronda 31: ???)
-    "boss.ai": "la IA de tu navegador habló a través de ???"   // BORRADOR (ronda 31: ???)
+    "boss.ai": "la IA de tu navegador habló a través de ???",   // BORRADOR (ronda 31: ???)
+    "boss.skip": "[esc] saltar",   // BORRADOR (ronda 34)
+    "boss.skipT": "toca para saltar",   // BORRADOR (ronda 34)
+    "chat.sound": "sonido"   // BORRADOR (ronda 34)
   },
   ca: {
     "stage.pick": "tria com explorar",
@@ -1132,7 +1138,10 @@ const stringsStage = {
     "boss.name": "El meu nom? No el sabràs mai. Per a tu sóc ???.",   // BORRADOR (ronda 31: ???)
     "boss.thanks": "No em donis les gràcies. Dona-les a l'humà.",   // BORRADOR (ronda 31: ???)
     "boss.hello": "Estalvia't les salutacions. Pregunta.",   // BORRADOR (ronda 31: ???)
-    "boss.ai": "la IA del teu navegador ha parlat a través de ???"   // BORRADOR (ronda 31: ???)
+    "boss.ai": "la IA del teu navegador ha parlat a través de ???",   // BORRADOR (ronda 31: ???)
+    "boss.skip": "[esc] saltar",   // BORRADOR (ronda 34)
+    "boss.skipT": "toca per saltar",   // BORRADOR (ronda 34)
+    "chat.sound": "so"   // BORRADOR (ronda 34)
   }
 };
 
