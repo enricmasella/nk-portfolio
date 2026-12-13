@@ -71,12 +71,23 @@ html.boss-on .dock,html.boss-on .hud-top .back-w,html.boss-on .hint{visibility:h
 .logo--drop{animation-timing-function:cubic-bezier(.3,1.2,.5,1)}
 html.boss-on #chat{z-index:11}
 #chat{padding:0 max(var(--padr),20px) max(16px,env(safe-area-inset-bottom,0px)) max(var(--pad),20px);grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:end center}
+html.boss-on #chat{place-items:start center;padding-top:calc(var(--boss-eyeb,60vh) + 26px)}   /* (round 32: the bubble hangs just under the eye) */
 #chat.is-live{pointer-events:auto}
 .chatx__box>*{flex-shrink:0}
-.chatx__box{width:min(780px,100%);max-height:58%;min-height:0;padding:16px 20px 14px;display:flex;flex-direction:column;align-items:stretch;gap:10px;opacity:0;transition:opacity .4s}   /* (no panel, round 13: the words float on a dark halo; the fire parts round them, boss.js) */
-.chatx__name{margin:0;font:400 13px/1 var(--mono);color:#fff;letter-spacing:.04em}
-.chatx__name b{font-weight:400;color:var(--red)}
-.chatx__say{margin:0;font:400 clamp(16px,1.5vw,19px)/1.45 var(--mono);color:#fff;min-height:2.9em;overflow-wrap:anywhere}
+.chatx__box{width:min(720px,100%);max-height:100%;min-height:0;padding:16px 20px 14px;display:flex;flex-direction:column;align-items:stretch;gap:10px;opacity:0;transition:opacity .4s}   /* (no panel, round 13: the words float on a dark halo; the fire parts round them, boss.js) */
+/* round 32 (NK: "los mensajes salen en una viñeta de mensaje, como un boss, más estilo juego arcade"): a black speech bubble with a thick white frame,
+   its name on a red tab, a pixel tail up to the eye, and a ▼ that blinks when it has finished talking */
+.chatx__bubble{position:relative;margin-top:22px;background:#000;border:3px solid #fff;padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.chatx__bubble::after{content:"";position:absolute;left:50%;top:-21px;width:24px;height:18px;margin-left:-12px;background:#fff;
+  clip-path:polygon(0 100%,25% 100%,25% 66%,37.5% 66%,37.5% 33%,50% 33%,50% 0,62.5% 0,62.5% 33%,75% 33%,75% 66%,87.5% 66%,87.5% 100%,100% 100%)}   /* (a stepped, pixel tail up to the eye) */
+.chatx__name{position:absolute;left:14px;top:-15px;margin:0;padding:4px 10px 3px;background:var(--red);color:#000;font:700 13px/1 var(--disp);letter-spacing:.06em}
+.chatx__more{position:absolute;right:10px;bottom:6px;color:var(--red);font-size:11px;font-style:normal;visibility:hidden}
+.chatx__bubble.is-done .chatx__more{visibility:visible}
+.chatx__ctl{display:flex;flex-direction:column;gap:8px;background:#000;border:1px solid var(--l2);padding:10px 14px 8px}   /* (the command menu under the bubble: the fire keeps burning round it, not through it) */
+html.boss-on.short .chatx__ctl,html.boss-on.hs .chatx__ctl{padding:8px 10px 6px;gap:6px}
+.chatx__bubble.is-done .chatx__cur{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.chatx__more{animation:blink 1s steps(2,end) infinite}}
+.chatx__say{margin:0;font:400 clamp(15px,1.4vw,18px)/1.5 var(--mono);color:#fff;min-height:3em;overflow-wrap:anywhere}
 .chatx__cur{display:inline-block;width:.55em;height:1em;margin-left:.1em;vertical-align:-.12em;background:var(--red)}
 @media (prefers-reduced-motion:no-preference){.chatx__cur{animation:blink 1s steps(2,end) infinite}}
 .chatx__cards{display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -187,6 +198,13 @@ html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity
 html.flat:not([data-stage="exp"]) .it:not(.it--h){display:none}
 html.flat[data-stage="exp"] .it--h{display:none}
 html.flat #xp,html.flat #chat{z-index:6}
+html.boss-on #chat,html.boss-on.tall #chat{place-items:start center;padding-top:calc(var(--boss-eyeb,60vh) + 26px)}
+html.boss-on.short #chat{place-items:start center;padding:calc(var(--boss-eyeb,60vh) + 20px) max(40px,var(--padr)) 8px max(40px,var(--pad))}   /* (round 32: under the eye on every screen) */
+html.boss-on.hs .chatx__sug{display:none}
+html.boss-on.hs .chatx__bubble,html.boss-on.short .chatx__bubble{margin-top:16px;padding:12px 14px 10px;gap:6px}
+html.boss-on.hs .chatx__bubble::after,html.boss-on.short .chatx__bubble::after{top:-15px;height:12px;width:18px;margin-left:-9px}
+html.boss-on.hs .chatx__say{font-size:14px;min-height:3em}
+html.boss-on.short .chatx__box{gap:6px}
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}

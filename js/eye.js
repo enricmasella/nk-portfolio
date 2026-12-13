@@ -66,12 +66,12 @@ class Eye {
     this.sq = 0; this.sqTo = 0;                    /* squint: looking at what you type */
     this.m = Object.assign({}, MOODS.calm); this.mTo = MOODS.calm; this.moodName = "calm"; this.moodUntil = 0;
     this.blinkAt = 0; this.nextBlink = 2.5; this.drops = []; this.t = 0; this.lastT = 0; this.jx = 0; this.jy = 0; this.look = null;
-    this.w = 0; this.h = 0;
+    this.w = 0; this.h = 0; this.fx = { dil: 0, glow: 0, seam: 0 }; this.lock = null; this.glitch = 0; this.bands = [];
   }
   /* w: the eye's width (css px); the canvas is w wide and the eye's height plus room for the blood below */
   size(w, fsIn) {
     const d = Q.dpr, fs = fsIn || clamp(Math.round((w / 118) * 2) / 2, 4.5, 7.5) + (Q.tier >= 2 ? 1 : 0);   /* (about 200 characters across, whatever the size; the slowest devices a little coarser) */
-    this.w = Math.round(w); this.eh = Math.round(w * 0.44); this.h = Math.round(this.eh * 1.75);
+    this.w = Math.round(w); this.eh = Math.round(w * 0.6); this.h = Math.round(this.eh * 1.6);   /* (round 32: rounder: 0.6 as tall as wide, was 0.44) */
     this.c.width = Math.round(this.w * d); this.c.height = Math.round(this.h * d); this.c.style.width = this.w + "px"; this.c.style.height = this.h + "px";
     this.A = NK.glyphs(fs); this.cw = this.A.cw; this.ch = this.A.ch;
     this.cols = Math.ceil(this.w / this.cw); this.rows = Math.ceil(this.h / this.ch); const n = this.cols * this.rows;
@@ -94,7 +94,8 @@ class Eye {
     if (this.moodUntil && t > this.moodUntil) this.mood("calm");
     const k = 1 - Math.exp(-dt * 5), kq = 1 - Math.exp(-dt * 9);
     for (const key in this.m) this.m[key] = ease(this.m[key], this.mTo[key], key === "laugh" || key === "shake" ? kq : k);
-    this.open = ease(this.open, this.openTo, 1 - Math.exp(-dt * 6));
+    this.open = this.lock != null ? this.lock : ease(this.open, this.openTo, 1 - Math.exp(-dt * 6));   /* (lock: the boss drives the opening itself) */
+    if (this.glitch) this.glitch--; else if (!NK.reduced && this.open > 0.8 && Math.random() < dt * (0.22 + 0.8 * this.m.anger)) { this.glitch = 4 + ((Math.random() * 6) | 0); const n = 1 + ((Math.random() * 3) | 0); this.bands = []; for (let k = 0; k < n; k++) { const r0 = (Math.random() * this.rows * 0.6) | 0; this.bands.push([r0, r0 + 1 + ((Math.random() * 4) | 0), ((Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 7)) | 0]); } }
     this.sq = ease(this.sq, this.sqTo, kq);
     if (t > this.nextBlink && this.open > 0.6) this.blink();
     /* the gaze: toward the pointer, in quick jumps (saccades), with a tremor */
@@ -120,17 +121,23 @@ class Eye {
     D.fill(0); H.fill(0); B.fill(0);
     /* the lids: how open (blink, squint, mood), the shape of each */
     const bl = this.blinkAt ? bump((t - this.blinkAt) / 0.17) : 0, o = this.open * (1 - bl);
-    const y0 = 0.05, LU = 0.4 * o * (1 - 0.26 * this.sq) * (1 - 0.3 * m.anger), LL = 0.3 * o * (1 - 0.15 * this.sq);
+    const y0 = 0.06, LU = 0.52 * o * (1 - 0.26 * this.sq) * (1 - 0.3 * m.anger), LL = 0.4 * o * (1 - 0.15 * this.sq);
     const laugh = m.laugh * (0.85 + 0.15 * Math.sin((t - (this.laughAt || 0)) * 26));
-    const gx = this.gx + (Math.random() - 0.5) * 0.004, gy = this.gy + (Math.random() - 0.5) * 0.004, R = 0.27, breath = Math.sin(t * 1.7);
-    const pr = R * clamp(0.42 + m.dil + 0.02 * breath, 0.12, 0.6), vth = 0.42 - 0.18 * m.anger - 0.04 * breath, glow = m.glow * (0.75 + 0.25 * Math.sin(t * 9));
-    const upper = (X) => { const s = Math.pow(Math.max(0, 1 - X * X), 0.8); return y0 - (LU + 0.02) * s + m.anger * 0.11 * o * (0.55 + 0.45 * X) * s; };
-    const lower = (X) => { const s = Math.pow(Math.max(0, 1 - X * X), 0.9); return y0 + LL * s - laugh * 0.2 * o * s; };
+    const gx = this.gx + (Math.random() - 0.5) * 0.004, gy = this.gy + (Math.random() - 0.5) * 0.004, R = 0.36, breath = Math.sin(t * 1.7);
+    const fx = this.fx, pr = R * clamp(0.42 + m.dil + fx.dil + 0.02 * breath, 0.12, 0.78), vth = 0.42 - 0.18 * m.anger - 0.04 * breath, glow = Math.min(1.4, m.glow * (0.75 + 0.25 * Math.sin(t * 9)) + fx.glow);
+    const sF = (X, e) => Math.pow(Math.max(0, 1 - X * X), e), uF = (X) => y0 - 0.54 * sF(X, 0.62), lF = (X) => y0 + 0.4 * sF(X, 0.7);   /* (the eye's whole opening: what the lids cover when they close) */
+    const upper = (X) => { const s = Math.pow(Math.max(0, 1 - X * X), 0.62); return y0 - (LU + 0.02) * s + m.anger * 0.11 * o * (0.55 + 0.45 * X) * s; };
+    const lower = (X) => { const s = Math.pow(Math.max(0, 1 - X * X), 0.7); return y0 + LL * s - laugh * 0.2 * o * s; };
+    const gb = this.glitch ? this.bands : null;
+    /* (the lid curves depend on the column only: worked out once a frame per column, not per character) */
+    const nc = cols + 24, CU = this._cu && this._cu.length === nc ? this._cu : (this._cu = new Float32Array(nc)), CL = this._cl && this._cl.length === nc ? this._cl : (this._cl = new Float32Array(nc)), FU = this._fu && this._fu.length === nc ? this._fu : (this._fu = new Float32Array(nc)), FL = this._fl && this._fl.length === nc ? this._fl : (this._fl = new Float32Array(nc));
+    for (let k = 0; k < nc; k++) { const X = ((k - 12 + 0.5) * cw - half) / half; CU[k] = upper(X); CL[k] = lower(X); FU[k] = uF(X); FL[k] = lF(X); }
     for (let r = 0; r < rows; r++) {
-      const Y = ((r + 0.5) * ch - eh / 2) / half;
+      const Y = ((r + 0.5) * ch - eh / 2) / half; let sh = 0, gr = false;
+      if (gb) for (const b of gb) if (r >= b[0] && r < b[1]) { sh = b[2]; gr = true; }
       for (let c = 0; c < cols; c++) {
-        const X = ((c + 0.5) * cw - half) / half, i = r * cols + c;
-        const yu = upper(X), yl = lower(X), ax = Math.abs(X);
+        const X = ((c + 0.5 - sh) * cw - half) / half, i = r * cols + c;
+        const ck = Math.max(0, Math.min(nc - 1, c - sh + 12)), yu = CU[ck], yl = CL[ck], ax = Math.abs(X);
         if (ax < 1 && Y > yu && Y < yl) {
           B[i] = 1;
           const dx = X - gx, dy = Y - gy, d = Math.hypot(dx, dy * 1.05);
@@ -150,8 +157,13 @@ class Eye {
             else if (d < R * 1.12) v *= 0.6;   /* the shadow round the iris */
             D[i] = clamp(v, 0.05, 1);
           }
-          if (Y - yu < 0.022 || yl - Y < 0.016) { D[i] = 0.3; H[i] = m.blood > 0.4 && yl - Y < 0.016 ? 1 : 0; }   /* the lid line (red where it bleeds) */
-        } else if (Y < 0.5 && Y > -0.5 && ax < 1.1) {   /* the lids: the cornicello's own grey, folded round the eye (round 31, NK: "más integrado"), fading into it */
+          if (Y - yu < 0.022 || yl - Y < 0.016) { D[i] = 0.3 + 0.65 * fx.seam; H[i] = fx.seam > 0.2 || (m.blood > 0.4 && yl - Y < 0.016) ? 1 : 0; }   /* the lid line (red where it bleeds, burning while it is about to open) */
+          if (gr && D[i] > 0.5) H[i] = 1;
+        } else if (ax < 1 && Y > FU[ck] && Y < FL[ck]) {   /* round 32: a shut (or half-shut) eye is covered by its lids: skin of the cornicello's grey, darker towards the seam */
+          const seamD = Math.min(Math.abs(Y - yu), Math.abs(Y - yl)), up = Y <= yu;
+          D[i] = (0.36 + 0.18 * vn(X * 26 + (up ? 0 : 9), Y * 34) + 0.12 * Math.sin((up ? yu - Y : Y - yl) * 90)) * (0.55 + 0.45 * smooth(0, 0.05, seamD)); H[i] = 0; B[i] = 1;
+          if (seamD < 0.02 && fx.seam > 0.05) { D[i] = 0.45 + 0.55 * fx.seam; H[i] = 1; }   /* (the seam burns red before it opens) */
+        } else if (Y < 0.64 && Y > -0.66 && ax < 1.1) {   /* the lids: the cornicello's own grey, folded round the eye (round 31, NK: "más integrado"), fading into it */
           const out = Y <= yu ? yu - Y : Y - yl, fold = Math.exp(-Math.pow((out - 0.035) / 0.03, 2)), crease = Y < yu ? Math.exp(-Math.pow((yu - 0.1 - Y) / 0.016, 2)) * smooth(1, 0.35, ax) : 0;
           const fade = (1 - smooth(0.04, 0.12, out)) * (1 - smooth(0.85, 1.1, ax));
           if (fade < 0.05 && crease < 0.2) continue;

@@ -128,10 +128,11 @@ const say = (who, r) => {
   li.appendChild(body); log.appendChild(li); log.scrollTop = log.scrollHeight;
 };
 const typeOut = (text) => {
-  cancelAnimationFrame(typing); sayEl.textContent = text; typeEl.textContent = "";
-  if (NK.reduced) { typeEl.textContent = text; return; }
+  cancelAnimationFrame(typing); sayEl.textContent = text; typeEl.textContent = ""; const bub = typeEl.closest(".chatx__bubble"); if (bub) bub.classList.remove("is-done");
+  const done = () => { if (bub && text !== "...") bub.classList.add("is-done"); };   /* (the ▼ of a finished line) */
+  if (NK.reduced) { typeEl.textContent = text; done(); return; }
   const t0 = performance.now(), cps = 44;
-  const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1); typeEl.textContent = text.slice(0, n); if (n < text.length) typing = requestAnimationFrame(f); };
+  const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1); typeEl.textContent = text.slice(0, n); if (n < text.length) typing = requestAnimationFrame(f); else done(); };
   typing = requestAnimationFrame(f);
 };
 const show = (r) => {

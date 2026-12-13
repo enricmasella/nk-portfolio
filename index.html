@@ -132,22 +132,27 @@
 <section class="chatx" id="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h" aria-hidden="true">
   <div class="chatx__box">
     <h2 class="sr" id="chat-h" data-i18n="chat.h">???</h2>
-    <p class="chatx__name" aria-hidden="true"><b>[</b>???<b>]</b></p>
-    <p class="chatx__say" aria-hidden="true"><span data-chat-type></span><i class="chatx__cur"></i></p>
-    <p class="sr" data-chat-say aria-live="polite"></p>
-    <div class="chatx__cards" data-chat-cards></div>
+    <div class="chatx__bubble">
+      <p class="chatx__name" aria-hidden="true">???</p>
+      <p class="chatx__say" aria-hidden="true"><span data-chat-type></span><i class="chatx__cur"></i></p>
+      <p class="sr" data-chat-say aria-live="polite"></p>
+      <div class="chatx__cards" data-chat-cards></div>
+      <i class="chatx__more" aria-hidden="true">&#9660;</i>
+    </div>
     <ol class="chatx__log" data-chat-log role="log" aria-live="off" id="chat-log" data-i18n-attr="aria-label:chat.logLabel"></ol>
-    <div class="chatx__sug" data-chat-sug role="group" data-i18n-attr="aria-label:chat.sugLabel"></div>
-    <form class="chatx__form" data-chat-form autocomplete="off">
-      <label class="sr" for="chat-q" data-i18n="chat.label">your question</label>
-      <span class="gt" aria-hidden="true">&gt;</span>
-      <input id="chat-q" name="q" type="text" maxlength="300" enterkeyhint="send" data-i18n-attr="placeholder:chat.ph">
-      <button type="submit" class="btn" data-i18n="chat.send">ask</button>
-    </form>
-    <div class="chatx__bar">
-      <button type="button" class="chatx__hist" data-act="chat-history" aria-expanded="false" aria-controls="chat-log" data-i18n="chat.history">history</button>
-      <p class="chatx__p" data-i18n="chat.privacy">Answers come from this site's data. What you type stays in your browser.</p>
-      <button type="button" class="btn" data-act="chat-back"><span data-i18n="stage.chat.back">back to the modes</span></button>
+    <div class="chatx__ctl">
+      <div class="chatx__sug" data-chat-sug role="group" data-i18n-attr="aria-label:chat.sugLabel"></div>
+      <form class="chatx__form" data-chat-form autocomplete="off">
+        <label class="sr" for="chat-q" data-i18n="chat.label">your question</label>
+        <span class="gt" aria-hidden="true">&gt;</span>
+        <input id="chat-q" name="q" type="text" maxlength="300" enterkeyhint="send" data-i18n-attr="placeholder:chat.ph">
+        <button type="submit" class="btn" data-i18n="chat.send">ask</button>
+      </form>
+      <div class="chatx__bar">
+        <button type="button" class="chatx__hist" data-act="chat-history" aria-expanded="false" aria-controls="chat-log" data-i18n="chat.history">history</button>
+        <p class="chatx__p" data-i18n="chat.privacy">Answers come from this site's data. What you type stays in your browser.</p>
+        <button type="button" class="btn" data-act="chat-back"><span data-i18n="stage.chat.back">back to the modes</span></button>
+      </div>
     </div>
   </div>
 </section>
