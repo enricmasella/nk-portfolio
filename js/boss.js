@@ -10,13 +10,12 @@ const NK = window.NK; if (!NK || !NK.Eye) return;
 const { clamp, lerp, smooth: W, reduced } = NK, Q = NK.quality, root = document.documentElement, $ = NK.$;
 
 const TL = {
-  full: [["dim", 0.5], ["thrust", 0.9], ["dive", 1.2], ["blaze", 1.1], ["pop", 0.9], ["zoom", 0.9], ["wake", 1.6]],
-  short: [["dim", 0.25], ["blaze", 0.4], ["pop", 0.4], ["zoom", 0.35], ["wake", 0.55]],
+  full: [["dim", 0.5], ["thrust", 0.9], ["dive", 1.2], ["blaze", 1.1], ["pop", 1.1], ["wake", 1.6]],   /* (round 33: always the whole entrance, the flight included; it rises to the middle, no zoom) */
   still: [["dim", 0.3], ["pop", 0.5], ["wake", 0.4]]
 };
 const S = { on: false, phase: "off", tl: TL.full, t0: 0, t: 0, len: 0, leaving: false, l0: 0, fireH: 0, horn: 0, hornY: 0, fly: null, shake: 0, flare: 0, ready: null, gone: null, woke: false, wakeFns: [] };
 let el, dim, cv, g, ecv, eye, fireA = null, redA = null, dots = null, parts = [], zoomE = 1, cracks = null, crackK = 0;
-let ECY = 0, VW = 0, VH = 0, EW = 0, EX = 0, EY = 0, HW = 0, HH = 0, HX = 0, HY = 0, fcw = 9, fch = 15, fcols = 0, frows = 0;
+let ECY = 0, HS = 1, VW = 0, VH = 0, EW = 0, EX = 0, EY = 0, HW = 0, HH = 0, HX = 0, HY = 0, fcw = 9, fch = 15, fcols = 0, frows = 0;
 
 const FIRE = ["rgba(115,8,8,.55)", "rgba(205,18,18,.75)", "rgba(255,48,28,.86)", "rgba(255,128,62,.92)"];
 const rnd = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -27,9 +26,11 @@ const fbm = (x, y) => 0.65 * vn(x, y) + 0.35 * vn(x * 2.1 + 7.3, y * 2.1 + 3.1);
 const layout = () => {
   VW = NK.VW; VH = NK.VH; const d = Q.dpr;
   cv.width = Math.round(VW * d); cv.height = Math.round(VH * d); cv.style.width = VW + "px"; cv.style.height = VH + "px";
-  const low = NK.tall && VH < 720;   /* (a short phone: the eye a little smaller and higher, so the bubble and the question line fit under it) */
-  EW = Math.round(NK.tall ? VW * (low ? 0.6 : 0.72) : NK.short ? Math.min(VW * 0.27, VH * 0.6) : Math.min(VW * 0.46, VH * 0.92, 760));   /* (round 32: less wide, rounder: "el ojo lo veo muy ancho") */
-  const cy = (ECY = VH * (NK.tall ? (low ? 0.21 : 0.27) : NK.short ? 0.21 : 0.34));
+  /* round 33 (NK: "no me gusta que aparezca al fondo; que suba desde el fuego al medio de la pantalla"): the cornicello is a figure, whole across the
+     screen and centred; its crown shows at the top; the eye opens in its body, under the crown, near the middle of the screen, and fits in it */
+  const low = NK.tall && VH < 720, cy = (ECY = VH * (NK.tall ? (low ? 0.33 : 0.38) : NK.short ? 0.22 : 0.47));
+  HS = Math.min((VH * (NK.tall ? 1.4 : NK.short ? 1.7 : 1.55)) / 161, (VW * 0.92) / 60);   /* px per unit of the symbol: as big as the screen lets the crown fit across */
+  EW = Math.round(BODY * HS * 1.12);
   const fsE = clamp(Math.round((EW / 118) * 2) / 2, 4.5, 7.5) + (Q.tier >= 2 ? 1 : 0); eye.size(EW, fsE); hFs = fsE;
   EX = Math.round((VW - EW) / 2 / eye.cw) * eye.cw; EY = Math.round((cy - eye.eh / 2) / eye.ch) * eye.ch;   /* (the eye's characters sit on the cornicello's own grid: one surface) */
   ecv.style.left = EX + "px"; ecv.style.top = EY + "px"; root.style.setProperty("--boss-eyeb", Math.round(EY + eye.eh) + "px");   /* (the speech bubble hangs just under the eye) */
@@ -42,23 +43,21 @@ const layout = () => {
    on its body under the crown until the eye fits inside it. It is drawn every frame as a grid of characters sampled from the symbol's own grid
    (so it stays fine-grained however close we are), dim: the eye is the face. Views: s = px per unit of the symbol (a cell is 1 wide, 1.75 high), x/y = its top left */
 const SPOT = [33.5, 42.5 * 1.75], BODY = 25;   /* where the eye opens: the body under the crown, 25 cells wide */
-const viewWhole = () => { const s = (VH * 0.92) / 161; return { s, x: VW / 2 - 33 * s, y: VH * 0.04 }; };
-const viewEye = () => { const s = (EW * 1.08) / BODY; return { s, x: VW / 2 - SPOT[0] * s, y: ECY - SPOT[1] * s }; };
-const viewAt = (e) => { const a = viewWhole(), b = viewEye(), s = a.s * Math.pow(b.s / a.s, e), px = lerp(a.x + SPOT[0] * a.s, VW / 2, e), py = lerp(a.y + SPOT[1] * a.s, ECY, e); return { s, x: px - SPOT[0] * s, y: py - SPOT[1] * s }; };
+const viewEye = () => ({ s: HS, x: VW / 2 - SPOT[0] * HS, y: ECY - SPOT[1] * HS });
 let hA = null, hD = null, hcols = 0, hrows = 0, hKey = "", hC = null, hFs = 7.5;
 const drawHorn = (v, k, dy) => {
   const { SRC, GC, GR } = NK.logoMark;
   if (!hA || !hA.ok) { hA = NK.glyphs(hFs); hcols = Math.ceil(VW / hA.cw); hrows = Math.ceil(VH / hA.ch); hD = new Float32Array(hcols * hrows); hKey = ""; }
   if (!hC) { hC = document.createElement("canvas"); }
-  const eyeIn = W(0.7, 1, zoomE), key = v.s.toFixed(3) + "|" + v.x.toFixed(1) + "|" + (v.y + dy).toFixed(1) + "|" + k.toFixed(2) + "|" + eyeIn.toFixed(2);
+  const eyeIn = zoomE, key = v.s.toFixed(3) + "|" + v.x.toFixed(1) + "|" + (v.y + dy).toFixed(1) + "|" + k.toFixed(2) + "|" + eyeIn.toFixed(2);
   if (key !== hKey) {   /* (only when the view or the light changes: while ??? talks it is one picture) */
-    hKey = key; const cw = hA.cw, ch = hA.ch, gain = 0.6 * k;
+    hKey = key; const cw = hA.cw, ch = hA.ch, gain = 0.82 * k;   /* (round 33: a figure, not a background: brighter) */
     for (let r = 0; r < hrows; r++) { const vv = ((r + 0.5) * ch - v.y - dy) / v.s / 1.75 - 0.5;
       for (let c = 0; c < hcols; c++) { const u = ((c + 0.5) * cw - v.x) / v.s - 0.5, i = r * hcols + c;
         if (u < -1 || vv < -1 || u > GC || vv > GR) { hD[i] = 0; continue; }
         const x0 = Math.floor(u), y0 = Math.floor(vv), fx = u - x0, fy = vv - y0, at = (x, y) => (x < 0 || y < 0 || x >= GC || y >= GR ? 0 : SRC[y * GC + x]);
-        const val = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
-        let o = val < 0.1 ? 0 : Math.min(0.92, (0.18 + 0.82 * val) * gain * (0.8 + 0.4 * rnd(c, r)));
+        const val0 = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+        const val = val0; let o = val < 0.1 ? 0 : Math.min(0.95, (0.18 + 0.82 * val) * gain * (0.8 + 0.4 * rnd(c, r)));
         if (o && eyeIn > 0.01) {   /* the socket: darker as it nears the eye (it is set into the horn), a brow of light over it */
           const ex = ((c + 0.5) * cw - VW / 2) / (EW * 0.56), ey = ((r + 0.5) * ch - ECY) / (EW * 0.25), dd = Math.hypot(ex, ey);
           o *= 1 - eyeIn * 0.7 * (1 - W(0.82, 1.35, dd)); if (ey < 0) o = Math.min(0.95, o + eyeIn * 0.22 * Math.exp(-Math.pow((dd - 1.45) / 0.16, 2)));
@@ -164,14 +163,13 @@ const frame = (tt) => {
     S.fly = { x, y, rot, sc }; fireH = 0; hornK = 0;
   } else if (ph === "blaze") { fireH = 1.7 * W(0, 1, k); hornK = 0; }
   else if (ph === "pop") {   /* round 32: it bursts up out of the fire, from below the screen (NK: "tendría que popear de abajo a arriba") */
-    const still = S.tl === TL.still; fireH = lerp(still ? 0.34 : 1.7, 0.5, W(0.2, 1, k)); zoomE = still ? 1 : 0; eye.openTo = 0; eye.lock = 0;
+    const still = S.tl === TL.still; fireH = lerp(still ? 0.34 : 1.7, 0.42, W(0.2, 1, k)); zoomE = 0; eye.openTo = 0; eye.lock = 0;
     if (still) { hornK = W(0, 1, k); } else { hornK = 1; const e = clamp((k - 0.14) / 0.56); hornY = (1 - back(e)) * VH * 1.15;   /* (a beat of fire first, then it tears up) */
       if (k < 0.55 && !reduced) for (let q = 0; q < 6; q++) spark(VW * (0.3 + Math.random() * 0.4), VH * (0.7 + Math.random() * 0.25), (Math.random() - 0.5) * 420, -380 - Math.random() * 520, 0.5 + Math.random() * 0.5);   /* (it tears through the fire) */
       if (k > 0.6 && !S.landed) { S.landed = 1; S.shake = 0.9; } }
   }
-  else if (ph === "zoom") { fireH = 0.5 - 0.16 * k; hornK = 1; const e = W(0, 1, k); zoomE = e * e * (3 - 2 * e); eye.openTo = 0; }
   else if (ph === "wake") {   /* round 32: the opening. Cracks of red run out, the closed seam burns and shakes; it snaps open past round, the pupil wide then shrinking, a shockwave, the fire leaps */
-    fireH = 0.34; hornK = 1; zoomE = 1; const fast = S.tl !== TL.full, a = fast ? 0.2 : 0.38, b = fast ? 0.32 : 0.5;
+    fireH = 0.34 + 0.08 * (1 - k); hornK = 1; zoomE = W(0, 0.35, k); const fast = S.tl !== TL.full, a = fast ? 0.2 : 0.38, b = fast ? 0.32 : 0.5;
     crackK = W(0, a + 0.05, k); eye.fx.seam = W(0, a, k) * (1 - W(b, b + 0.12, k));
     if (k < a) { eye.lock = 0; S.shake = Math.max(S.shake, 0.25 * W(0, a, k)); }
     else { const e = (k - a) / (b - a); eye.lock = k < b ? Math.min(1.16, 1.16 * Math.sin(Math.min(1, e) * Math.PI / 2)) : 1 + 0.16 * Math.max(0, 1 - (k - b) / 0.2); if (!S.snapped) { S.snapped = 1; S.flare = 1; S.shake = 1; S.waveT = performance.now() / 1000; } }
@@ -193,7 +191,7 @@ const frame = (tt) => {
   g.setTransform(Q.dpr, 0, 0, Q.dpr, 0, 0); g.clearRect(0, 0, VW, VH);
   g.save(); if (sh) g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
   if (hornK > 0.001) {   /* the cornicello: it pops (scale), then the view closes in on its body */
-    drawHorn(viewAt(zoomE), Math.min(1, hornK), hornY);
+    drawHorn(viewEye(), Math.min(1, hornK), hornY);
   }
   const talk = NK.stage && NK.stage.talk; if (talk && (!S.br || NK.fno % 20 === 0)) { const b = $("#chat .chatx__box"); S.br = b ? b.getBoundingClientRect() : null; } if (!talk) S.br = null;   /* (the words' box, read now and then: reading it every frame while they are typed in forces a layout) */
   const br = S.br;
@@ -238,7 +236,7 @@ const stop = () => {
 const play = (onReady) => {
   if (!el) return onReady && onReady();
   let seen = false; try { seen = sessionStorage.getItem("nk:boss") === "1"; } catch (e) {}
-  S.tl = reduced ? TL.still : seen ? TL.short : TL.full;
+  S.tl = reduced ? TL.still : TL.full; void seen;
   layout(); Object.assign(S, { on: true, leaving: false, t0: performance.now() / 1000, last: 0, fireH: 0, horn: 0, flare: 0, shake: 0, hit: 0, dropped: 0, landed: 0, snapped: 0, waveT: 0, woke: false, ready: onReady || null, typing: false });
   eye.open = 0; eye.openTo = 0; eye.mood("calm"); eye.drops = []; parts = []; zoomE = S.tl === TL.still ? 1 : 0; crackK = 0; eye.lock = null; eye.fx.seam = eye.fx.glow = eye.fx.dil = 0;
   root.classList.add("boss-on", "boss-intro"); S.phase = ""; frame();
@@ -266,7 +264,7 @@ const init = () => {
     play, skip, leave, eye, onWake: (f) => S.wakeFns.push(f),
     flare: () => { S.flare = 1; },
     seek: (t) => { if (S.on && !S.leaving) S.t0 = performance.now() / 1000 - t; },   /* (for looking at one moment of the entrance: tests and screenshots) */ typing: (on) => { S.typing = !!on; eye.squint(!!on); if (on) eye.lookAt(null); },
-    state: () => ({ ms: +(S.ms || 0).toFixed(2), hornY: +(S.hornY || 0).toFixed(1), wave: +(S.wave || 0).toFixed(3), fire: S.fire || { base: 0, side: 0, mid: 0 }, cracks: S.cracks || 0, sparks: parts.length, on: S.on, phase: S.phase, fireH: +S.fireH.toFixed(3), horn: +S.horn.toFixed(3), fly: S.fly ? { x: Math.round(S.fly.x), y: Math.round(S.fly.y) } : null, short: S.tl === TL.short })
+    state: () => ({ hornBox: (() => { const v = viewEye(); return { l: Math.round(v.x + 2 * v.s), r: Math.round(v.x + 62 * v.s), crown: Math.round(v.y + 15 * 1.75 * v.s + (S.hornY || 0)), eyeY: Math.round(ECY), body: Math.round(BODY * v.s), bodyX: Math.round(v.x + SPOT[0] * v.s) }; })(), ms: +(S.ms || 0).toFixed(2), hornY: +(S.hornY || 0).toFixed(1), wave: +(S.wave || 0).toFixed(3), fire: S.fire || { base: 0, side: 0, mid: 0 }, cracks: S.cracks || 0, sparks: parts.length, on: S.on, phase: S.phase, fireH: +S.fireH.toFixed(3), horn: +S.horn.toFixed(3), fly: S.fly ? { x: Math.round(S.fly.x), y: Math.round(S.fly.y) } : null, short: S.tl === TL.short })
   };
 };
 document.readyState === "loading" ? addEventListener("DOMContentLoaded", init) : init();
