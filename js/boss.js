@@ -15,7 +15,7 @@ const TL = {
 };
 TL.again = TL.full.map(([n, l]) => [n, +(l / 1.5).toFixed(3)]);   /* round 34: the second time in a session, the same entrance at 1.5x (it still flies) */
 const S = { on: false, phase: "off", tl: TL.full, t0: 0, t: 0, len: 0, leaving: false, l0: 0, fireH: 0, horn: 0, hornY: 0, fly: null, shake: 0, flare: 0, ready: null, gone: null, woke: false, wakeFns: [] };
-let el, dim, cv, g, ecv, eye, fireA = null, redA = null, dots = null, parts = [], zoomE = 1, cracks = null, crackK = 0;
+let el, dim, cv, g, ecv, eye, fireA = null, dots = null, parts = [], zoomE = 1;
 let ECY = 0, HS = 1, VW = 0, VH = 0, EW = 0, EX = 0, EY = 0, HW = 0, HH = 0, HX = 0, HY = 0, fcw = 9, fch = 15, fcols = 0, frows = 0;
 
 const FIRE = ["rgba(115,8,8,.55)", "rgba(205,18,18,.75)", "rgba(255,48,28,.86)", "rgba(255,128,62,.92)"];
@@ -39,7 +39,6 @@ const layout = () => {
   const fsE = clamp(Math.round((EW / 118) * 2) / 2, 4.5, 7.5) + (Q.tier >= 2 ? 1 : 0); eye.size(EW, fsE); hFs = fsE;
   EX = Math.round((VW - EW) / 2 / eye.cw) * eye.cw; EY = Math.round((cy - eye.eh / 2) / eye.ch) * eye.ch; EX = Math.round(EX * d0) / d0; EY = Math.round(EY * d0) / d0;   /* (on whole device pixels: round 34) */   /* (the eye's characters sit on the cornicello's own grid: one surface) */
   ecv.style.left = EX + "px"; ecv.style.top = EY + "px"; root.style.setProperty("--boss-eyeb", Math.round(EY + eye.eh) + "px");   /* (the speech bubble hangs just under the eye) */
-  cracks = null;
   HH = VH * (NK.tall ? 1.05 : 1.4); HW = (HH * 64) / 161; HX = VW / 2 - (HW * 33) / 64; HY = cy - HH * ((30 * 1.75) / 161);
   fcw = NK.tall ? 8 : 8.5; fch = Math.round(fcw * 1.6); if (Q.tier) { fcw *= 1.3; fch *= 1.3; }
   fcols = Math.ceil(VW / fcw); frows = Math.ceil(VH / fch); fireA = null; dots = null; hA = null;
@@ -107,24 +106,7 @@ const drawFire = (t, H, q, side = 0) => {
   S.fire = { base: +(base / fcols).toFixed(3), side: +(sd / Math.max(1, ns)).toFixed(3), mid: +(md / Math.max(1, nm)).toFixed(3) };
   if (!NK.glyphQuads(g, fireA, buf, m, fcw, fch, VW, VH)) for (let k = 0; k < m; k += 4) fireA.put(g, buf[k + 2], buf[k + 3], buf[k] + fcw / 2, buf[k + 1] + fch / 2);
 };
-/* round 32: cracks of red light that run from the eye's socket out into the cornicello (they grow as it wakes, then pulse); and the shockwave of its opening */
-const RED = ["rgba(120,6,6,.55)", "rgba(190,12,12,.75)", "rgba(255,26,26,.9)", "rgba(255,110,70,.95)"];
-const makeCracks = () => {
-  const out = [], cw = hA ? hA.cw : 6, ch = hA ? hA.ch : 10, cx = VW / 2, cy = ECY, rx = EW * 0.56, ry = eye.eh * 0.62;
-  let sd = 11; const R = () => ((sd = Math.imul(sd ^ (sd >>> 15), 2246822507) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
-  const walk = (x, y, a, len, gen, d0) => { for (let k = 0; k < len; k++) { a += (R() - 0.5) * 0.8; x += Math.cos(a) * cw; y += Math.sin(a) * ch * 0.8; if (x < 0 || y < 0 || x > VW || y > VH) return;
-      out.push([Math.round(x / cw) * cw, Math.round(y / ch) * ch, d0 + k]); if (gen < 2 && R() < 0.09) walk(x, y, a + (R() < 0.5 ? -0.9 : 0.9), (len - k) * 0.6, gen + 1, d0 + k); } };
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + (R() - 0.5) * 0.3; walk(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, a, 14 + R() * 26, 0, 0); }
-  return out;
-};
-const drawCracks = (t, K) => {
-  if (K <= 0.01) return; if (!cracks) cracks = makeCracks(); if (!redA || !redA.ok) redA = NK.charAtlas("700", +((hA ? hA.ch : 10) * 0.95).toFixed(1), "/\\|-_:;", RED);
-  const reach = K * 46, buf = NK.glyphBuf(cracks.length * 4); let m = 0;
-  for (let n = 0; n < cracks.length; n++) { const c = cracks[n]; if (c[2] > reach) continue;
-    const p = 0.55 + 0.45 * Math.sin(t * 3.2 - c[2] * 0.35); buf[m++] = c[0]; buf[m++] = c[1]; buf[m++] = n % 7; buf[m++] = Math.max(0, Math.min(3, Math.round(p * 3 * (1 - c[2] / 60) * K + (c[2] > reach - 3 ? 1 : 0)))); }
-  if (!NK.glyphQuads(g, redA, buf, m, redA.cw, redA.ch, VW, VH)) for (let k = 0; k < m; k += 4) redA.put(g, buf[k + 2], buf[k + 3], buf[k] + 3, buf[k + 1] + 5);
-  S.cracks = m / 4;
-};
+/* round 32: the shockwave of its opening */
 const drawWave = (w) => {   /* a ring of characters running out from the eye */
   if (w <= 0 || w >= 1) return; if (!fireA || !fireA.ok) fireA = NK.charAtlas("700", +(fch * 0.9).toFixed(1), NK.RAMP, FIRE);
   const r = W(0, 1, w) * Math.hypot(VW, VH) * 0.62, n = Math.min(400, Math.max(24, (r * 2 * Math.PI) / (fcw * 1.3))), tone = Math.max(0, Math.min(3, Math.round(3 * (1 - w))));
@@ -176,14 +158,14 @@ const frame = (tt) => {
   }
   else if (ph === "wake") {   /* round 32: the opening. Cracks of red run out, the closed seam burns and shakes; it snaps open past round, the pupil wide then shrinking, a shockwave, the fire leaps */
     fireH = 0.34 + 0.08 * (1 - k); hornK = 1; zoomE = W(0, 0.35, k); const fast = S.tl === TL.still, a = fast ? 0.2 : 0.38, b = fast ? 0.32 : 0.5;
-    crackK = W(0, a + 0.05, k); eye.fx.seam = W(0, a, k) * (1 - W(b, b + 0.12, k));
+    eye.fx.seam = W(0, a, k) * (1 - W(b, b + 0.12, k));
     if (k < a) { eye.lock = 0; S.shake = Math.max(S.shake, 0.25 * W(0, a, k)); }
     else { const e = (k - a) / (b - a); eye.lock = k < b ? Math.min(1.16, 1.16 * Math.sin(Math.min(1, e) * Math.PI / 2)) : 1 + 0.16 * Math.max(0, 1 - (k - b) / 0.2); if (!S.snapped) { S.snapped = 1; S.flare = 1; S.shake = 1; S.waveT = performance.now() / 1000; sfx("roar"); } }
     eye.fx.dil = k < a ? 0.34 : 0.34 * (1 - W(b, 0.9, k)); eye.fx.glow = k < a ? 0 : 1.1 * (1 - W(a, 0.95, k)); eye.openTo = 1;
   }
-  else if (ph === "live") { fireH = 0.34; hornK = 1; zoomE = 1; eye.openTo = 1; if (eye.lock != null) { eye.lock = null; eye.open = 1; } eye.fx.seam = eye.fx.glow = eye.fx.dil = 0; crackK = 1; }
+  else if (ph === "live") { fireH = 0.34; hornK = 1; zoomE = 1; eye.openTo = 1; if (eye.lock != null) { eye.lock = null; eye.open = 1; } eye.fx.seam = eye.fx.glow = eye.fx.dil = 0; }
   else if (ph === "leave") {   /* the way out */
-    eye.openTo = 0; eye.lock = null; crackK = 1 - W(0, 0.4, k); hornK = 1 - W(0.2, 0.7, k); hornY = W(0.2, 0.75, k) * VH * 0.5; fireH = lerp(0.3, 0, W(0.35, 0.85, k)); dimK = 1 - W(0.55, 1, k);
+    eye.openTo = 0; eye.lock = null; hornK = 1 - W(0.2, 0.7, k); hornY = W(0.2, 0.75, k) * VH * 0.5; fireH = lerp(0.3, 0, W(0.35, 0.85, k)); dimK = 1 - W(0.55, 1, k);
     if (k > 0.55 && !S.dropped) { S.dropped = 1; dropLogo(); }
     if (k >= 1) { stop(); return; }
   }
@@ -209,7 +191,8 @@ const frame = (tt) => {
     g.restore();
     if (!reduced && (ph === "live" || ph === "wake") && Math.random() < (Q.tier >= 1 ? 0.35 : 0.7)) { spark(VW / 2 + (Math.random() - 0.5) * body * 0.8, y0 + 30 + Math.random() * 20, (Math.random() - 0.5) * 26, -40 - Math.random() * 60, 0.8 + Math.random() * 0.7); S.tail = (S.tail || 0) + 1; }
   }
-  drawCracks(now, crackK * hornK);
+  /* (round 35, NK: "hay unas como ramas abajo de los ojos que no me convencen, tapan el cornicello": the red cracks are gone; the opening keeps its seam,
+     snap, shockwave and embers) */
   const sideK = ph === "live" || ph === "wake" ? 1 : ph === "leave" ? 1 - k : 0;
   drawFire(reduced ? 3.1 : now, fireH, null, sideK);   /* (round 32: the bubble has its own black; the fire no longer parts, it burns all the time) */
   const wt = S.waveT ? (now - S.waveT) / 0.75 : 1; S.wave = wt > 0 && wt < 1 ? 1 - wt : 0; drawWave(wt);
@@ -251,12 +234,12 @@ const play = (onReady) => {
   let seen = false; try { seen = sessionStorage.getItem("nk:boss") === "1"; } catch (e) {}
   S.tl = reduced ? TL.still : seen ? TL.again : TL.full;
   layout(); Object.assign(S, { on: true, leaving: false, t0: performance.now() / 1000, last: 0, fireH: 0, horn: 0, flare: 0, shake: 0, hit: 0, dropped: 0, landed: 0, snapped: 0, waveT: 0, skipped: 0, woke: false, ready: onReady || null, typing: false, look: null, hornDraws: 0, tail: 0 });
-  eye.open = 0; eye.openTo = 0; eye.mood("calm"); eye.drops = []; parts = []; zoomE = S.tl === TL.still ? 1 : 0; crackK = 0; eye.lock = null; eye.fx.seam = eye.fx.glow = eye.fx.dil = 0;
+  eye.open = 0; eye.openTo = 0; eye.mood("calm"); eye.drops = []; parts = []; zoomE = S.tl === TL.still ? 1 : 0; eye.lock = null; eye.fx.seam = eye.fx.glow = eye.fx.dil = 0;
   root.classList.add("boss-on", "boss-intro"); S.phase = ""; frame();
 };
 const skip = () => {
   if (!S.on || S.leaving || S.phase === "live") return;
-  const total = S.tl.reduce((a, p) => a + p[1], 0); S.t0 = performance.now() / 1000 - total - 0.01; S.horn = 1; eye.lock = null; eye.open = 1; eye.openTo = 1; parts = []; crackK = 1; S.snapped = 1;
+  const total = S.tl.reduce((a, p) => a + p[1], 0); S.t0 = performance.now() / 1000 - total - 0.01; S.horn = 1; eye.lock = null; eye.open = 1; eye.openTo = 1; parts = []; S.snapped = 1;
   S.skipped = 1; root.classList.add("boss-gone"); if (!S.woke) { S.woke = true; S.wakeFns.forEach((f) => { try { f(); } catch (e) {} }); }
   frame();
 };
