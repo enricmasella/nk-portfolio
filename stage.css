@@ -282,3 +282,6 @@ html.boss-on.short .chatx__box{gap:6px}
 @media (prefers-reduced-motion:reduce){.sel__card>*{transition:none}}
 .boss__skip{z-index:5}
 html.boss-title #chat .chatx__box{opacity:0!important;transition:none}
+/* round 38: a phone on its side: the idol on the left, the words on the right */
+html.boss-on.short #chat{place-items:center end;padding:8px max(16px,var(--padr)) 8px 50vw}
+html.boss-on.short .chatx__bubble::after{display:none}
