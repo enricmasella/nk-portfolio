@@ -52,8 +52,7 @@ Aparte, textos BORRADOR. **Ninguna en curso.**
 2. **`js/scene.js` (138 KB) y `js/ai.js` no se cargan** en `index.html`. → feature limpieza-codigo-muerto.
 3. **56 claves de texto BORRADOR** pendientes de NK. → `features/textos-borrador.md`.
 4. **Binarios al PC:** `device_commit_files` los corrompe; pasarlos en base64.
-5. **Pregunta de contenido heredada** (PROJECT_CONTEXT, 9-nov): ¿PKC tiene 7 u 8 Grandes Premios? La web dice 8 (`data.js`). [N]
-6. **Datos de contenido sin verificar:** Lighthouse y red real; Safari, Firefox y Android reales.
+5. **Datos de contenido sin verificar:** Lighthouse y red real; Safari, Firefox y Android reales.
 
 ## Hecho el 2026-12-15 (PM)
 - Creado `docs/pm/`.

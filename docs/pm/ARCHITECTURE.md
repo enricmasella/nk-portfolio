@@ -46,5 +46,5 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 - **Textos ES/CA:** tienen que sonar nativos, no a traducción literal. CA, ES y EN con las mismas claves (`translations.js`).
 - **Datos de contacto:** viven en `js/data.js` (email, GitHub, Instagram, LinkedIn y CV). Nota: el 9-nov LinkedIn se omitía; hoy `data.js` lo incluye.
 - **Privacidad:** `docs/avatar-references-PRIVATE/` (fotos de Enric) no se publica nunca.
-- **Pregunta abierta:** ¿PKC tiene 7 u 8 Grandes Premios? Hoy la web dice 8 (`data.js`).
+- **PKC:** 8 Grandes Premios [D] (confirmado por NK el 2026-12-15; `data.js` ya lo tiene bien).
 - **Sin verificar:** Lighthouse y peso en red real; Safari, Firefox y Android reales.
