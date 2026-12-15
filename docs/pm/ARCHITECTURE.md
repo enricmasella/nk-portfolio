@@ -1,0 +1,50 @@
+# ARCHITECTURE — portfolio_NK
+
+Sin framework ni build. Scripts clásicos con `defer`, en este orden (`index.html`):
+`translations → data → core → tools → world → flight → ring → contact → logo → sound → eye → boss → stage → chat → nav → term → compass → main`.
+
+## Capas
+| Archivo | Papel |
+|---|---|
+| `js/core.js` | Motor `NK`: viewport y clases (`tall`/`short`/`hs`), calidad (`NK.quality.tier`, `dpr`), input (`NK.mouse`, `NK.touch`), bucle (`NK.onFrame`), ASCII denso (`NK.glyphs(fs, snap, heavy)`, `NK.stamp`, `NK.charAtlas`, `NK.glyphQuads` en GPU), dock |
+| `js/translations.js` | Todo el texto, en CA/ES/EN, con las mismas claves en las tres |
+| `js/data.js` | Datos que no son texto: nombres, enlaces, números |
+| `js/world.js`, `js/flight.js` | Modo experience: cielo, cámara e ítems colgados a su profundidad |
+| `js/ring.js`, `js/contact.js`, `js/compass.js` | Mundos work y contact, y la orientación |
+| `js/stage.js` | Del landing a un modo (simple / experience / chat) |
+| `js/nav.js`, `js/term.js` | Atrás del navegador; terminal con `/` |
+| `js/logo.js` | La marca de la esquina (cornicello + corona) |
+| `js/boss.js`, `js/eye.js`, `js/sound.js` | Entrada del boss, ídolo, ojo y sonido |
+| `js/chat.js`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
+| `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
+| `js/main.js` | Arranque: construye cuando están la foto y las fuentes, y abre el stage |
+
+## Reglas técnicas vigentes
+- **Visual:** paleta negro / blanco / rojo `#ff1a1a`; fuentes Tektur (`--disp`) y Share Tech Mono (`--mono`).
+- **Movimiento reducido:** `NK.reduced` en JS y `prefers-reduced-motion` en CSS.
+- **Calidad:** tier ≥ 1 (los móviles empiezan ahí) significa menos partículas, menos rayos y re-bake más lento.
+- **Assets:** `assets/boss-idol.webp`. Canales: R = luz, G = grietas, A = forma.
+
+## Sin verificar
+- `js/scene.js` y `js/ai.js` existen pero `index.html` no los carga.
+
+## Deploy
+- **Dónde:** Vercel, proyecto `nk_portfolio`, dominio `nk-dev.site`. Push a `main` = producción.
+- **Cómo:** se sirve el repo tal cual, sin build (framework: ninguno).
+- **Analítica:** `@vercel/analytics` en `package.json`.
+
+## Heredado de PROJECT_CONTEXT.md (9-nov) que sigue siendo válido
+La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques sticky) ya no existe y no se copia aquí. Se conserva esto:
+- **Contenido honesto** [D]:
+  - No inventar clientes, métricas, tráfico, fechas, empleos ni titulaciones.
+  - No afirmar backend avanzado, DevOps ni infraestructura de producción que no estén en el CV.
+  - PKC es un proyecto destacado, no el único eje de la web.
+- **PKC** [D]:
+  - Full-stack hecho por Enric: base de datos, backend PHP (MVC), frontend React + TypeScript y SEO.
+  - Protecsol le da permiso para mostrarlo.
+  - "Empuriabrava" solo aparece como el lugar de PKC: no se publica el trabajo en el Karting d'Empuriabrava.
+- **Textos ES/CA:** tienen que sonar nativos, no a traducción literal. CA, ES y EN con las mismas claves (`translations.js`).
+- **Datos de contacto:** viven en `js/data.js` (email, GitHub, Instagram, LinkedIn y CV). Nota: el 9-nov LinkedIn se omitía; hoy `data.js` lo incluye.
+- **Privacidad:** `docs/avatar-references-PRIVATE/` (fotos de Enric) no se publica nunca.
+- **Pregunta abierta:** ¿PKC tiene 7 u 8 Grandes Premios? Hoy la web dice 8 (`data.js`).
+- **Sin verificar:** Lighthouse y peso en red real; Safari, Firefox y Android reales.
