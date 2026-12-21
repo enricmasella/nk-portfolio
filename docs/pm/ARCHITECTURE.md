@@ -10,6 +10,7 @@ Sin framework ni build. Scripts clásicos con `defer`, en este orden (`index.htm
 | `js/solids.js` | Dibujos de los tres modos como cuerpos sólidos en ASCII (selector, explicación y 404); `NK.art` le pasa los tipos `page`, `tunnel` y `chat` |
 | `js/translations.js` | Todo el texto, en CA/ES/EN, con las mismas claves en las tres |
 | `js/data.js` | Datos que no son texto: nombres, enlaces, números |
+| `js/shots.js` + `shots.css` | Capturas de los proyectos y su visor (`<dialog>`), en las dos páginas. Imágenes en `assets/shots/<proyecto>-<n>.webp` (1600x1000) y `-s.webp` (720x450); cuántas tiene cada uno, `shots` en `data.js`; textos `shot.*` |
 | `js/world.js`, `js/flight.js` | Modo experience: cielo, cámara e ítems colgados a su profundidad |
 | `js/ring.js`, `js/contact.js`, `js/compass.js` | Mundos work y contact, y la orientación |
 | `js/stage.js` | Del landing a un modo (simple / experience / chat) |
@@ -50,3 +51,6 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 - **Privacidad:** `docs/avatar-references-PRIVATE/` (fotos de Enric) no se publica nunca.
 - **PKC:** 8 Grandes Premios [D] (confirmado por NK el 2026-12-15; `data.js` ya lo tiene bien).
 - **Sin verificar:** Lighthouse y peso en red real; Safari, Firefox y Android reales.
+
+## Reparto en pantallas rápidas
+`NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
