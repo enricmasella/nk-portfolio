@@ -185,7 +185,8 @@ NK.boot(async () => {
   addEventListener("keydown", (e) => { if (/^(Arrow|Page|Home|End)/.test(e.key) || e.key === " ") glide = null; });
 
   /* ───────── sky: ASCII stars streaming toward the camera, and the red heat the pointer leaves ───────── */
-  const sky = $("#sky"), g = sky.getContext("2d"), HC = 4, HR = 8, L_ = 13000, SP = 6.06;
+  let g = $("#sky").getContext("2d");   /* (where the sky is drawn: its canvas, or for a moment a layer of it: onLayer) */
+  const sky = $("#sky"), HC = 4, HR = 8, L_ = 13000, SP = 6.06;
   const TRC = 9, TRR = 4; B.trail = { rx: TRC * HC, ry: TRR * HR };   /* the pointer's trail: its brush, in cells (round 21, NK: "un poco más pequeño"; was 14 × 7) */
   let VW = 0, VH = 0, CH = 0, dpr = 1, hcols = 0, hrows = 0, heat = new Float32Array(1), N = 0, stars = [];
   const FW = [], FR = []; for (let a = 0; a <= 12; a++) { FW.push("rgba(255,255,255," + (a / 12).toFixed(2) + ")"); FR.push("rgba(255,26,26," + (a / 12).toFixed(2) + ")"); }
@@ -197,6 +198,16 @@ NK.boot(async () => {
     N = Q.stars; stars = []; for (let i = 0; i < N; i++) stars.push({ u: hash(i, 1, 2) * 2 - 1, v: hash(i, 2, 2) * 2 - 1, z0: -hash(i, 3, 2) * L_, b: hash(i, 4, 2), hot: hash(i, 5, 2) > 0.955 });
   };
   NK.onResize(sizeSky); NK.onQuality(sizeSky); sizeSky();
+  /* the selector on a fast screen: all of it took 8 ms a frame, more than a frame has at 120 Hz or more, so frames were missed. There its slow, heavy parts keep their
+     last picture on a layer and are drawn again every other frame, by turns: the portal and the planet on one, the names and the stars on the next. Everything else
+     (the beam, the points, the pointer) goes on every frame */
+  const SPL = { on: false, a: true, b: true, wdt: 0 }, LAY = { stars: null, words: null };
+  const onLayer = (k, redraw, draw) => {
+    let l = LAY[k]; if (!l) { const c = document.createElement("canvas"); l = LAY[k] = { c, x: c.getContext("2d") }; }
+    if (l.c.width !== sky.width || l.c.height !== sky.height) { l.c.width = sky.width; l.c.height = sky.height; redraw = true; }
+    if (redraw) { const s = g; g = l.x; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, l.c.width, l.c.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.textAlign = "center"; g.textBaseline = "middle"; try { draw(); } finally { g = s; } }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(l.c, 0, 0); g.restore();
+  };
 
   /* ───────── the constellation of skills (world coordinates around its own centre); one layout for wide screens, one for tall ones ───────── */
   const CW = { hx: 390, hy: 250, hoff: 60, hz: 160, sr: 125, sv: 85, skx: 1.25, sky: 0.9, skz: 1.2, ex: 270, ey: 175, ez: -720, ey0: -40, cx: 0.13, cy: 0 };
@@ -534,7 +545,7 @@ NK.boot(async () => {
   /* the magic circle in the portal's plane: fine rings, ticks, a hexagram and a ring of runes (the site's own words) turning slowly; seen through the same tilt as the ring */
   const RUNES = " NK · ENRIC MASELLA · FULL-STACK · GIRONA · CODE · CRAFT · ";
   const RC = document.createElement("canvas"); let runeK = "";
-  const drawMagic = (x, R, T, ci, tilt, ox, oy) => {
+  const drawMagic = (x, R, RB, T, ci, tilt, ox, oy) => {   /* RB: its size at rest */
     x.save(); x.translate(ox, oy); x.rotate(tilt); x.scale(1, ci);
     const lw = 0.7, rot = T * 0.05, W1 = "rgba(255,255,255,", R1 = "rgba(255,26,26,";
     const ring = (r, a, dash) => { x.setLineDash(dash || []); x.strokeStyle = W1 + a + ")"; x.lineWidth = lw; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke(); };
@@ -551,14 +562,14 @@ NK.boot(async () => {
     /* spokes from the inner circle */
     x.beginPath(); for (let k = 0; k < 12; k++) { const a = rot * 1.4 + (k * Math.PI) / 6; x.moveTo(Math.cos(a) * R * 0.23, Math.sin(a) * R * 0.23); x.lineTo(Math.cos(a) * R * (k % 3 ? 0.34 : 0.46), Math.sin(a) * R * (k % 3 ? 0.34 : 0.46)); } x.strokeStyle = R1 + "0.3)"; x.stroke();
     /* the ring of runes between the inner rings */
-    const rr = R * 0.755, n = Math.floor((Math.PI * 2 * rr) / 11), fs = Math.max(8, Math.min(12, R * 0.03));
+    const rr = RB * 0.755, n = Math.floor((Math.PI * 2 * rr) / 11), fs = Math.max(8, Math.min(12, RB * 0.03));   /* (made at its size at rest and stretched from there: in a flight the size changes every frame, and it was drawn again on each: 5 ms) */
     {   /* (drawn once into its own canvas and turned as one: ~110 rotated fillText a frame weighed on the selector, round 19) */
       const hs = Math.ceil(rr + fs * 1.5), d = Q.dpr, key = n + "|" + rr.toFixed(1) + "|" + fs.toFixed(1) + "|" + d + "|" + (!document.fonts || document.fonts.check("10px \"Share Tech Mono\""));
       if (key !== runeK) { runeK = key; RC.width = RC.height = Math.ceil(hs * 2 * d); const r = RC.getContext("2d"); r.setTransform(d, 0, 0, d, hs * d, hs * d);
         r.font = "400 " + fs.toFixed(1) + 'px "Share Tech Mono", ui-monospace, monospace'; r.textAlign = "center"; r.textBaseline = "middle";
         for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, ch = RUNES[k % RUNES.length]; if (ch === " ") continue;
           r.save(); r.translate(Math.cos(a) * rr, Math.sin(a) * rr); r.rotate(a + Math.PI / 2); r.fillStyle = ch === "·" ? R1 + "0.7)" : W1 + "0.42)"; r.fillText(ch, 0, 0); r.restore(); } }
-      x.rotate(rot); x.drawImage(RC, -hs, -hs, hs * 2, hs * 2);
+      x.rotate(rot); x.scale(R / RB, R / RB); x.drawImage(RC, -hs, -hs, hs * 2, hs * 2);
     }
     x.restore();
   };
@@ -576,7 +587,7 @@ NK.boot(async () => {
      lit from the beam, with pulses of red running round it and loose rocks orbiting (the inner ones faster). The cells behind the beam's plane go to one canvas,
      those in front to another, so the beam and the magic pass through the ring */
   const PC2 = document.createElement("canvas"), PCH = 3;   /* two canvases: one shown while the other is being drawn; a redraw takes PCH frames */
-  let PG = null, pgK = "", pcLast = -1e9, oInc = null, oTilt = 0, pInc = null, pTilt = null, pcPh = 0, pcFront = PC, pcCost = 0, pcN = 0, pcTry = 0;
+  let PG = null, pgK = "", pcLast = -1e9, oInc = null, oTilt = 0, pInc = null, pTilt = null, pcPh = 0, pcFront = PC, pcCost = 0, pcN = 0, pcTry = 0, pcOk = false;
   const portalGeom = (R, fs) => {
     const key = Math.round(R) + "x" + fs + "x" + Q.tier + (NK.tall ? "t" : ""); if (key === pgK) return PG; pgK = key;
     const A = NK.glyphs(fs), tr = R * 0.135, step = Math.min(A.cw, A.ch) * (Q.tier >= 1 ? 0.6 : 0.5);
@@ -608,7 +619,7 @@ NK.boot(async () => {
   const drawPortalChars = (P, T, now, spin, inc, tilt, to) => {   /* the ring in one canvas: its far rock under the beam, its near rock over it */
     const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, R = P.rx, G = portalGeom(R, fs), A = G.A, cw = A.cw, ch = A.ch, [W, H] = portalBox(R), d = Q.dpr;
     const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), n = cols * rows;
-    if (PC.width !== Math.round(W * d) || PC.height !== Math.round(H * d)) { for (const c of [PC, PC2]) { c.width = Math.round(W * d); c.height = Math.round(H * d); } pcLast = -1e9; pcPh = 0; }
+    if (PC.width !== Math.round(W * d) || PC.height !== Math.round(H * d)) { for (const c of [PC, PC2]) { c.width = Math.round(W * d); c.height = Math.round(H * d); } pcLast = -1e9; pcPh = 0; pcOk = false; }
     /* a redraw is spread over a few frames (so no frame carries all of it): the first works out the ring, the next ones stamp a band of rows each into the hidden
        canvas, the last makes the near rock solid and shows it */
     if (pcPh > 0 && !G.DB) pcPh = 0;   /* round 39: the quality changed in the middle of a redraw, and the ring is a new one: start over (it broke the selector for good) */
@@ -623,6 +634,7 @@ NK.boot(async () => {
     /* round 19 (NK: "se nota lageado"): where a whole redraw is cheap (a fast machine), the ring is redrawn whole every frame; else it is spread as above */
     if (Q.tier === 0 && pcCost >= 7 && now - pcTry > 4000 && pcPh === 0) { pcTry = now; pcCost = 0; pcN = 0; }   /* every few seconds a slow machine tries again (the first frames are slow everywhere) */
     const fast = Q.tier === 0 && pcCost < 7, t0 = performance.now();
+    if (fast && SPL.on && pcOk && !SPL.a) return false;   /* (not its turn: its last picture stays) */
     const iv = fast ? 0 : Q.tier >= 2 ? 90 : Q.tier >= 1 ? 66 : 48; if (now - pcLast < iv) return; pcLast = now; pcPh = 1;   /* (the ring turns slowly, under a cell per redraw: 11–20 redraws a second are plenty) */
     if (!G.Zb || G.Zb.length !== n) { G.Zb = new Float32Array(n); G.DB = new Float32Array(n); G.DF = new Float32Array(n); G.HB = new Uint8Array(n); G.HF = new Uint8Array(n); G.V = new Float32Array(n); G.HT = new Uint8Array(n); }
     const Zb = G.Zb, V = G.V, HT = G.HT; Zb.fill(-1e9); V.fill(0); HT.fill(0);
@@ -656,9 +668,10 @@ NK.boot(async () => {
     { let bf = 1e9, bn = 1e9; for (let q = 0; q < 720; q++) { const th = (q / 720) * TWO, x1 = R * Math.cos(th), y1 = R * Math.sin(th), zt = G.tr * 0.5, y2 = y1 * ci - zt * si, z2 = y1 * si + zt * ci, pz = F / (F - z2), sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz;
         if (z2 > 0 && Math.abs(sx) < bn) { bn = Math.abs(sx); G.nyN = sy; } if (z2 < 0 && Math.abs(sx) < bf) { bf = Math.abs(sx); G.nyF = sy; } } }   /* where the ring's upper face (the side you see) crosses the beam, far and near */
     if (fast) {   /* straight onto the screen's canvas: no canvas in between */
-      pcPh = 0; const X = to.x; X.save(); X.setTransform(dpr * to.s, 0, 0, dpr * to.s, (to.l + gx0 * to.s) * dpr, to.t * dpr); X.globalAlpha = to.a; NK.stamp(X, A, G.DB, G.HB, cols, rows, cw, ch, 0.04, G.BK); X.restore();
+      pcPh = 0; pcOk = SPL.on; if (SPL.on) { pcFront = PC; px.setTransform(1, 0, 0, 1, 0, 0); px.clearRect(0, 0, PC.width, PC.height); }   /* (by turns: onto its own canvas, which is what shows until the next one) */
+      const X = SPL.on ? px : to.x; X.save(); if (SPL.on) X.setTransform(dpr, 0, 0, dpr, gx0 * dpr, 0); else { X.setTransform(dpr * to.s, 0, 0, dpr * to.s, (to.l + gx0 * to.s) * dpr, to.t * dpr); X.globalAlpha = to.a; } NK.stamp(X, A, G.DB, G.HB, cols, rows, cw, ch, 0.04, G.BK); X.restore();
       G.yF = G.nyF; G.yN = G.nyN;
-      const dt = performance.now() - t0; pcCost = pcN++ ? pcCost * 0.8 + dt * 0.2 : dt; return true; }   /* (a slow machine finds out within a few frames and goes back to the spread redraw) */
+      const dt = performance.now() - t0; pcCost = pcN++ ? pcCost * 0.8 + dt * 0.2 : dt; return !SPL.on; }   /* (a slow machine finds out within a few frames and goes back to the spread redraw) */
     return false;
   };
   /* the ring forms out of the space (round 20, NK: "que se forme el anillo con partículas del espacio"): as you arrive on the selector, a few thousand of the ring's
@@ -766,7 +779,7 @@ NK.boot(async () => {
   };
   const drawPlanet = (T) => {
     const P = planetGeo(), fresh = !P.drawn; const every = (Q.tier >= 1 ? 0.14 : 0.08) * (plCost > 10 ? 12 : plCost > 4 ? 6 : 1);   /* (12 times a second, 7 on slower devices; where a redraw is dear, a few times a second) */
-    if (!fresh && (reduced || T - plLast < every)) return; const t0 = performance.now();
+    if (!fresh && (reduced || T - plLast < every || (SPL.on && !SPL.a))) return; const t0 = performance.now();
     P.drawn = true; plLast = T; const t = reduced ? 0 : T; B.planetT = +t.toFixed(3); B.planetCv = PL;
     const { A, I, G, D, HOT, cols, rows, cxp, cyp, R } = P, M = planetMaps(), rot = t * 0.016, cl = t * 0.045, br = 0.85 + 0.15 * Math.sin(t * 0.8); B.planetDisc = { x: cxp, y: cyp, r: R };
     for (let q = 0, n = I.length; q < n; q++) {
@@ -777,7 +790,7 @@ NK.boot(async () => {
     }
     const d = Q.dpr; plx.setTransform(d, 0, 0, d, 0, 0); plx.clearRect(0, 0, P.W, P.H);
     NK.stamp(plx, A, D, HOT, cols, rows);
-    const c = performance.now() - t0; plCost = fresh ? c : plCost * 0.8 + c * 0.2; B.planetCost = plCost;
+    const c = performance.now() - t0; plCost = fresh ? c : plCost * 0.8 + c * 0.2; B.planetCost = plCost; if (SPL.on && pcOk) SPL.a = false;   /* (this turn was the planet's; the portal waits for the next) */
   };
   /* round 40: each world's point is its world in small, so you see where you go before you go: the helix, the ring of projects, the constellation, the wave. In the same
      dense characters, turning, with one red part (the point it was); pointed at, faster and brighter */
@@ -837,7 +850,7 @@ NK.boot(async () => {
     g.globalAlpha = k * smooth(0, 0.2, FM); g.strokeStyle = grd; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, VH); g.stroke();   /* (the beam lights first) */
     if (!reduced) for (let q = 0; q < 26; q++) { const sp = 40 + 70 * hash(q, 1, 61), yy = sy + VH * 0.45 - ((T * sp + hash(q, 2, 61) * VH) % VH), dd = Math.abs(yy - sy) / (VH * 0.5), al = k * (1 - dd) * (0.35 + 0.5 * hash(q, 3, 61));
       if (al < 0.04) continue; g.globalAlpha = 1; g.fillStyle = (hash(q, 4, 61) > 0.7 ? "rgba(255,255,255," : "rgba(255,40,40,") + al.toFixed(2) + ")"; g.fillRect(bx - 0.5 + Math.sin(T * 2 + q) * 2.5 * dd, yy, 1, 1 + 2 * hash(q, 5, 61)); }
-    const mg = smooth(0.5, 0.95, FM); g.globalAlpha = k * 0.95 * mg; if (mg > 0.01) drawMagic(g, P.rx * grow * (0.55 + 0.45 * (1 - Math.pow(1 - mg, 3))), T, Math.cos(pInc), pTilt, sx, sy);   /* (it unfolds once the ring is nearly whole) */   /* the magic in the ring's plane, and the sight at its heart */
+    const mg = smooth(0.5, 0.95, FM); g.globalAlpha = k * 0.95 * mg; if (mg > 0.01) drawMagic(g, P.rx * grow * (0.55 + 0.45 * (1 - Math.pow(1 - mg, 3))), P.rx, T, Math.cos(pInc), pTilt, sx, sy);   /* (it unfolds once the ring is nearly whole) */   /* the magic in the ring's plane, and the sight at its heart */
     g.globalAlpha = k * smooth(0.7, 1, FM); g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 0.8; g.beginPath(); g.arc(sx, sy, 11, 0, Math.PI * 2);
     for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(sx + ax * 15, sy + ay * 15); g.lineTo(sx + ax * 22, sy + ay * 22); } g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; g.fillRect(sx - 1, sy - 1, 2, 2);
     { const cx = Math.round(sx), cy = Math.round(sy), [W, H] = portalBox(P.rx), l = cx - (W * grow) / 2, t = cy - (H * grow) / 2;
@@ -1129,7 +1142,10 @@ NK.boot(async () => {
       }
     }
     const wrapS = (v, lo, hi) => { const w = hi - lo; return lo + ((((v - lo) % w) + w) % w); }, fv = Math.abs(B.cv.z) + Math.abs(B.cv.x) * 0.3 > 500 ? B.cv : null, MB = 0.02;
-    drawStars(cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB);   /* (round 27: its own small function, which the engine can optimize: inside the frame's long function every number of every star became garbage) */
+    { const on = NK.fastScreen && !reduced && Q.tier === 0 && B.at === "hub" && !B.fly && B.camOv === null && B.hubK > 0.98 && B.portal && B.portal.form >= 1, tn = NK.turn(2, 0);
+      if (on && !SPL.on) { SPL.a = SPL.b = true; pcOk = false; } else { SPL.a = tn; SPL.b = !tn; } SPL.on = on; }   /* (the first frame draws it all) */
+    const starsNow = () => drawStars(cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB);
+    if (SPL.on) onLayer("stars", SPL.b, starsNow); else starsNow();   /* (round 27: its own small function, which the engine can optimize: inside the frame's long function every number of every star became garbage) */
     if (!reduced && Q.tier < 2) {
       const LD = 2600;
       for (const d of dust) {
@@ -1218,7 +1234,7 @@ NK.boot(async () => {
         it.at.tick(p, T, now, mc, mr, 0);
       }
     }
-    drawWords(dtc);   /* the worlds' names, over everything of the sky */
+    if (SPL.on) { SPL.wdt += dtc; onLayer("words", SPL.b, () => { drawWords(SPL.wdt); SPL.wdt = 0; }); } else { SPL.wdt = 0; drawWords(dtc); }   /* the worlds' names, over everything of the sky */
   });
 });
 })();

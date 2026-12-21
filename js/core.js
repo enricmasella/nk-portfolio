@@ -74,7 +74,16 @@ const loops = []; let lastT = 0, ema = 0, qn = 0, lastQ = 0, bad = 0, tv = 0;
 /* round 27: the frame number, and turns for the drawings that skip frames on a slower device: each takes a fixed turn (period, phase), so two of them never stack on the same frame (that made every other frame a slow one) */
 NK.fno = 0; NK.turn = (period, phase) => (NK.fno + phase) % period === 0;
 NK.onFrame = (fn, first) => (first ? loops.unshift(fn) : loops.push(fn));   /* first: runs before the others (the stage decides the camera before the flight draws it) */
+/* a fast screen (over about 95 Hz): there a frame is 6 to 10 ms, so the heavy drawings of the selector share them out (flight.js) and the logo's fire takes every other one.
+   Read from the gaps between frames: a third of them short in half a second says so (the light screens at the start show it), and four seconds with none takes it back (the window moved) */
+NK.fastScreen = false; let gapAt = 0, gapN = 0, gapS = 0;
+const readScreen = (now) => {
+  const gap = now - gapAt; gapAt = now; if (gap > 200) { gapN = gapS = 0; return; }
+  gapN++; if (gap < 10.5) gapS++;
+  if (!NK.fastScreen ? gapN >= 60 : gapN >= 400) { if (gapS > gapN * 0.33) NK.fastScreen = true; else if (NK.fastScreen && !gapS) NK.fastScreen = false; gapN = gapS = 0; }
+};
 const tick = (now) => {
+  readScreen(now);
   const t = now / 1000, dt = Math.min(0.05, Math.max(0.001, t - (lastT || t - 0.016))); lastT = t;
   tv += dt; NK.fno++;
   /* (round 26: while the page builds in steps nothing half-built is drawn) (round 27: a loop that throws is reported once and skipped for that frame; the others, and the next frames, go on: before, one error froze the whole site) */
