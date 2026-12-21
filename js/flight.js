@@ -952,7 +952,7 @@ NK.boot(async () => {
   };
   const WP = (k, now, aboutK) => {
     const vw = NK.VW, vh = NK.VH, t = NK.tall, sh = NK.short;
-    if (k === "about") { const r = t ? vw * 0.22 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.9 : sh ? 0.78 : 0.74), y: vh * 0.5, r: r * z, h: vh * 1.08, a: 1 }; }   /* (round 19: the DNA runs the whole height of the screen, off both edges) */
+    if (k === "about") { const r = t ? vw * 0.19 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.985 : sh ? 0.78 : 0.74), y: vh * 0.5, r: r * z, h: vh * 1.08, a: 1 }; }   /* (round 19: the DNA runs the whole height of the screen, off both edges) */
     if (k === "work") { const w = B.ringWP || { x: vw * (t ? 0.5 : 0.7), y: vh * (t ? 0.4 : 0.52), r: t ? Math.min(vw * 0.42, vh * 0.27) : Math.min(vw * 0.25, vh * 0.36) }; return { x: w.x, y: w.y, r: w.r, h: w.r * 1.9, a: 1 }; }
     if (k === "skills") { const v = cview(vw / 2, vh / 2), r = constR0(v); return { x: v.x, y: v.y, r, h: r * 1.9, a: 1 }; }   /* exactly where the live one stands (the pointer's lean is added where it is drawn) */
     return helloWP(now);
