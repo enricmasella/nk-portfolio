@@ -31,7 +31,7 @@ B.SYS = {   /* the selector (round 18, after NK's reference): the worlds as poin
   /* round 24 (NK: "haz a y b juntas"): Saturn and a carousel. The four share ONE orbit round the ring, a quarter apart (so they never meet), turning one way, in depth:
      the one in front (the low point of the orbit) big and bright, the one behind small and dim. The visitor turns it (B.car in the flight); it settles with one in front.
      ["r", pa, pb, dir, phase]: pa / pb px beyond the ring's footprint; om: the room the orbit keeps [above, below, beside] (px), for the words */
-  w: { orb: Q4(46, 84), om: [16, 86, 190],
+  w: { orb: Q4(52, 84), om: [26, 92, 200],
     at: [[-0.38, -0.12], [-0.32, 0.22], [0.3, -0.04], [0.22, 0.26]], sz: [0.95, 1.22, 0.92, 0.74], R: [0.078, 0.135], zm: -150, fl: 0, spin: 0.55, pr: [0.47, 0.235, 0.42, 0.2] },
   t: { orb: Q4(28, 44), om: [96, 128, 22],
     at: [[-0.4, -0.27], [-0.4, 0.2], [0.08, -0.2], [0.06, 0.3]], sz: [0.94, 1.12, 0.9, 0.78], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0, pr: [0.52, 0.38, 0.5, 0.22] },
