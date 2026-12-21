@@ -21,6 +21,6 @@ window.NK_DATA = {
       ["skills.cat.data", ["SQL", "MySQL", "PostgreSQL", "SQLite"]], ["skills.cat.ops", ["Linux", "Bash", "Apache", "Docker", "DNS", "Active Directory"]],
       ["skills.cat.vcs", ["Git", "GitHub", "GitHub Actions"]], ["skills.cat.ai", ["Claude Code", "GPT", "Gemini", "OpenCode", "Hermes", "OmniRoute"]]
     ],
-    exploring: ["React", "Vue.js", "Next.js", "Node.js", "Socket.IO"]
+    exploring: ["React", "TypeScript", "Vue.js", "Next.js", "Node.js", "Socket.IO"]
   }
 };
