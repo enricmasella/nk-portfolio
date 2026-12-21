@@ -113,10 +113,14 @@ html.boss-on .dock,html.boss-on .hud-top .back-w,html.boss-on .hint{visibility:h
 .logo--drop{animation:logo-drop .7s cubic-bezier(.5,0,.75,0) both}
 .logo--drop{animation-timing-function:cubic-bezier(.3,1.2,.5,1)}
 html.boss-on #chat{z-index:11}
+html.boss-on:not(.boss-intro) .hud-top{z-index:12}   /* (2026-12-21: once the entrance is over, the top bar (terminal, language, github) sits above the fire, legible) */
 #chat{padding:0 max(var(--padr),20px) max(16px,env(safe-area-inset-bottom,0px)) max(var(--pad),20px);grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:end center}
 html.boss-on #chat{place-items:start center;padding-top:calc(var(--boss-eyeb,60vh) + 26px)}   /* (round 32: the bubble hangs just under the eye) */
 #chat.is-live{pointer-events:auto}
 .chatx__box>*{flex-shrink:0}
+/* (2026-12-21) a long answer makes the dialogue scroll, and the question box stays pinned at the bottom of the screen */
+.chatx__box{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--l3) transparent}
+.chatx__ctl{position:sticky;bottom:0;z-index:1}
 .chatx__box{width:min(720px,100%);max-height:100%;min-height:0;padding:16px 20px 14px;display:flex;flex-direction:column;align-items:stretch;gap:10px;opacity:0;transition:opacity .4s}   /* (no panel, round 13: the words float on a dark halo; the fire parts round them, boss.js) */
 /* round 32 (NK: "los mensajes salen en una viñeta de mensaje, como un boss, más estilo juego arcade"): a black speech bubble with a thick white frame,
    its name on a red tab, a pixel tail up to the eye, and a ▼ that blinks when it has finished talking */
@@ -152,14 +156,14 @@ html.boss-on.short .chatx__ctl,html.boss-on.hs .chatx__ctl{padding:8px 10px 6px;
 .chatx__links a{color:#fff;text-decoration:underline;text-decoration-color:var(--l3);text-underline-offset:3px;padding:.2em 0}
 .chatx__note{font-size:11px;color:var(--steel4)}
 /* round 34: the questions are choices in ???'s bubble, as in an RPG: a ▶ on the one you are on, arrows to move; they light up once it has finished talking */
-.chatx__sug{flex:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 16px;border-top:1px dashed var(--l2);padding-top:8px;transition:opacity .25s}
+.chatx__sug{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;border-top:1px dashed var(--l2);padding-top:8px;transition:opacity .25s}
 .chatx__bubble:not(.is-done) .chatx__sug{opacity:.45}
 .chatx__sug .chip{display:flex;align-items:center;gap:.6em;text-align:left;font:inherit;font-size:12.5px;white-space:nowrap;padding:.35em 0;border:0;color:var(--steel4);background:none;cursor:pointer;line-height:1.25;min-height:30px}
 .chatx__sug .chip::before{content:"\25B6";color:var(--red);font-size:9px;visibility:hidden}
 .chatx__sug .chip:hover,.chatx__sug .chip:focus-visible{color:#fff;outline:none}
 .chatx__sug .chip:hover::before,.chatx__sug .chip:focus-visible::before{visibility:visible}
 .chatx__sug .chip:focus-visible{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
-html.tall .chatx__sug,html.short .chatx__sug{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+html.tall .chatx__sug,html.short .chatx__sug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 html.tall .chatx__sug .chip{font-size:11.5px;letter-spacing:0;white-space:nowrap;min-height:28px;padding:.25em 0;gap:.45em}
 .chatx__snd{font:inherit;font-size:12px;color:var(--steel4);background:none;border:0;padding:.5em 0;cursor:pointer;min-height:32px}
 .chatx__snd::before{content:"[off] ";color:var(--steel5)}
@@ -258,6 +262,7 @@ html.boss-on.hs .chatx__bubble,html.boss-on.short .chatx__bubble{margin-top:16px
 html.boss-on.hs .chatx__bubble::after,html.boss-on.short .chatx__bubble::after{top:-15px;height:12px;width:18px;margin-left:-9px}
 html.boss-on.hs .chatx__say{font-size:14px;min-height:3em}
 html.boss-on.short .chatx__box{gap:6px}
+html.boss-on.tall .chatx__box{max-height:100%}   /* (2026-12-21: under the eye the dialogue may reach the bottom of the screen; the question box is pinned there) */
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}
