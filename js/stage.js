@@ -213,7 +213,7 @@ const render = (t, now) => {
     /* no panel: the words come from depth (sharp as they arrive) and, once confirmed, fly past the camera */
     { const kin = W(0.04, 0.62, T), kout = W(0, 0.5, C), z = C > 0 ? 520 * kout * kout : -300 * (1 - kin), bl = C > 0 ? 6 * kout : 5 * (1 - kin);
       put(inn, op(1 - W(0.1, 0.42, C)), reduced || FLAT ? "" : Math.abs(z) < 0.5 ? "" : (morphOn ? "translate(-50%,-50%) " : "") + "perspective(900px) translate3d(0,0," + z.toFixed(1) + "px)");
-      const f = reduced || FLAT || bl < 0.15 ? "" : "blur(" + bl.toFixed(2) + "px)"; if (inn.__f !== f) { inn.__f = f; inn.style.filter = f; } }
+      const f = reduced || FLAT || bl < 0.15 ? "" : "blur(" + bl.toFixed(2) + "px)"; if (inn.__f !== f) { inn.__f = f; inn.style.filter = f; } cls(inn, "is-moving", C > 0 && f !== ""); }
     const kt = W(0.5, 0.66, T); put(tagEl, op(kt), rise(kt));
     const ka = W(0.4, 0.55, T); put(artEl, op(ka));
     if (ka > 0) xpArt[KEYS[mode].kind].draw(tt, W(0.42, 0.8, T));
