@@ -216,9 +216,9 @@ NK.boot(async () => {
     const cats = sk.worked.map(([key, list], k) => ({ key, list, k, exp: false })).concat([{ key: "skills.exploring", list: sk.exploring, k: 6, exp: true }]), NC = cats.length;
     const hubs = cats.map(({ key, list, k, exp }, q) => {
       const v = NC > 1 ? q / (NC - 1) : 0.5, y = (v * 2 - 1) * C.hy * (NK.tall ? 1 : 1.2), a = q * 2.39996 + 0.4, rr = C.hx * (0.62 + 0.16 * Math.sin(q * 1.3 + 0.5));
-      const hub = { label: I.t(key).toLowerCase(), x: Math.cos(a) * rr, y, z: Math.sin(a) * rr, kind: "hub", cat: k, key, exp, la: 0, use: [] }; nodes.push(hub); edges.push([core, hub, exp ? 2 : 0]);
+      const hub = { label: I.t(key).toLowerCase(), x: Math.cos(a) * rr, y, z: Math.sin(a) * rr, kind: "hub", cat: k, key, exp, la: 0, use: [], cnt: list.length, tl: 0.5 + 0.7 * hash(k, 5, 47) * (k % 2 ? 1 : -1) }; nodes.push(hub); edges.push([core, hub, exp ? 2 : 0]);
       list.forEach((s, j) => { const yy = 1 - ((j + 0.5) / list.length) * 2, r2 = Math.sqrt(1 - yy * yy), ph = j * 2.39996 + k * 1.3, r = C.sr * 0.8 + hash(k, j, 43) * C.sv * 0.6;
-        const n = { label: s, x: hub.x + Math.cos(ph) * r2 * r * C.skx, y: hub.y + yy * r * C.sky, z: hub.z + Math.sin(ph) * r2 * r * C.skz, kind: "skill", cat: k, exp, la: 0, vis: 0, use: D.projects.filter((p) => p.stack.some((q) => q.toLowerCase() === s.toLowerCase())).map((p) => p.name) }; nodes.push(n); edges.push([hub, n, exp ? 2 : 0]); });
+        const n = { label: s, x: hub.x + Math.cos(ph) * r2 * r * C.skx, y: hub.y + yy * r * C.sky, z: hub.z + Math.sin(ph) * r2 * r * C.skz, kind: "skill", cat: k, exp, hub, j, la: 0, vis: 0, use: D.projects.filter((p) => p.stack.some((q) => q.toLowerCase() === s.toLowerCase())).map((p) => p.name) }; nodes.push(n); edges.push([hub, n, exp ? 2 : 0]); });
       return hub;
     });
     hubs.forEach((h, i) => { if (i) edges.push([hubs[i - 1], h, 1]); });   /* the spiral itself, faint */
@@ -282,6 +282,20 @@ NK.boot(async () => {
   const hubOf = (k) => nodes.find((n) => n.kind === "hub" && n.cat === k);
   /* o: where the constellation stands this frame (seen from the camera): ax, ay its centre on the screen, base its depth, cam the camera of its world, al how present it is,
      lit (pointed at on the selector), rs its size against its size in its world, r its half width on the screen. k: how much it is the live one (its world) */
+  /* round 40 (the skills in 3D): a moon of a group, on its leaning orbit round the sphere: [x, y, how near (-1..1)] */
+  const moonAt = (h, j, t) => { const a = (j / h.cnt) * 6.2832 + (reduced ? 0 : t * 0.42) + h.cat, c = Math.cos(a) * h.rad * 1.55, d = Math.sin(a), e = d * h.rad * 0.5, ct = Math.cos(h.tl * 0.5), st = Math.sin(h.tl * 0.5); return [h.sx + c * ct - e * st, h.sy + c * st + e * ct, d]; };
+  const cell = (A, v, hot, x, y) => { if (gbM + 8 >= GBN) glFlush(true); GB[gbM++] = x - A.cw / 2; GB[gbM++] = y - A.ch / 2; GB[gbM++] = 0; GB[gbM++] = -1; gl(A, v, hot, x, y); };   /* a solid cell: black behind its character */
+  /* a sphere of dense characters, solid, lit from the upper left like the ring of the selector: banded ground that turns; red with its group lit. What is still being explored is an
+     unfinished one: only pieces of its shell */
+  const orb = (A, x, y, r, al, seed, spin, hot, part, core) => {
+    const cw = A.cw, ch = A.ch, c0 = Math.ceil((x - r) / cw - 0.5), c1 = Math.floor((x + r) / cw - 0.5), r0 = Math.ceil((y - r) / ch - 0.5), r1 = Math.floor((y + r) / ch - 0.5);
+    for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) {
+      const px = (i + 0.5) * cw, py = (j + 0.5) * ch, nx = (px - x) / r, ny = (py - y) / r, q = nx * nx + ny * ny; if (q > 1 || px < 0 || py < 0 || px > VW || py > VH) continue;
+      const nz = Math.sqrt(1 - q), lon = (Math.atan2(nx, nz) + spin) / 6.2832, gr = vnP(lon * 10 + 40, ny * 3 + 9, seed, 10), lam = Math.max(0, -0.55 * nx - 0.68 * ny + 0.48 * nz), rim = Math.pow(1 - nz, 3) * 0.3;
+      if (part && gr < 0.5 && q < 0.86) { cell(A, 0, 0, px, py); continue; }
+      const v = core ? 0.45 + 0.55 * nz * (0.8 + 0.2 * gr) : 0.2 + 0.95 * Math.pow(lam, 0.85) * (0.6 + 0.4 * smooth(0.3, 0.62, gr)) + rim;
+      cell(A, clamp(v) * al, hot || (core && gr > 0.35), px, py);
+    } };
   const drawConst = (t, k, dt, o) => {
     const base = o.base; B.cDraws = 0; if (o.al < 0.01 || base < -9800 || base > 560) { B.constPic.names = 0; return; }
     B.cDraws = 1; const mini = o.rs < 0.8, kS = smooth(0.5, 0.85, o.rs);
@@ -303,7 +317,7 @@ NK.boot(async () => {
       const fx0 = (ft ? fitC.fx : fsm) * zx * V.zoom, fy0 = (ft ? fitC.fy : fsm) * zy * V.zoom;
       const ext = (ys, pt, list) => { let xr = 1, xl = 1, yt = 1, yb = 1, sH = 9, sV = 9; const c2 = Math.cos(pt), s2 = Math.sin(pt), R = rR - ox, L = ox - rL, T = cyy - rT, Bm = rB - cyy;
         for (const y0 of ys) { const c1 = Math.cos(y0), s1 = Math.sin(y0); for (const n of list) { const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * c1 + dz * s1, z1 = -dx * s1 + dz * c1, y2 = dy * c2 - z1 * s2, zc = dy * s2 + z1 * c2 + base;
-          if (zc > 480) continue; const sc = P / (P - (base + (zc - base) * CDZ)), X = x1 * sc * fx0, Y = y2 * sc * fy0, w = n.label.length * fsN * 0.62 * Math.min(1.25, sc) + 14;
+          if (zc > 480) continue; const sc = P / (P - (base + (zc - base) * CDZ)), X = x1 * sc * fx0, Y = y2 * sc * fy0, w = n.label.length * fsN * 0.62 * Math.min(1.25, sc) + (n.kind === "hub" ? (small ? 36 : 70) : 24);   /* (round 40: with the room its sphere and orbit take) */
           /* (round 29: on a phone a name stands on the inner side of its point, as it is drawn: the right half's to its left, the left half's to its right; it was counted always to the right, which held the cloud at half its room) */
           if (tall) {   /* exactly: the scale at which this point and its name (on the point's inner side, a fixed width) still fit; a point near the middle limits nothing by its position */
             const inR = X > VW * 0.02, wr = inR ? 12 : w, wl = inR ? w : 12;
@@ -324,7 +338,7 @@ NK.boot(async () => {
     for (const n of nodes) {
       const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * cyw + dz * syw, z1 = -dx * syw + dz * cyw, y2 = dy * cp - z1 * sp, z2 = dy * sp + z1 * cp, zc = z2 + base;
       n.zc = zc; if (zc > 560) { n.sx = 1e5; n.a = 0; continue; }
-      const sc = P / (P - (base + z2 * CDZ)); n.sc = sc; n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;   /* (round 19: a gentler perspective, so the categories' heights stay in order) */
+      const sc = P / (P - (base + z2 * CDZ)); n.sc = sc; n.rad = (n.kind === "hub" ? (small ? 19 : 36) * (0.84 + 0.04 * n.cnt) : n.kind === "core" ? (small ? 13 : 22) : small ? 7 : 12) * clamp(sc * (small ? 1 : zx), 0.6, 1.5) * (foc ? 1.12 : 1) * Math.min(1, o.rs); n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;   /* (round 19: a gentler perspective, so the categories' heights stay in order) */
       n.a = smooth(-9800, -7000, zc) * (1 - smooth(260, 540, zc)) * o.al * (k > 0.5 || !o.lit ? 1 : 1.15) * (k > 0.5 ? 1 : 0.88) * smooth(-6, 56, n.sx) * smooth(VW + 6, VW - 56, n.sx);
       let mk = 1;   /* in its world, where its legend and the bars are, it keeps clear (the selector has no legend) */
       if (!small) mk = smooth(le - 10, le + 90, n.sx) * smooth(40, 96, n.sy) * smooth(VH, VH - 100, n.sy);   /* nothing under the legend, the bar or the dock */
@@ -334,6 +348,9 @@ NK.boot(async () => {
       if (n.kind === "skill") { n.vis += ((selCat === n.cat ? 1 : 0) - n.vis) * ek; n.a *= n.vis; }   /* a category's skills show only once it is chosen */
       if (!tall && !drag.moved && k > 0.5) { const d = Math.hypot(n.sx - m.x, n.sy - m.y); if (d < nd && n.a > 0.3 && n.kind !== "core") { nd = d; near = n; } }
     }
+    /* round 40: at rest the skills of a group are the moons that circle its sphere; chosen, each moon flies out to its place, and back */
+    for (const n of nodes) if (n.kind === "skill" && n.vis > 0.001 && n.vis < 0.995 && n.zc <= 560) { const q = moonAt(n.hub, n.j, t), e = 1 - Math.pow(1 - n.vis, 3); n.sx = lerp(q[0], n.sx, e); n.sy = lerp(q[1], n.sy, e); }
+    for (const n of nodes) if (n.kind === "skill" && n.vis > 0.001 && n.zc <= 560) { const h = n.hub, dx = n.sx - h.sx, dy = n.sy - h.sy, d = Math.hypot(dx, dy) || 1, m0 = (h.rad * 1.3 + n.rad) * n.vis; if (d < m0) { n.sx = h.sx + (dx / d) * m0; n.sy = h.sy + (dy / d) * m0; } }   /* (never lost in front of its sphere or behind it) */
     hoverNode = chipNode || near;
     const auto = small && selCat < 0 && k > 0.5 ? Math.floor(t / 2.6) % 7 : -1;
     const hc = k < 0.3 ? -1 : selCat >= 0 ? selCat : hoverNode ? hoverNode.cat : hoverCat >= 0 ? hoverCat : auto;
@@ -390,13 +407,19 @@ NK.boot(async () => {
     if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
     const ls = small ? 1 : clamp(zx * V.zoom, 1, 1.5);
     for (const n of order) {
-      const on = hc >= 0 && n.cat === hc, dim = hc >= 0 && !on && n.kind !== "core", al = n.a * (n.exp ? 0.85 : 1) * (dim ? (foc ? 0.12 : 0.22) : 1), s = clamp(n.sc * (small ? 1 : ls), 0.5, 1.7);
-      g.fillStyle = on ? "rgba(255,26,26," + al.toFixed(3) + ")" : n.kind === "hub" ? "rgba(255,26,26," + (al * 0.9).toFixed(3) + ")" : "rgba(255,255,255," + al.toFixed(3) + ")";
-      if (n.kind === "core") { const r = 7 + 3 * Math.sin(t * 2.2); g.strokeStyle = "rgba(255,26,26," + (0.7 * al).toFixed(3) + ")"; g.beginPath(); g.arc(n.sx, n.sy, r * s, 0, 6.283); g.stroke(); g.fillStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; g.fillRect(n.sx - 2.5, n.sy - 2.5, 5, 5); }
-      else if (n.kind === "hub") { g.fillRect(n.sx - 3.5 * s, n.sy - 3.5 * s, 7 * s, 7 * s); if (on) { g.strokeStyle = "rgba(255,26,26," + (al * 0.8).toFixed(3) + ")"; g.strokeRect(n.sx - 7.5 * s, n.sy - 7.5 * s, 15 * s, 15 * s); } }
-      else { if (on) { g.fillStyle = "rgba(255,26,26," + (al * 0.22).toFixed(3) + ")"; g.fillRect(n.sx - 6 * s, n.sy - 6 * s, 12 * s, 12 * s); g.fillStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; } g.fillRect(n.sx - 2.2 * s, n.sy - 2.2 * s, 4.4 * s, 4.4 * s); }
-      if (n === sel) { g.strokeStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; g.lineWidth = 1.4; g.beginPath(); g.arc(n.sx, n.sy, (n.kind === "hub" ? 9 : 7.5) * s, 0, 6.283); g.stroke(); g.lineWidth = 1; }
+      const on = hc >= 0 && n.cat === hc, dim = hc >= 0 && !on && n.kind !== "core", al = n.a * (n.exp ? 0.85 : 1) * (dim ? (foc ? 0.2 : 0.5) : 1), s = clamp(n.sc * (small ? 1 : ls), 0.5, 1.7);
+      n.op = al; n.on = on;
+      if (n.kind === "hub" && al > 0.05) {   /* its orbit: the far half now, the near half over the sphere (below) */
+        g.strokeStyle = (on ? "rgba(255,26,26," : "rgba(255,255,255,") + (al * (on ? 0.5 : 0.2)).toFixed(3) + ")"; g.lineWidth = 0.7; g.beginPath(); g.ellipse(n.sx, n.sy, n.rad * 1.55, n.rad * 0.5, n.tl * 0.5, 0, 6.2832); g.stroke(); g.lineWidth = 1; }
+      if (n.kind === "core") { const r = n.rad * (1.5 + 0.12 * Math.sin(t * 2.2)); g.strokeStyle = "rgba(255,26,26," + (0.5 * al).toFixed(3) + ")"; g.beginPath(); g.arc(n.sx, n.sy, r, 0, 6.283); g.stroke(); }
+      if (n === sel) { g.strokeStyle = "rgba(255,26,26," + al.toFixed(3) + ")"; g.lineWidth = 1.4; g.beginPath(); g.arc(n.sx, n.sy, n.rad + 5, 0, 6.283); g.stroke(); g.lineWidth = 1; }
     }
+    {   /* the bodies, back to front, in one draw */
+      const A = NK.glyphs(Q.tier >= 2 ? 6 : small ? 4.5 : 5, false, true), sT = reduced ? 0 : t; glBegin(A);
+      const moons = (n, back) => { for (let j = 0; j < n.cnt; j++) { const q = moonAt(n, j, t); if (q[2] < 0 !== back) continue; const v = n.op * (0.72 + 0.28 * q[2]) * (selCat === n.cat ? 0 : 1); if (v < 0.05) continue; for (let e = -1; e <= 1; e++) cell(A, v * (e ? 0.75 : 1), n.on, q[0] + e * A.cw, q[1]); if (!small) cell(A, v * 0.6, n.on, q[0], q[1] + A.ch); } };
+      for (const n of order) { if (n.op < 0.05) continue; if (n.kind === "hub") { moons(n, true); orb(A, n.sx, n.sy, n.rad, n.op, 31 + n.cat, sT * 0.35 + n.cat, n.on, n.exp); moons(n, false); }
+        else orb(A, n.sx, n.sy, n.rad, n.op, 50, sT * 0.6, n.kind === "core" ? 0 : n.on, false, n.kind === "core"); }
+      glFlush(); }
     /* the names: most important first (the pointed point, the hubs, the lit group, then the rest nearest first); a name that would land on another one waits */
     late.push(() => {   /* the names: written over the objects */
     const want = [], tag = (n) => (n === sel ? 0 : on_(n) ? 1 : n.kind === "hub" ? 2 : 3), on_ = (n) => hc >= 0 && n.cat === hc;   /* (round 19: the chosen category's names first, then the other categories) */
@@ -409,14 +432,17 @@ NK.boot(async () => {
       /* far away (on the selector) its names keep a size you can read, and step aside from each other */
       const fs = Math.round(mini ? Math.max(n.kind === "skill" ? 7 : 8, fs0 * o.rs) : fs0), s = mini ? Math.max(0.6, o.rs) : s0;
       const w = lbl.length * fs * 0.6, y0 = n.sy - fs * 0.62;
-      let right = mini ? n.sx > ox + o.r * 0.55 : n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + 10 + w > VW - 14), x0 = right ? n.sx - 9 * s - w : n.sx + 9 * s, ok = fits(x0, y0, w, fs * 1.24) || n === sel;
-      if (!ok) { const x1 = right ? n.sx + 9 * s : n.sx - 9 * s - w; if (fits(x1, y0, w, fs * 1.24) && (mini || (x1 > 14 && x1 + w < VW - 14))) { right = !right; x0 = x1; ok = true; } }   /* a name that does not fit on its side tries the other one */   /* small and far: a name that does not fit on its side tries the other one */
+      const ofs = mini ? 9 * s : n.kind === "hub" ? n.rad * 1.55 + 7 : n.rad + 6;
+      let right = mini ? n.sx > ox + o.r * 0.55 : n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + ofs + 1 + w > VW - 14), x0 = right ? n.sx - ofs - w : n.sx + ofs, ok = fits(x0, y0, w, fs * 1.24) || n === sel;
+      if (ok && !mini && n !== sel) { const hit = (xa) => order.some((q) => q !== n && q.rad && (q.kind !== "skill" || q.op > 0.2) && q.op > 0.05 && xa < q.sx + q.rad && xa + w > q.sx - q.rad && y0 < q.sy + q.rad * 0.8 && y0 + fs * 1.24 > q.sy - q.rad * 0.8), x1 = right ? n.sx + ofs : n.sx - ofs - w;   /* (round 40: a name that would lie on another sphere takes the other side, if that one is free) */
+        if (hit(x0) && !hit(x1) && x1 > (small ? 8 : le) && x1 + w < VW - 14 && fits(x1, y0, w, fs * 1.24)) { right = !right; x0 = x1; } }
+      if (!ok) { const x1 = right ? n.sx + ofs : n.sx - ofs - w; if (fits(x1, y0, w, fs * 1.24) && (mini || (x1 > 14 && x1 + w < VW - 14))) { right = !right; x0 = x1; ok = true; } }   /* a name that does not fit on its side tries the other one */   /* small and far: a name that does not fit on its side tries the other one */
       if (ok) rects.push([x0, y0, x0 + w, y0 + fs * 1.24]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
       let a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
       if (!mini && !dim) { if (a < 0.16) { names--; continue; } a = Math.max(a, 0.5 * Math.min(1, n.la * 1.6)); }   /* a name is either readable (far ones dim, never below a readable grey) or not there: no half-seen ghosts */
       g.font = (n.kind === "hub" || n === sel ? "700 " : "400 ") + fs + 'px "Share Tech Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
       /* the name stays on screen, clear of the top bar and the dock (a point near an edge keeps its name inside) */
-      const sx = mini ? n.sx : clamp(n.sx + (right ? -9 : 9) * s, right ? 14 + w : 14, right ? VW - 14 : VW - 14 - w), tx = mini ? n.sx + (right ? -9 : 9) * s : sx, ty = mini ? n.sy + 0.5 : clamp(n.sy + 0.5, 72, VH - (NK.dockH || 64) - fs);
+      const sx = mini ? n.sx : clamp(n.sx + (right ? -ofs : ofs), right ? 14 + w : 14, right ? VW - 14 : VW - 14 - w), tx = mini ? n.sx + (right ? -ofs : ofs) : sx, ty = mini ? n.sy + 0.5 : clamp(n.sy + 0.5, 72, VH - (NK.dockH || 64) - fs);
       if (!mini) shownNames.push([right ? tx - w : tx, ty - fs * 0.62, right ? tx : tx + w, ty + fs * 0.62, +a.toFixed(2), lbl]);
       g.lineWidth = fs > 10 ? 3.2 : 2.2; g.strokeStyle = "rgba(0,0,0," + Math.min(0.9, a * 0.95).toFixed(3) + ")"; g.strokeText(lbl, tx, ty); g.lineWidth = 1;
       g.fillStyle = "rgba(255,255,255," + Math.min(1, a * (n.kind === "hub" ? 1 : lit || n.kind === "core" ? 1.05 : 0.97)).toFixed(3) + ")"; g.fillText(lbl, tx, ty);
@@ -433,7 +459,7 @@ NK.boot(async () => {
      Each structure is the world's own object: flying into a world, it grows into the big thing of that world (and shrinks back on the way out) ───────── */
   const SYSN = { about: () => [I.t("nav.about"), 0], work: () => [I.t("nav.work"), D.projects.length], skills: () => [I.t("nav.skills"), sk.worked.reduce((a, w) => a + w[1].length, 0)], hello: () => [I.t("footer.cta"), 0] };
   const SHAPE = { about: [0.62, 1.0], hello: [1.15, 0.5], skills: [1.04, 0.72] };   /* how far the pointer reaches round a structure: [x, y] times its radius (a circle for the others) */
-  const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5 || (s.ov || 0) > 0.5) continue; const q = Math.hypot(x - s.sx, y - s.sy) / 30; if (q < bd) { bd = q; best = s.key; } if (!best && s.lb && x >= s.lb[0] && x <= s.lb[2] && y >= s.lb[1] && y <= s.lb[3]) best = s.key; } return best; };   /* the point (30 px round it) or its name */
+  const sysAt = (x, y) => { let best = null, bd = 1; for (const s of B.sys) { if (s.a < 0.5 || (s.ov || 0) > 0.5) continue; const q = Math.hypot(x - s.sx, y - s.sy) / 34; if (q < bd) { bd = q; best = s.key; } if (!best && s.lb && x >= s.lb[0] && x <= s.lb[2] && y >= s.lb[1] && y <= s.lb[3]) best = s.key; } return best; };   /* the point (30 px round it) or its name */
   addEventListener("click", (e) => { if (B.hubK < 0.5 || B.fly || own(e.target)) return; const k = sysAt(e.clientX, e.clientY); if (k) B.travel(k); });
   world.addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (b) B.travel(b.dataset.fly); });
   { const bw = $("[data-back-worlds]"); if (bw) bw.addEventListener("click", () => { if (B.at !== "hub" || B.fly) B.travel("hub"); }); }
@@ -448,7 +474,7 @@ NK.boot(async () => {
      them in one GPU call at the end, off-screen ones left out; a drawImage each where there is no WebGL2 */
   const GBN = 24000 * 4; let GB = null, gbA = null, gbM = 0;
   const glFlush = (more) => { const A = gbA; if (!A) return;
-    if (gbM && !NK.glyphQuads(g, A, GB, gbM, A.cw, A.ch, VW, VH)) { const w = A.gw / A.d, h = A.gh / A.d; for (let j = 0; j < gbM; j += 4) g.drawImage(A.c, GB[j + 2] * A.gw, GB[j + 3] * A.gh, A.gw, A.gh, GB[j] + A.cw / 2 - w / 2, GB[j + 1] + A.ch / 2 - h / 2, w, h); }
+    if (gbM && !NK.glyphQuads(g, A, GB, gbM, A.cw, A.ch, VW, VH)) { const w = A.gw / A.d, h = A.gh / A.d; g.fillStyle = "#000"; for (let j = 0; j < gbM; j += 4) if (GB[j + 3] < 0) g.fillRect(GB[j], GB[j + 1], A.cw, A.ch); else g.drawImage(A.c, GB[j + 2] * A.gw, GB[j + 3] * A.gh, A.gw, A.gh, GB[j] + A.cw / 2 - w / 2, GB[j + 1] + A.ch / 2 - h / 2, w, h); }
     gbM = 0; if (!more) gbA = null; };
   const glBegin = (A) => { gbA = A; gbM = 0; GB = NK.glyphBuf(GBN); };
   const gl = (A, v, hot, x, y) => { if (v < 0.04) return; const n = A.n, k = Math.min(n - 1, (v * n) | 0), row = (hot ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3);
@@ -753,6 +779,27 @@ NK.boot(async () => {
     NK.stamp(plx, A, D, HOT, cols, rows);
     const c = performance.now() - t0; plCost = fresh ? c : plCost * 0.8 + c * 0.2; B.planetCost = plCost;
   };
+  /* round 40: each world's point is its world in small, so you see where you go before you go: the helix, the ring of projects, the constellation, the wave. In the same
+     dense characters, turning, with one red part (the point it was); pointed at, faster and brighter */
+  const miniR = () => (NK.tall ? 20 : NK.short ? 16 : clamp(VW * 0.026, 26, 42));
+  const mZ = new Float32Array(48 * 48), mV = new Float32Array(48 * 48), mH = new Uint8Array(48 * 48);
+  const MINI = {
+    about: (A, x, y, R, T, al, on) => { const n = Math.floor((R * 0.95) / A.ch);
+      for (let i = -n; i <= n; i++) { const an = (i / n) * 3 + T * 0.9, w = R * 0.58, yy = y + i * A.ch, xa = Math.cos(an) * w, da = 0.5 + 0.5 * Math.sin(an), m = Math.max(1, Math.round(Math.abs(xa * 2) / A.cw)), hot = Math.abs(((i + T * 2.2) % (2 * n + 1) + 2 * n + 1) % (2 * n + 1) - n) < 1;
+        if (i % 2 === 0) for (let j = 1; j < m; j++) gl(A, al * (on ? 0.6 : 0.42), hot, x - Math.abs(xa) + j * A.cw, yy);
+        for (const [q, d] of da < 0.5 ? [[xa, da], [-xa, 1 - da]] : [[-xa, 1 - da], [xa, da]]) for (let e = -1; e <= 1; e++) cell(A, al * (0.45 + 0.55 * d) * (e ? 0.85 : 1), hot, x + q + e * A.cw, yy); } },
+    work: (A, x, y, R, T, al, on) => { const N = 48, k = R / 3, cb = Math.cos(-0.38), sb = Math.sin(-0.38), ca = Math.cos(1.0), sa = Math.sin(1.0); mZ.fill(-99); mV.fill(0);
+      for (let a = 0; a < 88; a++) { const f = a / 88, sg = f * 4 - Math.floor(f * 4); if (sg < 0.1 || sg > 0.9) continue; const ph = f * 6.2832 + T * 0.5, cp = Math.cos(ph), sp = Math.sin(ph);
+        for (let b = 0; b < 26; b++) { const th = (b / 26) * 6.2832, ct = Math.cos(th), st = Math.sin(th), rr = 2.1 + 0.85 * ct, X = rr * cp, Y0 = rr * sp, Z0 = 0.85 * st, Y = Y0 * sa - Z0 * ca, Z = Y0 * ca + Z0 * sa, X2 = X * cb - Y * sb, Y2 = X * sb + Y * cb, c = Math.floor((X2 * k) / A.cw + N / 2), r = Math.floor((Y2 * k) / A.ch + N / 2); if (c < 0 || r < 0 || c >= N || r >= N) continue; const q = r * N + c; if (Z <= mZ[q]) continue; mZ[q] = Z;
+          const nx = ct * cp, ny0 = ct * sp, ny = ny0 * sa - st * ca, nz = ny0 * ca + st * sa; mV[q] = 0.24 + 0.76 * Math.pow(Math.max(0, -0.5 * (nx * cb - ny * sb) - 0.6 * (nx * sb + ny * cb) + 0.6 * nz), 0.8); mH[q] = f < 0.25 ? 1 : 0; } }
+      for (let q = 0; q < N * N; q++) if (mV[q] > 0) cell(A, al * Math.min(1, mV[q] * (on ? 1.2 : 1)), mH[q], x + ((q % N) - N / 2 + 0.5) * A.cw, y + (((q / N) | 0) - N / 2 + 0.5) * A.ch); },
+    skills: (A, x, y, R, T, al, on) => { const P = []; for (let i = 0; i < 5; i++) { const v = (i / 4) * 2 - 1, a = i * 2.39996 + T * 0.45, r = R * 0.8 * Math.sqrt(1 - v * v * 0.8); P.push([x + Math.cos(a) * r, y + v * R * 0.68, Math.sin(a)]); }
+      g.globalAlpha = al; g.lineWidth = 0.7; g.strokeStyle = on ? "rgba(255,26,26,0.8)" : "rgba(255,255,255,0.42)"; g.beginPath(); for (const p of P) { g.moveTo(x, y); g.lineTo(p[0], p[1]); } g.stroke(); g.globalAlpha = 1; P.sort((p, q) => p[2] - q[2]);
+      let mid = false; const core = () => { if (!mid) { mid = true; orb(A, x, y, R * 0.26, al, 50, T, 1, false, true); } }; for (const p of P) { if (p[2] > 0) core(); orb(A, p[0], p[1], R * (0.27 + 0.05 * p[2]), al * (0.72 + 0.28 * p[2]), 31, T, 0, false); } core(); },
+    hello: (A, x, y, R, T, al, on) => { const N = Math.round((R * 5) / A.cw / 1.6);
+      for (let i = 0; i < N; i++) { const th = (i / N) * 6.2832 - Math.PI / 2, c = Math.cos(th), sn = Math.sin(th), sp = Math.pow(Math.abs(Math.sin(i * 0.9 + T * 1.7) * Math.sin(i * 0.37 - T * 1.1)), 1.3), n = 1 + Math.round(sp * (R * 0.75) / A.ch * (on ? 1.3 : 1)), f = 0.6 + 0.4 * (0.5 + 0.5 * sn);
+        for (let j = 0; j < n; j++) gl(A, al * f * (j ? 0.85 - 0.12 * j : 1), n > 2 && j === n - 1, x + c * R * 0.86, y + R * 0.18 + sn * R * 0.36 - j * A.ch); } }
+  };
   const drawHub = (T, now) => {
     const k = (B.restK || 0) * (B.hubP || 0), P = portalGeo(), m = NK.mouse, gx = reduced ? 0 : m.nx * 6, gy = reduced ? 0 : m.ny * 4, bx = Math.round(P.x + gx) + 0.5;
     /* the ring breathes and leans toward the pointer (eased), and turns round its own axis */
@@ -774,12 +821,11 @@ NK.boot(async () => {
     g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
     for (const s of B.sys) if (s.a > 0.01) { g.moveTo(s.sx, s.sy); g.lineTo(sx, sy); } g.stroke(); g.setLineDash([]);
     /* the worlds' points, each in its own small magic circle (it turns; faster and brighter when pointed at) */
-    const pts = (back) => { for (const s of B.sys) { if (s.a < 0.01 || ((s.oz || 0) < 0) !== back) continue; const on = B.sysHov === s.key && !B.fly, K = s.k || 1, r = (on ? 4 : 3) * K, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a * (back ? 0.55 : 1) * (0.55 + 0.45 * clamp((K - 0.7) / 0.3));   /* (round 23: nearer, bigger and brighter) */
-      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.3) + ")"; g.beginPath(); g.arc(s.sx, s.sy, 15 * K, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(255,26,26," + (on ? 0.7 : 0.4) + ")"; g.setLineDash([1.5, 3]); g.beginPath(); g.arc(s.sx, s.sy, 10 * K, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
-      g.beginPath(); for (let q = 0; q < 8; q++) { const a = rot + (q * Math.PI) / 4, r0 = (q % 2 ? 15 : 13) * K; g.moveTo(s.sx + Math.cos(a) * r0, s.sy + Math.sin(a) * r0); g.lineTo(s.sx + Math.cos(a) * 19 * K, s.sy + Math.sin(a) * 19 * K); }
-      g.strokeStyle = "rgba(255,255,255," + (on ? 0.55 : 0.25) + ")"; g.stroke();
-      g.fillStyle = "#ff1a1a"; g.beginPath(); g.arc(s.sx, s.sy, r, 0, Math.PI * 2); g.fill(); } };
+    const pts = (back) => { for (const s of B.sys) { if (s.a < 0.01 || ((s.oz || 0) < 0) !== back) continue; const on = B.sysHov === s.key && !B.fly, K = s.k || 1, R = miniR() * K, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a * (back ? 0.55 : 1) * (0.55 + 0.45 * clamp((K - 0.7) / 0.3));   /* (round 23: nearer, bigger and brighter) */
+      g.fillStyle = "#000"; g.beginPath(); g.arc(s.sx, s.sy, R * 1.12, 0, Math.PI * 2); g.fill();   /* round 40: solid, so the lines and the dust pass behind it */
+      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255," + (on ? 0.6 : 0.26) + ")"; g.beginPath(); g.arc(s.sx, s.sy, R * 1.12, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); for (let q = 0; q < 8; q++) { const a = rot + (q * Math.PI) / 4, r0 = (q % 2 ? 1.12 : 1.04) * R; g.moveTo(s.sx + Math.cos(a) * r0, s.sy + Math.sin(a) * r0); g.lineTo(s.sx + Math.cos(a) * 1.24 * R, s.sy + Math.sin(a) * 1.24 * R); }
+      g.strokeStyle = on ? "rgba(255,26,26,0.8)" : "rgba(255,255,255,0.25)"; g.stroke(); } };   /* (their bodies: with the names, in one draw: drawWords) */
     /* round 23: the orbits themselves, as faint paths of dots, brighter on their near side: the worlds visibly go round in depth */
     { const L = B.sysL(), seen = {}, Pd = (Math.PI * 2) / B.ORBW; let np = 0; g.fillStyle = "#fff";
       for (const s of B.sys) { const o = L.orb && L.orb[s.i]; if (!o || s.a < 0.01) continue; const key = o.slice(0, o.length - 1).join(","); if (seen[key]) continue; seen[key] = 1; np++;
@@ -809,7 +855,7 @@ NK.boot(async () => {
      (they give the size, the place and the pointer), but unseen; here each one is drawn as a block: its face crisp, so it reads, and its walls in the site's dense
      characters, lit by their own direction. A word is bent round the ring and turned outward with its place on the orbit, on a spring: a drag of the carousel swings it,
      and pointing at it brings it to face you, deeper and red */
-  const WL = [], WG = new Map(), WS = {}, WF = 620; let wBuf = null, wQ = new Float32Array(16384), wn = 0;
+  const WL = [], WG = new Map(), WS = {}, WF = 620; let wBuf = null;
   const wordGeo = (el) => {
     const n = el.firstElementChild, sz = VW + "x" + VH + NK.tall + NK.short; if (n.__sz !== sz) { n.__sz = sz; n.__px = parseFloat(getComputedStyle(n).fontSize) || 32; }   /* (the size is read once per screen size: reading a style every frame costs) */
     const px = n.__px, font = "700 " + px + "px Tektur", txt = n.textContent.toLowerCase(), ok = !document.fonts || document.fonts.check(font), key = txt + "|" + px + "|" + ok; let G = WG.get(key); if (G) return G;
@@ -827,8 +873,12 @@ NK.boot(async () => {
     G = { px, font, w, base, L, P: Q8, R }; if (ok) { if (WG.size > 40) WG.clear(); WG.set(key, G); } return G;
   };
   const drawWords = (dt) => {
-    if (!WL.length) return; const m = NK.mouse, F = B.orbFoot, L0 = B.sysL(), o0 = L0.orb && L0.orb[0], span = (F && o0 ? F.ax + o0[1] : VW * 0.3) || 1, vo = dt > 0 && WS.t !== undefined ? clamp((B.orbT - WS.t) / dt, -40, 40) : 0; WS.t = B.orbT || 0;
-    wn = 0; WL.sort((p, q) => (p.b.oz || 0) - (q.b.oz || 0));
+    if (!WL.length && !B.sys.some((s) => s.a > 0.01)) return;
+    /* the worlds in small and the walls of their names go in one draw (each trip to the GPU's canvas costs a copy; the orbits keep clear of the ring, so both can come last) */
+    const A = NK.glyphs(NK.tall || NK.short ? 4 : 4.5, false, true); g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A);
+    for (const s of B.sys) { if (s.a < 0.01) continue; const on = B.sysHov === s.key && !B.fly, K = s.k || 1; s.mt = (s.mt || s.i * 1.7) + (reduced ? 0 : dt * (on ? 2 : 1)); MINI[s.key](A, s.sx, s.sy, miniR() * K * 0.92, s.mt, s.a * (0.6 + 0.4 * clamp((K - 0.56) / 0.44)), on); }
+    const m = NK.mouse, F = B.orbFoot, L0 = B.sysL(), o0 = L0.orb && L0.orb[0], span = (F && o0 ? F.ax + o0[1] : VW * 0.3) || 1, vo = dt > 0 && WS.t !== undefined ? clamp((B.orbT - WS.t) / dt, -40, 40) : 0; WS.t = B.orbT || 0;
+    WL.sort((p, q) => (p.b.oz || 0) - (q.b.oz || 0));
     for (const it of WL) {
       const key = it.b.key, s = WS[key] || (WS[key] = { yaw: 0, v: 0, on: 0 }), on = B.sysHov === key && !B.fly, G = wordGeo(it.el);
       s.on += ((on ? 1 : 0) - s.on) * (1 - Math.exp(-dt * 9));
@@ -838,7 +888,7 @@ NK.boot(async () => {
       const X = (x, e) => { const f = x / R, r = R - e, a = r * Math.sin(f), b = r * Math.cos(f) - R; return [a * cy + b * sy, b * cy - a * sy]; };
       const pj = (x, y, e) => { const q = X(x, e), y2 = y * cp + q[1] * sp, z2 = q[1] * cp - y * sp, u = (WF / (WF - z2)) * K; return [q[0] * u, y2 * u, z2]; };
       /* the walls, in characters */
-      const A = NK.glyphs(NK.tall ? 4.5 : 5), cw = A.cw, ch = A.ch, x0 = Math.floor((it.x - (G.w * 0.62 + E) * K - 6) / cw) * cw, y0 = Math.floor((it.y - (G.px * 0.9 + E) * K) / ch) * ch, cols = Math.ceil(((G.w * 1.24 + 2 * E) * K + 12) / cw), rows = Math.ceil(((G.px * 1.8 + 2 * E) * K) / ch) + 1, n = cols * rows;
+      const cw = A.cw, ch = A.ch, x0 = Math.floor((it.x - (G.w * 0.62 + E) * K - 6) / cw) * cw, y0 = Math.floor((it.y - (G.px * 0.9 + E) * K) / ch) * ch, cols = Math.ceil(((G.w * 1.24 + 2 * E) * K + 12) / cw), rows = Math.ceil(((G.px * 1.8 + 2 * E) * K) / ch) + 1, n = cols * rows;
       if (!wBuf || wBuf.n < n) wBuf = { n, Z: new Float32Array(n), V: new Float32Array(n), H: new Uint8Array(n), B: new Uint8Array(n) };
       const Z = wBuf.Z.subarray(0, n).fill(-1e9), V = wBuf.V.subarray(0, n).fill(0), H = wBuf.H.subarray(0, n).fill(s.on > 0.35 ? 1 : 0), BK = wBuf.B.subarray(0, n).fill(0), P = G.P, ST = Math.max(3, Math.min(14, Math.ceil((E * K) / 2.6)));
       const ox = it.x - x0, oy = it.y - y0;
@@ -848,14 +898,10 @@ NK.boot(async () => {
         for (let q = 0; q <= ST; q++) { const w = q / ST, r8 = R - w * E, a = r8 * sf, b = r8 * cf - R, zz = b * cy - a * sy, z2 = zz * cp - y * sp, u = (WF / (WF - z2)) * K, c = ((ox + (a * cy + b * sy) * u) / cw) | 0, r = ((oy + (y * cp + zz * sp) * u) / ch) | 0;
           if (c < 0 || r < 0 || c >= cols || r >= rows) continue; const k = r * cols + c; if (z2 <= Z[k]) continue; Z[k] = z2; V[k] = Math.min(1, lit * (1 - 0.55 * w) + 0.2 * s.on); BK[k] = 1; }
       }
-      /* its cells go to one list with the other words' (first the black behind them, so the wall is solid): one draw for the four */
-      const nA = A.n; for (let pass = 0; pass < 2; pass++) for (let k = 0; k < n; k++) { if (!BK[k]) continue; const x = x0 + (k % cols) * cw, y = y0 + ((k / cols) | 0) * ch, v = V[k] * it.a; if (x < 0 || y < 0 || x > VW - cw || y > VH - ch) continue;
-        if (wQ.length < wn + 4) { const b = new Float32Array(wQ.length * 2); b.set(wQ); wQ = b; } wQ[wn] = x; wQ[wn + 1] = y; wQ[wn + 2] = pass ? Math.min(nA - 1, (v * nA) | 0) : 0; wQ[wn + 3] = pass ? (H[k] ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3) : -1; wn += 4; }
+      for (let k = 0; k < n; k++) if (BK[k]) { const x = x0 + ((k % cols) + 0.5) * cw, y = y0 + (((k / cols) | 0) + 0.5) * ch; if (x > 0 && y > 0 && x < VW && y < VH) cell(A, V[k] * it.a, H[k], x, y); }
       it.G = G; it.pj = pj;
     }
-    const A = NK.glyphs(NK.tall ? 4.5 : 5); g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1;
-    if (wn && !NK.glyphQuads(g, A, wQ, wn, A.cw, A.ch, VW, VH)) { g.fillStyle = "#000"; for (let j = 0; j < wn; j += 4) if (wQ[j + 3] < 0) g.fillRect(wQ[j], wQ[j + 1], A.cw, A.ch); else g.drawImage(A.c, wQ[j + 2] * A.gw, wQ[j + 3] * A.gh, A.gw, A.gh, wQ[j], wQ[j + 1], A.gw / A.d, A.gh / A.d); }
-    g.restore();
+    glFlush(); g.restore();
     /* the faces: each letter in its own plane */
     for (const it of WL) { const G = it.G, pj = it.pj;
       g.save(); g.globalAlpha = it.a;
@@ -870,7 +916,7 @@ NK.boot(async () => {
   const drawSysFrame = (T) => {   /* the lit structure: the same red corners as a lit group of the constellation (its name already stands beside it) */
     const want = B.sysHov && !B.fly ? B.sysHov : null; if (want) sysFK = want; sysFA += ((want ? 1 : 0) - sysFA) * 0.2; if (sysFA < 0.03 || !sysFK) return;
     const s = B.sys.find((q) => q.key === sysFK), al = sysFA * s.a; if (al < 0.03) return;
-    const hx = 12, hy = 12, x0 = s.sx - hx, y0 = s.sy - hy, x1 = s.sx + hx, y1 = s.sy + hy, L = RET.L;   /* round the point */
+    const hx = miniR() * 1.3 * (s.k || 1), hy = hx, x0 = s.sx - hx, y0 = s.sy - hy, x1 = s.sx + hx, y1 = s.sy + hy, L = RET.L;   /* round the point */
     g.strokeStyle = rgba(true, RET.a * al); g.lineWidth = RET.lw; g.beginPath();
     g.moveTo(x0, y0 + L); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.moveTo(x1 - L, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + L);
     g.moveTo(x1, y1 - L); g.lineTo(x1, y1); g.lineTo(x1 - L, y1); g.moveTo(x0 + L, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - L); g.stroke(); g.lineWidth = 1;
@@ -1135,7 +1181,7 @@ NK.boot(async () => {
         /* round 24: on a phone held upright under the point in the front half and over it in the back half (away from the ring); elsewhere beside it, on the side it is on (held
            a little past the middle, so a world passing the front does not flick its words across) */
         if (!it.btn) { const c = b.sx - VW / 2; b.side = Math.abs(c) > 36 || !b.side ? (c < 0 ? -1 : 1) : b.side; b.over = tall ? ((b.oz || 0) < -0.05 ? true : (b.oz || 0) > 0.05 ? false : !!b.over) : false; }
-        const G = 16, under = tall, over = under && b.over, side = under ? 0 : b.side, gw = Math.max(tW, bW), w0 = it.btn ? bW : tW;
+        const G = Math.round(miniR() * 1.24 * (b.k || 1)) + 8, under = tall,   /* (round 40: clear of the world in small) */ over = under && b.over, side = under ? 0 : b.side, gw = Math.max(tW, bW), w0 = it.btn ? bW : tW;
         let dx = under ? 0 : side * (G + w0 / 2); const dy = over ? -(G + bH + tH / 2) + (it.btn ? tH / 2 + bH / 2 - 6 : 0) : under ? G + tH / 2 + (it.btn ? tH / 2 + bH / 2 - 6 : 0) : it.btn ? tH / 2 + bH / 2 - 6 : 0;
         if (under) dx = clamp(b.sx, gw / 2 + 10, VW - gw / 2 - 10) - b.sx;   /* (kept on the screen) */
         if (!it.btn) { labW = Math.max(labW, gw); labH = Math.max(labH, tH); const lm = B.labMax || (B.labMax = { w: 0, h: 0 }); if (labW > lm.w || labH > lm.h) { lm.w = Math.max(lm.w, labW); lm.h = Math.max(lm.h, labH); } }   /* (the words' room, for the orbits) */

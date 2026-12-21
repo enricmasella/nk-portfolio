@@ -128,7 +128,7 @@ NK.boot(() => {
     // the labels ride on the ring, just outside it; they never leave the screen
     const lay = tall ? (sel >= 0 ? pd[sel] : pi) : null, yMax = lay && lay.el.style.visibility === "visible" ? layTop(lay) - 14 : tall ? H - 190 : H - 64;
     const place = (el, k, ph, R) => { const sp = Math.sin(ph), cp = Math.cos(ph), x = R * (cB * cp + sA * sB * sp), y = R * (sB * cp - sA * cB * sp), z = K2 + cA * R * sp, hw = (labW[k] || 120) / 2 + 8;
-      let px = clamp(cx + (K1 * x) / z, hw, W - hw), py = clamp(cy - (K1 * y) / z, 70, Math.max(80, yMax));
+      let px = clamp(cx + (K1 * x) / z, hw, W - hw - (tall ? 0 : 62))   /* (round 40: clear of the rail of stops on the right) */, py = clamp(cy - (K1 * y) / z, 70, Math.max(80, yMax));
       const op = (0.74 + 0.26 * smooth(K2 + 2.2, K2 - 1.6, z)).toFixed(2);   /* (the far ones dim, but stay readable) */
       el.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; el.style.opacity = op; };
     lab.forEach((b, k) => place(b, k, (k + 0.5) * SEG + spin, 3.62));
