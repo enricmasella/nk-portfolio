@@ -422,7 +422,7 @@ html.tall .skills__lg button em{display:none}
 html.tall .skills__pick{min-height:58px;gap:5px;margin:0 0 8px}
 html.tall .skills__pick .chip{font-size:12px;padding:.3em .55em}
 html.tall .it--me1>.tag{white-space:normal;line-height:1.35}
-html.tall .it--me1,html.tall .it--me2{width:min(86vw,430px);padding:14px 16px}
+html.tall .it--me1,html.tall .it--me2{width:min(81vw,430px);padding:14px 16px}
 html.tall .it--me1 .lead{font-size:12px;line-height:1.65;margin-top:10px}
 html.tall .it--me2 .mf+.mf{margin-top:10px}
 html.tall .it--me2 .small{font-size:12px;margin-top:3px}
