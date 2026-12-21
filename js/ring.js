@@ -23,7 +23,7 @@ NK.boot(() => {
     return o; };
   const D0 = Math.atan2(Math.sin(A0) * Math.sin(B0), Math.cos(B0));            // the phase that faces left, for the tilt the ring has
   const E0 = Math.atan2(Math.sin(A0) * Math.cos(B0), -Math.sin(B0));           // the phase that faces down
-  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, lastHv = -9, open = 0, labW = [], focusTo = -1;
+  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, lastHv = -9, open = 0, labK = 0, labW = [], focusTo = -1;
 
   /* ───────── the labels around the ring and its core; the explanation of each project is a layer in the world, one step deeper each (world.js) ───────── */
   const dot = (p) => (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>');
@@ -147,7 +147,9 @@ NK.boot(() => {
     B.ringWP = home(); if (B.pdFade !== undefined && B.pdFade < 1) B.pdFade = Math.min(1, B.pdFade + Math.min(dt, 0.05) * 4.5);
     if (B.ringCur !== sel) became(B.ringCur);
     if (focusTo >= 0) { const it = focusTo === 9 ? pi : pd[focusTo], f = it && (focusTo === 9 ? $(".rtab", it.el) : $("[data-name]", it.el)); if (!it || !f) focusTo = -1; else if (it.el.style.visibility === "visible") { f.focus({ preventScroll: true }); focusTo = -1; } }
-    labs.style.visibility = vis > 0.01 ? "visible" : "hidden"; labs.style.opacity = vis.toFixed(2);
+    /* the names are placed on the ring once you are in the work: they come in then, and go as you leave (they showed during the flight in, still in the corner of the screen) */
+    labK += ((inWork ? 1 : 0) - labK) * (1 - Math.exp(-Math.min(dt, 0.05) * (inWork ? 7 : 14))); const lo = vis * labK;
+    labs.style.visibility = lo > 0.01 ? "visible" : "hidden"; labs.style.opacity = lo.toFixed(2);
     if (!on) { B.ringScale = 0; if (shown) { shown = false; cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, cv.width, cv.height); if (cursorOn) { cursorOn = false; root.style.cursor = ""; } } return; }
     shown = true;
     const T = reduced ? 0 : t, m = NK.mouse;
