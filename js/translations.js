@@ -1011,7 +1011,10 @@ const stringsStage = {
     "boss.skipT": "tap to skip",   // BORRADOR (ronda 34)
     "chat.sound": "sound",   // BORRADOR (ronda 34)
     "boss.warn": "something approaches",   // BORRADOR (ronda 37)
-    "boss.title": "guardian of the portfolio"   // BORRADOR (ronda 37)
+    "boss.title": "guardian of the portfolio",   // BORRADOR (ronda 37)
+    "nf.h": "page not found",   // BORRADOR (404)
+    "nf.say": "There is nothing here, mortal. ??? has already eaten this page.",   // BORRADOR (404)
+    "nf.pick": "go back while you can"   // BORRADOR (404)
   },
   es: {
     "stage.pick": "elige cómo explorar",
@@ -1079,7 +1082,10 @@ const stringsStage = {
     "boss.skipT": "toca para saltar",   // BORRADOR (ronda 34)
     "chat.sound": "sonido",   // BORRADOR (ronda 34)
     "boss.warn": "algo se acerca",   // BORRADOR (ronda 37)
-    "boss.title": "guardián del portafolio"   // BORRADOR (ronda 37)
+    "boss.title": "guardián del portafolio",   // BORRADOR (ronda 37)
+    "nf.h": "página no encontrada",   // BORRADOR (404)
+    "nf.say": "Aquí no hay nada, mortal. ??? ya se ha comido esta página.",   // BORRADOR (404)
+    "nf.pick": "vuelve mientras puedas"   // BORRADOR (404)
   },
   ca: {
     "stage.pick": "tria com explorar",
@@ -1147,7 +1153,10 @@ const stringsStage = {
     "boss.skipT": "toca per saltar",   // BORRADOR (ronda 34)
     "chat.sound": "so",   // BORRADOR (ronda 34)
     "boss.warn": "alguna cosa s'acosta",   // BORRADOR (ronda 37)
-    "boss.title": "guardià del portafoli"   // BORRADOR (ronda 37)
+    "boss.title": "guardià del portafoli",   // BORRADOR (ronda 37)
+    "nf.h": "pàgina no trobada",   // BORRADOR (404)
+    "nf.say": "Aquí no hi ha res, mortal. ??? ja s'ha menjat aquesta pàgina.",   // BORRADOR (404)
+    "nf.pick": "torna mentre puguis"   // BORRADOR (404)
   }
 };
 

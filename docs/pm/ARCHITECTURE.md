@@ -7,6 +7,7 @@ Sin framework ni build. Scripts clásicos con `defer`, en este orden (`index.htm
 | Archivo | Papel |
 |---|---|
 | `js/core.js` | Motor `NK`: viewport y clases (`tall`/`short`/`hs`), calidad (`NK.quality.tier`, `dpr`), input (`NK.mouse`, `NK.touch`), bucle (`NK.onFrame`), ASCII denso (`NK.glyphs(fs, snap, heavy)`, `NK.stamp`, `NK.charAtlas`, `NK.glyphQuads` en GPU), dock |
+| `js/solids.js` | Dibujos de los tres modos como cuerpos sólidos en ASCII (selector, explicación y 404); `NK.art` le pasa los tipos `page`, `tunnel` y `chat` |
 | `js/translations.js` | Todo el texto, en CA/ES/EN, con las mismas claves en las tres |
 | `js/data.js` | Datos que no son texto: nombres, enlaces, números |
 | `js/world.js`, `js/flight.js` | Modo experience: cielo, cámara e ítems colgados a su profundidad |
@@ -17,6 +18,7 @@ Sin framework ni build. Scripts clásicos con `defer`, en este orden (`index.htm
 | `js/boss.js`, `js/eye.js`, `js/sound.js` | Entrada del boss, ídolo, ojo y sonido |
 | `js/chat.js`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
+| `404.html` + `js/notfound.js` | Página 404 con ???; todas sus rutas empiezan por `/` porque responde a cualquier profundidad |
 | `js/main.js` | Arranque: construye cuando están la foto y las fuentes, y abre el stage |
 
 ## Reglas técnicas vigentes
