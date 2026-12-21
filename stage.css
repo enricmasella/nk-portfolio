@@ -6,16 +6,16 @@ html.stage-lock{overflow:hidden}
 
 /* ───────── the selector: the end of the landing ───────── */
 #sel{opacity:0;padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px)}
-.sel__in{width:min(1180px,100%);display:grid;gap:22px}
-.sel__h{justify-self:start;color:#fff}
+.sel__in{width:min(1360px,100%);display:grid;gap:clamp(14px,2.4vh,26px)}
+.sel__h{justify-self:start;color:#fff;font-size:clamp(14px,1.25vw,19px)}
 .sel__row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .sel__card{display:grid;grid-template-areas:"art" "name" "d" "go";grid-template-rows:auto auto 1fr auto;gap:10px;width:100%;height:100%;padding:14px 14px 16px;text-align:left;cursor:pointer;pointer-events:none;will-change:transform,opacity;transition:border-color .25s,background .25s}
 #sel.is-live .sel__card{pointer-events:auto}
 .sel__card:hover,.sel__card:focus-visible{border-color:#fff;background:rgba(14,14,18,.92)}
 .sel__card:focus-visible{outline-offset:4px}
-.sel__art{grid-area:art;position:relative;display:block;aspect-ratio:1.35;border:1px solid var(--l1);background:#030304}
+.sel__art{grid-area:art;position:relative;display:block;height:clamp(200px,42vh,440px);border:1px solid var(--l1);background:#030304}
 .sel__art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.sel__name{grid-area:name;display:block;margin-top:6px;font:600 clamp(26px,2.5vw,40px)/.98 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.sel__name{grid-area:name;display:block;margin-top:6px;font:600 clamp(26px,2.7vw,48px)/.98 var(--disp);text-transform:uppercase;letter-spacing:.01em}
 .sel__d{grid-area:d;display:block;font-size:12px;line-height:1.65;color:var(--steel4);max-width:36ch}
 .sel__go{grid-area:go;margin-top:6px;color:#fff}
 .sel__go::after{content:"";width:14px;height:1px;background:var(--steel6);transition:width .3s,background .3s}
@@ -209,12 +209,13 @@ html[data-stage="home"] .hint{opacity:0!important}   /* the way back is a flight
 html.tall #sel,html.tall #xp,html.tall #chat{padding-top:98px}
 html.tall .sel__in{gap:16px}
 html.tall .sel__row{grid-template-columns:minmax(0,1fr);gap:10px}
-html.tall .sel__card{grid-template-columns:104px minmax(0,1fr);grid-template-areas:"art name" "art d" "art go";grid-template-rows:auto 1fr auto;gap:2px 14px;padding:10px;align-items:start;height:auto}
-html.tall .sel__art{align-self:start}
+html.tall .sel__card{grid-template-columns:clamp(120px,37vw,230px) minmax(0,1fr);grid-template-areas:"art ." "art name" "art d" "art go" "art .";grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:4px 14px;padding:10px;align-items:start;height:auto}
+html.tall .sel__art{align-self:center;height:clamp(118px,19.5vh,230px)}
 html.tall .sel__name{margin-top:0;font-size:clamp(22px,6.4vw,30px)}
 html.tall .sel__d{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.tall .sel__go{margin-top:2px}
-html.tall.hs .sel__card{grid-template-columns:88px minmax(0,1fr);padding:9px}
+html.tall.hs .sel__card{grid-template-columns:112px minmax(0,1fr);padding:6px 9px}
+html.tall.hs .sel__art{height:clamp(84px,16.5vh,118px)}
 html.tall.hxs .sel__d{display:none}
 html.tall .xp__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "art" "txt" "ask";grid-template-rows:auto;gap:12px;padding:18px 18px 20px}
 html.tall .xp__art{aspect-ratio:2.4;align-self:stretch}
@@ -234,7 +235,7 @@ html.short #sel,html.short #xp,html.short #chat{padding:58px max(56px,var(--padr
 html.short .sel__in{gap:12px}
 html.short .sel__row{gap:12px}
 html.short .sel__card{padding:10px 10px 12px;gap:6px}
-html.short .sel__art{aspect-ratio:3}
+html.short .sel__art{height:clamp(96px,36vh,190px)}
 html.short .sel__name{margin-top:2px;font-size:clamp(20px,3.4vw,28px)}
 html.short .sel__d{font-size:12px;line-height:1.45}
 html.short .sel__go{margin-top:0}

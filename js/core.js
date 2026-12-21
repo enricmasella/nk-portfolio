@@ -418,7 +418,8 @@ NK.morph = (m, c, r, cols, rows, dir = 2) => {
 };
 
 /* ───────── little ASCII plates, one per project (a track, a board, bars, a wheel), drawn live ───────── */
-NK.art = (canvas, kind, opt = {}) => {
+NK.art = (canvas, kind) => {
+  if (NK.solids && NK.solids.kinds.includes(kind)) return NK.solids.art(canvas, kind);   /* the three modes are solid bodies (solids.js) */
   const x = canvas.getContext("2d"); let W = 0, H = 0, cw = 0, ch = 0, d = Q.dpr, cols = 46, rows = 17, A = null, D = null, HT = null;
   const size = () => { d = Q.dpr; W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
     A = NK.glyphs(Q.tier >= 2 ? 6 : 5); cols = Math.max(20, Math.round(W / A.cw)); rows = Math.max(8, Math.round(H / A.ch)); cw = W / cols; ch = H / rows; D = new Float32Array(cols * rows); HT = new Uint8Array(cols * rows); x.setTransform(d, 0, 0, d, 0, 0); };
@@ -427,8 +428,6 @@ NK.art = (canvas, kind, opt = {}) => {
   /* round 27: every cell writes its answer into one shared pair (o2), and hyp is Math.hypot for two numbers: drawn from the flight's frame these made ~5 MB of garbage a second on a phone, and its collection was a slow frame of its own */
   const O = [0, 0], o2 = (a, b) => { O[0] = a; O[1] = b; return O; }, Z = () => o2(0, 0), hyp = (a, b) => Math.sqrt(a * a + b * b);
   const PATH = [[1, 6], [2, 4], [4, 3], [6, 2], [5, 0], [3, 1]];
-  let CB = null; const chatBoxes = (cols, rows) => { if (!CB || CB.cols !== cols || CB.rows !== rows) { const R = (a, b, e, f) => [Math.round(cols * a), Math.round(rows * b), Math.round(cols * e), Math.round(rows * f)]; CB = { cols, rows, b1: R(0.08, 0.1, 0.66, 0.44), b2: R(0.34, 0.54, 0.92, 0.82), typing: Math.round(rows * 0.93), j0: Math.round(cols * 0.1) }; } return CB; };
-  const inBox = (b, c, r) => c >= b[0] && c <= b[2] && r >= b[1] && r <= b[3], onEdge = (b, c, r) => c === b[0] || c === b[2] || r === b[1] || r === b[3];
   const fns = {
     track: (u, v, t, A) => { const e = hyp((u - 0.5) / 0.4, (v - 0.5) / 0.34), dd = Math.abs(e - 1), ring = 1 - sm(0, 0.12, dd), inner = (1 - sm(0, 0.1, Math.abs(hyp((u - 0.5) / 0.26, (v - 0.5) / 0.2) - 1))) * 0.35;
       const a = t * 0.9, kx = 0.5 + 0.4 * Math.cos(a), ky = 0.5 + 0.34 * Math.sin(a), kd = hyp((u - kx) * A, (v - ky)), kart = Math.exp(-kd * kd / 0.0016);
@@ -439,28 +438,7 @@ NK.art = (canvas, kind, opt = {}) => {
     bars: (u, v, t) => { const n = 9, k = Math.floor(u * n), f = u * n - k; if (f < 0.18 || f > 0.9) return Z(); const h = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(t * 0.7 + k * 0.95)), top = 1 - h, inBar = v > top, hot = v > top && v < top + 0.07 ? 1 : 0, mark = Math.abs(v - 0.4) < 0.025 && ((u * 60) | 0) % 3 === 0 ? 0.8 : 0;
       return o2(inBar ? 0.35 + 0.5 * (v - top) / Math.max(h, 0.05) : mark, hot || (mark ? 1 : 0)); },
     wheel: (u, v, t, A) => { const dx = (u - 0.5) * A, dy = v - 0.5, r = hyp(dx, dy), R = 0.42, a = Math.atan2(dy, dx) - t * 0.5, ring = 1 - sm(0, 0.045, Math.abs(r - R)), sp = r < R ? (1 - sm(0, 0.07, Math.abs(((a % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4) * r))) * 0.6 : 0, hub = r < 0.06 ? 1 : 0;
-      const ba = -t * 1.7, bx = 0.74 * R * Math.cos(ba), by = 0.74 * R * Math.sin(ba), bd = hyp(dx - bx, dy - by), ball = Math.exp(-bd * bd / 0.0012); return o2(Math.max(ring, sp, hub, ball), ball > 0.3 ? 1 : 0); },
-    /* the three modes (the selector and its explainer): a page of text with a line being read, a tunnel flown through, a conversation. Cell-aligned: c, r, cols, rows */
-    page: (u, v, t, A, c, r, cols, rows) => {
-      const m = Math.max(1, Math.round(rows * 0.09)), ph = rows - 2 * m, pw = Math.max(8, Math.round((ph * 0.74 * cols) / (rows * A))), c0 = Math.round((cols - pw) / 2), c1 = c0 + pw - 1, r0 = m, r1 = rows - 1 - m;
-      if (c < c0 || c > c1 || r < r0 || r > r1) return Z();
-      if (r === r0 || r === r1 || c === c0 || c === c1) return o2(0.62, 0);
-      const ic = c - c0 - 2, iw = pw - 5, ir = r - r0 - 1; if (ic < 0 || ic >= iw) return Z();
-      if (ir === 1 || ir === 2) return ic < iw * 0.55 ? o2(0.95, 0) : Z();
-      const n = Math.floor((ph - 6) / 2); if (ir < 4 || (ir - 4) % 2 || (ir - 4) / 2 >= n) return Z();
-      const k = (ir - 4) / 2, on = ic < iw * (0.35 + 0.65 * hash(k, 3, 1)), hot = k === Math.floor(t * 1.4) % n;
-      return on ? o2(hot ? 0.92 : 0.38 + 0.3 * hash(c, r, 2), hot ? 1 : 0) : Z(); },
-    tunnel: (u, v, t, A, c, r) => {
-      const px = (u - 0.5) * 2, py = (v - 0.5) * 2, d = Math.max(Math.abs(px), Math.abs(py)), q = ((((-Math.log(Math.max(d, 0.015)) * 1.45 + t * 0.55) % 1) + 1) % 1), line = (1 - sm(0, 0.16, Math.min(q, 1 - q))) * sm(0.05, 0.26, d);
-      const spoke = (1 - sm(0, 0.05, Math.abs(Math.abs(px) - Math.abs(py)))) * 0.34 * sm(0.08, 0.3, d), rr = hyp(px * A * 0.5, py * 0.5), ring = 1 - sm(0, 0.022, Math.abs(rr - 0.1)), dot = rr < 0.025 ? 1 : 0;
-      const star = hash(c, r, 7) > 0.985 ? 0.3 : 0, hot = ring > 0.3 || dot ? 1 : 0;
-      return o2(Math.max(line * 0.85, spoke, star, hot ? Math.max(ring, dot) * 0.95 : 0), hot); },
-    chat: (u, v, t, A, c, r, cols, rows) => {
-      const { b1, b2, typing, j0 } = chatBoxes(cols, rows);
-      if (inBox(b1, c, r)) { if (onEdge(b1, c, r)) return o2(0.6, 0); const k = r - b1[1] - 1; if (k % 2) return Z(); const ic = c - b1[0] - 2; return ic >= 0 && ic < (b1[2] - b1[0] - 4) * (0.45 + 0.55 * hash(k, 5, 1)) ? o2(0.4 + 0.3 * hash(c, r, 2), 0) : Z(); }
-      if (inBox(b2, c, r)) { if (onEdge(b2, c, r)) return o2(0.85, 1); const k = r - b2[1] - 1; if (k % 2) return Z(); const ic = c - b2[0] - 2; return ic >= 0 && ic < (b2[2] - b2[0] - 4) * (0.4 + 0.6 * hash(k, 9, 1)) ? o2(0.5 + 0.3 * hash(c, r, 2), 0) : Z(); }
-      const j = (c - j0) / 2; if (r === typing && j >= 0 && j <= 2 && Number.isInteger(j)) return o2(Math.floor(t * 2.2) % 3 === j ? 0.95 : 0.3, 0);
-      return Z(); }
+      const ba = -t * 1.7, bx = 0.74 * R * Math.cos(ba), by = 0.74 * R * Math.sin(ba), bd = hyp(dx - bx, dy - by), ball = Math.exp(-bd * bd / 0.0012); return o2(Math.max(ring, sp, hub, ball), ball > 0.3 ? 1 : 0); }
   };
   const fn = fns[kind] || fns.track;
   /* m (0..1): how formed the plate is, cell by cell (the explainer builds it as it opens); 1 = all of it */
