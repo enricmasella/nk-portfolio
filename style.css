@@ -210,6 +210,10 @@ html.flat .ctas{justify-content:flex-start}
 .rcore{position:absolute;left:0;top:0;display:grid;place-items:center;gap:6px;text-align:center;pointer-events:none;will-change:transform}
 .rcore b{font:600 clamp(26px,2.8vw,42px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
 .rcore span{font-size:12px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
+.rcore .rcore__s{display:none;width:var(--cw,220px)}
+.rcore .rcore__s img{border-color:var(--l3)}
+html:not(.tall):not(.short) .rlabs.is-pick .has-shot>:not(.rcore__s){display:none}
+html:not(.tall):not(.short) .rlabs.is-pick .has-shot .rcore__s{display:block;pointer-events:auto;animation:rin .5s .12s ease both}
 .pdl{width:min(40vw,560px);max-height:calc(var(--vh) - 150px);overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:center;padding:14px 34px 14px 0}   /* (round 25: no overscroll-behavior:contain: it swallowed every wheel and swipe over the work's words, scrolling or not) */
 .pdl::-webkit-scrollbar{display:none}
 .sysb{display:inline-flex;align-items:center;justify-content:flex-start;gap:.5em;min-height:44px;min-width:0;padding:0 1em 0 0;white-space:nowrap;font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:lowercase;color:#fff;transition:color .2s}

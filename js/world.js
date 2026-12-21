@@ -91,14 +91,17 @@ const strip = (p) => {
   for (let n = 1; n <= p.strip; n++) { const b = "proj." + p.id + ".s" + n + "."; s += "<li>" + (has(b + "top") ? '<small data-i18n="' + b + 'top"></small>' : "") + '<b data-i18n="' + b + 'name"></b>' + (has(b + "bottom") ? '<small data-i18n="' + b + 'bottom"></small>' : "") + "</li>"; }
   return s;
 };
+/* the screenshots (js/shots.js): on a wide screen one hangs in the ring (ring.js) and a button opens them; on a phone, and on the flat page, they are among the words */
+const shots = (p) => window.NK_SHOTS.button(p);
+const pics = (p) => (p.shots ? '<div class="pd__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "");
 B.detailBody = (p, withSum) =>
   (withSum ? '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p>' : "") +
   '<dl class="rstats">' + p.stats.map(stat).join("") + "</dl>" +
   '<div><p class="tag rstrip__t" data-i18n="proj.' + p.id + '.strip"></p><ul class="rstrip">' + strip(p) + "</ul></div>" +
   '<ul class="rdet__chips">' + p.stack.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + "</ul>" +
-  (p.link ? '<p class="rdet__link"><a class="btn" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot live"></i><span data-i18n="paddock.cta"></span></a><small>' + p.link[1] + ' &middot; <span data-i18n="paddock.credit"></span></small></p>'
-    : p.repo ? '<p class="rdet__link"><a class="btn btn--ghost" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a><small>' + p.repo.replace(/^https:\/\//, "") + '</small></p>'
-    : '<p class="rdet__link"><small data-i18n="access.private"></small></p>');
+  (p.link ? '<p class="rdet__link"><a class="btn" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot live"></i><span data-i18n="paddock.cta"></span></a>' + shots(p) + '<small>' + p.link[1] + ' &middot; <span data-i18n="paddock.credit"></span></small></p>'
+    : p.repo ? '<p class="rdet__link"><a class="btn btn--ghost" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a>' + shots(p) + '<small>' + p.repo.replace(/^https:\/\//, "") + '</small></p>'
+    : '<p class="rdet__link">' + shots(p) + '<small data-i18n="access.private"></small></p>');
 const live = (p) => (p.live ? '<i class="dot live"></i><span data-i18n="hero.p1.live"></span>' : '<i class="dot dim"></i><span data-i18n="hero.p1.dev"></span>');
 B.live = live;
 
@@ -145,7 +148,7 @@ B.build = () => {
     const z = -B.Z.ring - (k + 1) * B.PD, PZ = 'data-w="work" data-fi="560" data-fo="150" data-zt="' + z + '" data-zs="' + z + '" data-k="' + k + '"';
     add("it--pd pdl", '<div class="rdet__top"><p class="tag"><span class="tag__s">' + (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>') + '<span data-st></span></span><span data-i18n="proj.' + p.id + '.type"></span><span data-i18n="proj.' + p.id + '.area"></span></p><button type="button" class="rdet__x" data-x><span aria-hidden="true">&times;</span> <span data-i18n="ring.close"></span></button></div>' +
       '<h3 class="rdet__h" data-name tabindex="-1">' + esc(p.name) + "</h3>" + tabs(k) +
-      '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p><div class="pd__art" aria-hidden="true"><canvas data-art="' + p.art + '"></canvas></div>' + B.detailBody(p, false), z, "-0.43,0.03,0,5", "0,0.25,-0.5,0", PZ + ' data-ps="-0.43,0.03,0,5"');
+      '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p><div class="pd__art" aria-hidden="true"><canvas data-art="' + p.art + '"></canvas></div>' + pics(p) + B.detailBody(p, false), z, "-0.43,0.03,0,5", "0,0.25,-0.5,0", PZ + ' data-ps="-0.43,0.03,0,5"');
   });
   /* the world "skills": the constellation (drawn on the sky); this caption carries its legend */
   parts.push('<h2 class="sr" data-head="skills" tabindex="-1" data-i18n="nav.skills"></h2>');
