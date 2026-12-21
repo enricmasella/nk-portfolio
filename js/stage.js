@@ -25,7 +25,7 @@ const KEYS = {
 let sel, selH, xp, frame, inn, ask, chat, chatBox, veil, vCover, vLine, yes, tagEl, artEl, hEl, dEl;
 let cards = [], plates = [], xpArt = {}, chipEls = [], texts = {};
 let chosen = null, cam0 = 0, hCam0 = 0, R0 = [0, 0, 0, 0], R1 = [0, 0, 0, 0], RC = [0, 0, 0, 0], RV = [0, 0, 0, 0];
-let X = 0, A = 0, tw = null, aw = null, morphOn = false, ready = false;
+let X = 0, A = 0, tw = null, aw = null, morphOn = false, ready = false, pTurn = 0, pNow = 0;
 
 /* ───────── small helpers: only what changed is written to the DOM ───────── */
 const op = (v) => (v >= 0.999 ? "" : v <= 0.001 ? "0" : v.toFixed(3));        /* "" = what the stylesheet says (1) */
@@ -180,7 +180,9 @@ const render = (t, now) => {
   });
   put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
   let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
-  if (shown && T < 0.5 && !(NK.touch && Q1() && !NK.turn(2, 0))) for (let i = 0; i < plates.length; i++) plates[i].draw(tt);   /* (round 25: on a phone the plates' slow motion is drawn every other frame) */
+  if (shown && T < 0.5) {   /* the bodies take turns, so no frame pays for all three: one a frame on a fast screen or a slow phone, two at 60 Hz (each has its own limit, solids.js) */
+    const n = tt === 0 ? plates.length : now - pNow < 12 || (NK.touch && Q1()) ? 1 : 2; for (let i = 0; i < n; i++) plates[pTurn = (pTurn + 1) % plates.length].draw(tt); }
+  pNow = now;
 
   /* the camera and the stars: lent to the transition, given back at the selector */
   if (!FLAT) {
@@ -239,10 +241,15 @@ const init = () => {
   selH = $(".sel__h", sel); cards = $$(".sel__card", sel); frame = $(".xp__frame", xp); inn = $(".xp__in", xp); ask = $(".xp__ask", xp); yes = $('[data-act="yes"]', xp);
   tagEl = $(".xp__tag", xp); artEl = $(".xp__art", xp); hEl = $(".xp__h", xp); dEl = $(".xp__d", xp); chipEls = $$("[data-xp]", xp); chatBox = $(".chatx__box", chat); vCover = $(".veil__cover", veil); vLine = $(".veil__line", veil);
 
-  plates =$$(".sel__art canvas", sel).map((cv) => NK.art(cv, cv.dataset.kind));
-  $$(".xp__art canvas", xp).forEach((cv) => { xpArt[cv.dataset.kind] = NK.art(cv, cv.dataset.kind, { cols: 52, rows: 20 }); });
-  cards.forEach((c) => {
+  plates = $$(".sel__art canvas", sel).map((cv) => NK.art(cv, cv.dataset.kind));
+  $$(".xp__art canvas", xp).forEach((cv) => { xpArt[cv.dataset.kind] = NK.art(cv, cv.dataset.kind); });
+  cards.forEach((c, i) => {
     c.addEventListener("click", () => pick(c.dataset.mode, c));
+    /* the body in the card leans towards the pointer and the red light comes up; from the keyboard, only the light */
+    c.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const r = c.getBoundingClientRect(); plates[i].aim(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1, true); });
+    c.addEventListener("pointerleave", () => plates[i].aim(0, 0, false));
+    c.addEventListener("focus", () => { if (c.matches(":focus-visible")) plates[i].aim(0, 0, true); });
+    c.addEventListener("blur", () => plates[i].aim(0, 0, false));
     c.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; const w = $(".sel__name", c); if (w) NK.scramble(w, { duration: 360 }); });
   });
   xp.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return; if (b.dataset.act === "yes") yesPressed(); else if (b.dataset.act === "back") back(); });
