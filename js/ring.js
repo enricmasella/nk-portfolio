@@ -28,9 +28,9 @@ NK.boot(() => {
   /* ───────── the labels around the ring and its core; the explanation of each project is a layer in the world, one step deeper each (world.js) ───────── */
   const dot = (p) => (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>');
   const status = (p) => (p.live ? I.t("status.live", { year: 2026 }) : I.t("status.dev"));
-  labs.innerHTML = '<div class="rcore" data-core><b data-i18n="nav.work"></b><span data-ncore></span><button type="button" class="shot rcore__s" data-core-shot data-i18n-attr="aria-label:shot.open" aria-haspopup="dialog"><img width="720" height="450" alt="" decoding="async"></button></div>' + D.projects.map((p, k) => '<button type="button" class="rlab" data-k="' + k + '">' + dot(p) + esc(p.name.toLowerCase()) + "</button>").join("") + '<p class="sr" aria-live="polite" data-pdlive></p>';
+  labs.innerHTML = '<div class="rcore" data-core><b data-i18n="nav.work"></b><span data-ncore></span></div>' + D.projects.map((p, k) => '<button type="button" class="rlab" data-k="' + k + '">' + dot(p) + esc(p.name.toLowerCase()) + "</button>").join("") + '<p class="sr" aria-live="polite" data-pdlive></p>';
   I.applyDom(labs);
-  const lab = $$(".rlab", labs), core = $("[data-core]", labs), coreShot = $("[data-core-shot]", labs), live = $("[data-pdlive]", labs);
+  const lab = $$(".rlab", labs), core = $("[data-core]", labs), live = $("[data-pdlive]", labs);
   const its = B.items.filter((it) => it.pdl), pi = its.find((it) => it.el.classList.contains("it--pi")), pd = D.projects.map((p, k) => its.find((it) => it.el.matches('.it--pd[data-k="' + k + '"]')));
   const labels = () => {
     $$("[data-ncore]").forEach((e) => { e.textContent = I.t("ring.core", { n: NS }); });
@@ -63,8 +63,6 @@ NK.boot(() => {
     sel = k; labels();
     if (live) live.textContent = k >= 0 ? D.projects[k].name + " \u00b7 " + I.t("proj." + D.projects[k].id + ".type") : I.t("ring.core", { n: NS });
     if (k >= 0) rowTo(k);
-    /* the open project's screenshot hangs in the hole of the ring (wide screens; a phone has the button in its words) */
-    { const p = D.projects[k], has = !!(p && p.shots); core.classList.toggle("has-shot", has); if (has) { coreShot.dataset.shot = p.id + ":1"; $("img", coreShot).src = window.NK_SHOTS.src(p.id, 1, true); } }
     if (k >= 0) { const e = pd[k].el, h = $("[data-name]", e), sm = $("[data-sum]", e); if (h) NK.decode.play(h, h.textContent, { duration: 650, delay: 120 }); if (sm) NK.decode.play(sm, sm.textContent, { duration: 950, delay: 220 }); e.scrollTop = 0; }
   };
   labels(); placeTall();
@@ -89,7 +87,6 @@ NK.boot(() => {
   /* ───────── the torus of characters (lit by a light, z-buffered), four segments ───────── */
   /* where the ring lives in the work (wide: on the right; tall: in the middle, shrinking upward when a project is open) */
   const home = () => { const W = NK.VW, H = NK.VH, tall = NK.tall; return { x: tall ? W * 0.5 : W * 0.7, y: tall ? lerp(H * 0.4, H * 0.215, open) : H * 0.52, r: tall ? lerp(Math.min(W * 0.42, H * 0.27), Math.min(W * 0.3, H * 0.15), open) : Math.min(W * 0.25, H * 0.36) }; };
-  const coreSize = () => { core.style.setProperty("--cw", Math.round(home().r * 0.86) + "px"); }; coreSize(); NK.onResize(coreSize); NK.onMode(coreSize);
   /* the top of the open layer, read about ten times a second, not on every drawing (each read forced a layout in the middle of the frame; round 27) */
   const layTop = (l) => { const now = performance.now(); if (!l.tT || now - l.tT > 100 || l.tS !== sel) { l.tTop = l.el.getBoundingClientRect().top; l.tT = now; l.tS = sel; } return l.tTop; };
   const drawRing = (T, hv, withLabels) => {

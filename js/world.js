@@ -91,7 +91,7 @@ const strip = (p) => {
   for (let n = 1; n <= p.strip; n++) { const b = "proj." + p.id + ".s" + n + "."; s += "<li>" + (has(b + "top") ? '<small data-i18n="' + b + 'top"></small>' : "") + '<b data-i18n="' + b + 'name"></b>' + (has(b + "bottom") ? '<small data-i18n="' + b + 'bottom"></small>' : "") + "</li>"; }
   return s;
 };
-/* the screenshots (js/shots.js): on a wide screen one hangs in the ring (ring.js) and a button opens them; on a phone, and on the flat page, they are among the words */
+/* the screenshots (js/shots.js): on a wide screen a button opens them; on a phone, and on the flat page, they are among the words */
 const shots = (p) => window.NK_SHOTS.button(p);
 const pics = (p) => (p.shots ? '<div class="pd__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "");
 B.detailBody = (p, withSum) =>
