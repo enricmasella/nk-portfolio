@@ -224,6 +224,10 @@ html.flat .ctas{justify-content:flex-start}
 .sysn{margin:0;font:400 clamp(24px,2vw,32px)/1 var(--disp);letter-spacing:.02em;text-transform:lowercase;white-space:nowrap;color:#fff;text-shadow:0 0 18px #000,0 0 6px #000}
 html.tall .sysn{font-size:24px}
 html.short .sysn{font-size:22px}
+/* round 39: the selector draws the names as solid letters (drawWords, flight.js): the words here keep the place and the size, unseen */
+html:not(.flat) .sysn{font-size:clamp(30px,2.9vw,46px);font-weight:700;color:transparent;text-shadow:none}
+html.tall:not(.flat) .sysn{font-size:25px}
+html.short:not(.flat) .sysn{font-size:22px}
 /* the ASCII animation of a project, inside its words (no frame round it) */
 .pd__art{width:min(220px,60%);aspect-ratio:2.6;position:relative;margin:-2px 0 2px}
 .pd__art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}

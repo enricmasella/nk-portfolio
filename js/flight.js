@@ -553,17 +553,26 @@ NK.boot(async () => {
   let PG = null, pgK = "", pcLast = -1e9, oInc = null, oTilt = 0, pInc = null, pTilt = null, pcPh = 0, pcFront = PC, pcCost = 0, pcN = 0, pcTry = 0;
   const portalGeom = (R, fs) => {
     const key = Math.round(R) + "x" + fs + "x" + Q.tier + (NK.tall ? "t" : ""); if (key === pgK) return PG; pgK = key;
-    const A = NK.glyphs(fs), tr = R * 0.12, step = Math.min(A.cw, A.ch) * (Q.tier >= 1 ? 0.6 : 0.5);
-    const NT = Math.min(Q.tier >= 1 ? 1800 : 2600, Math.ceil((Math.PI * 2 * (R + tr)) / step)), NP = Math.min(Q.tier >= 1 ? 40 : 56, Math.ceil((Math.PI * 2 * tr * 1.3) / step)), N = NT * NP;
+    const A = NK.glyphs(fs), tr = R * 0.135, step = Math.min(A.cw, A.ch) * (Q.tier >= 1 ? 0.6 : 0.5);
+    const NT = Math.min(Q.tier >= 1 ? 1500 : 2300, Math.ceil((Math.PI * 2 * (R + tr)) / step)), NP = Math.min(Q.tier >= 1 ? 48 : 68, Math.ceil((Math.PI * 2 * tr * 1.3) / step)), N = NT * NP, TAU = Math.PI * 2;
     const X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), NX = new Float32Array(N), NY = new Float32Array(N), NZ = new Float32Array(N), TX = new Float32Array(N), TH = new Float32Array(N);
-    let i = 0;
-    for (let a = 0; a < NT; a++) {
-      const th = (a / NT) * Math.PI * 2, u = th * 18, rock = 0.55 + 0.5 * vnoise(u * 0.35, 0.5, 11) + 0.28 * vnoise(u * 1.3, 2.5, 12) + 0.1 * Math.sin(th * 9), cth = Math.cos(th), sth = Math.sin(th);
+    /* round 39: the ring is built of worn stone blocks (squared section, uneven heights, deep joints, chipped edges), and each point's normal is the one of that
+       surface, not of a smooth torus: the light catches every face and falls into every joint. The noise wraps round, so the ring has no seam */
+    const NB = 22, H = new Float32Array(N);
+    for (let a = 0, i = 0; a < NT; a++) {
+      const f = a / NT, th = f * TAU, bk = f * NB, bi = bk | 0, bf = bk - bi, joint = smooth(0.09, 0.025, Math.min(bf, 1 - bf)), bh = 0.86 + 0.24 * hash(bi, 3, 71), cth = Math.cos(th), sth = Math.sin(th);
       for (let b = 0; b < NP; b++, i++) {
-        const ph = (b / NP) * Math.PI * 2, cp = Math.cos(ph), sp = Math.sin(ph), w = ph * 3, rr = tr * rock * (0.86 + 0.28 * vnoise(u * 2, w * 2, 7));
-        X[i] = (R + rr * cp) * cth; Y[i] = (R + rr * cp) * sth; Z[i] = rr * sp * 0.8; NX[i] = cp * cth; NY[i] = cp * sth; NZ[i] = sp;
-        TX[i] = 0.55 + 0.3 * vnoise(u, w, 3) + 0.15 * vnoise(u * 3.1, w * 3.1, 4); TH[i] = th;
+        const v = b / NP, ph = v * TAU, cp = Math.cos(ph), sp = Math.sin(ph), sq = Math.pow(Math.pow(Math.abs(cp), 3.6) + Math.pow(Math.abs(sp), 3.6), -1 / 3.6);
+        const big = vnP(f * 40, v * 3, 7, 40), fine = vnP(f * 150, v * 14, 12, 150), chip = smooth(0.62, 0.8, vnP(f * 70, v * 7, 9, 70));
+        const hgt = Math.min(1.1, bh * (0.8 + 0.3 * big + 0.09 * fine) - 0.16 * chip - 0.3 * joint), rr = tr * sq * hgt;
+        X[i] = (R + rr * cp) * cth; Y[i] = (R + rr * cp) * sth; Z[i] = rr * sp; H[i] = hgt;
+        TX[i] = (0.7 + 0.3 * fine) * (1 - 0.72 * joint) * (1 - 0.35 * chip) * (0.86 + 0.14 * hash(bi, 5, 71)); TH[i] = th;
       }
+    }
+    for (let a = 0, i = 0; a < NT; a++) for (let b = 0; b < NP; b++, i++) {   /* the normals: across the neighbours along the ring and round its section */
+      const a0 = ((a + NT - 1) % NT) * NP + b, a1 = ((a + 1) % NT) * NP + b, b0 = a * NP + ((b + NP - 1) % NP), b1 = a * NP + ((b + 1) % NP);
+      const ux = X[a1] - X[a0], uy = Y[a1] - Y[a0], uz = Z[a1] - Z[a0], wx = X[b1] - X[b0], wy = Y[b1] - Y[b0], wz = Z[b1] - Z[b0];
+      const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, l = Math.hypot(nx, ny, nz) || 1; NX[i] = nx / l; NY[i] = ny / l; NZ[i] = nz / l;
     }
     const NR = NK.tall ? 420 : Q.tier >= 1 ? 700 : 1100, rk = [];
     for (let k = 0; k < NR; k++) { const off = (hash(k, 3, 31) - 0.5) * 2, rad = R * (1 + off * Math.abs(off) * (off > 0 ? 0.12 : 0.45)); rk.push({ th: hash(k, 1, 31) * Math.PI * 2, rad, z: (hash(k, 4, 31) - 0.5) * tr * 2.2, v: 0.16 * Math.pow(R / rad, 1.5) * (0.85 + 0.3 * hash(k, 2, 31)), big: hash(k, 7, 31) > 0.86 ? 2 : 1, tx: 0.6 + 0.4 * hash(k, 8, 31), nx: hash(k, 5, 31) - 0.5, ny: hash(k, 6, 31) - 0.5 }); }
@@ -576,6 +585,7 @@ NK.boot(async () => {
     if (PC.width !== Math.round(W * d) || PC.height !== Math.round(H * d)) { for (const c of [PC, PC2]) { c.width = Math.round(W * d); c.height = Math.round(H * d); } pcLast = -1e9; pcPh = 0; }
     /* a redraw is spread over a few frames (so no frame carries all of it): the first works out the ring, the next ones stamp a band of rows each into the hidden
        canvas, the last makes the near rock solid and shows it */
+    if (pcPh > 0 && !G.DB) pcPh = 0;   /* round 39: the quality changed in the middle of a redraw, and the ring is a new one: start over (it broke the selector for good) */
     if (pcPh > 0) {
       const back = pcFront === PC ? PC2 : PC, bx2 = back.getContext("2d"), rpc = Math.ceil(rows / PCH), r0 = (pcPh - 1) * rpc, r1 = Math.min(rows, r0 + rpc);
       if (pcPh === 1) { bx2.setTransform(1, 0, 0, 1, 0, 0); bx2.clearRect(0, 0, back.width, back.height); }
@@ -590,7 +600,7 @@ NK.boot(async () => {
     const iv = fast ? 0 : Q.tier >= 2 ? 90 : Q.tier >= 1 ? 66 : 48; if (now - pcLast < iv) return; pcLast = now; pcPh = 1;   /* (the ring turns slowly, under a cell per redraw: 11–20 redraws a second are plenty) */
     if (!G.Zb || G.Zb.length !== n) { G.Zb = new Float32Array(n); G.DB = new Float32Array(n); G.DF = new Float32Array(n); G.HB = new Uint8Array(n); G.HF = new Uint8Array(n); G.V = new Float32Array(n); G.HT = new Uint8Array(n); }
     const Zb = G.Zb, V = G.V, HT = G.HT; Zb.fill(-1e9); V.fill(0); HT.fill(0);
-    const cs = Math.cos(spin), ss = Math.sin(spin), ci = Math.cos(inc), si = Math.sin(inc), ct = Math.cos(tilt), st = Math.sin(tilt), F = R * 5, ox = W / 2, oy = H / 2, lx = 0.15, ly = -0.75, lz = 0.64;
+    const cs = Math.cos(spin), ss = Math.sin(spin), ci = Math.cos(inc), si = Math.sin(inc), ct = Math.cos(tilt), st = Math.sin(tilt), F = R * 5, ox = W / 2, oy = H / 2, lx = -0.5, ly = -0.78, lz = 0.37;   /* round 39: a low key light from the upper left, so the relief throws its shade */
     const cb = Math.floor((ox + 0.5) / cw), gx0 = ox + 0.5 - (cb + 0.5) * cw;   /* the grid is shifted so one column of cells is centred on the beam */
     const pulse = reduced ? -9 : T * 0.55, X0 = G.X, Y0 = G.Y, Z0 = G.Z, NX0 = G.NX, NY0 = G.NY, NZ0 = G.NZ, TX = G.TX, TH = G.TH, TWO = Math.PI * 2;
     for (let i = 0; i < G.N; i++) {
@@ -599,9 +609,12 @@ NK.boot(async () => {
       const sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz, c = Math.floor((ox + sx - gx0) / cw), r = ((oy + sy) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
       const k = r * cols + c; if (z2 <= Zb[k]) continue; Zb[k] = z2;
       const NXs = nx1 * ct - ny2 * st, NYs = nx1 * st + ny2 * ct, lam = Math.max(0, NXs * lx + NYs * ly + nz2 * lz), near = 1 - smooth(0, R * 0.5, Math.abs(sx));
+      /* the beam lights the stone too: the faces turned to it, the closer the stronger, in red */
+      const bd = Math.hypot(sx, z2) || 1, bl = Math.max(0, -(NXs * sx + nz2 * z2) / bd) * Math.min(1, (R * 0.42) / bd), dep = 0.74 + 0.26 * clamp(z2 / R + 0.5);
       let pp = (TH[i] + spin - pulse) * (3 / TWO); pp -= Math.floor(pp); const hot = pp < 0.025 ? 1 : 0;   /* three pulses of red running round the ring, faster than it turns */
-      V[k] = lc((0.04 + 0.9 * lp(lam > 1 ? 1 : lam) * TX[i] + 0.2 * near * (sy < 0 ? 1 : 0.45) + 0.5 * hot) * (0.88 + 0.12 * pz));
-      HT[k] = hot || (near > 0.82 && lam > 0.5 && TX[i] > 0.78 && hash(i, k, 17) > 0.6) ? 1 : 0;
+      const key = 0.96 * lp(lam > 1 ? 1 : lam) * TX[i], red = 0.85 * bl * TX[i];
+      V[k] = lc((0.1 + 0.05 * TX[i] + key + red + 0.45 * hot) * dep * (0.88 + 0.12 * pz));
+      HT[k] = hot || (red > 0.1 && red > key * 0.8) ? 1 : 0;
     }
     for (let q = 0; q < G.rk.length; q++) {   /* the loose rocks orbit: the inner ones faster */
       const o = G.rk[q], th = o.th + (reduced ? 0 : T * o.v), x1 = o.rad * Math.cos(th), y1 = o.rad * Math.sin(th), y2 = y1 * ci - o.z * si, z2 = y1 * si + o.z * ci, pz = F / (F - z2);
@@ -791,6 +804,67 @@ NK.boot(async () => {
           g.beginPath(); g.ellipse(sx, sy, P.rx * (1.02 + 0.75 * u), P.rx * ci * (1.02 + 0.75 * u), pTilt, 0, Math.PI * 2); g.stroke(); } } }
     pts(false);   /* and the ones in front of it */
     g.globalAlpha = 1; g.lineWidth = 1;
+  };
+  /* round 39 (NK: "hacerlo más 3d el anillo o las letras en el selector de mundos"): the names of the worlds as solid letters. The words in the page stay where they are
+     (they give the size, the place and the pointer), but unseen; here each one is drawn as a block: its face crisp, so it reads, and its walls in the site's dense
+     characters, lit by their own direction. A word is bent round the ring and turned outward with its place on the orbit, on a spring: a drag of the carousel swings it,
+     and pointing at it brings it to face you, deeper and red */
+  const WL = [], WG = new Map(), WS = {}, WF = 620; let wBuf = null, wQ = new Float32Array(16384), wn = 0;
+  const wordGeo = (el) => {
+    const n = el.firstElementChild, sz = VW + "x" + VH + NK.tall + NK.short; if (n.__sz !== sz) { n.__sz = sz; n.__px = parseFloat(getComputedStyle(n).fontSize) || 32; }   /* (the size is read once per screen size: reading a style every frame costs) */
+    const px = n.__px, font = "700 " + px + "px Tektur", txt = n.textContent.toLowerCase(), ok = !document.fonts || document.fonts.check(font), key = txt + "|" + px + "|" + ok; let G = WG.get(key); if (G) return G;
+    const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), S = 1, tr = px * 0.02; x.font = font; const fm = x.measureText("Hg"), base = ((fm.fontBoundingBoxAscent || px * 0.95) - (fm.fontBoundingBoxDescent || px * 0.25)) / 2;
+    let w = 0; const L = []; for (const ch of txt) { const cw = x.measureText(ch).width; L.push({ ch, x: w + cw / 2 }); w += cw + tr; } w -= tr;
+    const pad = 4, W = Math.ceil((w + pad * 2) * S), Hh = Math.ceil(px * 1.7 * S); c.width = W; c.height = Hh; x.setTransform(S, 0, 0, S, 0, 0); x.font = font; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff";
+    for (const l of L) x.fillText(l.ch, pad + l.x, Hh / S / 2 + base);
+    /* the outline of the letters, with the way each piece of it faces */
+    const D = x.getImageData(0, 0, W, Hh).data, al = (i, j) => (i < 0 || j < 0 || i >= W || j >= Hh ? 0 : D[(j * W + i) * 4 + 3]), P = [];
+    for (let j = 1; j < Hh - 1; j++) for (let i = 1; i < W - 1; i++) { if (al(i, j) < 128 || (al(i - 1, j) >= 128 && al(i + 1, j) >= 128 && al(i, j - 1) >= 128 && al(i, j + 1) >= 128)) continue;
+      let gx = 0, gy = 0; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const q = al(i + u, j + v); gx -= u * q; gy -= v * q; } const l = Math.hypot(gx, gy) || 1; P.push(i / S - pad - w / 2, j / S - Hh / S / 2, gx / l, gy / l); }
+    for (const l of L) l.x -= w / 2;
+    const R = Math.max(w * 0.95, px * 3), n8 = P.length / 4, Q8 = new Float32Array(n8 * 6);   /* per point: sin and cos of its place on the bend, its height, its normal */
+    for (let i = 0; i < n8; i++) { const f = P[i * 4] / R, sf = Math.sin(f), cf = Math.cos(f), nx = P[i * 4 + 2]; Q8.set([sf, cf, P[i * 4 + 1], nx * cf, P[i * 4 + 3], -nx * sf], i * 6); }
+    G = { px, font, w, base, L, P: Q8, R }; if (ok) { if (WG.size > 40) WG.clear(); WG.set(key, G); } return G;
+  };
+  const drawWords = (dt) => {
+    if (!WL.length) return; const m = NK.mouse, F = B.orbFoot, L0 = B.sysL(), o0 = L0.orb && L0.orb[0], span = (F && o0 ? F.ax + o0[1] : VW * 0.3) || 1, vo = dt > 0 && WS.t !== undefined ? clamp((B.orbT - WS.t) / dt, -40, 40) : 0; WS.t = B.orbT || 0;
+    wn = 0; WL.sort((p, q) => (p.b.oz || 0) - (q.b.oz || 0));
+    for (const it of WL) {
+      const key = it.b.key, s = WS[key] || (WS[key] = { yaw: 0, v: 0, on: 0 }), on = B.sysHov === key && !B.fly, G = wordGeo(it.el);
+      s.on += ((on ? 1 : 0) - s.on) * (1 - Math.exp(-dt * 9));
+      const want = on ? 0 : clamp((it.b.sx - VW / 2) / span, -1, 1) * 0.62 + (reduced ? 0 : m.nx * 0.12 - vo * 0.014);
+      if (reduced) s.yaw = want; else for (let q = 0, h = Math.min(dt, 0.05) / 2; q < 2; q++) { s.v += ((want - s.yaw) * 70 - s.v * 8.5) * h; s.yaw += s.v * h; }
+      const cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), pt = 0.52 - (reduced ? 0 : m.ny * 0.14) - 0.06 * s.on, cp = Math.cos(pt), sp = Math.sin(pt), K = it.k, E = G.px * (0.78 + 0.3 * s.on), R = G.R;
+      const X = (x, e) => { const f = x / R, r = R - e, a = r * Math.sin(f), b = r * Math.cos(f) - R; return [a * cy + b * sy, b * cy - a * sy]; };
+      const pj = (x, y, e) => { const q = X(x, e), y2 = y * cp + q[1] * sp, z2 = q[1] * cp - y * sp, u = (WF / (WF - z2)) * K; return [q[0] * u, y2 * u, z2]; };
+      /* the walls, in characters */
+      const A = NK.glyphs(NK.tall ? 4.5 : 5), cw = A.cw, ch = A.ch, x0 = Math.floor((it.x - (G.w * 0.62 + E) * K - 6) / cw) * cw, y0 = Math.floor((it.y - (G.px * 0.9 + E) * K) / ch) * ch, cols = Math.ceil(((G.w * 1.24 + 2 * E) * K + 12) / cw), rows = Math.ceil(((G.px * 1.8 + 2 * E) * K) / ch) + 1, n = cols * rows;
+      if (!wBuf || wBuf.n < n) wBuf = { n, Z: new Float32Array(n), V: new Float32Array(n), H: new Uint8Array(n), B: new Uint8Array(n) };
+      const Z = wBuf.Z.subarray(0, n).fill(-1e9), V = wBuf.V.subarray(0, n).fill(0), H = wBuf.H.subarray(0, n).fill(s.on > 0.35 ? 1 : 0), BK = wBuf.B.subarray(0, n).fill(0), P = G.P, ST = Math.max(3, Math.min(14, Math.ceil((E * K) / 2.6)));
+      const ox = it.x - x0, oy = it.y - y0;
+      for (let i = 0; i < P.length; i += 6) {
+        const sf = P[i], cf = P[i + 1], y = P[i + 2], nx = P[i + 3], ny = P[i + 4], n0 = P[i + 5], nZ = n0 * cy - nx * sy, nz = nZ * cp - ny * sp; if (nz <= 0) continue;   /* (a wall turned away) */
+        const lit = 0.3 + 0.68 * Math.max(0, -0.5 * (nx * cy + n0 * sy) - 0.78 * (ny * cp + nZ * sp) + 0.37 * nz);
+        for (let q = 0; q <= ST; q++) { const w = q / ST, r8 = R - w * E, a = r8 * sf, b = r8 * cf - R, zz = b * cy - a * sy, z2 = zz * cp - y * sp, u = (WF / (WF - z2)) * K, c = ((ox + (a * cy + b * sy) * u) / cw) | 0, r = ((oy + (y * cp + zz * sp) * u) / ch) | 0;
+          if (c < 0 || r < 0 || c >= cols || r >= rows) continue; const k = r * cols + c; if (z2 <= Z[k]) continue; Z[k] = z2; V[k] = Math.min(1, lit * (1 - 0.55 * w) + 0.2 * s.on); BK[k] = 1; }
+      }
+      /* its cells go to one list with the other words' (first the black behind them, so the wall is solid): one draw for the four */
+      const nA = A.n; for (let pass = 0; pass < 2; pass++) for (let k = 0; k < n; k++) { if (!BK[k]) continue; const x = x0 + (k % cols) * cw, y = y0 + ((k / cols) | 0) * ch, v = V[k] * it.a; if (x < 0 || y < 0 || x > VW - cw || y > VH - ch) continue;
+        if (wQ.length < wn + 4) { const b = new Float32Array(wQ.length * 2); b.set(wQ); wQ = b; } wQ[wn] = x; wQ[wn + 1] = y; wQ[wn + 2] = pass ? Math.min(nA - 1, (v * nA) | 0) : 0; wQ[wn + 3] = pass ? (H[k] ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3) : -1; wn += 4; }
+      it.G = G; it.pj = pj;
+    }
+    const A = NK.glyphs(NK.tall ? 4.5 : 5); g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1;
+    if (wn && !NK.glyphQuads(g, A, wQ, wn, A.cw, A.ch, VW, VH)) { g.fillStyle = "#000"; for (let j = 0; j < wn; j += 4) if (wQ[j + 3] < 0) g.fillRect(wQ[j], wQ[j + 1], A.cw, A.ch); else g.drawImage(A.c, wQ[j + 2] * A.gw, wQ[j + 3] * A.gh, A.gw, A.gh, wQ[j], wQ[j + 1], A.gw / A.d, A.gh / A.d); }
+    g.restore();
+    /* the faces: each letter in its own plane */
+    for (const it of WL) { const G = it.G, pj = it.pj;
+      g.save(); g.globalAlpha = it.a;
+      g.font = G.font; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+      for (const l of G.L) { const o = pj(l.x, 0, 0), a = pj(l.x + 4, 0, 0), b = pj(l.x - 4, 0, 0), d = pj(l.x, 4, 0), u = pj(l.x, -4, 0);
+        g.setTransform(((a[0] - b[0]) / 8) * dpr, ((a[1] - b[1]) / 8) * dpr, ((d[0] - u[0]) / 8) * dpr, ((d[1] - u[1]) / 8) * dpr, (it.x + o[0]) * dpr, (it.y + o[1]) * dpr);
+        g.strokeStyle = "#000"; g.lineWidth = 1.6; g.strokeText(l.ch, 0, G.base); g.fillStyle = "#fff"; g.fillText(l.ch, 0, G.base); }
+      g.restore();
+    }
   };
   /* the focus corners: thin, faint and short, so they mark without shouting (the same on the selector and round a lit group of the constellation) */
   const drawSysFrame = (T) => {   /* the lit structure: the same red corners as a lit group of the constellation (its name already stands beside it) */
@@ -1046,7 +1120,7 @@ NK.boot(async () => {
       if (B.hubP > 0.05) for (const s of B.sys) if (!clearBox(s.lb)) s.ovT = 2;   /* round 24: words that would touch the ring or leave the screen (passing the sides) fade away */
       for (const s of B.sys) { s.ov = (s.ov || 0) + (Math.min(1, s.ovT) - (s.ov || 0)) * (1 - Math.exp(-dtc * (s.ovT > 1 ? 18 : 9))); } }   /* (out of room: gone quicker) */
     /* the pieces: each at its depth; what is far from the plane in focus goes soft (depth of field); everything within reading distance of a stop stays sharp */
-    const dof = !reduced && Q.tier < 2; let labW = 0, labH = 0;
+    const dof = !reduced && Q.tier < 2; let labW = 0, labH = 0; WL.length = 0;
     for (const it of items) {
       if (it.sys >= 0) {   /* the names and ways in of the worlds ride on their structure */
         const b = B.sys[it.sys], op = b.a * b.a * B.labK * (1 - 0.92 * B.flyDim) * (1 - (b.ov || 0)) * (0.62 + 0.38 * clamp(((b.oz || 0) + 1) / 2)), vis = op > 0.01;   /* (further, dimmer) */
@@ -1071,6 +1145,7 @@ NK.boot(async () => {
         it.el.style.textAlign = side < 0 ? "right" : "";
         /* whole pixels and a stepped scale: the words stay crisp and a pointer can land on a way in while the orbit drifts; the way in itself keeps its size */
         it.el.style.transform = "translate(-50%,-50%) translate3d(" + Math.round(b.sx - VW / 2 + dx) + "px," + Math.round(b.sy - VH / 2 + dy) + "px,0)" + (it.btn ? "" : " scale(" + ss.toFixed(2) + ")");
+        if (!it.btn) WL.push({ b, el: it.el, x: Math.round(b.sx + dx), y: Math.round(b.sy + dy), k: ss, a: op });
         it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.45 && (b.ov || 0) < 0.5 && !B.fly ? "auto" : "none";
         if (it.at) it.at.tick(b.a * NK.decode.gain, T, now, null, 0, 0);
         continue;
@@ -1097,6 +1172,7 @@ NK.boot(async () => {
         it.at.tick(p, T, now, mc, mr, 0);
       }
     }
+    drawWords(dtc);   /* the worlds' names, over everything of the sky */
   });
 });
 })();
