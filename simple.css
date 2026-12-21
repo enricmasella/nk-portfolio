@@ -119,6 +119,7 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .type{font-size:12px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
 .pj__name{font:700 clamp(26px,4.4vw,40px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.015em;color:#fff;margin-bottom:16px}
 .pj__b{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,max-content);gap:28px 40px}
+.pj__shots{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin:4px 0 26px}
 .pj__sum{max-width:62ch}
 .pj__main .chips{margin-top:18px}
 .how{margin-top:22px}
@@ -181,6 +182,7 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
   .sec{margin-top:76px}
   .pj{padding:22px 18px 20px}
   .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pj__shots{gap:12px}
   .pj__stats{gap:14px 26px}
   .pj__stats dt{font-size:24px}
   .glance>div{grid-template-columns:96px minmax(0,1fr);gap:12px}
