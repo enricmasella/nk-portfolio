@@ -108,6 +108,20 @@ NK.boot(() => {
         let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.72; if (on) { d = k === sel ? Math.max(d, 0.5) : Math.min(1, d * 1.1 + 0.07); if (k === sel) field.Hot[i] = 1; }   /* the pointer only lifts it a little (round 19: subtler); red is for the open project */ field.D[i] = d;
       }
     }
+    /* round 39: each segment is a solid piece: its two ends are closed with a cut face (they were open, and the ring looked like an empty shell). A bright edge, a turned
+       groove and a dark core say how thick it is */
+    for (let e = 0; e < NS * 2; e++) {
+      const k = e >> 1, end = e & 1, ph = (k + (end ? 1 - GAP : GAP)) * SEG + spin, sp = Math.sin(ph), cp = Math.cos(ph), dir = end ? 1 : -1;
+      const cpB = cB * cp + sA * sB * sp, spB = sB * cp - sA * cB * sp, zq = cA * sp, facing = dir * cA * cp; if (facing > 0.25) continue;   /* (turned away) */
+      const Lt = dir * (-sp * sB - cA * cp - cB * sA * cp), on = hv === -2 || k === sel || k === hv, dim = hv !== -2 && (sel >= 0 || hv >= 0) && !on, nr = Math.ceil(TH.length / 6.3);
+      for (let q = 1; q <= nr; q++) { const u = q / nr, stp = u > 0.5 ? 1 : u > 0.25 ? 2 : 4, face = u > 0.9 ? 1 : u > 0.62 ? 0.62 : u > 0.54 ? 0.16 : u > 0.2 ? 0.46 : 0.1;
+        for (let ti = 0; ti < TH.length; ti += stp) {
+          const rx = 2.15 + 0.85 * u * TH[ti][1], ry = 0.85 * u * TH[ti][0], x = rx * cpB - ry * cA * sB, y = rx * spB + ry * cA * cB, z = K2 + rx * zq + ry * sA, ooz = 1 / z;
+          const c = ((cx + K1 * ooz * x) / cw) | 0, r = ((cy - K1 * ooz * y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
+          const i = r * cols + c; if (ooz < ZB[i]) continue; if (!ZB[i]) { cells++; if (r < rT) rT = r; if (r > rB) rB = r; } ZB[i] = ooz; SB[i] = k;
+          let d = face * (0.42 + 0.58 * clamp((Lt + 0.3) / 1.3)); if (dim) d *= 0.72; field.Hot[i] = 0; if (k === sel) { d = Math.max(d, 0.3); field.Hot[i] = 1; } else if (on) d = Math.min(1, d * 1.1 + 0.07); field.D[i] = d;
+        } }
+    }
     B.ringCells = cells; B.ringPts = PH.length * TH.length; if (rB >= 0) B.ringBox = [0, rT * ch, W, (rB + 1) * ch];   /* (the rows the ring covers on screen: on a phone its names keep out of them) */
     field.draw(0.92);
     if (!withLabels) return;

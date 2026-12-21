@@ -54,7 +54,7 @@ B.portalAt = (L = B.sysL()) => {
   return { x: VW / 2, y, rx: paR, inc, tilt };
 };
 /* the ring's footprint (round 20): the half extents, along its own leaning axes, of all its rock (and the loose rocks round it) seen at this tilt toward you, plus a hair */
-B.RING = { out: 1.15, z: 0.14 };   /* the outer edge of the rock and of the loose rocks (× the radius), and how far they stand out of the ring's plane */
+B.RING = { out: 1.15, z: 0.15 };   /* the outer edge of the rock and of the loose rocks (× the radius), and how far they stand out of the ring's plane */
 /* (round 27: asked several times a frame with the same ring: the last answers are kept, and the two faces are walked without a new array each step) */
 const RF = [];
 B.ringFoot = (rx, inc, k = 1) => {
