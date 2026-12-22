@@ -3,7 +3,7 @@
    English); rudeness, laughter, thanks and asking its name have their own replies and moods. If no words fit and the browser has on-device AI (the
    Prompt API, Spanish or English), that model answers in its voice from the tools' data, as JSON: its mood moves the eye, and the cards it asks for
    are made here, from the data, so no link is ever made up. What is typed is only ever shown as text.
-   The dialogue is a fight: ??? keeps SECRETS (the four projects, the stack, the CV...), each one a piece of its life bar. Every answer that tells one tears its
+   The dialogue is a fight: ??? keeps SECRETS (the five projects, the stack, the CV...), each one a piece of its life bar. Every answer that tells one tears its
    piece out (boss.js, hit), the choices offered are the ones still untold, and with none left you land the final blow. Nothing is ever locked: any question
    gets its answer at any moment, the bar only counts what you already know. An answer shows its proof (`view`): the screenshots, the numbers, the address. */
 (() => {
@@ -16,7 +16,7 @@ const $ = (s, r = document) => r.querySelector(s);
 /* ───────── which tool a question asks for ───────── */
 const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9_@.+\s]/g, " ").replace(/\s+/g, " ").trim();
 const W = (s) => s.split(" ");
-const PROJ = { pkc: W("pkc protecsol karting kart carreras curses races"), chess: W("chess ajedrez escacs nk_chess nkchess"), uni: W("uni pau selectividad selectivitat universidad universitat university"), snap: W("snap snaproulette roulette ruleta") };
+const PROJ = { pkc: W("pkc protecsol karting kart carreras curses races"), chess: W("chess ajedrez escacs nk_chess nkchess"), uni: W("uni pau selectividad selectivitat universidad universitat university"), snap: W("snap snaproulette roulette ruleta"), nko: W("nko mascota mascotas mascotes pet pets tamagotchi") };
 const INTENTS = [
   ["cv", W("cv curriculum curriculo resume")],
   ["contact", W("contact contacto contacte contactar contactarte contactarlo email mail correo correu linkedin github instagram hire contratar contratarte contractar escribir escribirte escriure escriuret write reach telefono phone")],
@@ -96,7 +96,7 @@ const choices = () => {
 };
 
 /* ───────── on-device AI (Prompt API), only for what the words did not match: ??? in its voice, from nothing but the tools' data ───────── */
-const SHOW = ["project:pkc", "project:chess", "project:uni", "project:snap", "projects", "skills", "contact", "cv"];
+const SHOW = ["project:pkc", "project:chess", "project:uni", "project:snap", "project:nko", "projects", "skills", "contact", "cv"];
 const SCHEMA = { type: "object", properties: { mood: { type: "string", enum: ["calm", "amused", "laugh", "angry", "rage", "summon"] }, say: { type: "string", maxLength: 320 }, show: { type: "array", maxItems: 3, items: { type: "string", enum: SHOW } } }, required: ["mood", "say", "show"] };
 const cardsFor = (ids) => {
   const out = [];
