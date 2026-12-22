@@ -145,7 +145,7 @@ B.build = () => {
   parts.push('<h2 class="sr" data-head="hub" tabindex="-1" data-i18n="sys.head"></h2>');
   [["about", "nav.about"], ["work", "nav.work"], ["skills", "nav.skills"], ["hello", "nav.contact"]].forEach(([k, lbl]) => {
     add("it--sys", '<p class="sysn" aria-hidden="true" data-i18n="' + (k === "hello" ? "footer.cta" : lbl) + '"></p>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
-    add("it--sysb", '<button type="button" class="sysb" data-fly="' + k + '"><span aria-hidden="true">[</span><span data-i18n="sys.enter"></span><span aria-hidden="true">]</span><span class="sr"> <span data-i18n="' + lbl + '"></span> &mdash; <span data-i18n="sys.go"></span></span></button>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
+    add("it--sysb", '<button type="button" class="sysb" data-fly="' + k + '"><span aria-hidden="true">[</span><span class="sysb__w"><span data-i18n="sys.enter"></span><span class="sysb__nm" aria-hidden="true" data-i18n="' + lbl + '"></span></span><span aria-hidden="true">]</span><span class="sr"> <span data-i18n="' + lbl + '"></span> &mdash; <span data-i18n="sys.go"></span></span></button>', B.Z.hub, "0,0,-0.5,0", "0,0,-0.5,0", 'data-sys="' + k + '" data-fi="1300" data-fo="160"');
   });
   /* the world "work": the ring's caption, then one layer per project, each a step deeper; the scroll moves the camera through them (ring.js turns the ring to follow) */
   parts.push('<h2 class="sr" data-head="work" tabindex="-1" data-i18n="nav.work"></h2>');
