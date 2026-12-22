@@ -1,7 +1,7 @@
-/* The way in: the landing ends in a selector of three modes; a choice opens its explainer (are you sure?); confirming leads into the mode.
-   Same black, white and one red as the flight. Everything here is driven by js/stage.js (html[data-stage] = landing | explain | commit | exp | chat). */
+/* The way in: the landing ends in a selector of three modes; a choice goes straight into the mode, through its picture.
+   Same black, white and one red as the flight. Everything here is driven by js/stage.js (html[data-stage] = landing | pick | commit | exp | chat). */
 
-#sel,#xp,#chat{position:fixed;inset:0;z-index:5;display:grid;place-items:center;visibility:hidden;pointer-events:none}
+#sel,#chat{position:fixed;inset:0;z-index:5;display:grid;place-items:center;visibility:hidden;pointer-events:none}
 html.stage-lock{overflow:hidden}
 
 /* ───────── the selector: the end of the landing ───────── */
@@ -21,22 +21,6 @@ html.stage-lock{overflow:hidden}
 .sel__go::after{content:"";width:14px;height:1px;background:var(--steel6);transition:width .3s,background .3s}
 .sel__card:hover .sel__go::after,.sel__card:focus-visible .sel__go::after{width:42px;background:var(--red)}
 
-/* ───────── the explainer: the frame opens out of the chosen card; its text is laid out at its final size the whole time and shown by windows of the transition ───────── */
-#xp{padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px);background:rgba(0,0,0,var(--scrim,0))}
-.xp__frame{position:relative;width:min(1040px,100%);max-height:100%;background:rgba(5,5,8,var(--ba,.88));outline:none}
-.xp__clip{overflow:hidden}
-.xp__frame.is-morph{position:fixed;width:auto;max-height:none}
-.is-morph .xp__clip{position:absolute;inset:0}
-.is-morph .xp__in{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%)}
-.xp__in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"art tag" "art txt";grid-template-rows:auto 1fr;gap:14px 44px;padding:30px 32px 32px}
-.xp__tag{grid-area:tag;align-self:start;color:#fff}
-.xp__art{grid-area:art;position:relative;align-self:center;aspect-ratio:1.35;border:1px solid var(--l1);background:#030304}
-.xp__art canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
-#xp[data-mode="simple"] canvas[data-kind="page"],#xp[data-mode="experience"] canvas[data-kind="tunnel"],#xp[data-mode="chat"] canvas[data-kind="chat"]{display:block}
-.xp__txt{grid-area:txt;display:grid;align-content:center;gap:16px;min-width:0}
-.xp__h{font:600 clamp(32px,3.4vw,52px)/.98 var(--disp);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
-.xp__d{font-size:13px;line-height:1.75;color:#c9cad0;max-width:52ch}
-.xp__t{display:flex;flex-wrap:wrap;gap:6px}
 
 /* ───────── chat mode (round 31): the boss. #boss draws the fire, the cornicello and the eye over everything; #chat is the dialogue under the eye,
    like a game's subtitles: the name plate, the words typed in, cards made of the site's data, the question line, and the history on demand ───────── */
@@ -113,11 +97,11 @@ html:not([data-stage="exp"]) .hud-x{opacity:0;visibility:hidden;pointer-events:n
 html:not([data-stage="exp"]) .dock{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.dock{transition:opacity .45s ease .1s,visibility 0s}html:not([data-stage="exp"]) .dock{transition:opacity .3s ease,visibility 0s .3s}}
 html[data-stage="landing"] :is(.hud-term,.hud-gh):not(:hover,:focus-visible,.term-on *){background:none;border-color:transparent}
-html[data-stage="exp"] #sel,html[data-stage="exp"] #xp,html[data-stage="exp"] #chat,html[data-stage="exp"] .veil{display:none!important}
+html[data-stage="exp"] #sel,html[data-stage="exp"] #chat,html[data-stage="exp"] .veil{display:none!important}
 html[data-stage="home"] .hint{opacity:0!important}   /* the way back is a flight, not a place to scroll: the hint comes back with the hero */
 
 /* ───────── tall screens (phones, tablets upright): the modes are rows ───────── */
-html.tall #sel,html.tall #xp{padding-top:98px}
+html.tall #sel{padding-top:98px}
 html.tall .sel__in{gap:16px}
 html.tall .sel__row{grid-template-columns:minmax(0,1fr);gap:10px}
 html.tall .sel__card{grid-template-columns:clamp(120px,37vw,230px) minmax(0,1fr);grid-template-areas:"art ." "art name" "art d" "art go" "art .";grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:4px 14px;padding:10px;align-items:start;height:auto}
@@ -128,18 +112,9 @@ html.tall .sel__go{margin-top:2px}
 html.tall.hs .sel__card{grid-template-columns:112px minmax(0,1fr);padding:6px 9px}
 html.tall.hs .sel__art{height:clamp(84px,16.5vh,118px)}
 html.tall.hxs .sel__d{display:none}
-html.tall .xp__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "art" "txt";grid-template-rows:auto;gap:12px;padding:18px 18px 20px}
-html.tall .xp__art{aspect-ratio:2.4;align-self:stretch}
-html.tall .xp__h{font-size:clamp(28px,8.4vw,44px)}
-html.tall .xp__txt{gap:10px}
-html.tall .xp__d{font-size:12px;line-height:1.6}
-html.tall.hs .xp__in{gap:9px;padding:14px 16px 16px}
-html.tall.hs .xp__art{aspect-ratio:3.4}
-html.tall.hs .xp__d{font-size:12px;line-height:1.5}
-html.tall.hxs .xp__art{display:none}
 
 /* ───────── short landscape (a phone on its side) ───────── */
-html.short #sel,html.short #xp{padding:58px max(56px,var(--padr)) calc(var(--dock) + 8px) max(56px,var(--pad))}
+html.short #sel{padding:58px max(56px,var(--padr)) calc(var(--dock) + 8px) max(56px,var(--pad))}
 html.short .sel__in{gap:12px}
 html.short .sel__row{gap:12px}
 html.short .sel__card{padding:10px 10px 12px;gap:6px}
@@ -147,36 +122,28 @@ html.short .sel__art{height:clamp(96px,36vh,190px)}
 html.short .sel__name{margin-top:2px;font-size:clamp(20px,3.4vw,28px)}
 html.short .sel__d{font-size:12px;line-height:1.45}
 html.short .sel__go{margin-top:0}
-html.short .xp__in{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px 24px;padding:14px 18px 16px}
-html.short .xp__art{aspect-ratio:1.6}
-html.short .xp__txt{gap:8px}
-html.short .xp__h{font-size:clamp(24px,4.4vw,34px)}
-html.short .xp__d{font-size:12px;line-height:1.5}
-html.short .xp__t .chip{font-size:12px;padding:.25em .55em}
 
-/* ───────── flat page (reduced motion, or ?flat): the selector closes the landing page in the flow; the explainer is a plain overlay ───────── */
+/* ───────── flat page (reduced motion, or ?flat): the selector closes the landing page in the flow ───────── */
 html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity:1;min-height:var(--vh);padding-top:96px}
 html.flat:not([data-stage="exp"]) .it:not(.it--h){display:none}
 html.flat[data-stage="exp"] .it--h{display:none}
-html.flat #xp,html.flat:not(.boss-on) #chat{z-index:6}
+html.flat:not(.boss-on) #chat{z-index:6}
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}
 }
-/* no panels (round 13): the explanation and the place of chat have no box of their own; the words float, held up by a dark halo */
-.xp__frame,.chatx__box{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.xp__frame.bk::before,.chatx__box.bk::before{display:none}
-.xp__in,.chatx__box{text-shadow:0 0 22px rgba(0,0,0,.95),0 0 3px #000}
-.xp__in.is-moving,.xp__in.is-moving *{text-shadow:none}
-.xp__in.is-moving{will-change:transform,filter,opacity}   /* (flying past the camera: the halo of every letter was worked out again on each frame, and frames were missed) */
-#xp{background-image:none}
+/* no panels (round 13): the place of chat has no box of its own; the words float, held up by a dark halo */
+.chatx__box{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.chatx__box.bk::before{display:none}
+.chatx__box{text-shadow:0 0 22px rgba(0,0,0,.95),0 0 3px #000}
 
 /* round 13 · the selector floats in the space: no card, no box, no corners; the drawing is what you choose.
    Pointing at one mode dims the other two (the box never moves); the dash only changes ink. */
 .sel__card.glass,.sel__card.glass:hover,.sel__card.glass:focus-visible{background:none;border-color:transparent;box-shadow:none}
 .sel__card.bk::before{display:none}
-.sel__art,.xp__art{border-color:transparent;background:none}
+.sel__art{border-color:transparent;background:none}
 .sel__card>*{transition:opacity .35s cubic-bezier(.16,1,.3,1)}
+#sel.is-going .sel__card>*{transition:none}   /* (stage.js writes them on every frame) */
 #sel:has(.sel__card:is(:hover,:focus-visible)) .sel__card:not(:hover):not(:focus-visible)>*{opacity:.32}
 .sel__go::after{width:28px;transition:background .2s}
 .sel__card:hover .sel__go::after,.sel__card:focus-visible .sel__go::after{width:28px}

@@ -61,7 +61,7 @@ const wireHome = () => $$("[data-home]").forEach((b) => {
   wireLang(); wireSimple(); wireHome(); wireMode(); NK.stage.init(); step();
   NK.booting = false; clearTimeout(show);
   /* the logo goes to the start: in the landing, the hero; in the experience, the way back to the landing (the camera flies there); in the middle of a transition it does nothing */
-  const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); const n = NK.stage.name; if (n === "landing") NK.goto(0); else if (n === "exp") NK.stage.home(); else if (n === "explain") NK.stage.back(); });
+  const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); const n = NK.stage.name; if (n === "landing") NK.goto(0); else if (n === "exp") NK.stage.home(); else if (n === "pick") NK.stage.back(); });
   NK.openHash();
   NK.startAt = performance.now(); NK.started = true; root.dataset.ready = "1";
   if (root.classList.contains("arrive")) setTimeout(() => root.classList.remove("arrive"), 1700);   /* coming back from simple mode: the scan line has uncovered the hero */

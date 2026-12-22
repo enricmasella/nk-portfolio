@@ -81,7 +81,7 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
 
 ## Entrar en un modo con un clic (js/stage.js)
-`pick` abre la presentación del modo, `settle` la deja en pantalla `HOLD` ms y `commit` entra solo. No hay pregunta. Escape durante la presentación vuelve atrás (`back`).
+No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y lleva la figura elegida al centro (`measure`), y `commit` sigue sin parar: la cámara la atraviesa y entra. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` (menú de modos, 404) no se enseña el selector: empieza ya con la figura en el centro (`take`).
 
 ## Botón principal y habilidades a la vista
 - `.btn--main` (system.css) es el botón rojo: uno por pantalla, para la acción principal. En la ficha de un proyecto lo pone `B.detailLink` (world.js).

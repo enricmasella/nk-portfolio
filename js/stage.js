@@ -1,10 +1,10 @@
 /* Stage: the way from the landing into a mode.
    landing  the hero, then (scrolling) the selector of three modes: the end of the page
-   explain  a mode was chosen: the camera pushes in, the chosen card opens into its explainer, which presents the mode for a moment
-   commit   on its own, right after: the explanation flies past the camera and the flight goes on into the mode (one click, no question; Escape turns back)
+   pick     a mode was chosen: the other two step aside, its words go out and its body comes to the middle, towards the camera (Escape turns back)
+   commit   without a stop: the camera goes through that body and the flight goes on into the mode
    exp      the experience: the selector of worlds and its four worlds (flight.js), chat: its place, simple: the page simple.html (opened with the scan line)
    home     the way back from the experience: the camera flies back to the hero (the same flight, backwards) and it is the landing again
-   Every transition is a pure function of ONE progress, X (0 → 1 = explain, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
+   Every transition is a pure function of ONE progress, X (0 → 1 = pick, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
    The camera is lent to this file while a transition runs (B.camOv); the scroll is locked then. */
 (() => {
 "use strict";
@@ -15,17 +15,12 @@ const S = (NK.stage = { name: NK.entry === "exp" ? "exp" : "landing", mode: null
 root.dataset.stage = S.name;
 
 const SPEED = reduced ? 0 : FLAT ? 0.25 : 1;                           /* the flat page keeps it short, reduced motion has no animation at all */
-const HOLD = 550, RATE = { pick: 1900, back: 1250, commit: 1700, enter: 2700, rewind: 900 };   /* HOLD: how long the explainer stands, ms; RATE: ms per unit of X (enter: the long flight into the experience) */
-const KEYS = {
-  simple: { name: "simple.btn", desc: "stage.simple.desc", t: ["stage.simple.t1", "stage.simple.t2", "stage.simple.t3"], kind: "page" },
-  experience: { name: "stage.exp.name", desc: "stage.exp.desc", t: ["stage.exp.t1", "stage.exp.t2", "stage.exp.t3"], kind: "tunnel" },
-  chat: { name: "stage.chat.name", desc: "stage.chat.desc", t: ["stage.chat.t1", "stage.chat.t2", "stage.chat.t3"], kind: "chat" }
-};
+const RATE = { pick: 620, back: 420, commit: 1300, enter: 2000, rewind: 700 };   /* ms per unit of X (enter: the long flight into the experience) */
 
-let sel, selH, xp, frame, inn, chat, chatBox, veil, vCover, vLine, tagEl, artEl, hEl, dEl;
-let cards = [], plates = [], xpArt = {}, chipEls = [], texts = {};
-let chosen = null, cam0 = 0, hCam0 = 0, R0 = [0, 0, 0, 0], R1 = [0, 0, 0, 0], RC = [0, 0, 0, 0], RV = [0, 0, 0, 0];
-let X = 0, tw = null, holdT = 0, morphOn = false, ready = false, pTurn = 0, pNow = 0;
+let sel, selH, chat, chatBox, veil, vCover, vLine;
+let cards = [], plates = [];
+let chosen = null, chosenKids = [], cam0 = 0, hCam0 = 0, dx = 0, dy = 0, s1 = 1;   /* dx, dy, s1: the way of the chosen body to the middle of the screen, and its size there */
+let X = 0, tw = null, ready = false, pTurn = 0, pNow = 0;
 
 /* ───────── small helpers: only what changed is written to the DOM ───────── */
 const op = (v) => (v >= 0.999 ? "" : v <= 0.001 ? "0" : v.toFixed(3));        /* "" = what the stylesheet says (1) */
@@ -34,14 +29,6 @@ const rise = (k, dy = 8) => (k >= 0.999 ? "" : "translateY(" + ((1 - k) * dy).to
 const put = (el, o, tr) => { if (el.__o !== o) { el.__o = o; el.style.opacity = o; } if (tr !== undefined && el.__t !== tr) { el.__t = tr; el.style.transform = tr; } };
 const vis = (el, on) => { const v = on ? "visible" : "hidden"; if (el.__v !== v) { el.__v = v; el.style.visibility = v; if (el.hasAttribute("aria-hidden")) el.setAttribute("aria-hidden", on ? "false" : "true"); } };
 const cls = (el, c, on) => { if (el.__c === undefined) el.__c = {}; if (el.__c[c] !== on) { el.__c[c] = on; el.classList.toggle(c, on); } };
-const rectOf = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
-const mixR = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
-/* text that decodes from noise (the same effect as the rest of the site), p 0..1; the noise has the width of the text, so nothing reflows */
-const scrubInto = (el, text, p, now) => {
-  const tick = Math.floor(now / 70), key = p >= 1 ? "f" : p.toFixed(3) + ":" + tick;
-  if (el.__k === key) return; el.__k = key;
-  el.textContent = p >= 1 ? text : NK.scrub(text, p, tick, 5, null);
-};
 const setName = (n) => { S.name = n; root.dataset.stage = n; root.classList.toggle("stage-lock", n !== "landing" && n !== "exp"); };
 
 /* ───────── the progress: tweens on X ───────── */
@@ -54,37 +41,33 @@ const step = (now) => {
   }
 };
 
-/* ───────── the explainer's text, in the language of the page ───────── */
-const fill = (mode) => {
-  const k = KEYS[mode]; texts = { name: I.t(k.name), desc: I.t(k.desc) };
-  chipEls.forEach((c, i) => { c.textContent = I.t(k.t[i]); });
-  hEl.textContent = texts.name; dEl.textContent = texts.desc; hEl.__k = dEl.__k = null; hEl.setAttribute("aria-label", texts.name);
-};
-/* the frame at its final place and size (its natural layout); the content is then kept at that size while the frame grows, so nothing reflows */
+/* where the chosen body goes: measured on its box as it lies in the page, with the card at rest */
 const measure = () => {
-  setMorph(false);
-  R1 = rectOf(frame); RC = rectOf(chatBox); RV = [0, 0, root.clientWidth, innerHeight];
-  inn.style.setProperty("--w", Math.max(0, R1[2] - 2) + "px"); inn.style.setProperty("--h", Math.max(0, R1[3] - 2) + "px");
+  const a = $(".sel__art", chosen), tr = [a.style.transform, chosen.style.transform]; a.style.transform = chosen.style.transform = "";
+  const b = a.getBoundingClientRect(); a.style.transform = tr[0]; chosen.style.transform = tr[1];
+  const vw = root.clientWidth, vh = innerHeight; dx = vw / 2 - b.left - b.width / 2; dy = vh / 2 - b.top - b.height / 2; s1 = clamp(Math.min((0.56 * vh) / b.height, (0.8 * vw) / b.width), 1, 2.4);
 };
-const setMorph = (on) => { if (morphOn === on) return; morphOn = on; frame.classList.toggle("is-morph", on); if (!on) frame.style.cssText = ""; };
+/* the chosen card's parts go back to what the stylesheet says */
+const rest = () => { chosenKids.forEach((e) => { e.style.opacity = e.style.transform = ""; e.__o = e.__t = null; }); chosenKids = []; cls(sel, "is-going", false); };
 
 /* ───────── the stages ───────── */
+const take = (mode, card, cam) => {
+  chosen = card; chosenKids = [...card.children]; S.mode = mode; cam0 = cam;
+  cls(sel, "is-going", true); measure();
+  setName("pick");
+};
 const pick = (mode, card) => {
   if (S.name !== "landing" || X > 0 || tw) return;
-  chosen = card; S.mode = mode; cam0 = B.cam || 0;
-  xp.dataset.mode = mode; fill(mode);
-  R0 = rectOf(card); measure();
-  setName("explain");
-  go(1, RATE.pick, settle);
+  take(mode, card, B.cam || 0);
+  go(1, RATE.pick, commit);
 };
 let bossWait = false;
-const settle = () => { measure(); setMorph(false); frame.focus({ preventScroll: true }); holdT = setTimeout(commit, HOLD * SPEED); };       /* the presentation is over: a beat, and on into the mode */
 const back = () => {
-  if (S.name !== "explain" || !(X > 0)) return;
-  clearTimeout(holdT); go(0, RATE.back, leave);
+  if (S.name !== "pick" || !(X > 0)) return;
+  go(0, RATE.back, leave);
 };
 const commit = () => {
-  if (S.name !== "explain" || X < 1 || tw) return;
+  if (S.name !== "pick" || X < 1 || tw) return;
   setName("commit");
   /* round 31: chat mode is a boss: its entrance (boss.js) plays over the commit, and the chat begins when it is over */
   const boss = S.mode === "chat" && NK.boss; if (boss) { bossWait = true; NK.boss.play(() => { bossWait = false; if (S.name === "commit" && S.mode === "chat" && !tw) arrive(); }); }
@@ -95,7 +78,7 @@ const chatBack = () => { if (S.name !== "chat") return; if (NK.boss) NK.boss.lea
 const leave = () => {
   X = 0; tw = null; S.T = S.C = 0; S.mode = null; S.talk = false; bossWait = false;
   B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0;
-  setMorph(false); inn.style.opacity = ""; inn.style.transform = ""; inn.style.filter = ""; inn.__t = inn.__o = null;
+  rest();
   setName("landing");
   const c = chosen; if (c) setTimeout(() => { if (S.name === "landing") try { c.focus({ preventScroll: true }); } catch (e) {} }, 120);   /* (once the cards are visible again: a hidden one takes no focus) */
   chosen = null;
@@ -109,7 +92,7 @@ const arrive = () => {
     B.setPlan("hub"); if (FLAT) scrollTo({ top: 0, left: 0, behavior: "auto" }); else NK.goto(0, true);
     X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null;
     B.camOv = null; B.warp = 0; B.restK = 1; B.fov = 0;
-    setMorph(false); inn.style.opacity = ""; inn.style.transform = ""; inn.style.filter = ""; inn.__t = inn.__o = null;
+    rest();
     hideLanding();
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
@@ -120,14 +103,14 @@ const arrive = () => {
 /* ───────── the way back: the experience → the hero ─────────
    The same flight, backwards: the camera we were lent flies from where it was to the hero, the stars streak, what lies on the way fades out as the hero comes back.
    The landing's own plan is switched on first (the camera is ours, so nothing moves on screen), so at the end the scroll takes the camera over from exactly where we leave it. */
-const hideLanding = () => { [sel, xp, chat].forEach((e) => vis(e, false)); put(sel, "0"); };
+const hideLanding = () => { [sel, chat].forEach((e) => vis(e, false)); put(sel, "0"); };
 const forget = (...els) => els.forEach((e) => { e.__v = e.__o = e.__t = null; e.style.visibility = ""; e.style.opacity = ""; });   /* the stylesheet (or the next frame) decides again */
 const cleanUrl = () => { try { const u = new URL(location.href); u.searchParams.delete("mode"); u.hash = ""; history.replaceState(null, "", u.pathname + u.search); } catch (e) {} };
 const landed = () => {
   X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null;
   B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0;
-  setMorph(false); inn.style.opacity = ""; inn.style.transform = ""; inn.style.filter = ""; inn.__t = inn.__o = null;
-  forget(sel, xp, chat);
+  rest();
+  forget(sel, chat);
   setName("landing");
   const m = $("#main"); if (m) { try { m.focus({ preventScroll: true }); } catch (e) {} }
 };
@@ -158,30 +141,36 @@ const render = (t, now) => {
   const Sc = NK.scroll; if (!Sc) return;
   if (S.name === "home") { renderHome(); return; }
   if (S.name === "exp") return;
-  const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
+  const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, boss = mode === "chat" && !!NK.boss, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
   S.T = T; S.C = C;
 
-  /* the selector: it comes in with the end of the scroll, and goes out as the chosen card opens */
+  /* the selector: it comes in with the end of the scroll, and goes out around the chosen body */
   const landK = FLAT ? 1 : W(0.36, 0.5, p), idle = S.name === "landing" && X === 0 && !tw;   /* the box: it only wakes up; the cards do the showing */
   if (!FLAT) { vis(sel, landK > 0.01); put(sel, opx(landK)); }
   cls(sel, "is-live", idle && (FLAT || landK > 0.5)); if (sel.inert !== !idle) sel.inert = !idle;   /* (round 19: a card can be picked as soon as it shows, not only at the very end of the scroll) */
   const ci = cards.indexOf(chosen);
   cards.forEach((c, i) => {
     const k = FLAT ? 1 : W(0.4 + 0.05 * i, 0.8 + 0.05 * i, p); let o = k, x = 0, s = 0.97 + 0.03 * k;
-    if (X > 0) { if (c === chosen) o = 1 - W(0, 0.1, T); else { const ex = W(0, 0.42, T); o = k * (1 - ex); x = (i < ci ? -1 : 1) * ex * 70; s *= 1 - 0.04 * ex; } }
+    if (X > 0) { if (c !== chosen) { const ex = W(0, 0.42, T); o = k * (1 - ex); x = (i < ci ? -1 : 1) * ex * 70; s *= 1 - 0.04 * ex; } }
     put(c, op(o), k >= 0.999 && X === 0 ? "" : "translate3d(" + x.toFixed(1) + "px," + ((1 - k) * 34).toFixed(1) + "px,0) scale(" + s.toFixed(3) + ")");
     const pe = k > 0.4 ? "" : "none"; if (c.style.pointerEvents !== pe) c.style.pointerEvents = pe;
   });
   put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
   let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
-  if (shown && T < 0.5) {   /* the bodies take turns, so no frame pays for all three: one a frame on a fast screen or a slow phone, two at 60 Hz (each has its own limit, solids.js) */
+  if (shown && X === 0) {   /* the bodies take turns, so no frame pays for all three: one a frame on a fast screen or a slow phone, two at 60 Hz (each has its own limit, solids.js) */
     const n = tt === 0 ? plates.length : now - pNow < 12 || (NK.touch && Q1()) ? 1 : 2; for (let i = 0; i < n; i++) plates[pTurn = (pTurn + 1) % plates.length].draw(tt, form(pTurn, p)); }
   pNow = now;
+  /* the chosen body: its words go out, it comes to the middle, and the camera goes through it */
+  if (X > 0 && chosen) {
+    const out = boss ? 1 - W(0, 0.35, C) : mode === "simple" ? 1 - W(0.3, 0.8, C) : 1 - W(0.3, 0.72, C), m = W(0, 1, T), z = lerp(1, s1, m) * (1 + (boss ? 0.5 : 4) * C * C);
+    chosenKids.forEach((e) => { if (e.classList.contains("sel__art")) put(e, opx(out), FLAT ? "" : "translate3d(" + (dx * m).toFixed(1) + "px," + (dy * m).toFixed(1) + "px,0) scale(" + z.toFixed(3) + ")"); else put(e, opx(1 - W(0, 0.45, T))); });
+    if (out > 0.01) plates[ci].draw(tt, 1);
+  }
 
   /* the camera and the stars: lent to the transition, given back at the selector */
   if (!FLAT) {
     if (X > 0) {
-      const b1 = cam0 + B.PUSH; let cam = cam0 + B.PUSH * W(0, 0.85, T), warp = 0.6 * Math.sin(Math.PI * W(0, 0.9, T));
+      const b1 = cam0 + B.PUSH; let cam = cam0 + B.PUSH * T * T, warp = 0;
       if (C > 0) {
         if (mode === "experience") { const e = W(0.03, 1, C); cam = lerp(b1, B.HUB, e * e * e * (e * (e * 6 - 15) + 10)); warp = 0.9 * Math.sin(Math.PI * W(0, 1, C)); }
         else if (mode === "simple") { cam = b1 + 900 * W(0, 1, C); warp = W(0, 0.75, C); }
@@ -192,49 +181,24 @@ const render = (t, now) => {
     B.restK = mode === "experience" ? W(0.45, 0.95, C) : 0;   /* the worlds come in while the camera flies on, through space, to their selector */
   }
 
-  /* the explainer */
-  const open = X > 0 && !!mode; vis(xp, open);
-  if (FLAT) xp.style.setProperty("--scrim", (0.88 * W(0, 0.4, T) * (1 - W(0.5, 0.9, C))).toFixed(3));
-  if (open) {
-    if (X !== 1) {
-      setMorph(true);
-      let r, fo = 1, ba = 0.88;
-      if (C <= 0) { r = mixR(R0, R1, W(0.03, 0.6, T)); fo = W(0, 0.05, T); }
-      else if (mode === "chat") { r = NK.boss ? R1 : mixR(R1, RC, W(0.08, 0.7, C)); fo = NK.boss ? 1 - W(0, 0.35, C) : 1 - W(0.62, 0.9, C); }   /* (round 31: under the boss the card just goes out) */
-      else { r = mixR(R1, RV, W(0.06, 0.62, C)); fo = mode === "experience" ? 1 - W(0.55, 0.88, C) : 1; ba = mode === "experience" ? 0.88 * (1 - W(0.2, 0.7, C)) : 0.88; }
-      frame.style.cssText = "left:" + r[0].toFixed(1) + "px;top:" + r[1].toFixed(1) + "px;width:" + r[2].toFixed(1) + "px;height:" + r[3].toFixed(1) + "px;opacity:" + fo.toFixed(3) + ";--ba:" + ba.toFixed(3);
-    } else setMorph(false);
-    /* no panel: the words come from depth (sharp as they arrive) and, once confirmed, fly past the camera */
-    { const kin = W(0.04, 0.62, T), kout = W(0, 0.5, C), z = C > 0 ? 520 * kout * kout : -300 * (1 - kin), bl = C > 0 ? 6 * kout : 5 * (1 - kin);
-      put(inn, op(1 - W(0.1, 0.42, C)), reduced || FLAT ? "" : Math.abs(z) < 0.5 ? "" : (morphOn ? "translate(-50%,-50%) " : "") + "perspective(900px) translate3d(0,0," + z.toFixed(1) + "px)");
-      const f = reduced || FLAT || bl < 0.15 ? "" : "blur(" + bl.toFixed(2) + "px)"; if (inn.__f !== f) { inn.__f = f; inn.style.filter = f; } cls(inn, "is-moving", C > 0 && f !== ""); }
-    const kt = W(0.5, 0.66, T); put(tagEl, op(kt), rise(kt));
-    const ka = W(0.4, 0.55, T); put(artEl, op(ka));
-    if (ka > 0) xpArt[KEYS[mode].kind].draw(tt, W(0.42, 0.8, T));
-    put(hEl, op(W(0.55, 0.6, T))); scrubInto(hEl, texts.name, W(0.56, 0.82, T), now);
-    put(dEl, op(W(0.6, 0.66, T))); scrubInto(dEl, texts.desc, W(0.62, 0.92, T), now);
-    chipEls.forEach((c, i) => { const k = W(0.76 + 0.045 * i, 0.9 + 0.04 * i, T); put(c, op(k), rise(k, 6)); });
-  }
-
   /* the place of chat */
   vis(chat, mode === "chat" && C > 0.55); cls(chat, "is-live", S.name === "chat");
   { const k = mode === "chat" ? (NK.boss ? (S.name === "chat" || NK.stage.talk ? 1 : 0) : W(0.6, 0.9, C)) : 0; put(chatBox, opx(k), rise(k, 12)); }   /* (round 31: the dialogue comes in when the eye wakes) */
 
   /* the scan line that closes the landing on its way to simple mode */
-  const v = mode === "simple" ? W(0.42, 0.96, C) : 0; vis(veil, v > 0.001);
+  const v = mode === "simple" ? W(0.3, 0.96, C) : 0; vis(veil, v > 0.001);
   if (v > 0.001) { vCover.style.clipPath = "inset(0 0 " + ((1 - v) * 100).toFixed(2) + "% 0)"; vLine.style.top = (v * 100).toFixed(2) + "%"; }
 };
 
 /* ───────── start ───────── */
 const init = () => {
   if (init.done) return; init.done = true;
-  sel = $("#sel"); xp = $("#xp"); chat = $("#chat"); veil = $("#veil");
-  if (!sel || !xp || !chat || !veil) return;
-  selH = $(".sel__h", sel); cards = $$(".sel__card", sel); frame = $(".xp__frame", xp); inn = $(".xp__in", xp);
-  tagEl = $(".xp__tag", xp); artEl = $(".xp__art", xp); hEl = $(".xp__h", xp); dEl = $(".xp__d", xp); chipEls = $$("[data-xp]", xp); chatBox = $(".chatx__box", chat); vCover = $(".veil__cover", veil); vLine = $(".veil__line", veil);
+  sel = $("#sel"); chat = $("#chat"); veil = $("#veil");
+  if (!sel || !chat || !veil) return;
+  selH = $(".sel__h", sel); cards = $$(".sel__card", sel);
+  chatBox = $(".chatx__box", chat); vCover = $(".veil__cover", veil); vLine = $(".veil__line", veil);
 
   plates = $$(".sel__art canvas", sel).map((cv) => NK.art(cv, cv.dataset.kind));
-  $$(".xp__art canvas", xp).forEach((cv) => { xpArt[cv.dataset.kind] = NK.art(cv, cv.dataset.kind); });
   cards.forEach((c, i) => {
     c.addEventListener("click", () => pick(c.dataset.mode, c));
     /* the body in the card leans towards the pointer and the red light comes up; from the keyboard, only the light */
@@ -245,17 +209,18 @@ const init = () => {
     c.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; const w = $(".sel__name", c); if (w) NK.scramble(w, { duration: 360 }); });
   });
   chat.addEventListener("click", (e) => { if (e.target.closest('[data-act="chat-back"]')) chatBack(); });
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (S.name === "explain") back(); else if (S.name === "chat") chatBack(); });
-  I.onLang(() => { if (!S.mode) return; fill(S.mode); if (X === 1 && !tw) measure(); });
-  NK.onResize(() => { if (S.mode && X === 1 && !tw) measure(); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (S.name === "pick") back(); else if (S.name === "chat") chatBack(); });
+  NK.onResize(() => { if (chosen) measure(); });
   /* coming back to the page from the browser's cache (the back button after simple mode): it is the landing again */
   addEventListener("pageshow", (e) => { if (e.persisted && S.name !== "exp" && S.name !== "landing") leave(); });
   if (S.name === "exp") hideLanding();   /* a deep link into the experience: no landing under it (the way back brings it in) */
   NK.onFrame((t) => { if (!NK.started) return; step(performance.now()); render(t, performance.now()); }, true);   /* before the flight: the camera it asks for is drawn in the same frame */
   ready = true;
   if ((location.search.match(/[?&]mode=(\w+)/) || [])[1] === "chat" && S.name === "landing") {
+    /* asked for by its address (the menu of modes, the 404 page): it was already chosen, so the selector is not shown; it starts at its own body, in the middle */
+    const c = cards.find((q) => q.dataset.mode === "chat");
     cleanUrl(); NK.goto(NK.scroll.max, true);
-    setTimeout(() => { const c = cards.find((q) => q.dataset.mode === "chat"); if (c) pick("chat", c); }, 500);
+    if (c) { take("chat", c, B.ZSEL); X = 1; setTimeout(commit, 350); }
   }
 };
 
