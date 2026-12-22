@@ -15,7 +15,7 @@ const projects = () => D.projects.map((p) => {
   const flow = Array.from({ length: p.strip }, (_, i) => { const b = k + "s" + (i + 1) + "."; return '<li><b data-i18n="' + b + 'name"></b>' + (has(b + "bottom") ? '<small data-i18n="' + b + 'bottom"></small>' : "") + "</li>"; }).join("");
   const stats = p.stats.map(([v, key]) => "<div><dt>" + esc(val(v)) + '</dt><dd data-i18n="' + key + '"></dd></div>').join("");
   const foot = p.link
-    ? '<a class="btn btn--main" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot"></i><span data-i18n="paddock.cta"></span></a><small>' + esc(p.link[1]) + ' · <span data-i18n="paddock.credit"></span></small>'
+    ? '<a class="btn btn--main" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot"></i><span data-i18n="paddock.cta"></span></a><small>' + esc(p.link[1]) + (p.credit ? ' · <span data-i18n="' + p.credit + '"></span>' : "") + (p.repo ? ' · <a data-repo href="' + p.repo + '" target="_blank" rel="noopener" data-i18n="proj.code"></a>' : "") + '</small>'
     : p.repo ? '<a class="btn btn--ghost" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a><small>' + esc(p.repo.replace(/^https:\/\//, "")) + '</small>'
     : '<small data-i18n="access.private"></small>';
   const shots = p.shots ? '<div class="pj__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "";
