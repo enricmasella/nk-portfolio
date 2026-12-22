@@ -329,19 +329,19 @@ const stringsProjects = {
     "proj.chess.summary": "Chess you learn by moving pieces, with no videos. Each course teaches a few lines, and the exercises come from them and their traps. The moves are checked with Stockfish 19. You don't need an account: your progress and XP stay in your browser.",   // BORRADOR (revisión de textos)
     "proj.chess.meet2": "chess platform",
     "proj.chess.alt": "Line drawing of a chess course: a board with a highlighted line and a list of exercises",
-    "proj.chess.strip": "What's inside",   // BORRADOR (revisión de textos)
+    "proj.chess.strip": "Content",   // BORRADOR (revisión de títulos)
     "proj.chess.s1.top": "content", "proj.chess.s1.name": "Courses", "proj.chess.s1.bottom": "studies and lines",
     "proj.chess.s2.top": "structure", "proj.chess.s2.name": "Chapters", "proj.chess.s2.bottom": "inside each course",
     "proj.chess.s3.top": "content", "proj.chess.s3.name": "Lines", "proj.chess.s3.bottom": "variations and traps",
     "proj.chess.s4.top": "practice", "proj.chess.s4.name": "Exercises", "proj.chess.s4.bottom": "from lines and traps",
-    "proj.chess.s5.top": "quality", "proj.chess.s5.name": "Checking", "proj.chess.s5.bottom": "Stockfish 19",   // BORRADOR (revisión de textos)
+    "proj.chess.s5.top": "quality", "proj.chess.s5.name": "Review", "proj.chess.s5.bottom": "Stockfish 19",   // BORRADOR (revisión de títulos)
 
-    "proj.uni.area": "getting into university",   // BORRADOR (revisión de textos)
+    "proj.uni.area": "university admissions",   // BORRADOR (revisión de títulos)
     "proj.uni.type": "grade calculator",   // BORRADOR (revisión de textos)
     "proj.uni.summary": "You're sitting the PAU, Spain's university entrance exams, and you want to know if you'll get in. Here you work out your mark with its weightings and compare it with the official cut-off marks. It's free.",   // BORRADOR (revisión de textos)
     "proj.uni.meet2": "tools for PAU students",
     "proj.uni.alt": "Line drawing of study tools: a grade calculator with input fields and a result",
-    "proj.uni.strip": "What it includes",   // BORRADOR (revisión de textos)
+    "proj.uni.strip": "Features",   // BORRADOR (revisión de títulos)
     "proj.uni.fig.price": "free",
     "proj.uni.s1.name": "Grade calculation",
     "proj.uni.s2.name": "Weightings",
@@ -354,7 +354,7 @@ const stringsProjects = {
     "proj.snap.summary": "You open a private room, share the code and the others join. A photo or video comes up and you all have to guess who sent it before it disappears. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "multiplayer game",
     "proj.snap.alt": "Line drawing of a game room: player avatars around a photo that is fading away",
-    "proj.snap.strip": "How a game goes",   // BORRADOR (revisión de textos)
+    "proj.snap.strip": "How to play",   // BORRADOR (revisión de títulos)
     "proj.snap.fig.rooms": "private",
     "proj.snap.s1.name": "Private room",
     "proj.snap.s2.name": "Photo or video",
@@ -397,7 +397,7 @@ const stringsProjects = {
     "proj.chess.summary": "Ajedrez que se aprende moviendo piezas, sin vídeos. Cada curso enseña unas líneas, y los ejercicios salen de ellas y de sus trampas. Las jugadas están revisadas con Stockfish 19. No hace falta cuenta: el progreso y la XP se guardan en tu navegador.",   // BORRADOR (revisión de textos)
     "proj.chess.meet2": "plataforma de ajedrez",
     "proj.chess.alt": "Dibujo de un curso de ajedrez: un tablero con una línea resaltada y una lista de ejercicios",
-    "proj.chess.strip": "Qué hay dentro",   // BORRADOR (revisión de textos)
+    "proj.chess.strip": "Contenido",   // BORRADOR (revisión de títulos)
     "proj.chess.s1.top": "contenido", "proj.chess.s1.name": "Cursos", "proj.chess.s1.bottom": "estudios y líneas",
     "proj.chess.s2.top": "estructura", "proj.chess.s2.name": "Capítulos", "proj.chess.s2.bottom": "dentro de cada curso",
     "proj.chess.s3.top": "contenido", "proj.chess.s3.name": "Líneas", "proj.chess.s3.bottom": "variantes y trampas",
@@ -409,7 +409,7 @@ const stringsProjects = {
     "proj.uni.summary": "Te presentas a la PAU (selectividad) y quieres saber si entras en tu carrera. Aquí calculas tu nota con las ponderaciones y la comparas con las notas de corte oficiales. Es gratis.",   // BORRADOR (revisión de textos)
     "proj.uni.meet2": "herramientas para la PAU",
     "proj.uni.alt": "Dibujo de herramientas de estudio: una calculadora de notas con campos y un resultado",
-    "proj.uni.strip": "Qué incluye",   // BORRADOR (revisión de textos)
+    "proj.uni.strip": "Funciones",   // BORRADOR (revisión de títulos)
     "proj.uni.fig.price": "gratis",
     "proj.uni.s1.name": "Cálculo de notas",
     "proj.uni.s2.name": "Ponderaciones",
@@ -422,7 +422,7 @@ const stringsProjects = {
     "proj.snap.summary": "Creas una sala privada, pasas el código y entran los demás. Sale una foto o un vídeo y tenéis que adivinar quién lo ha enviado antes de que desaparezca. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "juego multijugador",
     "proj.snap.alt": "Dibujo de una sala de juego: avatares de jugadores alrededor de una foto que se desvanece",
-    "proj.snap.strip": "Cómo va una partida",   // BORRADOR (revisión de textos)
+    "proj.snap.strip": "Cómo se juega",   // BORRADOR (revisión de títulos)
     "proj.snap.fig.rooms": "privadas",
     "proj.snap.s1.name": "Sala privada",
     "proj.snap.s2.name": "Foto o vídeo",
@@ -465,7 +465,7 @@ const stringsProjects = {
     "proj.chess.summary": "Escacs que s'aprenen movent peces, sense vídeos. Cada curs ensenya unes línies, i els exercicis surten d'elles i de les seves trampes. Les jugades estan revisades amb Stockfish 19. No cal cap compte: el progrés i l'XP es guarden al teu navegador.",   // BORRADOR (revisión de textos)
     "proj.chess.meet2": "plataforma d'escacs",
     "proj.chess.alt": "Dibuix d'un curs d'escacs: un tauler amb una línia ressaltada i una llista d'exercicis",
-    "proj.chess.strip": "Què hi ha a dins",   // BORRADOR (revisión de textos)
+    "proj.chess.strip": "Contingut",   // BORRADOR (revisión de títulos)
     "proj.chess.s1.top": "contingut", "proj.chess.s1.name": "Cursos", "proj.chess.s1.bottom": "estudis i línies",
     "proj.chess.s2.top": "estructura", "proj.chess.s2.name": "Capítols", "proj.chess.s2.bottom": "dins de cada curs",
     "proj.chess.s3.top": "contingut", "proj.chess.s3.name": "Línies", "proj.chess.s3.bottom": "variants i trampes",
@@ -477,7 +477,7 @@ const stringsProjects = {
     "proj.uni.summary": "Et presentes a la PAU (selectivitat) i vols saber si entres a la teva carrera. Aquí calcules la teva nota amb les ponderacions i la compares amb les notes de tall oficials. És gratis.",   // BORRADOR (revisión de textos)
     "proj.uni.meet2": "eines per a la PAU",
     "proj.uni.alt": "Dibuix d'eines d'estudi: una calculadora de notes amb camps i un resultat",
-    "proj.uni.strip": "Què inclou",   // BORRADOR (revisión de textos)
+    "proj.uni.strip": "Funcions",   // BORRADOR (revisión de títulos)
     "proj.uni.fig.price": "gratuït",
     "proj.uni.s1.name": "Càlcul de notes",
     "proj.uni.s2.name": "Ponderacions",
@@ -490,7 +490,7 @@ const stringsProjects = {
     "proj.snap.summary": "Crees una sala privada, passes el codi i entren els altres. Surt una foto o un vídeo i heu d'endevinar qui l'ha enviat abans que desaparegui. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "joc multijugador",
     "proj.snap.alt": "Dibuix d'una sala de joc: avatars de jugadors al voltant d'una foto que s'esvaeix",
-    "proj.snap.strip": "Com va una partida",   // BORRADOR (revisión de textos)
+    "proj.snap.strip": "Com s'hi juga",   // BORRADOR (revisión de títulos)
     "proj.snap.fig.rooms": "privades",
     "proj.snap.s1.name": "Sala privada",
     "proj.snap.s2.name": "Foto o vídeo",
@@ -502,8 +502,7 @@ const stringsProjects = {
 
 const stringsTimeline = {
   en: {
-    "timeline.head1": "i study",   // BORRADOR (revisión de textos)
-    "timeline.head2": "and i code",   // BORRADOR (revisión de textos)
+    "timeline.head1": "about me",
     "timeline.listLabel": "The path so far",
     "timeline.r1.label": "studies",
     "timeline.r1.lead": "Studying DAW.",
@@ -530,7 +529,7 @@ const stringsTimeline = {
     "timeline.art.now": "now",
     "timeline.art.planned": "next",
 
-    "skills.worked": "I've used it",   // BORRADOR (revisión de textos)
+    "skills.worked": "worked with",
     "skills.exploring": "learning",   // BORRADOR (revisión de textos)
     "skills.cat.frontend": "Frontend",
     "skills.cat.backend": "Backend",
@@ -541,8 +540,7 @@ const stringsTimeline = {
     "skills.exploringNote": "I'm on it right now"   // BORRADOR (revisión de textos)
   },
   es: {
-    "timeline.head1": "estudio",   // BORRADOR (revisión de textos)
-    "timeline.head2": "y programo",   // BORRADOR (revisión de textos)
+    "timeline.head1": "sobre mí",
     "timeline.listLabel": "Trayectoria hasta ahora",
     "timeline.r1.label": "estudios",
     "timeline.r1.lead": "Estudio DAW.",
@@ -569,7 +567,7 @@ const stringsTimeline = {
     "timeline.art.now": "ahora",
     "timeline.art.planned": "después",
 
-    "skills.worked": "ya lo he usado",   // BORRADOR (revisión de textos)
+    "skills.worked": "trabajado con",
     "skills.exploring": "aprendiendo",   // BORRADOR (revisión de textos)
     "skills.cat.frontend": "Frontend",
     "skills.cat.backend": "Backend",
@@ -580,8 +578,7 @@ const stringsTimeline = {
     "skills.exploringNote": "estoy con ello ahora"   // BORRADOR (revisión de textos)
   },
   ca: {
-    "timeline.head1": "estudio",   // BORRADOR (revisión de textos)
-    "timeline.head2": "i programo",   // BORRADOR (revisión de textos)
+    "timeline.head1": "sobre mi",
     "timeline.listLabel": "Trajectòria fins ara",
     "timeline.r1.label": "estudis",
     "timeline.r1.lead": "Estudio DAW.",
@@ -608,7 +605,7 @@ const stringsTimeline = {
     "timeline.art.now": "ara",
     "timeline.art.planned": "després",
 
-    "skills.worked": "ja ho he fet servir",   // BORRADOR (revisión de textos)
+    "skills.worked": "treballat amb",
     "skills.exploring": "aprenent",   // BORRADOR (revisión de textos)
     "skills.cat.frontend": "Frontend",
     "skills.cat.backend": "Backend",
@@ -716,11 +713,11 @@ const stringsWorld = {
     "about.me.head2": "about me",
     "about.me.label": "who I am",   // BORRADOR (revisión de textos)
     "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, which is live, and I have three more projects on the go.",   // BORRADOR (revisión de textos)
-    "about.me.f1.label": "where I come from",   // BORRADOR (revisión de textos)
+    "about.me.f1.label": "background",
     "about.me.f1": "I did science at school. Before I write any code, I take the problem apart.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "discipline",
     "about.me.f2": "Mixed martial arts, piano and drums. That's where I learned to stick at things.",   // BORRADOR (revisión de textos)
-    "about.me.f3.label": "when I'm not coding",   // BORRADOR (revisión de textos)
+    "about.me.f3.label": "hobbies",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, video games and retro terminals. That's why this site looks like one.",   // BORRADOR (revisión de textos)
     "ring.title": "four projects, one already live",   // BORRADOR (titular de trabajo)
     "ring.hint": "each piece of the ring is a project. pick one and I'll show you.",   // BORRADOR (revisión de textos)
@@ -774,11 +771,11 @@ const stringsWorld = {
     "about.me.head2": "sobre mí",
     "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
     "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, que ya está publicada, y tengo tres proyectos más en marcha.",   // BORRADOR (revisión de textos)
-    "about.me.f1.label": "de dónde vengo",   // BORRADOR (revisión de textos)
+    "about.me.f1.label": "background",
     "about.me.f1": "Hice el bachillerato de ciencias. Antes de escribir código, desmonto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Artes marciales mixtas, piano y batería. De ahí me viene la constancia.",   // BORRADOR (revisión de textos)
-    "about.me.f3.label": "cuando no programo",   // BORRADOR (revisión de textos)
+    "about.me.f3.label": "aficiones",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojuegos y terminales retro. Por eso esta web parece una.",   // BORRADOR (revisión de textos)
     "ring.title": "cuatro proyectos, uno ya publicado",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada trozo del anillo es un proyecto. elige uno y te lo enseño.",   // BORRADOR (revisión de textos)
@@ -832,11 +829,11 @@ const stringsWorld = {
     "about.me.head2": "sobre mi",
     "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
     "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, que ja està publicat, i tinc tres projectes més en marxa.",   // BORRADOR (revisión de textos)
-    "about.me.f1.label": "d'on vinc",   // BORRADOR (revisión de textos)
+    "about.me.f1.label": "background",
     "about.me.f1": "Vaig fer el batxillerat de ciències. Abans d'escriure codi, desmunto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Arts marcials mixtes, piano i bateria. D'aquí em ve la constància.",   // BORRADOR (revisión de textos)
-    "about.me.f3.label": "quan no programo",   // BORRADOR (revisión de textos)
+    "about.me.f3.label": "aficions",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojocs i terminals retro. Per això aquest web en sembla una.",   // BORRADOR (revisión de textos)
     "ring.title": "quatre projectes, un ja publicat",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada tros de l'anell és un projecte. tria'n un i te l'ensenyo.",   // BORRADOR (revisión de textos)
@@ -883,8 +880,8 @@ const stringsSimple = {
     "simple.desc": "Enric Masella's portfolio on a single page: who I am, what I've built and how to write to me.",   // BORRADOR (revisión de textos)
     "simple.full": "full experience",
     "simple.full.aria": "Go to the full interactive experience",
-    "simple.glance": "the basics",   // BORRADOR (revisión de textos)
-    "simple.k.base": "where",   // BORRADOR (revisión de textos)
+    "simple.glance": "at a glance",
+    "simple.k.base": "based in",
     "simple.k.study": "studying",
     "simple.k.seek": "looking for",
     "simple.k.projects": "projects",
@@ -905,8 +902,8 @@ const stringsSimple = {
     "simple.desc": "Portfolio de Enric Masella en una sola página: quién soy, qué he hecho y cómo escribirme.",   // BORRADOR (revisión de textos)
     "simple.full": "experiencia completa",
     "simple.full.aria": "Ir a la experiencia interactiva completa",
-    "simple.glance": "lo básico",   // BORRADOR (revisión de textos)
-    "simple.k.base": "dónde",   // BORRADOR (revisión de textos)
+    "simple.glance": "de un vistazo",
+    "simple.k.base": "ubicación",
     "simple.k.study": "estudia",
     "simple.k.seek": "busca",
     "simple.k.projects": "proyectos",
@@ -927,8 +924,8 @@ const stringsSimple = {
     "simple.desc": "Portfolio de l'Enric Masella en una sola pàgina: qui soc, què he fet i com escriure'm.",   // BORRADOR (revisión de textos)
     "simple.full": "experiència completa",
     "simple.full.aria": "Anar a l'experiència interactiva completa",
-    "simple.glance": "el més bàsic",   // BORRADOR (revisión de textos)
-    "simple.k.base": "on",   // BORRADOR (revisión de textos)
+    "simple.glance": "d'un cop d'ull",
+    "simple.k.base": "ubicació",
     "simple.k.study": "estudia",
     "simple.k.seek": "busca",
     "simple.k.projects": "projectes",
@@ -946,7 +943,7 @@ const stringsSimple = {
 // Los nombres «modo simple» y su frase salen de simple.btn / simple.hint (arriba). Borrador de copy: revisar.
 const stringsStage = {
   en: {
-    "stage.pick": "pick how to see it",   // BORRADOR (revisión de textos)
+    "stage.pick": "choose a mode",   // BORRADOR (revisión de títulos)
     "stage.enter": "enter",
     "stage.exp.name": "experience mode",
     "stage.exp.hint": "You fly through my projects in 3D.",   // BORRADOR (revisión de textos)
@@ -1024,7 +1021,7 @@ const stringsStage = {
     "shot.snap.2": "The room, your photos and the vote (test game)"   // BORRADOR (capturas)
   },
   es: {
-    "stage.pick": "elige cómo verlo",   // BORRADOR (revisión de textos)
+    "stage.pick": "elige un modo",   // BORRADOR (revisión de títulos)
     "stage.enter": "entrar",
     "stage.exp.name": "modo experiencia",   // BORRADOR (revisión de textos)
     "stage.exp.hint": "Vuelas por mis proyectos en 3D.",   // BORRADOR (revisión de textos)
@@ -1102,7 +1099,7 @@ const stringsStage = {
     "shot.snap.2": "La sala, tus fotos y el voto (partida de prueba)"   // BORRADOR (capturas)
   },
   ca: {
-    "stage.pick": "tria com veure-ho",   // BORRADOR (revisión de textos)
+    "stage.pick": "tria un mode",   // BORRADOR (revisión de títulos)
     "stage.enter": "entrar",
     "stage.exp.name": "mode experiència",   // BORRADOR (revisión de textos)
     "stage.exp.hint": "Voles pels meus projectes en 3D.",   // BORRADOR (revisión de textos)

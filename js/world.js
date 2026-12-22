@@ -117,7 +117,7 @@ B.live = live;
 /* positions are “x,y,anchor,rotateY”: x and y in fractions of the screen width and height (the flight reads data-pw on wide screens, data-pt on tall ones) */
 const parts = [];
 const add = (cls, inner, z, pw, pt, extra = "") => parts.push('<div class="it ' + cls + '" data-z="' + z + '" data-pw="' + pw + '" data-pt="' + (pt || pw) + '" ' + extra + ">" + inner + "</div>");
-const AT_LINES = { nameL: [["", 0, "ENRIC"]], nameR: [["", 1, "MASELLA"]], about: [["timeline.head1", 0], ["timeline.head2", 1]], me: [["about.me.head1", 0], ["about.me.head2", 1]] };
+const AT_LINES = { nameL: [["", 0, "ENRIC"]], nameR: [["", 1, "MASELLA"]], about: [["timeline.head1", 0]], me: [["about.me.head1", 0], ["about.me.head2", 1]] };
 /* the ASCII type of an item; the real text sits underneath it (visible only on the flat page) */
 const asc = (key, cls, z, pw, pt, extra = "") => add(cls + " asc", AT_LINES[key].map(([k, g, lit]) => '<span class="lt' + (g ? " g" : "") + '" aria-hidden="true"' + (k ? ' data-i18n="' + k + '"' : "") + ">" + (lit || "") + "</span>").join(""), z, pw, pt, 'data-at="' + key + '" aria-hidden="true" ' + extra);
 const glass = (inner, z, pw, pt, cls = "", extra = "") => add("tg " + cls, inner, z, pw, pt, extra);   /* (the name stayed: these were glass panels; now the words float on their own) */
@@ -131,7 +131,7 @@ B.build = () => {
   add("it--rows", '<div class="who"><p class="tag"><i class="dot live"></i><span data-dc data-i18n="world.portfolio"></span><span data-dc data-i18n="common.location"></span></p><p class="role" data-dc data-i18n="hero.rowRole"></p></div><p class="ctas"><a class="btn btn--main" href="mailto:' + D.email + '"><span data-i18n="hero.mail"></span></a><a class="btn btn--cv" href="' + D.cv + '" download data-cv data-i18n="common.cv"></a></p>', 0, "0,0.36,-0.5,0", "0,0.25,-0.5,0", 'data-ps="0.27,0.06,-0.5,0"');   /* (its height on the screen: heroLay, flight.js) */
   /* the world "about": a column on the left that the scroll reads through, stop by stop; the helix of the world stands on the right and turns with it (drawn by the flight) */
   const AW = (z) => 'data-w="about" data-fi="580" data-fo="120" data-zt="' + z + '" data-zs="' + z + '"';
-  parts.push('<h2 class="sr" data-head="about" tabindex="-1"><span data-i18n="timeline.head1"></span> <span data-i18n="timeline.head2"></span></h2>');
+  parts.push('<h2 class="sr" data-head="about" tabindex="-1"><span data-i18n="timeline.head1"></span></h2>');
   asc("about", "it--about", B.Z.about, "-0.43,-0.13,0,0", "-0.44,-0.3,0,0", AW(B.Z.about) + ' data-ps="-0.44,-0.17,0,0"');
   glass('<p class="tag" data-i18n="timeline.r1.label"></p><p class="big2">daw <span class="mut" data-i18n="timeline.art.now"></span></p><p class="big2 mut"><span class="gt">&gt;</span> ???</p><p class="small" data-i18n="timeline.art.planned"></p>', B.Z.about - 40, "-0.42,0.2,0,0", "-0.44,0,0,0", "it--tg1", AW(B.Z.about - 40) + ' data-ps="-0.43,0.13,0,0"');   /* (round 21: phones up a little, clear of the way back to the worlds) */
   glass('<p class="tag" data-i18n="timeline.r7.label"></p><p class="big2" data-i18n="about.seek"></p>', B.Z.about1, "-0.42,-0.14,0,0", "-0.44,0,0,0", "it--tg2", AW(B.Z.about1) + ' data-ps="-0.43,-0.15,0,0"');
