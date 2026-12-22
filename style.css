@@ -194,6 +194,8 @@ html.flat .ctas{justify-content:flex-start}
 .lgs{display:grid;gap:4px;margin-top:6px}
 .lgs li{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;gap:10px}
 .lgs .big2,.lgs .small{margin:0}
+html.short .lgs{grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 22px}
+html.short .lgs li{grid-template-columns:auto;gap:0;align-content:start;white-space:nowrap}
 .tg .small{font-size:12px;letter-spacing:.03em;color:var(--steel4);margin-top:6px}
 
 /* the four cards, flown through quickly */
