@@ -17,7 +17,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{background:#000;-webkit-text-size-adjust:100%;scroll-padding-top:88px;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{background:#000;color:var(--ink);font:400 14px/1.7 var(--mono);letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
+body{background:#000;color:var(--ink);font:400 15px/1.7 var(--mono);letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
 ul,ol{list-style:none}
@@ -30,7 +30,7 @@ main:focus{outline:none}
 .wrap{width:100%;max-width:1040px;margin:0 auto;padding-left:var(--pad);padding-right:var(--padr)}
 
 /* ───────── small pieces ───────── */
-.tag{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.2em .7em;font-size:12px;line-height:1.5;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase;font-weight:400}
+.tag{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.2em .7em;font-size:13px;line-height:1.5;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase;font-weight:400}
 /* round 30: the red mark only says "live" next to a project; decorative dots on labels and buttons are gone */
 .dot{display:none;width:7px;height:7px;background:var(--red);flex:none}
 .st .dot{display:inline-block}
@@ -42,9 +42,9 @@ main:focus{outline:none}
 .btn:active{transform:translateY(1px)}
 .btn--ghost{border-color:var(--l2);color:var(--steel4)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--l2);padding:.5em .85em;font-size:12px;line-height:1.2;color:#fff;letter-spacing:.04em}
+.chip{border:1px solid var(--l2);padding:.45em .75em;font-size:13px;line-height:1.2;color:#fff;letter-spacing:.04em}
 .chip--x{border-style:dashed;color:var(--steel4)}
-dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--steel5);padding-top:.3em}
+dt{font-size:13px;letter-spacing:.04em;text-transform:lowercase;color:var(--steel5);padding-top:.2em}
 
 /* ───────── top bar ───────── */
 .top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.97);border-bottom:1px solid var(--l2);padding-top:env(safe-area-inset-top,0px)}
@@ -92,6 +92,8 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .glance>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:13px 0;border-top:1px solid var(--l1)}
 .glance dd{color:#fff;overflow-wrap:anywhere}
 .glance a{border-bottom:1px solid var(--l3)}
+.glance__w{grid-column:1/-1}
+.glance__c{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
 .glance a:hover{color:var(--red);border-color:var(--red)}
 
 /* ───────── sections ───────── */
@@ -100,12 +102,15 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .sec__h h2{display:flex;align-items:center;gap:.45em;font:700 clamp(32px,5.5vw,52px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#fff}
 .sec__h h2::before{content:"";width:.26em;height:.26em;background:var(--red);flex:none}
 .sec__h::after{content:"";flex:1;height:1px;background:var(--l2)}
-.lead{font-size:clamp(15px,1.6vw,18px);line-height:1.75;color:#fff;max-width:64ch}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:38px}
+.lead{font-size:clamp(16px,1.6vw,18px);line-height:1.75;color:#fff;max-width:64ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:20px}
 .facts>div{border-top:1px solid var(--l2);padding-top:14px}
 .facts dd{margin-top:8px;max-width:38ch}
-.next{margin-top:38px;max-width:64ch}
-.next .tag{margin-bottom:10px}
+/* a heading inside a section */
+.h3{font:600 22px/1.2 var(--disp);color:#fff;margin:48px 0 18px}
+.h3::first-letter{text-transform:uppercase}
+.jobs{border-top:1px solid var(--l2)}
+.jobs .sk:last-child{border-bottom:0}
 .sub{color:var(--steel4);margin:-14px 0 28px;max-width:64ch}
 
 /* ───────── projects ───────── */
@@ -113,12 +118,12 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .pj:focus-within{border-color:var(--l3);background-color:rgba(255,255,255,.018)}
 @media (hover:hover){.pj:hover{border-color:var(--l3);background-color:rgba(255,255,255,.018)}}
 .pj__tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:12px}
-.st{display:inline-flex;align-items:center;gap:.7em;color:#fff;font-size:12px;letter-spacing:.06em;text-transform:lowercase}
-.type{font-size:12px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
+.st{display:inline-flex;align-items:center;gap:.7em;color:#fff;font-size:13px;letter-spacing:.04em;text-transform:lowercase}
+.type{font-size:13px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
 .pj__name{font:700 clamp(26px,4.4vw,40px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.015em;color:#fff;margin-bottom:16px}
 .pj__b{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,max-content);gap:28px 40px}
 .pj__shots{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin:4px 0 26px}
-.pj__sum{max-width:62ch}
+.pj__sum{max-width:62ch;color:#e3e4e8}
 .pj__main .chips{margin-top:18px}
 .how{margin-top:22px}
 .how .tag{margin-bottom:10px}
@@ -126,21 +131,29 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:st}
 .flow li{counter-increment:st;position:relative;border:1px solid var(--l2);padding:9px 10px 9px 28px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .flow li::before{content:counter(st);position:absolute;left:11px;top:10px;font:700 12px/1.3 var(--mono);color:var(--red)}
-.flow b{font-weight:400;color:#fff;font-size:12px;line-height:1.3;overflow-wrap:break-word}
+.flow b{font-weight:400;color:#fff;font-size:13px;line-height:1.3;overflow-wrap:break-word}
 .flow small{font-size:12px;letter-spacing:.06em;color:var(--steel5);line-height:1.3;overflow-wrap:break-word}
 .pj__stats{display:grid;grid-template-columns:auto auto;justify-content:start;gap:20px 28px;align-content:start}
 .pj__stats dt{font:700 28px/1 var(--disp);color:#fff;letter-spacing:.01em;padding:0;text-transform:none;overflow-wrap:break-word}
-.pj__stats dd{font-size:12px;letter-spacing:.1em;color:var(--steel5);text-transform:lowercase;margin-top:6px}
+.pj__stats dd{font-size:13px;letter-spacing:.04em;color:var(--steel5);text-transform:lowercase;margin-top:6px}
 .pj__f{margin-top:22px;padding-top:18px;border-top:1px solid var(--l1);display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
-.pj__f small{font-size:12px;letter-spacing:.08em;color:var(--steel5)}
+.pj__f small{font-size:13px;letter-spacing:.02em;color:var(--steel5)}
 .pj__f small a{text-decoration:underline;text-underline-offset:3px}
+
+/* the ones in development: a row each, the picture beside the words */
+.pb{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px 32px;align-items:start;padding:28px 0;border-top:1px solid var(--l2)}
+.pb__name{font:700 26px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.015em;color:#fff;margin-bottom:4px}
+.pb .pj__sum{margin:12px 0 16px}
+.pb__f{margin-top:16px;font-size:13px;color:var(--steel4)}
+.pb__f a{display:inline-block;padding:6px 0;color:#fff;text-decoration:underline;text-decoration-color:var(--l3);text-underline-offset:4px}
+.pb__f a:hover{text-decoration-color:var(--red)}
 
 /* ───────── skills ───────── */
 .skills{border-top:1px solid var(--l2)}
 .sk{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px 28px;padding:18px 0;border-bottom:1px solid var(--l1)}
-.sk dt{color:#fff;font-size:13px;letter-spacing:.04em;text-transform:none;padding-top:.45em}
+.sk dt{color:#fff;font-size:15px;letter-spacing:.01em;text-transform:none;padding-top:.15em}
 .sk--x dt{color:var(--steel4)}
-.sk small{display:block;margin-top:10px;font-size:12px;letter-spacing:.08em;color:var(--steel5)}
+.sk small{display:block;margin-top:10px;font-size:13px;letter-spacing:.02em;color:var(--steel5)}
 
 /* ───────── contact ───────── */
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin:22px 0 6px}
@@ -169,6 +182,7 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
   .pj__b{grid-template-columns:minmax(0,1fr)}
   .pj__stats{display:flex;flex-wrap:wrap;gap:16px 32px}
   .sk{grid-template-columns:minmax(0,1fr)}
+  .pb{grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px 24px}
 }
 /* the name in one line reaches the right edge: the portrait goes over it, not behind */
 @media (min-width:641px) and (max-width:1099px){.face{position:static;display:block;width:290px;margin:-30px 0 -64px auto}}
@@ -183,6 +197,8 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
   .face{position:static;display:block;width:min(290px,78vw);margin:6px auto -74px}   /* on a phone, over the name, which stands in front of it, as in the landing */
   .sec{margin-top:76px}
   .pj{padding:22px 18px 20px}
+  .pb{grid-template-columns:minmax(0,1fr)}
+  .actions .btn,.mail .btn,.pj__f .btn{min-height:44px}   /* a finger's size */
   .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pj__shots{grid-template-columns:minmax(0,1fr);gap:20px}
   .pj__stats{gap:14px 26px}
@@ -227,11 +243,11 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 @media print{
   html,body{background:#fff;color:#000}
   .top,.skip,.face,.btn,.foot a,[data-copy],.top__read{display:none!important}
-  .name,.sec__h h2,.pj__name,.pj__stats dt,.lead,.rows,.glance dd,.chip,.flow b,.mail__a,.sk dt,.st{color:#000}
+  .name,.sec__h h2,.pj__name,.pj__stats dt,.lead,.rows,.glance dd,.chip,.flow b,.mail__a,.sk dt,.st,.h3,.pb__name,.pj__sum,.pb__f a{color:#000}
   .pj,.chip,.flow li,.sec__h::after{border-color:#999}
   .dot,.sec__h h2::before{background:#000}
-  .pj{break-inside:avoid}
-  .sec__h,.sub,.glance__t{break-after:avoid}
+  .pj,.pb{break-inside:avoid}
+  .sec__h,.h3,.sub,.glance__t{break-after:avoid}
 }
 
 /* ───────── arrival: the landing closes with a red scan line going down; this page opens with the same line, uncovering it from the top ───────── */

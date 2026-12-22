@@ -935,11 +935,10 @@ const stringsSimple = {
     "simple.k.base": "based in",
     "simple.k.study": "studying",
     "simple.k.seek": "looking for",
-    "simple.k.projects": "projects",
     "simple.k.langs": "languages",
-    "simple.k.mail": "email",
     "simple.v.study": "DAW (Web Application Development) now, ??? next",
-    "simple.v.projects": "two live and three on the go",   // BORRADOR (revisión de textos)
+    "simple.v.job": "full-stack internship at Congelats Del Moral, starting soon",   // BORRADOR (modo simple)
+    "simple.write": "I'm looking for work and projects. If you have something in mind, write to me.",   // BORRADOR (modo simple)
     "simple.v.langs": "Spanish and Catalan native, English C1, Italian upper-intermediate, French intermediate",
     "simple.top": "back to top",
     "simple.nav": "Sections"
@@ -957,11 +956,10 @@ const stringsSimple = {
     "simple.k.base": "ubicación",
     "simple.k.study": "estudia",
     "simple.k.seek": "busca",
-    "simple.k.projects": "proyectos",
     "simple.k.langs": "idiomas",
-    "simple.k.mail": "email",
     "simple.v.study": "DAW (Desarrollo de Aplicaciones Web) ahora, ??? después",
-    "simple.v.projects": "dos publicados y tres en marcha",   // BORRADOR (revisión de textos)
+    "simple.v.job": "prácticas full-stack en Congelats Del Moral, empiezo pronto",   // BORRADOR (modo simple)
+    "simple.write": "Busco trabajo y proyectos. Si tienes algo entre manos, escríbeme.",   // BORRADOR (modo simple)
     "simple.v.langs": "Español y catalán nativos, inglés C1, italiano intermedio-alto, francés intermedio",
     "simple.top": "volver arriba",
     "simple.nav": "Secciones"
@@ -979,11 +977,10 @@ const stringsSimple = {
     "simple.k.base": "ubicació",
     "simple.k.study": "estudia",
     "simple.k.seek": "busca",
-    "simple.k.projects": "projectes",
     "simple.k.langs": "idiomes",
-    "simple.k.mail": "email",
     "simple.v.study": "DAW (Desenvolupament d'Aplicacions Web) ara, ??? després",
-    "simple.v.projects": "dos de publicats i tres en marxa",   // BORRADOR (revisión de textos)
+    "simple.v.job": "pràctiques full-stack a Congelats Del Moral, començo aviat",   // BORRADOR (modo simple)
+    "simple.write": "Busco feina i projectes. Si tens alguna cosa entre mans, escriu-me.",   // BORRADOR (modo simple)
     "simple.v.langs": "Castellà i català natius, anglès C1, italià intermedi-alt, francès intermedi",
     "simple.top": "tornar a dalt",
     "simple.nav": "Seccions"
