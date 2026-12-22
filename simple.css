@@ -133,6 +133,7 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .pj__stats dd{font-size:12px;letter-spacing:.1em;color:var(--steel5);text-transform:lowercase;margin-top:6px}
 .pj__f{margin-top:22px;padding-top:18px;border-top:1px solid var(--l1);display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .pj__f small{font-size:12px;letter-spacing:.08em;color:var(--steel5)}
+.pj__f small a{text-decoration:underline;text-underline-offset:3px}
 
 /* ───────── skills ───────── */
 .skills{border-top:1px solid var(--l2)}

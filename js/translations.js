@@ -257,7 +257,7 @@ const stringsSeason = {
   en: {
     "season.head1": "selected work",
     "season.head2": "so far",
-    "season.intro": "Five projects. The karting one is live and I'm still working on the other four.",   // BORRADOR (revisión de textos)
+    "season.intro": "Five projects. The karting site and NK_Chess are live, and I'm still working on the other three.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projects",
     "season.scroll": "scroll",
     "season.k.type": "type",
@@ -268,7 +268,7 @@ const stringsSeason = {
   es: {
     "season.head1": "trabajo destacado",
     "season.head2": "hasta ahora",
-    "season.intro": "Cinco proyectos. El del karting ya está publicado y en los otros cuatro sigo trabajando.",   // BORRADOR (revisión de textos)
+    "season.intro": "Cinco proyectos. La web del karting y NK_Chess ya están publicados, y en los otros tres sigo trabajando.",   // BORRADOR (revisión de textos)
     "season.index.label": "Proyectos",
     "season.scroll": "desliza",
     "season.k.type": "tipo",
@@ -279,7 +279,7 @@ const stringsSeason = {
   ca: {
     "season.head1": "treball destacat",
     "season.head2": "fins ara",
-    "season.intro": "Cinc projectes. El del karting ja està publicat i en els altres quatre hi continuo treballant.",   // BORRADOR (revisión de textos)
+    "season.intro": "Cinc projectes. El web del karting i NK_Chess ja estan publicats, i en els altres tres hi continuo treballant.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projectes",
     "season.scroll": "llisca",
     "season.k.type": "tipus",
@@ -558,7 +558,7 @@ const stringsTimeline = {
     "timeline.r4.alt": "Sketch of interface components: a button, a toggle, a slider and a row of cards",
     "timeline.r5.label": "projects",
     "timeline.r5.lead": "Five projects.",
-    "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students, a real-time multiplayer game and a virtual pet. One is live; four are in development.",
+    "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students, a real-time multiplayer game and a virtual pet. Two are live; three are in development.",
     "timeline.r5.alt": "Five small line drawings, one per project: a website, a chessboard, a calculator, a game room and a virtual pet",
     "timeline.r6.label": "exploring",
     "timeline.r7.label": "looking for",   // BORRADOR (revisión de textos)
@@ -596,7 +596,7 @@ const stringsTimeline = {
     "timeline.r4.alt": "Boceto de componentes de interfaz: un botón, un interruptor, un deslizador y una fila de tarjetas",
     "timeline.r5.label": "proyectos",
     "timeline.r5.lead": "Cinco proyectos.",
-    "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes, un juego multijugador en tiempo real y una mascota virtual. Uno está publicado; cuatro están en desarrollo.",
+    "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes, un juego multijugador en tiempo real y una mascota virtual. Dos están publicados; tres están en desarrollo.",
     "timeline.r5.alt": "Cinco pequeños dibujos de líneas, uno por proyecto: una web, un tablero de ajedrez, una calculadora, una sala de juego y una mascota virtual",
     "timeline.r6.label": "explorando",
     "timeline.r7.label": "lo que busco",   // BORRADOR (revisión de textos)
@@ -634,7 +634,7 @@ const stringsTimeline = {
     "timeline.r4.alt": "Esbós de components d'interfície: un botó, un interruptor, un lliscador i una fila de targetes",
     "timeline.r5.label": "projectes",
     "timeline.r5.lead": "Cinc projectes.",
-    "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants, un joc multijugador en temps real i una mascota virtual. Un està publicat; quatre estan en desenvolupament.",
+    "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants, un joc multijugador en temps real i una mascota virtual. Dos estan publicats; tres estan en desenvolupament.",
     "timeline.r5.alt": "Cinc petits dibuixos de línies, un per projecte: un lloc web, un tauler d'escacs, una calculadora, una sala de joc i una mascota virtual",
     "timeline.r6.label": "explorant",
     "timeline.r7.label": "el que busco",   // BORRADOR (revisión de textos)
@@ -754,14 +754,14 @@ const stringsWorld = {
     "about.me.head1": "a bit more",
     "about.me.head2": "about me",
     "about.me.label": "who I am",   // BORRADOR (revisión de textos)
-    "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, which is live, and I have four more projects on the go.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship and NK_Chess, for learning chess. Both are live, and I have three more projects on the go.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "I did science at school. Before I write any code, I take the problem apart.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "discipline",
     "about.me.f2": "Mixed martial arts, piano and drums. That's where I learned to stick at things.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "hobbies",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, video games and retro terminals. That's why this site looks like one.",   // BORRADOR (revisión de textos)
-    "ring.title": "five projects, one already live",   // BORRADOR (titular de trabajo)
+    "ring.title": "five projects, two already live",   // BORRADOR (titular de trabajo)
     "ring.hint": "each piece of the ring is a project. pick one and I'll show you.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projects",
     "sys.head": "worlds",
@@ -816,14 +816,14 @@ const stringsWorld = {
     "about.me.head1": "un poco más",
     "about.me.head2": "sobre mí",
     "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
-    "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, que ya está publicada, y tengo cuatro proyectos más en marcha.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting y NK_Chess, para aprender ajedrez. Las dos están publicadas, y tengo tres proyectos más en marcha.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "Hice el bachillerato de ciencias. Antes de escribir código, desmonto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Artes marciales mixtas, piano y batería. De ahí me viene la constancia.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficiones",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojuegos y terminales retro. Por eso esta web parece una.",   // BORRADOR (revisión de textos)
-    "ring.title": "cinco proyectos, uno ya publicado",   // BORRADOR (titular de trabajo)
+    "ring.title": "cinco proyectos, dos ya publicados",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada trozo del anillo es un proyecto. elige uno y te lo enseño.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} proyectos",
     "sys.head": "mundos",
@@ -878,14 +878,14 @@ const stringsWorld = {
     "about.me.head1": "una mica més",
     "about.me.head2": "sobre mi",
     "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
-    "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, que ja està publicat, i tinc quatre projectes més en marxa.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting i NK_Chess, per aprendre escacs. Tots dos estan publicats, i tinc tres projectes més en marxa.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "Vaig fer el batxillerat de ciències. Abans d'escriure codi, desmunto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Arts marcials mixtes, piano i bateria. D'aquí em ve la constància.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficions",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojocs i terminals retro. Per això aquest web en sembla una.",   // BORRADOR (revisión de textos)
-    "ring.title": "cinc projectes, un ja publicat",   // BORRADOR (titular de trabajo)
+    "ring.title": "cinc projectes, dos ja publicats",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada tros de l'anell és un projecte. tria'n un i te l'ensenyo.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projectes",
     "sys.head": "mons",
@@ -939,7 +939,7 @@ const stringsSimple = {
     "simple.k.langs": "languages",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Web Application Development) now, ??? next",
-    "simple.v.projects": "one live and four on the go",   // BORRADOR (revisión de textos)
+    "simple.v.projects": "two live and three on the go",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Spanish and Catalan native, English C1, Italian upper-intermediate, French intermediate",
     "simple.top": "back to top",
     "simple.nav": "Sections"
@@ -961,7 +961,7 @@ const stringsSimple = {
     "simple.k.langs": "idiomas",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Desarrollo de Aplicaciones Web) ahora, ??? después",
-    "simple.v.projects": "uno publicado y cuatro en marcha",   // BORRADOR (revisión de textos)
+    "simple.v.projects": "dos publicados y tres en marcha",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Español y catalán nativos, inglés C1, italiano intermedio-alto, francés intermedio",
     "simple.top": "volver arriba",
     "simple.nav": "Secciones"
@@ -983,7 +983,7 @@ const stringsSimple = {
     "simple.k.langs": "idiomes",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Desenvolupament d'Aplicacions Web) ara, ??? després",
-    "simple.v.projects": "un de publicat i quatre en marxa",   // BORRADOR (revisión de textos)
+    "simple.v.projects": "dos de publicats i tres en marxa",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Castellà i català natius, anglès C1, italià intermedi-alt, francès intermedi",
     "simple.top": "tornar a dalt",
     "simple.nav": "Seccions"
@@ -1019,7 +1019,7 @@ const stringsStage = {
     "chat.s2": "what's his stack?",   // BORRADOR (revisión de textos)
     "chat.s3": "how do I reach him?",   // BORRADOR (revisión de textos)
     "chat.s4": "can I see his CV?",   // BORRADOR (revisión de textos)
-    "chat.r.projects": "The human has made {n} creatures. {live} is already loose:",   // BORRADOR (revisión de textos)
+    "chat.r.projects": "The human has made {n} creatures. {live} are already loose:",   // BORRADOR (revisión de textos)
     "chat.r.skills": "His arsenal. He has already fought with these:",   // BORRADOR (revisión de textos)
     "chat.r.exploring": "What he is still learning to tame",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "You want to summon him? An email will do:",   // BORRADOR (revisión de textos)
@@ -1099,7 +1099,7 @@ const stringsStage = {
     "chat.s2": "¿qué stack usa?",   // BORRADOR (revisión de textos)
     "chat.s3": "¿cómo doy con él?",   // BORRADOR (revisión de textos)
     "chat.s4": "¿puedo ver su CV?",   // BORRADOR (revisión de textos)
-    "chat.r.projects": "El humano ha creado {n} criaturas. {live} ya anda suelta:",   // BORRADOR (revisión de textos)
+    "chat.r.projects": "El humano ha creado {n} criaturas. {live} ya andan sueltas:",   // BORRADOR (revisión de textos)
     "chat.r.skills": "Su arsenal. Con esto ya ha peleado:",   // BORRADOR (revisión de textos)
     "chat.r.exploring": "Lo que aún aprende a domar",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "¿Quieres invocarlo? Con un correo basta:",   // BORRADOR (revisión de textos)
@@ -1179,7 +1179,7 @@ const stringsStage = {
     "chat.s2": "quin stack fa servir?",   // BORRADOR (revisión de textos)
     "chat.s3": "com el trobo?",   // BORRADOR (revisión de textos)
     "chat.s4": "puc veure el seu CV?",   // BORRADOR (revisión de textos)
-    "chat.r.projects": "L'humà ha creat {n} criatures. {live} ja corre solta:",   // BORRADOR (revisión de textos)
+    "chat.r.projects": "L'humà ha creat {n} criatures. {live} ja corren soltes:",   // BORRADOR (revisión de textos)
     "chat.r.skills": "El seu arsenal. Amb això ja ha lluitat:",   // BORRADOR (revisión de textos)
     "chat.r.exploring": "El que encara aprèn a domar",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "Vols invocar-lo? Amb un correu n'hi ha prou:",   // BORRADOR (revisión de textos)

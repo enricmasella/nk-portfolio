@@ -102,7 +102,7 @@ const shots = (p) => window.NK_CASE.button(p) + window.NK_SHOTS.button(p);   /* 
 const pics = (p) => (p.shots ? '<div class="pd__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "");
 /* what you can do with it: the main way out in red, right under its words; the screenshots beside it */
 B.detailLink = (p) =>
-  (p.link ? '<p class="rdet__link"><a class="btn btn--main" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot live"></i><span data-i18n="paddock.cta"></span></a>' + shots(p) + '<small>' + p.link[1] + ' &middot; <span data-i18n="paddock.credit"></span></small></p>'
+  (p.link ? '<p class="rdet__link"><a class="btn btn--main" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot live"></i><span data-i18n="paddock.cta"></span></a>' + shots(p) + '<small>' + p.link[1] + (p.credit ? ' &middot; <span data-i18n="' + p.credit + '"></span>' : "") + (p.repo ? ' &middot; <a data-repo href="' + p.repo + '" target="_blank" rel="noopener" data-i18n="proj.code"></a>' : "") + '</small></p>'
     : p.repo ? '<p class="rdet__link"><a class="btn btn--main" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a>' + shots(p) + '<small>' + p.repo.replace(/^https:\/\//, "") + '</small></p>'
     : '<p class="rdet__link">' + shots(p) + '<small data-i18n="access.private"></small></p>');
 B.detailBody = (p, withSum) =>
