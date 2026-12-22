@@ -44,6 +44,7 @@
   const toWorld = (key, proj) => {
     const S = NK.stage;
     if (S.name !== "exp") {   /* from the landing: the experience opens straight in that world */
+      if (S.into && S.into(key)) { close(); if (proj >= 0) NK.nav.want(proj); return; }   /* (the landing comes apart and builds that world, js/stage.js) */
       const h = { hub: "system", about: "about", work: "work", skills: "skills", hello: "contact" }[key] + (proj >= 0 ? "/" + D.projects[proj].id : "");
       location.assign("index.html?lang=" + I.getLang() + "#" + h); return;
     }

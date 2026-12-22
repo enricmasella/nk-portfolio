@@ -103,9 +103,10 @@ NK.boot(async () => {
   NK.sections = SECS[plan.name];
   NK.dock();
 
-  /* ───────── trips: the worlds stand in one space (see "one space" below); a trip is the camera travelling to where it looks at the world, and back.
-     The camera follows its target on a soft spring: it answers at once, never jolts and settles slowly; a new destination (the dock, or Escape to turn back)
-     is taken from wherever it is, at the speed it has. The scroll is locked meanwhile. Nothing else happens: the objects are where they are, and grow as you come near ───────── */
+  /* ───────── trips: from one screen to another. What you see comes apart into grains and they build the screen you go to, each pair of screens in its own way, and the way
+     back is the same one backwards (js/dust.js). Here: the pictures of the two screens (photo), the camera, which flies from one to the other and is seen in the stars,
+     and what is written on the page, which goes out in one and comes in in the other. The scroll is locked meanwhile.
+     Where there is no WebGL2 the camera flies there by itself, on a soft spring, and the objects are where they are and grow as you come near (stepFly) ───────── */
   const q5 = (e) => e * e * e * (e * (e * 6 - 15) + 10);
   let glide = null, lastKey = 0, lastPtr = 0;
   addEventListener("keydown", () => { lastKey = performance.now(); }, true);
@@ -124,6 +125,7 @@ NK.boot(async () => {
     if (!PLANS[key] || key === "land" || NK.stage.name !== "exp") return;
     glide = null;
     const f = B.fly;
+    if (!instant && (f ? f.dust : !reduced && NK.dust.ok())) { if (f || key !== B.at) trip(key); else if (key !== "hub") B.glideTo(0); return; }
     if (f) {   /* in the middle of a trip: go there instead, from here, at the speed it has (the world you were heading to is now the one you leave) */
       if (f.end || key === f.key) return;
       const old = f.key; f.from = key === f.from || f.k > 0.5 ? old : f.from; f.key = key; f.dst = B.view(key); f.g = v3(f.p); f.d0 = Math.max(1, len3(f.dst, f.p)); f.k = f.e = 0;
@@ -135,6 +137,32 @@ NK.boot(async () => {
     B.fly = { key, from: B.at || "hub", p, v: { x: 0, y: 0, z: 0 }, g: v3(p), dst, d0: Math.max(1, len3(dst, p)), k: 0, e: 0, end: 0, t0: performance.now(), kb: lastKey > lastPtr, src: objNow(B.at) };
     B.camOv = p.z; html.classList.add("stage-lock"); B.sysHov = null; html.style.cursor = "";
   };
+  /* key: a world, or "hero" (the start). In the middle of a trip: the screen you came from is the same way backwards; any other starts from the grains as they are now.
+     cams: where the camera of each screen stands, so its words stay in their place while the stars go by; old: words still going out from a trip that was turned aside */
+  const trip = (B.trip = (key) => {
+    const D = NK.dust, f = B.fly, kb = lastKey > lastPtr, view = (k) => (k === "hero" ? { x: 0, y: 0, z: 0 } : B.view(k)); glide = null;
+    if (f && (f.end || D.phase < 2)) { f.next = key; return; }
+    if (f && key === f.key) return;
+    if (f && key === f.from && D.pure) { D.turn(); f.from = f.key; f.key = key; f.k = f.e = D.k; f.kb = kb; const p = f.p0; f.p0 = f.p1; f.p1 = p; return; }
+    const from = f ? "" : B.at || (NK.scroll.p > 0.3 ? "sel" : "hero"), p0 = v3(B.cam3), p1 = view(key), old = {}, cams = {};
+    if (f) { for (const k in f.cams) { cams[k] = f.cams[k]; old[k] = wv(k); } D.snap(layer()); } else { cams[from] = p0; photo(""); }
+    cams[key] = p1; if (key === "hub") cams.hub = p1;
+    if (!D.start(from, LY)) return;
+    NK.mouse.hold = true; B.fly = { dust: true, key, from, k: 0, e: 0, end: 0, kb, p0, p1, cams, old };
+    B.camOv = p0.z; html.classList.add("stage-lock"); B.sysHov = null; html.style.cursor = "";
+  });
+  const stepTrip = (now) => {
+    const f = B.fly, D = NK.dust;
+    if (f.end) { D.step(now); if (++f.end > 2) { const nx = f.next; B.camOv = null; B.fly = null; NK.mouse.hold = false; D.stop(); formed(); if (NK.stage.name !== "exp") NK.stage.settle(f.key); if (nx) (nx === "hero" ? NK.stage.home : B.travel)(nx); } return; }   /* (the scroll takes the camera over: it needs a frame) */
+    if (D.phase < 2) { photo(f.key); D.aim(f.key, LY, { W: VW, H: VH, from: middle(f.from), to: middle(f.key) }); }
+    D.step(now); f.k = f.e = D.k; const e = f.from ? q5(f.k) : f.k * (2 - f.k); for (const a of ["x", "y", "z"]) B.cam3[a] = lerp(f.p0[a], f.p1[a], e); B.camOv = B.cam3.z;
+    B.restK = home0(f.key) ? 1 - smooth(0.25, 0.9, f.k) : home0(f.from) ? smooth(0.1, 0.75, f.k) : B.restK + (1 - B.restK) * f.k;
+    if (f.next && D.phase >= 2 && !D.done) { const nx = f.next; f.next = null; (nx === "hero" ? NK.stage.home : trip)(nx); return; }
+    if (D.done) { f.k = f.e = 1; f.end = 1; if (f.key !== "sel") { if (NK.stage.name === "exp") html.classList.remove("stage-lock"); B.setPlan(f.key === "hero" ? "land" : f.key); NK.goto(0, true); } if (!home0(f.key)) arrived(f.key, f.kb); }
+  };
+  const home0 = (k) => k === "hero" || k === "sel";
+  /* a trip does not outlive its size: it ends where it was going */
+  const endTrip = () => { const f = B.fly; if (f && f.dust && !f.end) { if (NK.dust.phase < 2) NK.dust.phase = 3; NK.dust.k = 1; NK.dust.done = true; } }; NK.onResize(endTrip); NK.onQuality(endTrip);
   const stepFly = (t, dt) => {
     const f = B.fly;
     if (f.end) { if (++f.end > 2) { B.camOv = null; B.fly = null; } return; }   /* the scroll has taken over: give it a frame before letting go of the camera */
@@ -272,7 +300,7 @@ NK.boot(async () => {
   /* Escape, in the experience: lets go of a focused group, or of a project, or else flies back out to the selector of worlds */
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || e.defaultPrevented || NK.stage.name !== "exp") return;
-    if (B.fly) { if (!B.fly.end) B.travel(B.fly.from); return; }   /* in the middle of a trip: turn back */
+    if (B.fly) { if (!B.fly.end) { if (home0(B.fly.from)) NK.stage.home(); else B.travel(B.fly.from || "hub"); } return; }   /* in the middle of a trip: turn back */
     if (selCat >= 0 && B.constK > 0.3) { selCat = -1; selNode = null; return; }
     if (B.at === "work" && B.ringCur >= 0 && B.workGo) { B.workGo(-1); return; }
     if (B.at && B.at !== "hub") B.travel("hub");
@@ -302,10 +330,10 @@ NK.boot(async () => {
     /* on a wide screen the cloud grows with the screen; on a phone it follows the free band */
     const zx = small ? 1 : clamp(VW / 1600, 0.7, 1.25), zy = small ? 1 : Math.min(zx, clamp((VH - 150) / 660, 0.7, 1.25));
     /* focus: the view eases to the chosen group (zoom, and the point the cloud turns around) */
-    const foc = selCat >= 0, hubF = foc ? hubOf(selCat) : null, ek = 1 - Math.pow(0.9, Math.min(dt || 0.016, 0.05) * 60);
+    const foc = selCat >= 0, hubF = foc ? hubOf(selCat) : null, ek = still ? 1 : 1 - Math.pow(0.9, Math.min(dt || 0.016, 0.05) * 60);
     V.zoom += ((foc ? (tall ? 1.3 : sm ? 1.2 : 1.42) : 1) - V.zoom) * ek; V.cx += ((hubF ? hubF.x : 0) - V.cx) * ek; V.cy += ((hubF ? hubF.y : 0) - V.cy) * ek; V.cz += ((hubF ? hubF.z : 0) - V.cz) * ek;
     /* round 19: it turns while nothing is chosen, and stands still once a category is (its skills show then) */
-    V.turn += ((foc || reduced ? 0 : 1) - V.turn) * ek; V.spin += Math.min(dt || 0.016, 0.05) * 0.06 * V.turn;
+    V.turn += ((foc || reduced ? 0 : 1) - V.turn) * ek; V.spin += still === null ? Math.min(dt || 0.016, 0.05) * 0.06 * V.turn : 0;
     const yaw = V.spin + ZP * 0.0003 + (o.cam - ZP) * 0.00008 + V.yaw + (tall ? 0 : m.nx * 0.3), cyw = Math.cos(yaw), syw = Math.sin(yaw), pit = -0.08 + V.pit + (tall ? 0 : m.ny * 0.04), cp = Math.cos(pit), sp = Math.sin(pit), ox = o.ax;   /* (round 19: seen nearly level, so the categories' heights keep their names apart) */
     B.constYaw = yaw;
     let near = null, nd = 30; const le = 0.17 * VW + 150 + (NK.short ? 26 : 0), lsm = 0.04 * VW + Math.min(280, 0.34 * VW) + 10;   /* where the legend ends: wide screens / a phone on its side */
@@ -328,9 +356,9 @@ NK.boot(async () => {
       const cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay; let tgt;   /* (round 29: on a phone, once there, it stands in the middle of its band: it stood 50 px low, and the bottom held it small) */
       if (!foc) { const key = VW + "x" + VH + ":" + Math.round(base / 40) + ":" + fx0.toFixed(2) + ":" + nodes.length + ":" + V.pit.toFixed(2); if (key !== V.fk) { V.fk = key; const ys = []; for (let q = 0; q < 24; q++) ys.push((q / 24) * Math.PI * 2); V.fr = Math.min(ext(ys, -0.12, nodes.filter((n) => n.kind !== "skill")), ext(ys, -0.04, nodes.filter((n) => n.kind !== "skill"))); V.frH = extH; } tgt = V.fr; extH = V.frH; }
       else tgt = ext([yaw], pit, nodes.filter((n) => n.cat === selCat));
-      V.fit += (Math.max(0.3, tgt) - V.fit) * (V.fit > tgt ? 0.35 : ek);
+      V.fit += (Math.max(0.3, tgt) - V.fit) * (V.fit > tgt && !still ? 0.35 : ek);
       /* (round 29: on a phone the cloud also widens on its own to the width it has, up to 2.6 times as wide as tall: it is a tall cloud, and stood in a narrow column in the middle) */
-      const tgtH = Math.min(extH, tgt * (tall ? 2.6 : room ? 1.5 : 1));   /* (a wide screen too: its names carry their skills, and need the room) */ V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH ? 0.35 : ek);
+      const tgtH = Math.min(extH, tgt * (tall ? 2.6 : room ? 1.5 : 1));   /* (a wide screen too: its names carry their skills, and need the room) */ V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH && !still ? 0.35 : ek);
     }
     const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * (V.fitH || V.fit), fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay;
     for (const n of nodes) {
@@ -421,7 +449,7 @@ NK.boot(async () => {
     /* the names: most important first (the pointed point, the hubs, the lit group, then the rest nearest first); a name that would land on another one waits */
     late.push(() => {   /* the names: written over the objects */
     const want = [], tag = (n) => (n === sel ? 0 : on_(n) ? 1 : n.kind === "hub" ? 2 : 3), on_ = (n) => hc >= 0 && n.cat === hc;   /* (round 19: the chosen category's names first, then the other categories) */
-    for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "core" || (foc && n.kind === "hub" && n.cat === selCat) || (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02))) { n.la += (0 - n.la) * 0.3; continue; } want.push(n); }   /* (a chosen category is named on its frame) */
+    for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "core" || (foc && n.kind === "hub" && n.cat === selCat) || (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02))) { n.la += (0 - n.la) * (still ? 1 : 0.3); continue; } want.push(n); }   /* (a chosen category is named on its frame) */
     want.sort((a, b) => tag(a) - tag(b) || b.zc - a.zc);
     const px_ = mini ? 3 : 5, py_ = mini ? 0 : 2, rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + px_ && x0 + w > r[0] - px_ && y0 < r[3] + py_ && y0 + h > r[1] - py_) return false; return true; };
     g.textBaseline = "middle"; g.lineJoin = "round"; let names = 0; const shownNames = [];
@@ -436,7 +464,7 @@ NK.boot(async () => {
       if (ok && !mini && n !== sel) { const hit = (xa) => order.some((q) => q !== n && q.rad && (q.kind !== "skill" || q.op > 0.2) && q.op > 0.05 && xa < q.sx + q.rad && xa + w > q.sx - q.rad && y0 < q.sy + q.rad * 0.8 && y0 + bh > q.sy - q.rad * 0.8), x1 = right ? n.sx + ofs : n.sx - ofs - w;   /* (round 40: a name that would lie on another sphere takes the other side, if that one is free) */
         if (hit(x0) && !hit(x1) && x1 > (small ? 8 : le) && x1 + w < VW - 14 && fits(x1, y0, w, bh)) { right = !right; x0 = x1; } }
       if (!ok) { const x1 = right ? n.sx + ofs : n.sx - ofs - w; if (fits(x1, y0, w, bh) && (mini || (x1 > 14 && x1 + w < VW - 14))) { right = !right; x0 = x1; ok = true; } }   /* a name that does not fit on its side tries the other one */   /* small and far: a name that does not fit on its side tries the other one */
-      if (ok) rects.push([x0, y0, x0 + w, y0 + bh]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
+      if (ok) rects.push([x0, y0, x0 + w, y0 + bh]); n.la += ((ok ? 1 : 0) - n.la) * (still ? 1 : 0.28);
       let a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
       if (!mini && !dim) { if (a < 0.16) { names--; continue; } a = Math.max(a, 0.5 * Math.min(1, n.la * 1.6)); }   /* a name is either readable (far ones dim, never below a readable grey) or not there: no half-seen ghosts */
       g.font = (n.kind === "hub" || n === sel ? "700 " : "400 ") + fs + 'px "Share Tech Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
@@ -680,14 +708,12 @@ NK.boot(async () => {
      they have landed (GR.show). Where they come from (src):
        cells   the picture of the experience mode, which falls to pieces where it stands (stage.js); the worlds of that small ring become the worlds of the selector, and
                the body in its middle, the beam
-       world   what you leave when you come back from a world
        space   all over the sky, as faint as stars (you come straight here)
-       home    the way back to the landing, played backwards: the ring comes apart into the dust the hero is made of; from a world (out) it is the world that does
+     (from one screen of the site to another the whole screen does it: js/dust.js)
      Everything is a function of one clock, c (0..1). Drawn on the GPU (one instanced draw), with a drawImage loop where there is no WebGL2 */
   const GR = { key: "", src: null, M: 0, show: null }, SQ = 0.62, TAU = Math.PI * 2;   /* SQ: the plane the grains turn in, seen as leaning as the ring */
-  const SHAPES = { work: (h, a) => [Math.cos(a) * (0.55 + 0.45 * h), Math.sin(a) * (0.55 + 0.45 * h)], about: (h, a) => [Math.cos(a) * 0.4, (h * 2 - 1) * 1.5], skills: (h, a) => [Math.cos(a) * Math.sqrt(h), Math.sin(a) * Math.sqrt(h) * 0.8], hello: (h, a) => [Math.cos(a), Math.sin(a) * 0.4 - h * 0.3] };
   const grains = (G, src, spin) => {
-    const key = src.id + "|" + G.N + "|" + VW + "x" + VH; if (GR.key === key && GR.G === G) return GR; GR.key = key; GR.G = G; GR.src = src; GR.fresh = !src.home;
+    const key = src.id + "|" + G.N + "|" + VW + "x" + VH; if (GR.key === key && GR.G === G) return GR; GR.key = key; GR.G = G; GR.src = src; GR.fresh = true;
     const C = src.cells ? src.cells.C : null, n = C ? C.length / 6 : 0, M = (GR.M = Math.min(G.N, NK.tall ? 1500 : Q.tier >= 1 ? 1800 : 3400)), F = () => new Float32Array(M), NT = G.NT, NP = G.NP;
     Object.assign(GR, { I: new Int32Array(M), A0: F(), R0: F(), V0: F(), DP: F(), FL: F(), B: F(), TR: F(), HT: new Uint8Array(M), H0: new Uint8Array(M), WD: new Int8Array(M).fill(-1), OX: F(), OY: F() });
     const L = new Float32Array(48), Ln = new Float32Array(48), add = (q, a0, r0, v0, h0, dp, fl, turn, bulge) => { GR.A0[q] = a0; GR.R0[q] = r0; GR.V0[q] = v0; GR.H0[q] = h0; GR.DP[q] = dp; GR.FL[q] = fl; GR.TR[q] = turn; GR.B[q] = bulge; GR.HT[q] = hash(q, 4, 41) > 0.82 ? 1 : 0; };
@@ -711,11 +737,7 @@ NK.boot(async () => {
       GR.M = k;
     } else for (let q = 0; q < M; q++) {
       const u = (q + 0.5) / M, h = hash(q, 2, 41), h3 = hash(q, 3, 41), f = onRing(q, u * TAU);
-      const ux = (hash(q, 8, 41) - 0.5) * VW, uy = (hash(q, 9, 41) - 0.5) * VH;   /* (somewhere on the screen) */
-      if (src.out) { const p = SHAPES[src.out](h, hash(q, 1, 41) * TAU), dy = p[1] / SQ; add(q, Math.atan2(dy, p[0]), Math.hypot(p[0], dy), 0.4 + 0.5 * hash(q, 7, 41), 0, 0.3 * h3, 0.5 + 0.2 * hash(q, 6, 41), 0.9, 0); GR.WD[q] = 8; GR.OX[q] = ux; GR.OY[q] = uy; land(q, 0); }
-      else if (src.home) { const a = Math.atan2(uy / SQ, ux); add(q, a, Math.hypot(ux, uy / SQ), 0.45 + 0.4 * h, h3 > 0.9 ? 1 : 0, 0.34 * hash(q, 10, 41) + 0.16 * f, 0.5, 0.9, 0); land(q, onRing(q, a + 0.9 - spin + (hash(q, 5, 41) - 0.5) * 0.8)); }
-      else if (src.shape) { const p = SHAPES[src.shape](h, hash(q, 1, 41) * TAU), dy = p[1] / SQ, W = TAU * 0.55; add(q, Math.atan2(dy, p[0]), Math.hypot(p[0], dy), 0.35 + 0.5 * hash(q, 7, 41), h3 > 0.9 ? 1 : 0, 0.32 * h3, 0.42 + 0.2 * hash(q, 6, 41), W, VW * (0.02 + 0.2 * h * h)); land(q, onRing(q, Math.atan2(dy, p[0]) + W - spin + (hash(q, 5, 41) - 0.5) * 0.9)); }
-      else { const W = (0.6 + 0.8 * hash(q, 5, 41)) * 1.4; add(q, u * TAU + spin - W + (hash(q, 6, 41) - 0.5), Math.max(VW, VH) * 0.62 * (0.55 + 0.75 * Math.sqrt(h)), 0.18 + 0.1 * h, hash(q, 4, 41) > 0.82 ? 1 : 0, 0.38 * h3 + 0.16 * f, 0.4, W, 0); land(q, f); }
+      { const W = (0.6 + 0.8 * hash(q, 5, 41)) * 1.4; add(q, u * TAU + spin - W + (hash(q, 6, 41) - 0.5), Math.max(VW, VH) * 0.62 * (0.55 + 0.75 * Math.sqrt(h)), 0.18 + 0.1 * h, hash(q, 4, 41) > 0.82 ? 1 : 0, 0.38 * h3 + 0.16 * f, 0.4, W, 0); land(q, f); }
     }
     for (let j = 0; j < 48; j++) L[j] = Ln[j] ? L[j] / Ln[j] : 0.7; GR.L = L; return GR;
   };
@@ -724,18 +746,18 @@ NK.boot(async () => {
     for (let a = 0; a < NT; a++) { const u = (a / NT) * 48 - 0.5, j = Math.floor(u), w = u - j, l = L[(j + 48) % 48] * (1 - w) + L[(j + 1) % 48] * w; if ((GR.show[a] = smooth(l - 0.1, l + 0.1, c)) > 0) any = true; } GR.any = any; return GR.show; };
   /* c: the clock; al: how bright; (sx, sy), sk: where what they leave stands now, and its size; the ring as it is this frame */
   const drawGrains = (c, al, sx, sy, sk, R, spin, inc, tilt, cx, cy, bx) => {
-    if (al < 0.01) return; const G = GR.G, A = G.A, n = A.n, cw = A.cw, ch = A.ch, M = GR.M, sp = !GR.src.cells && !GR.src.shape && !GR.src.out, buf = NK.glyphBuf(M * 12), wk = (1 - smooth(0.45, 1, B.formA)), wr = miniR() * 1.05; let m = 0;
+    if (al < 0.01) return; const G = GR.G, A = G.A, n = A.n, cw = A.cw, ch = A.ch, M = GR.M, sp = !GR.src.cells, buf = NK.glyphBuf(M * 12), wk = (1 - smooth(0.45, 1, B.formA)), wr = miniR() * 1.05; let m = 0;
     const cs = Math.cos(spin), ss = Math.sin(spin), ci = Math.cos(inc), si = Math.sin(inc), ct = Math.cos(tilt), st = Math.sin(tilt), F = G.R * 5, gk = R / G.R;
     for (let q = 0; q < M; q++) {
       let f = (c - GR.DP[q]) / GR.FL[q]; const wd = GR.WD[q]; if (f >= 1) { if (wd < 0) continue; f = 1; }   /* (landed: it is the rock now) */
       if (f <= 0 && !sp) continue;   /* (still part of what it leaves) */
       let tx, ty; if (wd < 0) { const i = GR.I[q], X = G.X[i], Y = G.Y[i], Z = G.Z[i], x1 = X * cs - Y * ss, y1 = X * ss + Y * cs, y2 = y1 * ci - Z * si, z2 = y1 * si + Z * ci, pz = (F / (F - z2)) * gk; tx = (x1 * ct - y2 * st) * pz; ty = (x1 * st + y2 * ct) * pz; }
-      else if (wd === 9) { tx = bx - cx; ty = GR.OY[q] * VH * 0.5; } else if (wd === 8) { tx = GR.OX[q]; ty = GR.OY[q]; } else { const s = B.sys[wd], K = wr * (s.k || 1); tx = s.sx + GR.OX[q] * K - cx; ty = s.sy + GR.OY[q] * K - cy; }
+      else if (wd === 9) { tx = bx - cx; ty = GR.OY[q] * VH * 0.5; } else { const s = B.sys[wd], K = wr * (s.k || 1); tx = s.sx + GR.OX[q] * K - cx; ty = s.sy + GR.OY[q] * K - cy; }
       const a0 = GR.A0[q], r0 = GR.R0[q] * sk, v1 = ty / SQ, r1 = Math.sqrt(tx * tx + v1 * v1), V0 = GR.V0[q], w0 = GR.TR[q]; let tr = Math.atan2(v1, tx) - a0; tr -= TAU * Math.round((tr - w0) / TAU); if (f > 0) GR.TR[q] = tr;   /* (its turn, kept: it never changes its mind half way) */
       for (let k = 0; k < 3; k++) {
         let e = f - 0.05 * k; if (e <= 0) { if (k) break; e = 0; } if (k && f >= 1) break; e = e * e * (3 - 2 * e);
         const a = a0 + tr * e, bl = GR.B[q] * Math.sin(Math.PI * e), r = r0 + (r1 - r0) * e + bl, x = sx + (cx - sx) * e + Math.cos(a) * r, y = sy + (cy - sy) * e + Math.sin(a) * r * SQ; if (x < -cw || x > VW || y < -ch || y > VH) continue;
-        const v = (f <= 0 ? V0 : f >= 1 ? (wd === 8 ? 0.5 + 0.35 * GR.V0[q] : 0.85 * wk) : (V0 + (0.35 + 0.6 * e - V0) * Math.min(1, e * 5))) * (k ? 0.6 - 0.2 * k : 1); if (v < 0.05) continue;
+        const v = (f <= 0 ? V0 : f >= 1 ? 0.85 * wk : (V0 + (0.35 + 0.6 * e - V0) * Math.min(1, e * 5))) * (k ? 0.6 - 0.2 * k : 1); if (v < 0.05) continue;
         const hot = k ? 1 : e < 0.08 ? GR.H0[q] : GR.HT[q]; buf[m++] = x - cw / 2; buf[m++] = y - ch / 2; buf[m++] = Math.min(n - 1, (v * n) | 0); buf[m++] = (hot ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3);
       }
     }
@@ -855,6 +877,8 @@ NK.boot(async () => {
       for (let i = 0; i < N; i++) { const th = (i / N) * 6.2832 - Math.PI / 2, c = Math.cos(th), sn = Math.sin(th), sp = Math.pow(Math.abs(Math.sin(i * 0.9 + T * 1.7) * Math.sin(i * 0.37 - T * 1.1)), 1.3), n = 1 + Math.round(sp * (R * 0.75) / A.ch * (on ? 1.3 : 1)), f = 0.6 + 0.4 * (0.5 + 0.5 * sn);
         for (let j = 0; j < n; j++) gl(A, al * f * (j ? 0.85 - 0.12 * j : 1), n > 2 && j === n - 1, x + c * R * 0.86, y + R * 0.18 + sn * R * 0.36 - j * A.ch); } }
   };
+  const formed = () => { formOn = true; formT0 = -1e9; };   /* (the ring is whole: nothing to form) */
+  const wholePortal = (P, T, now, spin, to) => { pcPh = 0; pcLast = -1e9; for (let q = 0; q <= PCH; q++) if (drawPortalChars(P, T, now, spin, pInc, pTilt, to)) return true; return false; };   /* (for a picture: all of it now, where its redraw is spread over frames) */
   const drawHub = (T, now) => {
     const k = (B.restK || 0) * (B.hubP || 0), P = portalGeo(), m = NK.mouse, gx = reduced ? 0 : m.nx * 6, gy = reduced ? 0 : m.ny * 4, bx = Math.round(P.x + gx) + 0.5;
     /* the ring breathes and leans toward the pointer (eased), and turns round its own axis */
@@ -867,15 +891,14 @@ NK.boot(async () => {
     const spin = reduced ? 0 : T * 0.14, grow = 1 + 0.35 * (1 - k), cyw = (y) => P.y + gy + y * grow;
     B.portal = { x: P.x, y: P.y, rx: P.rx, ry: P.ry, tilt: P.tilt, a: k, bx, spin, inc: pInc, near: 1, every: Q.tier === 0 && pcCost < 7, cost: pcCost, yF: PG && PG.yF != null ? cyw(PG.yF) : P.y - P.ry, yN: PG && PG.yN != null ? cyw(PG.yN) : P.y + P.ry,
       foot: B.orbFoot && k > 0.98 ? B.orbFoot : Object.assign({ x: P.x + gx, y: P.y + gy, tilt: pTilt }, B.ringFoot(P.rx, pInc, grow)) };   /* (on the selector: the room the orbits keep, which holds the live ring) */   /* round 20: where the ring is on screen (the worlds orbit outside it) */
-    /* the ring forming (round 20): out of the picture of the mode (B.cross: the stage has the clock), out of the world you come back from (it starts as you set off), or out of space */
-    const X = B.cross, fl = B.fly, back = !X && !reduced && fl && fl.key === "hub" && fl.from !== "hub" && fl.k > 0.015; let c = 1, FM = 1;
-    if (X) { formOn = !X.home; formT0 = -1e9; formSrc = X.home ? { id: "home" + X.home, home: 1, out: X.out } : X.cells ? (X.cells.src = X.cells.src || { id: "cells" + now, cells: X.cells, t0: X.from / CROSS, span: X.span / CROSS }) : { id: "space" }; c = X.out ? clamp(X.k / 0.8) : X.home ? 1 - clamp(X.k / 0.8) : clamp(X.ms / CROSS); FM = X.home ? c : clamp((X.ms - 900) / 1720); }
+    /* the ring forming (round 20): out of the picture of the mode (B.cross: the stage has the clock), or out of space */
+    const X = B.cross; let c = 1, FM = 1;
+    if (X) { formed(); formSrc = X.cells ? (X.cells.src = X.cells.src || { id: "cells" + now, cells: X.cells, t0: X.from / CROSS, span: X.span / CROSS }) : { id: "space" }; c = clamp(X.ms / CROSS); FM = clamp((X.ms - 900) / 1720); }
     else {
-      const hp = B.hubP || 0; if ((hp > 0.05 || back) && !formOn) { formOn = true; formT0 = now; formSrc = back ? { id: fl.from + now, shape: fl.from } : { id: "space" }; formDur = back ? 1750 : formN ? 1500 : 2100; formN++; } if (hp < 0.01 && !back) formOn = false;
+      const hp = B.hubP || 0; if (hp > 0.05 && !formOn) { formOn = true; formT0 = now; formSrc = { id: "space" }; formDur = formN ? 1500 : 2100; formN++; } if (hp < 0.01) formOn = false;
       c = FM = reduced ? 1 : formOn ? clamp((now - formT0) / formDur) : 0; }
     B.portal.form = FM; B.formA = smooth(0.8, 1, FM);
-    if (X && X.out) { const o = B.obj[X.out]; grains(portalGeom(P.rx, ringFs()), formSrc, spin); drawGrains(c, X.al, o.x, o.y, o.r, P.rx, spin, pInc, pTilt, VW / 2, VH / 2, bx); return; }   /* (back to the landing from a world: only its dust) */
-    const kr = X || (formOn && formSrc && formSrc.shape && FM < 1) ? 1 : k, kp = X ? (X.home ? 1 - smooth(0.05, 0.45, X.k) : B.restK) : k;   /* kr: the ring and what it carries (made of grains, it needs no fade); kp: the planet */
+    const kr = X ? 1 : k, kp = X ? B.restK : k;   /* kr: the ring and what it carries (made of grains, it needs no fade); kp: the planet */
     if (kr < 0.01) return;
     const sx = P.x + gx, sy = P.y + gy;   /* leaving, the portal comes at you and fades (grow) */
     if (kp > 0.005) { drawPlanet(T); g.globalAlpha = kp; const P = plG; g.drawImage(PL, P.ox - gx * 1.6, P.oy - gy * 1.6, P.W, P.H); }
@@ -906,9 +929,9 @@ NK.boot(async () => {
       const G = FM < 1 ? grains(portalGeom(P.rx, ringFs()), formSrc, spin) : null, show = c < 1 ? shown(c) : null;   /* the rock is there where its grains have landed */
       if (G && GR.fresh) { GR.fresh = false; for (const q of [PC, PC2]) { const x = q.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, q.width, q.height); } pcPh = 0; pcLast = -1e9; }   /* (the last picture kept of the rock is of a whole ring) */
       if (show && !GR.any) pcPh = 0;   /* (nothing of it yet) */
-      else if (!drawPortalChars(P, T, now, spin, pInc, pTilt, { x: g, l, t, s: grow, a: kr }, show)) { g.globalAlpha = kr; g.drawImage(pcFront, l, t, W * grow, H * grow); }
-      if (G) { const o = formSrc.cells ? { x: formSrc.cells.x + formSrc.cells.w / 2, y: formSrc.cells.y + formSrc.cells.h / 2, r: 1 } : formSrc.shape ? B.obj[formSrc.shape] : { x: sx, y: sy, r: 1 };
-        drawGrains(c, X && X.home ? X.al : kr, o.x, o.y, o.r, P.rx * grow, spin, pInc, pTilt, sx, sy, bx); }
+      else if (!(still === null ? drawPortalChars(P, T, now, spin, pInc, pTilt, { x: g, l, t, s: grow, a: kr }, show) : wholePortal(P, T, now, spin, { x: g, l, t, s: grow, a: kr }))) { g.globalAlpha = kr; g.drawImage(pcFront, l, t, W * grow, H * grow); }
+      if (G) { const o = formSrc.cells ? { x: formSrc.cells.x + formSrc.cells.w / 2, y: formSrc.cells.y + formSrc.cells.h / 2, r: 1 } : { x: sx, y: sy, r: 1 };
+        drawGrains(c, kr, o.x, o.y, o.r, P.rx * grow, spin, pInc, pTilt, sx, sy, bx); }
       if (FM > 0.66 && FM < 1) { const q = (FM - 0.66) / 0.34, ci = Math.cos(pInc);   /* the ring of light running out as it closes */
         for (const [d0, col] of [[0, "255,26,26"], [0.12, "255,255,255"]]) { const u = clamp((q - d0) / (1 - d0)); if (u <= 0) continue; g.globalAlpha = kr * Math.pow(1 - u, 2) * 0.6; g.strokeStyle = "rgba(" + col + ",1)"; g.lineWidth = 1.4 - u;
           g.beginPath(); g.ellipse(sx, sy, P.rx * (1.02 + 0.75 * u), P.rx * ci * (1.02 + 0.75 * u), pTilt, 0, Math.PI * 2); g.stroke(); } } }
@@ -1181,9 +1204,9 @@ NK.boot(async () => {
     }
   };
   I.onLang(() => { HY = null; SW.key = ""; }); NK.onMode(() => { HY = null; SW.key = ""; });
-  const drawHero = (now, T, dt, p) => {
+  const drawHero = (now, T, dt, p, no) => {   /* no: now, less the trips (its clock stands still in them) */
     if (!HY || HY.key !== VW + "x" + VH || now - (HY.at || 0) > 1500) { const f = HY && HY.at; if (!f || HY.key !== VW + "x" + VH || p === 0) { heroLay(); HY.at = now; } }   /* (measured again now and then: the fonts, the language) */
-    const m = NK.mouse, tall = NK.tall, small = tall || NK.short, ptr = m.moved && !m.touch && !NK.touch, t0 = NK.startAt + 450, el = now - t0, Y = HY; if (el < 0) return;
+    const m = NK.mouse, tall = NK.tall, small = tall || NK.short, ptr = m.moved && !m.touch && !NK.touch, t0 = Math.min(NK.startAt + 450, heroT), el = no - t0, Y = HY; if (el < 0) return;
     const e = smooth(0, 0.5, p), zoom = 1 / (1 - 0.9 * e), out = smooth(0.05, 0.22, p), gone = smooth(0.2, 0.36, p), ny = lerp(Y.ny, VH * 0.5, smooth(0, 0.3, p));   /* (you go through its middle) */
     /* the light: the pointer; without one it goes slowly round by itself */
     HS.lk += ((ptr && now - m.at < 6000 ? 1 : 0) - HS.lk) * (1 - Math.exp(-dt * 3));
@@ -1206,7 +1229,7 @@ NK.boot(async () => {
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (gone < 1) {
       or.half = -1; glBegin(A); ringCells(A, GR, or, dt); glFlush();
-      if (NK.img.face) { if (!HS.f0) HS.f0 = now; const k = clamp((now - Math.max(HS.f0, t0 + 300)) / 1700); const f = { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }, tr = p < 0.24 ? tears(T, Y.S, k) : 0; drawFace(AF, f); if (tr) { glBegin(AB); drawShards(AB, f, tr); glFlush(); } }
+      if (NK.img.face) { if (!HS.f0) HS.f0 = no; const k = clamp((no - Math.max(HS.f0, t0 + 300)) / 1700); const f = { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }, tr = p < 0.24 ? tears(T, Y.S, k) : 0; drawFace(AF, f); if (tr) { glBegin(AB); drawShards(AB, f, tr); glFlush(); } }
       /* the shadow of NK on the portrait, away from the light */
       if (raw < 0.9) { g.save(); g.fillStyle = "#000"; g.font = GN.font; g.textAlign = "center"; g.globalAlpha = 0.3 * (1 - raw); const d = Y.px * 0.045; for (let q = 1; q <= 5; q++) for (const l of GN.L) if (l.face) { g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, (l.x - vx / vl * d * q) * dpr, (l.y - vy / vl * d * q) * dpr); g.fillText(l.g.ch, 0, GN.base); } g.restore(); }
       or.half = 1; glBegin(A); ringCells(A, GN, on, dt); ringCells(A, GR, or, dt); glFlush();
@@ -1283,8 +1306,34 @@ NK.boot(async () => {
     return home;
   };
   /* how much a world is shown: the one you are in; in a flight, the one you leave (only at the start) and the one you go to (only at the end). Nothing of the worlds in between */
-  const wv = (k) => { const f = B.fly, X = B.cross; if (!f) return B.at === k ? 1 : X && X.out === k ? 1 - smooth(0, 0.16, X.k) : 0; const e = f.e || 0; return k === f.key ? smooth(0.55, 0.95, e) : k === f.from ? 1 - smooth(0.03, 0.3, e) : 0; };
+  const wv = (k) => { const f = B.fly; if (!f) return B.at === k ? 1 : 0; if (f.dust) return k === f.key ? smooth(0.62, 0.97, f.k) : k === f.from ? 1 - smooth(0.03, 0.38, f.k) : (f.old[k] || 0) * (1 - smooth(0, 0.3, f.k)); const e = f.e || 0; return k === f.key ? smooth(0.55, 0.95, e) : k === f.from ? 1 - smooth(0.03, 0.3, e) : 0; };
   B.wv = wv;
+
+  /* ───────── the pictures of a trip ─────────
+     photo(key): the screen "key" at rest, whole, drawn by the same frame as always onto a canvas of its own ("": the one you are in, as it is now). still: which one is
+     being drawn (null: none, a live frame). The objects have their own clock (To, No), which stands still during a trip: so what the grains build is, to the cell,
+     what goes on living when they are done
+     middle(key): where the middle of that screen is, for its way (js/dust.js); keep: which of its cells may be grains (few of the planet: it would take them all) */
+  let still = null, To = 0, No = 0, tLag = 0, nLag = 0, heroT = 1e12, tNow = 0;
+  const LY = document.createElement("canvas"), lyx = LY.getContext("2d");
+  const layer = () => { if (LY.width !== sky.width || LY.height !== sky.height) { LY.width = sky.width; LY.height = sky.height; } lyx.setTransform(1, 0, 0, 1, 0, 0); lyx.globalAlpha = 1; lyx.clearRect(0, 0, LY.width, LY.height); return lyx; };
+  const KEEP = ["fly", "at", "plan", "camOv", "cam", "restK", "labK", "cross", "ringVis", "constK", "contactK", "ringCur", "sysHov", "hubP", "hubK", "fov"];
+  const photo = (key) => {
+    const was = KEEP.map((k) => B[k]), g0 = g, plan0 = plan, P0_ = P, cam0 = v3(B.cam3), hero = key === "hero";
+    layer(); g = lyx; still = key; B.fly = B.cross = null; B.fov = 0; if (key) { B.camOv = null; plan = PLANS[hero ? "land" : key]; B.plan = plan.name; B.at = hero ? null : key; B.restK = hero ? 0 : 1; B.labK = 1; B.sysHov = null; }
+    if (key === "hub") formed(); if (hero && No - NK.startAt < 6500) heroT = No - 6500; if (hero && NK.img.face) HS.f0 = Math.min(HS.f0 || 1e12, No - 4000);
+    try { frame(tNow, 0); } finally { g = g0; still = null; plan = plan0; P = P0_; KEEP.forEach((k, i) => { B[k] = was[i]; }); Object.assign(B.cam3, cam0); }
+    lyx.setTransform(dpr, 0, 0, dpr, 0, 0); lyx.globalAlpha = 1;
+    if (key === "work") B.ringPhoto(lyx); else if (!key && B.at === "work") lyx.drawImage($("#ring"), 0, 0, VW, VH);
+    if (!key && !B.at && NK.scroll.p > 0.3) $$("#sel .sel__art canvas").forEach((c) => { const r = c.getBoundingClientRect(); lyx.globalAlpha = +getComputedStyle(c.closest(".sel__card")).opacity; lyx.drawImage(c, r.left, r.top, r.width, r.height); });
+    return LY;
+  };
+  const middle = (key) => {
+    if (key === "hub") { const q = portalGeo(); return { x: q.x, y: q.y, r: q.rx, keep: (x, y, h) => h < 0.25 || Math.hypot(x - q.x, (y - q.y) / 0.62) < q.rx * 1.9 }; }
+    if (key === "hero") { if (!HY) heroLay(); return { x: HY.cx, y: HY.ny, r: HY.S * 0.4 }; }
+    if (PLANS[key]) { const w = WPn(key, performance.now()); return { x: w.x, y: w.y, r: w.r * (key === "about" ? 0.5 : 1) }; }
+    return { x: VW / 2, y: VH / 2, r: VH * 0.3 };
+  };
 
   /* ───────── frame ───────── */
   const hint = $("#hint"), canBlur = "filter" in g;
@@ -1354,17 +1403,19 @@ NK.boot(async () => {
   };
   const dust = []; for (let i = 0; i < 18; i++) dust.push({ u: hash(i, 7, 3) * 2 - 1, v: hash(i, 8, 3) * 2 - 1, z0: hash(i, 9, 3) * 2600, c: RAMP[4 + ((hash(i, 10, 3) * 5) | 0)], hot: hash(i, 11, 3) > 0.82 });
   let perW = "", porW = "";
-  NK.onFrame((t, dt) => {
+  const frame = (t, dt) => {
     if (NK.covered) return;   /* (round 31: under the boss of the chat mode nothing of the flight shows) */
-    const S = NK.scroll; if (!S) return; const m = NK.mouse, now = performance.now(), T = reduced ? 0 : t, dtc = Math.min(dt || 0.016, 0.05);
-    VW = NK.VW; VH = NK.VH; P = 900 - 330 * B.fov;
-    { const pv = P.toFixed(1) + "px"; if (pv !== perW) { perW = pv; view.style.perspective = pv; } }
-    const tall = NK.tall; if (tall && ((B.fc = (B.fc || 0) + 1) % 90 === 0)) B.measureC();
+    const live = still === null, S = still ? Object.assign({}, NK.scroll, { y: 0, target: 0, p: 0, vel: 0 }) : NK.scroll; if (!NK.scroll) return; const m = NK.mouse, now = performance.now(), dtc = live ? Math.min(dt || 0.016, 0.05) : 0;
+    tNow = t; VW = NK.VW; VH = NK.VH; P = 900 - 330 * B.fov;
+    if (live) { const pv = P.toFixed(1) + "px"; if (pv !== perW) { perW = pv; view.style.perspective = pv; } }
+    const tall = NK.tall; if (live && tall && ((B.fc = (B.fc || 0) + 1) % 90 === 0)) B.measureC();
     const L = B.sysL();
     { const v = cview(VW / 2, VH / 2); constR0(v); SHAPE.skills[1] = r0a * 1.02; }   /* the constellation is wider than tall on a wide screen, taller on a phone: its name goes under it either way */
     if (!B.fly) layout(now);   /* (held still during a trip: the place it flies to does not move) */
     /* the camera: a trip moves it; else the scroll moves it through the world it is in, and on the selector the pointer leans it a little (so the near and the far show) */
-    if (B.fly) stepFly(t, dt); else if (glide) stepGlide(now);
+    if (B.fly && B.fly.dust) stepTrip(now); else if (B.fly) stepFly(t, dt); else if (glide && live) stepGlide(now);
+    /* the clock of what is drawn: it stands still during a trip, whose two pictures are of one moment */
+    const onTrip = live && !!B.fly && !!B.fly.dust; if (live) { if (onTrip) { tLag = t - To; nLag = now - No; } else { To = t - tLag; No = now - nLag; } B.To = To; } const T = reduced ? 0 : To, dO = onTrip ? 0 : dtc;
     if (!B.fly) {
       const w = B.at && SPC[B.at] ? SPC[B.at] : SPC.hub, onHub = B.at === "hub" && B.camOv === null, ke = 1 - Math.exp(-dtc * 5);
       const px = onHub && !NK.touch && !m.touch && m.moved ? m.nx * 0.07 * VW : 0, py = onHub && !NK.touch && !m.touch && m.moved ? m.ny * 0.045 * VH : 0;
@@ -1373,33 +1424,33 @@ NK.boot(async () => {
       else { B.cam3.z = camAt(S) + (B.at ? w.wz : 0); B.cam3.x = w.vx + B.par.x; B.cam3.y = w.vy + B.par.y; }
     } else { B.par.x *= 0.9; B.par.y *= 0.9; }
     const cam = B.cam3.z; B.cam = cam;
-    { const cv = B.cv || (B.cv = { x: 0, y: 0, z: 0, px: B.cam3.x, py: B.cam3.y, pz: cam }), k = 1 - Math.exp(-dtc * 18), id = 1 / Math.max(dtc, 0.008);
+    if (live) { const cv = B.cv || (B.cv = { x: 0, y: 0, z: 0, px: B.cam3.x, py: B.cam3.y, pz: cam }), k = 1 - Math.exp(-dtc * 18), id = 1 / Math.max(dtc, 0.008);
       cv.x += ((B.cam3.x - cv.px) * id - cv.x) * k; cv.y += ((B.cam3.y - cv.py) * id - cv.y) * k; cv.z += ((cam - cv.pz) * id - cv.z) * k; cv.px = B.cam3.x; cv.py = B.cam3.y; cv.pz = cam; }
     /* what is shown: in the landing the hero leaves early and the experience waits (the stage lets it in when it is confirmed); in the experience the hero is not part of it */
-    const heroP = plan.name !== "land" ? 1 : B.camOv === null ? S.p : clamp(cam / ZSEL), heroG = 1 - smooth(0.03, 0.15, heroP), restG = B.restK, ZRe = ZR + NP * PD, cW = camL("work"), cS = camL("skills");
+    const heroP = plan.name !== "land" ? 1 : B.camOv === null ? S.p : clamp(cam / ZSEL), heroG = onTrip ? wv("hero") : 1 - smooth(0.03, 0.15, heroP), restG = B.restK, ZRe = ZR + NP * PD, cW = camL("work"), cS = camL("skills");
     B.ringVis = smooth(ZR - 600, ZR - 50, cW) * (1 - smooth(ZRe + 60, ZRe + 520, cW)) * wv("work");
     B.contactK = smooth(-1000, -350, Z.contact + camL("hello")) * wv("hello");
-    const ck = smooth(ZP - 1100, ZP - 250, cS) * (1 - smooth(ZP + 250, ZP + 900, cS)) * wv("skills"); B.constK = ck;
+    const ck = smooth(ZP - 1100, ZP - 250, cS) * (1 - smooth(ZP + 250, ZP + 900, cS)) * wv("skills"); B.constK = ck; if (onTrip) { B.ringVis = wv("work"); B.constK = wv("skills"); B.contactK = wv("hello"); }
     B.ringCur = B.ringVis > 0.5 ? clamp(Math.round((cW - ZR) / PD) - 1, -1, NP - 1) : -1;
     NK.decode.gain = reduced ? 1 : smooth(0, 1, (now - NK.startAt - 500) / 1800);
-    { const inW = NK.stage && NK.stage.name === "exp" && !FLAT && (B.fly ? B.fly.key !== "hub" : B.at && B.at !== "hub"); if (inW !== B.inWorld) { B.inWorld = inW; html.classList.toggle("in-world", inW); } }   /* the way back to the worlds shows inside one */
-    if (hint) { const lnd = NK.stage && NK.stage.name === "landing", hk = lnd ? (NK.touch ? "hint.modesSwipe" : "hint.modes") : NK.touch ? "hint.swipe" : "hint.scroll", ht = hint._t || (hint._t = $("[data-i18n]", hint));   /* round 25: on the landing the scroll leads to the modes, and says so */
+    if (live) { const inW = NK.stage && NK.stage.name === "exp" && !FLAT && (B.fly ? B.fly.key !== "hub" : !!B.at && B.at !== "hub"); if (inW !== B.inWorld) { B.inWorld = inW; html.classList.toggle("in-world", inW); } }   /* the way back to the worlds shows inside one */
+    if (hint && live) { const lnd = NK.stage && NK.stage.name === "landing", hk = lnd ? (NK.touch ? "hint.modesSwipe" : "hint.modes") : NK.touch ? "hint.swipe" : "hint.scroll", ht = hint._t || (hint._t = $("[data-i18n]", hint));   /* round 25: on the landing the scroll leads to the modes, and says so */
       if (ht && ht.dataset.i18n !== hk) { ht.dataset.i18n = hk; ht.textContent = I.t(hk); } }
-    if (hint) { const on = !(S.y > 40 || plan.sum < 1 || B.fly); if (hint._on !== on) { hint._on = on; hint.style.opacity = on ? 1 : 0; hint.style.pointerEvents = on ? "" : "none"; hint.tabIndex = on ? 0 : -1; } }
+    if (hint && live) { const on = !(S.y > 40 || plan.sum < 1 || B.fly); if (hint._on !== on) { hint._on = on; hint.style.opacity = on ? 1 : 0; hint.style.pointerEvents = on ? "" : "none"; hint.tabIndex = on ? 0 : -1; } }
     const cx = VW * (0.5 + m.nx * (tall ? 0.015 : 0.03)), cy = VH * (0.5 + m.ny * (tall ? 0.012 : 0.03));
     /* the selector: how present it is (the camera at its place), its float (stilled while one is pointed at), its names (gone at once when a trip leaves it, back at the end of one to it) */
-    B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-dtc * 5)); if (!reduced) B.orb += dtc * L.spin * B.spinK;
-    carTick(dtc);   /* the worlds turn on the selector (on their own, or by hand: round 24); they hold still while one is pointed at, and during a trip */
+    B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-dtc * 5)); if (!reduced) B.orb += dO * L.spin * B.spinK;
+    if (live) carTick(dtc);   /* the worlds turn on the selector (on their own, or by hand: round 24); they hold still while one is pointed at, and during a trip */
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * (1 - smooth(260, 900, Math.hypot(B.cam3.x - B.par.x, B.cam3.y - B.par.y))) * restG;
     { const f = B.fly, lt = !f ? (B.at === "hub" || (B.cross && B.cross.ms > 2200) ? 1 : 0) : f.key === "hub" ? smooth(0.75, 0.98, f.k) : 0; B.labK += (lt - B.labK) * (1 - Math.exp(-dtc * (lt > B.labK ? 6 : 16))); }
     /* round 18: the selector shows the worlds as points round a portal; a world's own object shows only as you fly into it (and in it), alone */
-    { const f = B.fly; B.hubP = B.cross ? (B.cross.out ? 0 : 1) : f ? (f.key === "hub" ? smooth(0.45, 0.95, f.k) : f.from === "hub" ? 1 - smooth(0.04, 0.4, f.k) : 0) : B.at === "hub" ? 1 : 0; }
-    const objShow = (k) => { const f = B.fly, X = B.cross; if (!f) return B.at === k ? 1 : X && X.out === k ? 1 - smooth(0.02, 0.4, X.k) : 0; if (k === f.key) return f.from === "hub" ? smooth(0.06, 0.42, f.k) : smooth(0.25, 0.65, f.k); if (k === f.from) return f.key === "hub" ? 1 - smooth(0.35, 0.8, f.k) : 1 - smooth(0.05, 0.3, f.k); return 0; };
+    { const f = B.fly; B.hubP = B.cross ? 1 : f ? (f.key === "hub" ? smooth(0.45, 0.95, f.k) : f.from === "hub" ? 1 - smooth(0.04, 0.4, f.k) : 0) : B.at === "hub" ? 1 : 0; }
+    const objShow = (k) => { const f = B.fly; if (!f) return B.at === k ? 1 : 0; if (f.dust) return 0; if (k === f.key) return f.from === "hub" ? smooth(0.06, 0.42, f.k) : smooth(0.25, 0.65, f.k); if (k === f.from) return f.key === "hub" ? 1 - smooth(0.35, 0.8, f.k) : 1 - smooth(0.05, 0.3, f.k); return 0; };
     /* each world's object: one body at its place in the space, seen from the camera; the near ones grow fast as you come, the far ones slowly */
     {
       const f = B.fly, aboutK = B.at === "about" && !f ? S.p : 0;
       if (!B._hy && B._hy !== 0) B._hy = S.y;
-      const inA = B.at === "about" && !f; B.hph += (inA ? ((S.y - B._hy) / VH) * 2.6 : 0) + (reduced ? 0 : dt * (inA ? 0.06 : 0.9)); B._hy = S.y;   /* the helix turns with the scroll in its world, and back when you scroll back */
+      const inA = B.at === "about" && !f; B.hph += (inA ? ((S.y - B._hy) / VH) * 2.6 : 0) + (reduced ? 0 : dO * (inA ? 0.06 : 0.9)); B._hy = S.y;   /* the helix turns with the scroll in its world, and back when you scroll back */
       const R0h = B.sysR(L);
       for (const s of B.sys) {
         const k = s.key, o = B.obj[k], q = place3(k, s.i, now, aboutK, L); OB3[k] = q;
@@ -1413,16 +1464,16 @@ NK.boot(async () => {
         for (const s of B.sys) { const z = clamp(((s.oz || 0) + 1) / 2); s.k = B.sysK0() + (1 - B.sysK0()) * Math.pow(z, 1.4); }   /* round 24: how near on the orbit, as a size: the one in front big, the one behind small */ }   /* round 20: on the selector a point flies exactly its orbit round the ring (clear of it) */
       const sk = SPC.skills; B.constScale = sk ? B.obj.skills.sc / sk.scw : 0;   /* how big the constellation is against itself in its world (1 there) */
     }
-    {
-      const live = B.hubK > 0.5 && !B.fly, ptr = live && !NK.touch && !m.touch && m.moved ? sysAt(m.x, m.y) : null, ae = document.activeElement, fk = live && ae && ae.dataset && ae.dataset.fly ? ae.dataset.fly : null, sh = ptr || fk;
+    if (live) {
+      const near = B.hubK > 0.5 && !B.fly, ptr = near && !NK.touch && !m.touch && m.moved ? sysAt(m.x, m.y) : null, ae = document.activeElement, fk = near && ae && ae.dataset && ae.dataset.fly ? ae.dataset.fly : null, sh = ptr || fk;
       if (sh !== B.sysHov) { B.sysHov = sh; sysBtns.forEach((b) => b.classList.toggle("on", b.dataset.fly === sh)); }
       if (!!ptr !== sysCur) { sysCur = !!ptr; html.style.cursor = ptr ? "pointer" : ""; }
     }
-    { const po = (50 + m.nx * (tall ? 2 : 3)).toFixed(2) + "% " + (50 + m.ny * (tall ? 2 : 3)).toFixed(2) + "%"; if (po !== porW) { porW = po; view.style.perspectiveOrigin = po; } }
+    if (live) { const po = (50 + m.nx * (tall ? 2 : 3)).toFixed(2) + "% " + (50 + m.ny * (tall ? 2 : 3)).toFixed(2) + "%"; if (po !== porW) { porW = po; view.style.perspectiveOrigin = po; } }
     /* the sky */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, VW, CH); g.textAlign = "center"; g.textBaseline = "middle";
     const drift = reduced ? 0 : t * 26, W2 = (VW / 2) * SP, H2 = (VH / 2) * SP, cmx = B.cam3.x, cmy = B.cam3.y;
-    {   /* the far sky (made once per size, a moment after the page is up) */
+    if (live) {   /* the far sky (made once per size, a moment after the page is up) */
       const key = VW + "x" + VH; if (key !== nebKey && now - nebT > 400) { nebKey = key; nebT = now; setTimeout(() => { neb = makeNeb(); }, neb ? 120 : 700); }
       const ga = smooth(0.8, 1, restG);   /* it is the experience's: it opens as you arrive in the space (the landing keeps only its stars) */
       if (neb) {
@@ -1431,11 +1482,11 @@ NK.boot(async () => {
       }
     }
     const wrapS = (v, lo, hi) => { const w = hi - lo; return lo + ((((v - lo) % w) + w) % w); }, fv = Math.abs(B.cv.z) + Math.abs(B.cv.x) * 0.3 > 500 ? B.cv : null, MB = 0.02;
-    { const on = NK.fastScreen && !reduced && Q.tier === 0 && B.at === "hub" && !B.fly && B.camOv === null && B.hubK > 0.98 && B.portal && B.portal.form >= 1, tn = NK.turn(2, 0);
+    { const on = live && NK.fastScreen && !reduced && Q.tier === 0 && B.at === "hub" && !B.fly && B.camOv === null && B.hubK > 0.98 && B.portal && B.portal.form >= 1, tn = NK.turn(2, 0);
       if (on && !SPL.on) { SPL.a = SPL.b = true; pcOk = false; } else { SPL.a = tn; SPL.b = !tn; } SPL.on = on; }   /* (the first frame draws it all) */
     const starsNow = () => drawStars(cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB);
-    if (SPL.on) onLayer("stars", SPL.b, starsNow); else starsNow();   /* (round 27: its own small function, which the engine can optimize: inside the frame's long function every number of every star became garbage) */
-    if (!reduced && Q.tier < 2) {
+    if (SPL.on) onLayer("stars", SPL.b, starsNow); else if (live) starsNow();   /* (round 27: its own small function, which the engine can optimize: inside the frame's long function every number of every star became garbage) */
+    if (!reduced && Q.tier < 2 && live) {
       const LD = 2600;
       for (const d of dust) {
         let tt = (d.z0 + cam + t * 34) % LD; if (tt < 0) tt += LD; const zc = tt - LD + 640, sc = P / (P - zc), dcx = VW * (0.5 + m.nx * 0.06), dcy = VH * (0.5 + m.ny * 0.06), x = dcx + wrapS(d.u * VW * 0.8 - cmx, -VW * 0.8, VW * 0.8) * sc, y = dcy + wrapS(d.v * VH * 0.8 - cmy, -VH * 0.8, VH * 0.8) * sc;
@@ -1447,7 +1498,7 @@ NK.boot(async () => {
       g.globalAlpha = 1;
     }
     const lit = (k) => B.sysHov === k && !B.fly && B.hubK > 0.5;
-    drawHub(T, now);
+    if (!onTrip) drawHub(T, No);
     {   /* each world's object (where it is, how present) */
       const LT = []; for (const k of B.WORLDS) { const o = B.obj[k]; if (OB3[k]) LT.push({ k, x: o.x, y: o.y, zc: o.zc, p: o.a }); }
       B.lights = LT; B.glows = LT.filter((l) => l.p > 0.02).length;
@@ -1455,27 +1506,27 @@ NK.boot(async () => {
     if (B.constK < 0.03 && (selCat >= 0 || V.yaw || V.pit)) { selCat = -1; selNode = null; V.yaw = V.pit = 0; }
     {
       const O = B.obj, ab = B.at === "about" && !B.fly, os = O.skills, sk = SPC.skills;
-      drawConst(t, ck, dt, { ax: os.x + (cx - VW / 2) * ck, ay: os.y + (cy - VH / 2) * ck, base: os.zc, cam: cS, al: os.a * os.lum, lit: lit("skills"), rs: B.constScale, r: os.r });
+      if (!onTrip) drawConst(To, ck, live ? dt : 0, { ax: os.x + (cx - VW / 2) * ck, ay: os.y + (cy - VH / 2) * ck, base: os.zc, cam: cS, al: os.a * os.lum, lit: lit("skills"), rs: B.constScale, r: os.r });
       if (O.about.a > 0.01) drawHelix(T, O.about, lit("about"), B.hph, ab ? S.p : -1);
       if (O.hello.a > 0.01) drawCall(O.hello, dtc, S.vel || 0, (A) => drawAudioRing(T, O.hello, lit("hello"), clamp(Math.abs(S.vel) / 2500), A));
     }
     for (const fn of late) fn(); late.length = 0;   /* the words of the sky, over the objects */
     drawSysFrame(T);
-    if (!reduced && Q.tier < 2) {
+    if (!reduced && Q.tier < 2 && live) {
       drawTrail(t, now, m);   /* (round 27: its own small function; and nothing at all once the trail has faded) */
     }
     /* the worlds' words while they orbit: behind the portal a little dimmer; when two meet, the one further back steps aside (fades, can't be pressed) until they part */
     { const ov = (a, c) => a && c && a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1];
       for (const s of B.sys) s.ovT = 0;
       for (let i = 0; i < B.sys.length; i++) for (let j = i + 1; j < B.sys.length; j++) { const a = B.sys[i], c = B.sys[j]; if (ov(a.lb, c.lb)) ((a.oz || 0) < (c.oz || 0) ? a : c).ovT = 1; }
-      for (const s of B.sys) { const c = B.hubP > 0.05 ? clearOf(s) : [true, true]; if (!c[0]) s.ovT = 2; s.wy = (s.wy || 0) + ((c[1] && s.over === s.overW ? 0 : 1) - (s.wy || 0)) * (1 - Math.exp(-dtc * 14)); if (s.wy > 0.9) s.overW = s.over; }   /* round 24: words that would touch the ring or leave the screen (passing the sides) fade away */
-      for (const s of B.sys) { s.ov = (s.ov || 0) + (Math.min(1, s.ovT) - (s.ov || 0)) * (1 - Math.exp(-dtc * (s.ovT > 1 ? 18 : 9))); } }   /* (out of room: gone quicker) */
+      for (const s of B.sys) { const c = B.hubP > 0.05 ? clearOf(s) : [true, true]; if (!c[0]) s.ovT = 2; s.wy = (s.wy || 0) + ((c[1] && s.over === s.overW ? 0 : 1) - (s.wy || 0)) * (still ? 1 : 1 - Math.exp(-dtc * 14)); if (s.wy > 0.9) s.overW = s.over; }   /* round 24: words that would touch the ring or leave the screen (passing the sides) fade away */
+      for (const s of B.sys) { s.ov = (s.ov || 0) + (Math.min(1, s.ovT) - (s.ov || 0)) * (still ? 1 : 1 - Math.exp(-dtc * (s.ovT > 1 ? 18 : 9))); } }   /* (out of room: gone quicker) */
     /* the pieces: each at its depth; what is far from the plane in focus goes soft (depth of field); everything within reading distance of a stop stays sharp */
     const dof = !reduced && Q.tier < 2; WL.length = 0; TL.length = 0;
     for (const it of items) {
       if (it.sys >= 0) {   /* the names and ways in of the worlds ride on their structure */
         const b = B.sys[it.sys], fl = B.fly, out = !it.btn && fl && !fl.end && fl.from === "hub" && fl.key === b.key ? fl.k : 0, op = out ? restG * (1 - smooth(0.26, 0.6, out)) : b.a * b.a * B.labK * (1 - 0.92 * B.flyDim) * (1 - (b.ov || 0)) * (it.btn ? 1 - (b.wy || 0) : 1) * (0.62 + 0.38 * clamp(((b.oz || 0) + 1) / 2)), vis = op > 0.01;   /* (further, dimmer) */
-        if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
+        if (live && vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
         if (!vis && (it.btn || b.a < 0.01)) continue;
         /* the name rolls round its world (drawNames); the way in stands under it; on a phone held upright, over it when it stands above the ring's middle (it goes out and comes back as it changes side); on a phone on its side, beside it */
         /* (a name faded for want of room still keeps its boxes up to date, the way in's too, so it comes back once there is room) */
@@ -1485,45 +1536,47 @@ NK.boot(async () => {
           const c = b.sx - VW / 2; b.side = Math.abs(c) > 36 || !b.side ? (c < 0 ? -1 : 1) : b.side; { const y0 = B.orbFoot ? B.orbFoot.y : VH / 2; b.over = tall && b.sy < y0 + (b.over ? 6 : -6); if (b.overW === undefined || !tall) b.overW = b.over; }
           const wx = NK.short ? b.sx + b.side * (X.w * K + w.ww / 2 - 4) : clamp(b.sx, w.ww / 2 + 8, VW - w.ww / 2 - 8), wy = NK.short ? b.sy : b.overW ? b.sy - X.up * K - 13 : b.sy + X.dn * K + 15, q = (b.way = [wx - w.ww / 2, wy - 22, wx + w.ww / 2, wy + 22]);
           b.lb = [Math.min(b.sx - X.w * K, q[0]), Math.min(b.sy - X.up * K, q[1]), Math.max(b.sx + X.w * K, q[2]), Math.max(b.sy + X.dn * K, q[3])];
-          it.el.style.zIndex = String(10 + Math.round((b.oz || 0) * 5)); }   /* (the nearer in front) */
+          if (live) it.el.style.zIndex = String(10 + Math.round((b.oz || 0) * 5)); }   /* (the nearer in front) */
         const x = it.btn ? (b.way[0] + b.way[2]) / 2 : b.sx, y = it.btn ? (b.way[1] + b.way[3]) / 2 : b.sy + nameR() * Math.sin(NPT) * K;
         if (!vis) continue;
         /* whole pixels and a stepped scale: a pointer can land on a way in while the orbit drifts; the way in itself keeps its size */
-        it.el.style.transform = "translate(-50%,-50%) translate3d(" + Math.round(x - VW / 2) + "px," + Math.round(y - VH / 2) + "px,0)" + (it.btn ? "" : " scale(" + (Math.round(K * 20) / 20).toFixed(2) + ")");
-        if (!it.btn) WL.push({ b, el: it.el, x: b.sx, y: b.sy, k: K * (1 + 7 * Math.pow(smooth(0, 0.62, out), 2)), a: op, q: out ? 1 : b.a * B.labK, out });
+        if (live) it.el.style.transform = "translate(-50%,-50%) translate3d(" + Math.round(x - VW / 2) + "px," + Math.round(y - VH / 2) + "px,0)" + (it.btn ? "" : " scale(" + (Math.round(K * 20) / 20).toFixed(2) + ")");
+        if (!it.btn) WL.push({ b, el: it.el, x: b.sx, y: b.sy, k: K * (1 + 7 * Math.pow(smooth(0, 0.62, out), 2)), a: op, q: out ? 1 : b.a * B.labK, out }); if (!live) continue;
         it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.45 && (b.ov || 0) < 0.5 && !B.fly ? "auto" : "none";
         if (it.at) it.at.tick(b.a * NK.decode.gain, T, now, null, 0, 0);
         continue;
       }
-      const wo = it.w && SPC[it.w] ? SPC[it.w] : SPC.hub, zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cam - wo.wz, fi = it.fi, fo = it.fo;
+      if (!live && !it.title) continue;   /* (of the page, only its headings are drawn) */
+      const wo = it.w && SPC[it.w] ? SPC[it.w] : SPC.hub, cm = onTrip ? B.fly.cams[it.hero ? "hero" : it.w] || (it.hero && B.fly.cams.sel) || B.cam3 : B.cam3, zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cm.z - wo.wz, fi = it.fi, fo = it.fo;
       /* (round 29: on a phone a layer of work the camera passes is gone in a short way: it grew over the next one, half there, its words across the project) */
       const fo0 = tall && it.pdl ? fo * 0.4 : fo, foW = tall && it.pdl ? 150 : 360;
-      let op = (1 - smooth(fo0, fo0 + foW, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : restG);
+      let op = (1 - smooth(fo0, fo0 + foW, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : onTrip ? 1 : restG);
       if (it.pdl) op *= B.ringVis * (B.pdFade === undefined ? 1 : B.pdFade);   /* the ring's layers: only in the work (and fading in after a jump to a project) */
       if (it.w) op *= wv(it.w);   /* and every piece only in its own world */
       if (B.flyDim) op *= 1 - 0.92 * B.flyDim;
       const vis = op > 0.01 && zc > -5200 && zc < 700;
-      if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
-      if (!vis) continue;
-      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), lean = it.hero ? 0.2 : tall ? 0.6 : 1, X = ps[0] * VW + wo.wx - B.cam3.x, Y = ps[1] * VH + Math.sin(t * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) + wo.wy - B.cam3.y;
-      it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * lean).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * lean).toFixed(2) + "deg)" + (it.k !== 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
-      it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 ? "auto" : "none";
-      if (dof) { const bl = clamp((Math.abs(zc) - 300) / 260) * 4.5, f = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : ""; if (f !== it.blur) { it.blur = f; it.el.style.filter = f; } }
-      if (it.dc) NK.decode.setGroup(it.el, smooth(-fi * 0.85, -fi * 0.22, zc) * (1 - smooth(60, 380, zc)) * NK.decode.gain);
+      if (live && vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
+      if (!vis) continue; const shw = onTrip ? (it.hero ? heroG : it.w ? wv(it.w) : 1) : 1;
+      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), lean = it.hero ? 0.2 : tall ? 0.6 : 1, X = ps[0] * VW + wo.wx - cm.x, Y = ps[1] * VH + Math.sin(To * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) + wo.wy - cm.y;
+      if (live) it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * lean).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * lean).toFixed(2) + "deg)" + (it.k !== 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
+      if (live) { it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 && !onTrip ? "auto" : "none"; }
+      if (dof && live) { const bl = clamp((Math.abs(zc) - 300) / 260) * 4.5, f = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : ""; if (f !== it.blur) { it.blur = f; it.el.style.filter = f; } }
+      if (it.dc) NK.decode.setGroup(it.el, smooth(-fi * 0.85, -fi * 0.22, zc) * (1 - smooth(60, 380, zc)) * NK.decode.gain * shw);
       if (it.art) it.art.draw(T);
       if (it.title) {
         const sz = VW + "x" + VH + it.at.W; if (it.hsz !== sz) { it.hsz = sz; it.hl = it.el.offsetLeft; it.ht = it.el.offsetTop; }
         it.sc = 900 / (900 - zc); it.hx = VW / 2 + (it.hl - VW / 2 + X) * it.sc; it.hy = VH / 2 + (it.ht - VH / 2 + Y) * it.sc; it.hop = op; it.tp = smooth(-fi * 1.11, -fi * 0.25, zc); TL.push(it); continue;
       }
       if (it.at) {
-        const p = smooth(-fi * 1.11, -fi * 0.333, zc) * (1 - smooth(60, 400, zc)) * NK.decode.gain; let mc = null, mr = 0;
+        const p = smooth(-fi * 1.11, -fi * 0.333, zc) * (1 - smooth(60, 400, zc)) * NK.decode.gain * shw; let mc = null, mr = 0;
         if (!reduced && m.moved && now - m.at < 450 && op > 0.3 && Math.abs(zc) < 700) { if (!m.touch || !it.rcT || now - it.rcT > 120) { it.rc = it.el.getBoundingClientRect(); it.rcT = now; } const rc = it.rc;   /* (round 25: under a finger the box is read a few times a second, not every frame: a read there forces the layout) */ if (m.sx >= rc.left && m.sx <= rc.right && m.sy >= rc.top && m.sy <= rc.bottom) { mc = Math.floor(((m.sx - rc.left) / rc.width) * it.at.cols); mr = Math.floor(((m.sy - rc.top) / rc.height) * it.at.rows); } }
         it.at.tick(p, T, now, mc, mr, 0);
       }
     }
-    if (SPL.on) { SPL.wdt += dtc; onLayer("words", SPL.b, () => { drawNames(SPL.wdt); SPL.wdt = 0; }); } else { SPL.wdt = 0; drawNames(dtc); }   /* the worlds' names, over everything of the sky */
-    if (heroP < 1) drawHero(now, T, dtc, heroP);
-    drawTitles(T, dtc);
-  });
+    if (SPL.on) { SPL.wdt += dtc; onLayer("words", SPL.b, () => { drawNames(SPL.wdt); SPL.wdt = 0; }); } else { SPL.wdt = 0; if (!onTrip) drawNames(dtc); }   /* the worlds' names, over everything of the sky */
+    if (heroP < 1 && !onTrip) drawHero(now, T, dtc, heroP, No);
+    if (!onTrip) drawTitles(T, dtc);
+  };
+  NK.onFrame(frame);
 });
 })();

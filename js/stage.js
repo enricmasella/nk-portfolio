@@ -3,7 +3,7 @@
    pick     a mode was chosen: the other two step aside and its words go out. Experience's body falls to pieces where it stands; the others come to the middle (Escape turns back)
    commit   without a stop: into the mode. Experience's pieces build the ring of the selector of worlds, chat's ??? burns away as its boss comes, the scan line takes simple's page
    exp      the experience: the selector of worlds and its four worlds (flight.js), chat: its place, simple: the page simple.html (opened with the scan line)
-   home     the way back from the experience: the camera flies back to the hero (the same flight, backwards) and it is the landing again
+   home     between the landing and a screen of the experience, either way: what you leave comes apart and builds the other one (B.trip, js/flight.js; js/dust.js)
    Every transition is a pure function of ONE progress, X (0 → 1 = pick, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
    The camera is lent to this file while a transition runs (B.camOv); the scroll is locked then. */
 (() => {
@@ -113,11 +113,13 @@ const arrive = () => {
   } else { if (bossWait) return; setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would cover the words: the dialogue itself takes the focus, the question box waits for a tap) */   /* into the question box */
 };
 
-/* ───────── the way back: the experience → the hero ─────────
-   The same flight, backwards: the camera we were lent flies from where it was to the hero, the stars streak, what lies on the way fades out as the hero comes back.
-   The landing's own plan is switched on first (the camera is ours, so nothing moves on screen), so at the end the scroll takes the camera over from exactly where we leave it. */
+/* ───────── the experience ↔ the hero ─────────
+   One trip, the same as between two worlds: the screen you leave comes apart into grains, and they draw the portrait, NK and the name (home); or the other way round,
+   the hero comes apart and builds a world (into: the browser's forward, a world asked for in the terminal). settle: the trip is over, wherever it ended.
+   Without WebGL2 the camera flies back and what lies on the way fades out as the hero comes in (renderHome) */
 const hideLanding = () => { [sel, chat].forEach((e) => vis(e, false)); put(sel, "0"); };
 const forget = (...els) => els.forEach((e) => { e.__v = e.__o = e.__t = null; e.style.visibility = ""; e.style.opacity = ""; });   /* the stylesheet (or the next frame) decides again */
+const dropMode = () => { try { const u = new URL(location.href); if (u.searchParams.has("mode")) { u.searchParams.delete("mode"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } } catch (e) {} };   /* (the step you leave keeps its own address: the browser's back returns to it) */
 const cleanUrl = () => { try { const u = new URL(location.href); u.searchParams.delete("mode"); u.hash = ""; history.replaceState(null, "", u.pathname + u.search); } catch (e) {} };
 const landed = () => {
   X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null;
@@ -127,16 +129,28 @@ const landed = () => {
   setName("landing");
   const m = $("#main"); if (m) { try { m.focus({ preventScroll: true }); } catch (e) {} }
 };
+const arts = (o) => cards.forEach((c) => { const a = $(".sel__art", c); a.style.opacity = o; a.__o = null; });
+const settle = (key) => {
+  arts("");
+  if (key === "hero" || key === "sel") { landed(); return; }
+  X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null; B.restK = 1; B.warp = 0; B.fov = 0; setName("exp"); hideLanding();
+};
+const into = (key) => {
+  if ((S.name !== "landing" && S.name !== "home") || X > 0 || tw || !NK.dust.ok() || !B.trip) return false;
+  if (S.name === "landing") { dropMode(); setName("home"); B.trip(key); arts("0"); } else B.trip(key);
+  return true;
+};
 const home = () => {
-  if (S.name !== "exp" || tw) return;
+  if ((S.name !== "exp" && S.name !== "home") || tw) return;
+  if (NK.dust.ok() && B.trip) { if (S.name === "exp") { dropMode(); setName("home"); } B.trip(B.fly && B.fly.from === "sel" ? "sel" : "hero"); return; }
+  if (S.name !== "exp") return;
   cleanUrl();
-  hCam0 = FLAT ? 0 : B.cam || 0; const at = B.at;
+  hCam0 = FLAT ? 0 : B.cam || 0;
   if (!FLAT) B.camOv = hCam0;
   B.setPlan("land");
   if (FLAT) { scrollTo({ top: 0, left: 0, behavior: "auto" }); landed(); return; }   /* the flat page has no flight: it is the hero again */
   NK.goto(0, true);
   S.mode = null; chosen = null; X = 0;
-  if (at) B.cross = { home: performance.now(), out: at === "hub" ? null : at, k: 0, al: 1 };   /* what you leave comes apart (flight.js, "the grains") */
   setName("home");
   go(1, Math.min(2700, Math.max(1300, 900 + hCam0 * 0.14)), landed);                  /* a longer way takes a little longer */
 };
@@ -146,7 +160,6 @@ const renderHome = () => {
   B.warp = 0.9 * Math.sin(Math.PI * W(0.04, 0.96, k)); B.fov = 0.25 * Math.pow(Math.sin(Math.PI * k), 2);
   B.flyDim = W(0.04, 0.16, k) * (1 - W(0.84, 0.98, k));   /* the worlds it flies back through pass as space, not as text to read */
   B.restK = 1 - W(0.5, 0.9, k);
-  if (B.cross) { B.cross.k = k; B.cross.al = W(0.45, 0.95, B.camOv / B.ZSEL); }   /* its dust, until the hero's own takes over (drawHero) */
 };
 
 /* ───────── every frame: what X says, drawn ───────── */
@@ -154,7 +167,7 @@ const form = (i, p) => (FLAT ? 1 : W(0.6 + 0.04 * i, 0.9 + 0.04 * i, p));   /* o
 const Q1 = () => NK.quality.tier > 0;
 const render = (t, now) => {
   const Sc = NK.scroll; if (!Sc) return;
-  if (S.name === "home") { renderHome(); return; }
+  if (S.name === "home") { if (B.fly && B.fly.dust) put(sel, opx(B.wv("sel"))); else renderHome(); return; }
   if (S.name === "exp") return;
   const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, boss = mode === "chat" && !!NK.boss, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
   S.T = T; S.C = C;
@@ -244,5 +257,5 @@ const init = () => {
   }
 };
 
-Object.assign(NK.stage, { plates: () => plates, init, pick, back, chatBack, home });
+Object.assign(NK.stage, { plates: () => plates, init, pick, back, chatBack, home, into, settle });
 })();
