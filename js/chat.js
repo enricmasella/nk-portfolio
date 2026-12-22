@@ -149,7 +149,7 @@ const VIEW = {
     if (d.shots) { const f = el("div", "chatx__shots"); for (let n = 1; n <= d.shots; n++) f.insertAdjacentHTML("beforeend", window.NK_SHOTS.picture(d, n)); I.applyDom(f); out.push(f); }
     out.push(rows("chatx__rows--n", p.stats.map((s) => [s.label, s.value])));
     const foot = el("div", "chatx__foot"); foot.appendChild(el("p", "chatx__stack", p.stack.join(" / ")));
-    if (p.site) foot.appendChild(links([a(p.site.replace(/^https:\/\//, ""), p.site)])); else if (p.repo) foot.appendChild(links([a(t("proj.code"), p.repo)])); else foot.appendChild(el("p", "chatx__stack", p.access));
+    if (p.site) foot.appendChild(links([a(p.site.replace(/^https:\/\//, ""), p.site)].concat(p.repo ? [a(t("proj.code"), p.repo)] : []))); else if (p.repo) foot.appendChild(links([a(t("proj.code"), p.repo)])); else foot.appendChild(el("p", "chatx__stack", p.access));
     out.push(foot); return out; },
   skills: () => { const s = NK.tool("get_skills"); return [rows("", s.worked.map((c) => [c.category, c.items.join(", ")]).concat([[t("skills.exploring"), s.exploring.join(", "), "is-x"]]))]; },
   contact: () => { const c = NK.tool("get_contact"); return [mail(), links([a("linkedin", c.linkedin), a("github", c.github), a("instagram", c.instagram), a(t("common.cv"), c.cv, true)])]; },
