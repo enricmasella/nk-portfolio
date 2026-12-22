@@ -1,5 +1,5 @@
 /* Simple mode: the portfolio as a plain page. It reads the same text (translations.js) and the same data (data.js) as the flight,
-   and only draws what is data: the projects and the skills. No canvas, no loop: the little that moves answers what you do
+   and only draws what is data: the projects and the skills, and the portrait, once. No loop: the little that moves answers what you do
    (a click on a section, a change of language, the pointer on a project) and tells you where you are (the line under the header, the red mark). */
 (() => {
 "use strict";
@@ -15,7 +15,7 @@ const projects = () => D.projects.map((p) => {
   const flow = Array.from({ length: p.strip }, (_, i) => { const b = k + "s" + (i + 1) + "."; return '<li><b data-i18n="' + b + 'name"></b>' + (has(b + "bottom") ? '<small data-i18n="' + b + 'bottom"></small>' : "") + "</li>"; }).join("");
   const stats = p.stats.map(([v, key]) => "<div><dt>" + esc(val(v)) + '</dt><dd data-i18n="' + key + '"></dd></div>').join("");
   const foot = p.link
-    ? '<a class="btn" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot"></i><span data-i18n="paddock.cta"></span></a><small>' + esc(p.link[1]) + ' · <span data-i18n="paddock.credit"></span></small>'
+    ? '<a class="btn btn--main" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot"></i><span data-i18n="paddock.cta"></span></a><small>' + esc(p.link[1]) + ' · <span data-i18n="paddock.credit"></span></small>'
     : p.repo ? '<a class="btn btn--ghost" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a><small>' + esc(p.repo.replace(/^https:\/\//, "")) + '</small>'
     : '<small data-i18n="access.private"></small>';
   const shots = p.shots ? '<div class="pj__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "";
@@ -68,6 +68,27 @@ const wireLang = () => {
   const mark = () => $$("button", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === I.getLang())));
   box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) I.setLang(b.dataset.l); });
   mark(); I.onLang(mark);
+};
+
+/* ───────── the portrait of the landing (assets/face.webp: light and shape), written once in characters; it is drawn again only if its size changes ───────── */
+const face = () => {
+  const cv = $("[data-face]"); if (!cv) return;
+  const RAMP = " .:-=+*coaO0#%@", im = new Image(); let done = "";
+  const draw = () => {
+    const S = cv.clientWidth, d = Math.min(devicePixelRatio || 1, 2), key = S + "|" + d; if (!S || key === done) return; done = key;
+    const cols = Math.round(S / 2.5), cw = S / cols, ch = cw * 1.7, rows = Math.floor(S / ch), off = document.createElement("canvas"); off.width = cols; off.height = rows;
+    const o = off.getContext("2d", { willReadFrequently: true }); o.imageSmoothingQuality = "high"; o.drawImage(im, 0, 0, cols, rows);
+    const P = o.getImageData(0, 0, cols, rows).data, x = cv.getContext("2d");
+    cv.width = cv.height = Math.round(S * d); x.setTransform(d, 0, 0, d, 0, 0); x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 " + (ch * 1.12).toFixed(2) + 'px "Share Tech Mono", monospace';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = (r * cols + c) * 4, t = r / rows, n = Math.abs(Math.sin(c * 127.1 + r * 311.7) * 43758.5453) % 1;
+      if (P[i + 3] < 128 || n < (t - 0.66) / 0.3) continue;                    /* (it comes apart towards the bottom, as in the landing) */
+      const v = Math.min(1, (P[i] / 255) * 1.1) * (1 - 0.6 * Math.max(0, (t - 0.66) / 0.34)); if (v < 0.05) continue;
+      x.fillStyle = "rgba(255,255,255," + (0.22 + 0.78 * v).toFixed(2) + ")"; x.fillText(RAMP[Math.min(RAMP.length - 1, 1 + Math.floor(v * (RAMP.length - 1)))], (c + 0.5) * cw, (r + 0.5) * ch);
+    }
+  };
+  im.onload = () => { const go = () => { draw(); if ("ResizeObserver" in window) new ResizeObserver(draw).observe(cv); }; document.fonts ? document.fonts.load('12px "Share Tech Mono"').then(go, go) : go(); };
+  im.src = D.face;
 };
 
 /* ───────── small things: the mark, the mail, copy, the section you are in ───────── */
@@ -137,7 +158,7 @@ const progress = () => {
 /* a change of language swaps all the text at once; it comes in softly */
 const swap = () => { const m = $("main"); if (!m) return; m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap"); setTimeout(() => m.classList.remove("swap"), 420); };
 
-mark(); mail(); wireLang(); render(); wireHome(); copy(); const where = spy(); progress();
+mark(); mail(); face(); wireLang(); render(); wireHome(); copy(); const where = spy(); progress();
 /* the arrival (simple.css) lasts a little over a second; then its layer is taken away */
 if (document.documentElement.classList.contains("arrive")) setTimeout(() => document.documentElement.classList.remove("arrive"), 1700);
 I.onLang(() => { render(); swap(); requestAnimationFrame(where.place); });

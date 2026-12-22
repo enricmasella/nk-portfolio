@@ -18,11 +18,11 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="ca_ES">
-<meta property="og:image" content="https://nk-dev.site/assets/og.png?v=2">
+<meta property="og:image" content="https://nk-dev.site/assets/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Enric Masella, aspiring full-stack developer in Girona, open to internships">
-<meta name="twitter:image" content="https://nk-dev.site/assets/og.png?v=2">
+<meta property="og:image:alt" content="Enric Masella, aspiring full-stack developer in Girona, open to work and projects">
+<meta name="twitter:image" content="https://nk-dev.site/assets/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Enric Masella, full-stack developer in training">
 <meta name="twitter:description" content="I'm Enric, a DAW student in Girona learning full-stack development. Projects: Protecsol Karting Cup (live), NK_Chess, uni and SnapRoulette.">
@@ -79,7 +79,7 @@
 
 <button type="button" class="hint" id="hint"><span class="hint__ch" aria-hidden="true"><i>v</i><i>v</i><i>v</i></span><span class="hint__t" data-i18n="hint.scroll">scroll</span></button>
 
-<!-- the end of the landing: three ways in. Choosing one opens its explainer (#xp), and confirming it leads into the mode -->
+<!-- the end of the landing: three ways in. Choosing one opens its explainer (#xp), which leads on into the mode -->
 <section class="sel" id="sel" aria-labelledby="sel-h">
   <div class="sel__in">
     <h2 class="sel__h tag" id="sel-h"><i class="dot live"></i><span data-i18n="stage.pick">choose how to explore</span></h2>
@@ -106,8 +106,8 @@
   </div>
 </section>
 
-<!-- the explainer of the chosen mode (its text is filled in by stage.js): what it is, and are you sure -->
-<section class="xp" id="xp" role="dialog" aria-modal="true" aria-labelledby="xp-h" aria-describedby="xp-d" aria-hidden="true">
+<!-- the explainer of the chosen mode (its text is filled in by stage.js): what it is -->
+<section class="xp" id="xp" role="group" aria-labelledby="xp-h" aria-describedby="xp-d" aria-hidden="true">
   <div class="xp__frame glass bk" tabindex="-1">
     <div class="xp__clip">
       <div class="xp__in">
@@ -121,13 +121,6 @@
           <h2 class="xp__h" id="xp-h"></h2>
           <p class="xp__d" id="xp-d"></p>
           <ul class="xp__t"><li class="chip" data-xp="t1"></li><li class="chip" data-xp="t2"></li><li class="chip" data-xp="t3"></li></ul>
-        </div>
-        <div class="xp__ask">
-          <p class="xp__q" id="xp-q" data-i18n="stage.q">are you sure you want to continue?</p>
-          <div class="xp__btns">
-            <button type="button" class="btn xp__yes" data-act="yes"><i class="dot"></i><span data-i18n="stage.yes">yes</span></button>
-            <button type="button" class="btn xp__back" data-act="back"><span data-i18n="stage.back">back</span></button>
-          </div>
         </div>
       </div>
     </div>

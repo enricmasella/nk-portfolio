@@ -94,20 +94,22 @@ const num = (v) => (typeof v === "number" ? ' data-fmt="' + v + '"' : v && v.k ?
 const stat = ([v, k]) => "<div><dt" + num(v) + ">" + esc(NK.val(v)) + '</dt><dd data-i18n="' + k + '"></dd></div>';
 const strip = (p) => {
   let s = "";
-  for (let n = 1; n <= p.strip; n++) { const b = "proj." + p.id + ".s" + n + "."; s += "<li>" + (has(b + "top") ? '<small data-i18n="' + b + 'top"></small>' : "") + '<b data-i18n="' + b + 'name"></b>' + (has(b + "bottom") ? '<small data-i18n="' + b + 'bottom"></small>' : "") + "</li>"; }
+  for (let n = 1; n <= p.strip; n++) { const b = "proj." + p.id + ".s" + n + "."; s += '<li><b data-i18n="' + b + 'name"></b></li>'; }
   return s;
 };
 /* the screenshots (js/shots.js): on a wide screen a button opens them; on a phone, and on the flat page, they are among the words */
 const shots = (p) => window.NK_SHOTS.button(p);
 const pics = (p) => (p.shots ? '<div class="pd__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "");
+/* what you can do with it: the main way out in red, right under its words; the screenshots beside it */
+B.detailLink = (p) =>
+  (p.link ? '<p class="rdet__link"><a class="btn btn--main" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot live"></i><span data-i18n="paddock.cta"></span></a>' + shots(p) + '<small>' + p.link[1] + ' &middot; <span data-i18n="paddock.credit"></span></small></p>'
+    : p.repo ? '<p class="rdet__link"><a class="btn btn--main" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a>' + shots(p) + '<small>' + p.repo.replace(/^https:\/\//, "") + '</small></p>'
+    : '<p class="rdet__link">' + shots(p) + '<small data-i18n="access.private"></small></p>');
 B.detailBody = (p, withSum) =>
-  (withSum ? '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p>' : "") +
+  (withSum ? '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p>' + B.detailLink(p) : "") +
   '<dl class="rstats">' + p.stats.map(stat).join("") + "</dl>" +
   '<div><p class="tag rstrip__t" data-i18n="proj.' + p.id + '.strip"></p><ul class="rstrip">' + strip(p) + "</ul></div>" +
-  '<ul class="rdet__chips">' + p.stack.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + "</ul>" +
-  (p.link ? '<p class="rdet__link"><a class="btn" href="' + p.link[0] + '" target="_blank" rel="noopener"><i class="dot live"></i><span data-i18n="paddock.cta"></span></a>' + shots(p) + '<small>' + p.link[1] + ' &middot; <span data-i18n="paddock.credit"></span></small></p>'
-    : p.repo ? '<p class="rdet__link"><a class="btn btn--ghost" data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span></a>' + shots(p) + '<small>' + p.repo.replace(/^https:\/\//, "") + '</small></p>'
-    : '<p class="rdet__link">' + shots(p) + '<small data-i18n="access.private"></small></p>');
+  '<ul class="rdet__chips">' + p.stack.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + "</ul>";
 const live = (p) => (p.live ? '<i class="dot live"></i><span data-i18n="hero.p1.live"></span>' : '<i class="dot dim"></i><span data-i18n="hero.p1.dev"></span>');
 B.live = live;
 
@@ -126,13 +128,13 @@ B.build = () => {
   /* hero */
   if (NK.FLAT) { asc("nameL", "it--nameL", 0, "0,0,0,0"); asc("nameR", "it--nameR", 0, "0,0,0,0"); }   /* (in the flight the name rolls round NK: drawHero) */
   add("it--frame", NK.frameHTML(), 0, "0,-0.085,-0.5,0", "0,0,-0.5,0", 'data-ps="0,0.01,-0.5,0"');
-  add("it--rows", '<div class="who"><p class="tag"><i class="dot live"></i><span data-dc data-i18n="world.portfolio"></span><span data-dc data-i18n="common.location"></span></p><p class="role" data-dc data-i18n="hero.rowRole"></p></div><p class="ctas"><a class="btn btn--open" href="mailto:' + D.email + '"><span data-i18n="hero.mail"></span></a><a class="btn btn--cv" href="' + D.cv + '" download data-cv data-i18n="common.cv"></a></p>', 0, "0,0.36,-0.5,0", "0,0.25,-0.5,0", 'data-ps="0.27,0.06,-0.5,0"');   /* (its height on the screen: heroLay, flight.js) */
+  add("it--rows", '<div class="who"><p class="tag"><i class="dot live"></i><span data-dc data-i18n="world.portfolio"></span><span data-dc data-i18n="common.location"></span></p><p class="role" data-dc data-i18n="hero.rowRole"></p></div><p class="ctas"><a class="btn btn--main" href="mailto:' + D.email + '"><span data-i18n="hero.mail"></span></a><a class="btn btn--cv" href="' + D.cv + '" download data-cv data-i18n="common.cv"></a></p>', 0, "0,0.36,-0.5,0", "0,0.25,-0.5,0", 'data-ps="0.27,0.06,-0.5,0"');   /* (its height on the screen: heroLay, flight.js) */
   /* the world "about": a column on the left that the scroll reads through, stop by stop; the helix of the world stands on the right and turns with it (drawn by the flight) */
   const AW = (z) => 'data-w="about" data-fi="580" data-fo="120" data-zt="' + z + '" data-zs="' + z + '"';
   parts.push('<h2 class="sr" data-head="about" tabindex="-1"><span data-i18n="timeline.head1"></span> <span data-i18n="timeline.head2"></span></h2>');
   asc("about", "it--about", B.Z.about, "-0.43,-0.13,0,0", "-0.44,-0.3,0,0", AW(B.Z.about) + ' data-ps="-0.44,-0.17,0,0"');
   glass('<p class="tag" data-i18n="timeline.r1.label"></p><p class="big2">daw <span class="mut" data-i18n="timeline.art.now"></span></p><p class="big2 mut"><span class="gt">&gt;</span> dam</p><p class="small" data-i18n="timeline.art.planned"></p>', B.Z.about - 40, "-0.42,0.2,0,0", "-0.44,0,0,0", "it--tg1", AW(B.Z.about - 40) + ' data-ps="-0.43,0.13,0,0"');   /* (round 21: phones up a little, clear of the way back to the worlds) */
-  glass('<p class="tag" data-i18n="timeline.r7.label"></p><p class="big2" data-i18n="about.internship"></p><p class="small"><i class="dot live"></i>&nbsp; <span data-i18n="hero.mail"></span></p>', B.Z.about1, "-0.42,-0.14,0,0", "-0.44,0,0,0", "it--tg2", AW(B.Z.about1) + ' data-ps="-0.43,-0.15,0,0"');
+  glass('<p class="tag" data-i18n="timeline.r7.label"></p><p class="big2" data-i18n="about.seek"></p>', B.Z.about1, "-0.42,-0.14,0,0", "-0.44,0,0,0", "it--tg2", AW(B.Z.about1) + ' data-ps="-0.43,-0.15,0,0"');
   glass('<p class="tag" data-i18n="timeline.r3.label"></p><p class="big2">es &middot; ca &middot; en</p><p class="small"><span data-i18n="hero.lv.native"></span> &middot; <span data-i18n="hero.lv.native"></span> &middot; <span data-i18n="hero.lv.c1"></span></p><p class="small" data-i18n="about.langs.more"></p>', B.Z.about1 - 40, "-0.42,0.17,0,0", "-0.44,0,0,0", "it--tg3", AW(B.Z.about1 - 40) + ' data-ps="-0.43,0.2,0,0"');
   parts.push('<h2 class="sr"><span data-i18n="about.me.head1"></span> <span data-i18n="about.me.head2"></span></h2>');
   asc("me", "it--me", B.Z.me, "-0.43,-0.15,0,0", "-0.44,-0.2,0,0", AW(B.Z.me) + ' data-ps="-0.44,-0.2,0,0"');
@@ -153,13 +155,13 @@ B.build = () => {
     const z = -B.Z.ring - (k + 1) * B.PD, PZ = 'data-w="work" data-fi="560" data-fo="150" data-zt="' + z + '" data-zs="' + z + '" data-k="' + k + '"';
     add("it--pd pdl", '<div class="rdet__top"><p class="tag"><span class="tag__s">' + (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>') + '<span data-st></span></span><span data-i18n="proj.' + p.id + '.type"></span><span data-i18n="proj.' + p.id + '.area"></span></p><button type="button" class="rdet__x" data-x><span aria-hidden="true">&times;</span> <span data-i18n="ring.close"></span></button></div>' +
       '<h3 class="rdet__h" data-name tabindex="-1">' + esc(p.name) + "</h3>" + tabs(k) +
-      '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p><div class="pd__art" aria-hidden="true"><canvas data-art="' + p.art + '"></canvas></div>' + pics(p) + B.detailBody(p, false), z, "-0.43,0.03,0,5", "0,0.25,-0.5,0", PZ + ' data-ps="-0.43,0.03,0,5"');
+      '<p class="rdet__p" data-sum data-i18n="proj.' + p.id + '.summary"></p>' + B.detailLink(p) + '<div class="pd__art" aria-hidden="true"><canvas data-art="' + p.art + '"></canvas></div>' + pics(p) + B.detailBody(p, false), z, "-0.43,0.03,0,5", "0,0.25,-0.5,0", PZ + ' data-ps="-0.43,0.03,0,5"');
   });
   /* the world "skills": the constellation (drawn on the sky); this caption carries its legend */
   parts.push('<h2 class="sr" data-head="skills" tabindex="-1" data-i18n="nav.skills"></h2>');
   add("it--scap", '<div class="scap__top"><p class="tag"><i class="dot"></i><span data-i18n="nav.skills"></span></p><h3 class="big2" data-dc="line" data-i18n="skills.title"></h3></div>' +
     '<div class="scap__bot"><div class="skills__lg" data-lg role="group" data-i18n-attr="aria-label:nav.skills">' + D.skills.worked.map(([k, l], i) => '<button type="button" data-k="' + i + '"><i></i><span data-i18n="' + k + '"></span><em>' + l.length + "</em></button>").join("") + '<button type="button" data-k="' + D.skills.worked.length + '"><i></i><span data-i18n="skills.exploring"></span><em>' + D.skills.exploring.length + '</em></button></div><div class="skills__pick" data-pick data-i18n-attr="aria-label:nav.skills;data-hint:' + (NK.touch ? "skills.tapHint" : "skills.hoverHint") + '"></div>' +
-    '<p class="skills__note"><span data-i18n="skills.note.near"></span><br><span data-i18n="skills.note.far"></span><br><span data-i18n="skills.exploringNote"></span></p></div>' +
+    '<p class="skills__note"><span data-i18n="skills.note.near"></span><br><span data-i18n="skills.note.far"></span></p></div>' +
     '<div class="skills__list">' + D.skills.worked.map(([k, it]) => '<div><h4 data-i18n="' + k + '"></h4><div>' + it.map((s) => '<span class="chip">' + esc(s) + "</span>").join("") + "</div></div>").join("") + '<div><h4><span data-i18n="skills.exploring"></span> &mdash; <span data-i18n="skills.exploringNote"></span></h4><div>' + D.skills.exploring.map((s) => '<span class="chip">' + esc(s) + "</span>").join("") + "</div></div></div>",
     B.Z.scap, "-0.33,0,-0.5,0", "0,0,-0.5,0", 'data-w="skills" data-fi="1050" data-ps="-0.3,0,-0.5,0"');
   /* the world "hello": the contact */

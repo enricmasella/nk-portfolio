@@ -2,6 +2,8 @@
    A box is a button: one line, one size, and it turns white when you point at it. Red brackets hold what you can enter or have chosen: [entrar].
    "<" goes back and ">" goes on, red, in the mono face: no other arrows. */
 .btn,.btn--ghost,.hud-gh,.hud-home,.hud-modeb,.hud-term,.rdet__x,.nextw,.full{border:1px solid var(--l3);background:#000;color:#fff;font-size:12px;letter-spacing:.04em;transition:background .2s,color .2s,border-color .2s,opacity .35s,transform .35s cubic-bezier(.16,1,.3,1)}
+/* the one main button of a place: red */
+.btn--main{background:var(--red);border-color:var(--red);color:#000;font-weight:700;text-shadow:none}
 :is(.btn,.btn--ghost,.hud-gh,.hud-home,.hud-modeb,.hud-term,.rdet__x,.nextw,.full):is(:hover,:focus-visible),.hud-modeb[aria-expanded=true],html.term-on .hud-term{background:#fff;color:#000;border-color:#fff}
 .hud-x .hud-home,.hud-x .hud-modeb{min-height:32px}
 html:not(.tall) .lang button{font-size:12px}

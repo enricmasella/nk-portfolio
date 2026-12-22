@@ -57,7 +57,7 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
 
 ## El chat como combate (js/chat.js)
-- **Secretos:** `SECRETS` son las 10 cosas que se pueden descubrir (proyectos, cada proyecto, stack, prácticas, sobre Enric, contacto y CV). La barra de vida tiene un trozo por secreto y cada respuesta nueva quita uno (`NK.boss.hit`). Sin secretos sale "dar el golpe final" (`NK.boss.fall`). Nada está bloqueado: cualquier pregunta se responde siempre.
+- **Secretos:** `SECRETS` son las 10 cosas que se pueden descubrir (proyectos, cada proyecto, stack, si busca trabajo, sobre Enric, contacto y CV). La barra de vida tiene un trozo por secreto y cada respuesta nueva quita uno (`NK.boss.hit`). Sin secretos sale "dar el golpe final" (`NK.boss.fall`). Nada está bloqueado: cualquier pregunta se responde siempre.
 - **Opciones:** `choices()` propone hasta cuatro, primero lo que falta por descubrir. Se eligen con clic, flechas o las teclas 1 a 4 con la caja vacía.
 - **Pruebas:** cada respuesta enseña su `VIEW` (capturas, cifras, tablas o el correo), hecha solo con los datos de la web.
 - **Escena:** el ídolo sale en el centro y se aparta a la izquierda al despertar (`S.side` en `boss.js`). En un móvil va arriba y las palabras debajo.
@@ -79,3 +79,11 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - **Luz:** el puntero ilumina caras, paredes, retrato y sombra de NK. Sin puntero, la luz se mueve sola.
 - **Letras vivas** (`openCells`): las caras se abren en caracteres al entrar, con la onda, al pasar el puntero y al bajar.
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
+
+## Entrar en un modo con un clic (js/stage.js)
+`pick` abre la presentación del modo, `settle` la deja en pantalla `HOLD` ms y `commit` entra solo. No hay pregunta. Escape durante la presentación vuelve atrás (`back`).
+
+## Botón principal y habilidades a la vista
+- `.btn--main` (system.css) es el botón rojo: uno por pantalla, para la acción principal. En la ficha de un proyecto lo pone `B.detailLink` (world.js).
+- La constelación escribe las tecnologías bajo cada categoría en pantallas anchas (`wrapTech` y `tech` en flight.js). En el móvil solo van los nombres, y el núcleo tiene su propia altura para que ninguno lo cruce.
+- El retrato del modo simple lo dibuja `face()` (simple.js) una sola vez, con `assets/face.webp`.

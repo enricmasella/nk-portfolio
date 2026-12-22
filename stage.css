@@ -23,13 +23,12 @@ html.stage-lock{overflow:hidden}
 
 /* ───────── the explainer: the frame opens out of the chosen card; its text is laid out at its final size the whole time and shown by windows of the transition ───────── */
 #xp{padding:116px max(var(--padr),24px) calc(var(--dock) + 14px) max(var(--pad),24px);background:rgba(0,0,0,var(--scrim,0))}
-#xp.is-live{pointer-events:auto}
 .xp__frame{position:relative;width:min(1040px,100%);max-height:100%;background:rgba(5,5,8,var(--ba,.88));outline:none}
 .xp__clip{overflow:hidden}
 .xp__frame.is-morph{position:fixed;width:auto;max-height:none}
 .is-morph .xp__clip{position:absolute;inset:0}
 .is-morph .xp__in{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%)}
-.xp__in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"art tag" "art txt" "art ask";grid-template-rows:auto 1fr auto;gap:14px 44px;padding:30px 32px 32px}
+.xp__in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"art tag" "art txt";grid-template-rows:auto 1fr;gap:14px 44px;padding:30px 32px 32px}
 .xp__tag{grid-area:tag;align-self:start;color:#fff}
 .xp__art{grid-area:art;position:relative;align-self:center;aspect-ratio:1.35;border:1px solid var(--l1);background:#030304}
 .xp__art canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
@@ -38,23 +37,6 @@ html.stage-lock{overflow:hidden}
 .xp__h{font:600 clamp(32px,3.4vw,52px)/.98 var(--disp);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
 .xp__d{font-size:13px;line-height:1.75;color:#c9cad0;max-width:52ch}
 .xp__t{display:flex;flex-wrap:wrap;gap:6px}
-.xp__ask{grid-area:ask;display:grid;gap:12px;visibility:hidden}
-.xp__q{font-size:12px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
-.xp__q::before{content:"> ";color:var(--red)}
-.xp__btns{display:flex;flex-wrap:wrap;gap:10px}
-.xp__btns .btn{min-height:42px}
-.xp__yes{position:relative;border-color:rgba(255,26,26,.8)}
-.xp__back{color:var(--steel4)}
-.xp__back:hover{color:#000}
-
-/* the confirm button when it is pressed: it lights up, a red sweep runs through it and a ring opens out of its dot, across the frame */
-.xp__yes.is-go{background:#fff;color:#000;border-color:#fff;pointer-events:none;animation:go-glow .7s ease-out both}
-.xp__yes.is-go .dot{background:#000;box-shadow:none}
-.xp__yes.is-go::after{content:none}
-.xp__yes.is-go::before{content:"";position:absolute;left:1.15em;top:50%;width:12px;height:12px;margin:-6px 0 0 -3px;border:1px solid var(--red);opacity:.9;animation:go-ring .9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes go-glow{0%{box-shadow:0 0 0 0 #fff}100%{box-shadow:0 0 0 1px #fff}}
-@keyframes go-sweep{to{background-position:190% 0}}
-@keyframes go-ring{to{transform:scale(46);opacity:0}}
 
 /* ───────── chat mode (round 31): the boss. #boss draws the fire, the cornicello and the eye over everything; #chat is the dialogue under the eye,
    like a game's subtitles: the name plate, the words typed in, cards made of the site's data, the question line, and the history on demand ───────── */
@@ -141,7 +123,7 @@ html.tall .sel__go{margin-top:2px}
 html.tall.hs .sel__card{grid-template-columns:112px minmax(0,1fr);padding:6px 9px}
 html.tall.hs .sel__art{height:clamp(84px,16.5vh,118px)}
 html.tall.hxs .sel__d{display:none}
-html.tall .xp__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "art" "txt" "ask";grid-template-rows:auto;gap:12px;padding:18px 18px 20px}
+html.tall .xp__in{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "art" "txt";grid-template-rows:auto;gap:12px;padding:18px 18px 20px}
 html.tall .xp__art{aspect-ratio:2.4;align-self:stretch}
 html.tall .xp__h{font-size:clamp(28px,8.4vw,44px)}
 html.tall .xp__txt{gap:10px}
@@ -166,8 +148,6 @@ html.short .xp__txt{gap:8px}
 html.short .xp__h{font-size:clamp(24px,4.4vw,34px)}
 html.short .xp__d{font-size:12px;line-height:1.5}
 html.short .xp__t .chip{font-size:12px;padding:.25em .55em}
-html.short .xp__ask{gap:8px}
-html.short .xp__btns .btn{min-height:40px;padding:.7em 1em}
 
 /* ───────── flat page (reduced motion, or ?flat): the selector closes the landing page in the flow; the explainer is a plain overlay ───────── */
 html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity:1;min-height:var(--vh);padding-top:96px}
@@ -177,7 +157,6 @@ html.flat #xp,html.flat:not(.boss-on) #chat{z-index:6}
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}
-  .xp__yes.is-go,.xp__yes.is-go::after,.xp__yes.is-go::before{animation:none}
 }
 /* no panels (round 13): the explanation and the place of chat have no box of their own; the words float, held up by a dark halo */
 .xp__frame,.chatx__box{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
