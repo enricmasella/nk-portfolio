@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "npx serve .",
-    "preview": "npx serve ."
+    "build": "node build.mjs",
+    "preview": "npm run build && npx serve dist"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1"
@@ -16,5 +17,8 @@
     "web-developer"
   ],
   "author": "Enric Masella",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }
