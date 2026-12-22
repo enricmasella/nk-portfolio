@@ -1,4 +1,4 @@
-/* Solids: the pictures of the three modes as solid bodies in dense ASCII (the selector of the landing, its explainer and the 404 page).
+/* Solids: the pictures of the three modes as solid bodies in dense ASCII (the selector of the landing, the way into a mode and the 404 page).
    page     a slab with its lines of text, one of them being read
    tunnel   the stone ring of the worlds, with its worlds going round it
    chat     ???: its name, cut out of a block

@@ -11,7 +11,7 @@ NK.boot(async () => {
   NK.decode.gain = reduced ? 1 : 0;
   /* the camera: every place is a plan of legs [from, to, weight] (weight = how much scroll the leg takes, in screens; equal ends = a hold).
      land: the hero, then the mode selector (the scroll ends there). Then the experience: hub = the selector of worlds (nothing to scroll), and the four worlds,
-     each a short flight of its own. ZSEL is where the camera rests at the mode selector; PUSH is how far a chosen mode pushes it (the explainer);
+     each a short flight of its own. ZSEL is where the camera rests at the mode selector; PUSH is how far a chosen mode pushes it (its picture comes to the middle);
      confirming the experience carries it on, through space, to the hub. */
   const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZM = -Z.me, ZM1 = -Z.me1, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
   const mkPlan = (name, legs) => { const cum = []; let a = 0; for (const l of legs) { cum.push(a); a += l[2]; } return { name, legs, cum, sum: a }; };

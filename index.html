@@ -79,7 +79,7 @@
 
 <button type="button" class="hint" id="hint"><span class="hint__ch" aria-hidden="true"><i>v</i><i>v</i><i>v</i></span><span class="hint__t" data-i18n="hint.scroll">scroll</span></button>
 
-<!-- the end of the landing: three ways in. Choosing one opens its explainer (#xp), which leads on into the mode -->
+<!-- the end of the landing: three ways in. Choosing one goes straight in, through its picture -->
 <section class="sel" id="sel" aria-labelledby="sel-h">
   <div class="sel__in">
     <h2 class="sel__h tag" id="sel-h"><i class="dot live"></i><span data-i18n="stage.pick">choose how to explore</span></h2>
@@ -103,27 +103,6 @@
         <span class="sel__go tag"><i class="dot"></i><span data-i18n="stage.enter">enter</span></span>
       </button></li>
     </ul>
-  </div>
-</section>
-
-<!-- the explainer of the chosen mode (its text is filled in by stage.js): what it is -->
-<section class="xp" id="xp" role="group" aria-labelledby="xp-h" aria-describedby="xp-d" aria-hidden="true">
-  <div class="xp__frame glass bk" tabindex="-1">
-    <div class="xp__clip">
-      <div class="xp__in">
-        <p class="xp__tag tag"><i class="dot live"></i><span data-i18n="stage.chosen">you chose</span></p>
-        <div class="xp__art">
-          <canvas data-kind="page" aria-hidden="true"></canvas>
-          <canvas data-kind="tunnel" aria-hidden="true"></canvas>
-          <canvas data-kind="chat" aria-hidden="true"></canvas>
-        </div>
-        <div class="xp__txt">
-          <h2 class="xp__h" id="xp-h"></h2>
-          <p class="xp__d" id="xp-d"></p>
-          <ul class="xp__t"><li class="chip" data-xp="t1"></li><li class="chip" data-xp="t2"></li><li class="chip" data-xp="t3"></li></ul>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 

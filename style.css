@@ -190,6 +190,10 @@ html.flat .ctas{justify-content:flex-start}
 .tg::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--l2)}
 .tg .tag{margin-bottom:10px}
 .tg .big2{font:600 clamp(24px,2.4vw,36px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+/* the languages: one row each, all with the same weight */
+.lgs{display:grid;gap:4px;margin-top:6px}
+.lgs li{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;gap:10px}
+.lgs .big2,.lgs .small{margin:0}
 .tg .small{font-size:12px;letter-spacing:.03em;color:var(--steel4);margin-top:6px}
 
 /* the four cards, flown through quickly */
