@@ -295,7 +295,7 @@ const stringsSeason = {
 const stringsProjects = {
   en: {
     "stat.gp": "grands prix",
-    "stat.class": "classifications",
+    "stat.drivers": "drivers",
     "stat.cc": "engine cc",
     "stat.format": "format",
     "stat.courses": "published courses",
@@ -317,7 +317,7 @@ const stringsProjects = {
 
     "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
     "proj.pkc.type": "championship website",   // BORRADOR (revisión de textos)
-    "proj.pkc.summary": "The amateur karting championship of Empuriabrava. I built the whole site myself: calendar, registration and live standings. PHP and a database at the back, React at the front.",   // BORRADOR (revisión de textos)
+    "proj.pkc.summary": "The amateur karting championship of Empuriabrava. I built the whole site myself: calendar, registration and standings. PHP and a database at the back, React at the front.",   // BORRADOR (revisión de textos)
     "proj.pkc.meet3": "2026 season",
     "proj.pkc.alt": "Illustration of the Protecsol Karting Cup website layout",
     "proj.pkc.strip": "How the live site is made",
@@ -376,7 +376,7 @@ const stringsProjects = {
   },
   es: {
     "stat.gp": "grandes premios",
-    "stat.class": "clasificaciones",
+    "stat.drivers": "pilotos",
     "stat.cc": "cc de motor",
     "stat.format": "formato",
     "stat.courses": "cursos publicados",
@@ -398,7 +398,7 @@ const stringsProjects = {
 
     "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
     "proj.pkc.type": "web de un campeonato",   // BORRADOR (revisión de textos)
-    "proj.pkc.summary": "El campeonato amateur de karting de Empuriabrava. Su web la he hecho entera yo: calendario, inscripciones y clasificaciones en directo. Detrás hay PHP y una base de datos. Delante, React.",   // BORRADOR (revisión de textos)
+    "proj.pkc.summary": "El campeonato amateur de karting de Empuriabrava. Su web la he hecho entera yo: calendario, inscripciones y clasificación. Detrás hay PHP y una base de datos. Delante, React.",   // BORRADOR (revisión de textos)
     "proj.pkc.meet3": "temporada 2026",
     "proj.pkc.alt": "Ilustración del diseño de la web de Protecsol Karting Cup",
     "proj.pkc.strip": "Cómo está hecha la web",
@@ -457,7 +457,7 @@ const stringsProjects = {
   },
   ca: {
     "stat.gp": "grans premis",
-    "stat.class": "classificacions",
+    "stat.drivers": "pilots",
     "stat.cc": "cc de motor",
     "stat.format": "format",
     "stat.courses": "cursos publicats",
@@ -479,7 +479,7 @@ const stringsProjects = {
 
     "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
     "proj.pkc.type": "web d'un campionat",   // BORRADOR (revisión de textos)
-    "proj.pkc.summary": "El campionat amateur de karting d'Empuriabrava. El seu web l'he fet tot jo: calendari, inscripcions i classificacions en directe. Al darrere hi ha PHP i una base de dades. Al davant, React.",   // BORRADOR (revisión de textos)
+    "proj.pkc.summary": "El campionat amateur de karting d'Empuriabrava. El seu web l'he fet tot jo: calendari, inscripcions i classificació. Al darrere hi ha PHP i una base de dades. Al davant, React.",   // BORRADOR (revisión de textos)
     "proj.pkc.meet3": "temporada 2026",
     "proj.pkc.alt": "Il·lustració del disseny del lloc web de Protecsol Karting Cup",
     "proj.pkc.strip": "Com està fet el web",   // BORRADOR (revisión de textos)
@@ -770,11 +770,11 @@ const stringsWorld = {
     "ring.close": "close",
     "ring.aria": "Project details",
     "ring.open": "open {name}",
-    "art.pkc": "live standings",
+    "art.pkc": "standings",
     "art.chess": "lines & exercises",
     "art.uni": "access marks",
     "art.snap": "private room",
-    "proj.pkc.blurb": "The amateur karting championship of Empuriabrava, with calendar, registration and live standings. I built the whole site myself.",   // BORRADOR (revisión de textos)
+    "proj.pkc.blurb": "The amateur karting championship of Empuriabrava, with calendar, registration and standings. I built the whole site myself.",   // BORRADOR (revisión de textos)
     "proj.chess.blurb": "Chess you learn by moving pieces. The exercises come from each course's lines and traps, and the moves are checked with Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "For anyone sitting the PAU, Spain's university entrance exams: it works out your mark with its weightings and compares it with the official cut-off marks. Free.",   // BORRADOR (revisión de textos)
     "proj.snap.blurb": "A private room, a photo or video, and a few seconds to guess who sent it. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
@@ -832,11 +832,11 @@ const stringsWorld = {
     "ring.close": "cerrar",
     "ring.aria": "Detalles del proyecto",
     "ring.open": "abrir {name}",
-    "art.pkc": "clasificación en directo",
+    "art.pkc": "clasificación",
     "art.chess": "líneas y ejercicios",
     "art.uni": "notas de acceso",
     "art.snap": "sala privada",
-    "proj.pkc.blurb": "El campeonato amateur de karting de Empuriabrava, con calendario, inscripciones y clasificaciones en directo. La web la he hecho entera yo.",   // BORRADOR (revisión de textos)
+    "proj.pkc.blurb": "El campeonato amateur de karting de Empuriabrava, con calendario, inscripciones y clasificación. La web la he hecho entera yo.",   // BORRADOR (revisión de textos)
     "proj.chess.blurb": "Ajedrez que se aprende moviendo piezas. Los ejercicios salen de las líneas de cada curso y de sus trampas, y las jugadas están revisadas con Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "Para quien se presenta a la PAU: calcula tu nota con las ponderaciones y la compara con las notas de corte oficiales. Gratis.",   // BORRADOR (revisión de textos)
     "proj.snap.blurb": "Una sala privada, una foto o un vídeo y pocos segundos para adivinar quién lo ha enviado. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
@@ -894,11 +894,11 @@ const stringsWorld = {
     "ring.close": "tancar",
     "ring.aria": "Detalls del projecte",
     "ring.open": "obrir {name}",
-    "art.pkc": "classificació en directe",
+    "art.pkc": "classificació",
     "art.chess": "línies i exercicis",
     "art.uni": "notes d'accés",
     "art.snap": "sala privada",
-    "proj.pkc.blurb": "El campionat amateur de karting d'Empuriabrava, amb calendari, inscripcions i classificacions en directe. El web l'he fet tot jo.",   // BORRADOR (revisión de textos)
+    "proj.pkc.blurb": "El campionat amateur de karting d'Empuriabrava, amb calendari, inscripcions i classificació. El web l'he fet tot jo.",   // BORRADOR (revisión de textos)
     "proj.chess.blurb": "Escacs que s'aprenen movent peces. Els exercicis surten de les línies de cada curs i de les seves trampes, i les jugades estan revisades amb Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "Per a qui es presenta a la PAU: calcula la teva nota amb les ponderacions i la compara amb les notes de tall oficials. Gratis.",   // BORRADOR (revisión de textos)
     "proj.snap.blurb": "Una sala privada, una foto o un vídeo i pocs segons per endevinar qui l'ha enviat. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
@@ -1319,6 +1319,106 @@ const stringsTerm = {
 };
 
 
+/* a project told as a case (js/case.js) */
+const stringsCase = {
+  en: {
+    "case.problem": "The problem",   // BORRADOR (caso)
+    "case.did": "What I did",   // BORRADOR (caso)
+    "case.hard": "The hardest part",   // BORRADOR (caso)
+    "case.result": "How it turned out",   // BORRADOR (caso)
+    "case.video": "On video",   // BORRADOR (caso)
+    "case.open": "see the case",   // BORRADOR (caso)
+    "case.play": "watch the video",   // BORRADOR (caso)
+    "case.pkc.problem": "This was a commission. The championship's points were kept in a spreadsheet. Each grand prix has three races, and the prefinal scores on a different scale from the two finals.",   // BORRADOR (caso)
+    "case.pkc.did1.h": "The site works out the points",   // BORRADOR (caso)
+    "case.pkc.did1": "The organisers upload the grand prix CSV and the site only reads the name and the position. It works out the points itself with the official scales, so an adding-up mistake in the sheet never reaches the standings.",   // BORRADOR (caso)
+    "case.pkc.did2.h": "If it doesn't know a name, it asks",   // BORRADOR (caso)
+    "case.pkc.did2": "A driver's name in the sheet may be written differently from the one on their account. The organisers say who it is once, and the site remembers it for the next grands prix.",   // BORRADOR (caso)
+    "case.pkc.did3.h": "Nobody loses their points",   // BORRADOR (caso)
+    "case.pkc.did3": "If someone races without an account, their results are kept. When they sign up, the site gives them their results.",   // BORRADOR (caso)
+    "case.pkc.did4.h": "Under-18s",   // BORRADOR (caso)
+    "case.pkc.did4": "You can't create an account if you are under 14. From 14 to 17 you need permission from a parent or guardian.",   // BORRADOR (caso)
+    "case.pkc.hard": "The database and the backend: I was still quite a beginner when I made it. For example, the standings came from a stored table that went out of date. Now they are always worked out from the results. The projects I made after this one have been simpler for me.",   // BORRADOR (caso)
+    "case.pkc.result": "It's live at protecsolkartingcup.com, with the calendar, registration, the standings and the driver and team profiles. The whole 2026 season is there: 8 grands prix and results for 50 drivers.",   // BORRADOR (caso)
+    "case.pkc.video": "Uploading the results of a grand prix and seeing the standings change. The drivers are made up.",   // BORRADOR (caso)
+    "case.chess.problem": "An opening is a lot of moves to remember, and one wrong move in a course teaches something false. The idea was to learn by moving pieces, without videos, and to be able to check 73 courses without going through them by hand.",   // BORRADOR (caso)
+    "case.chess.did1.h": "The exercises come from the lines",   // BORRADOR (caso)
+    "case.chess.did1": "I write a course's line and the site makes the exercises from it: one for each position where it's your turn to move. That gives 1,913 exercises without writing them one by one.",   // BORRADOR (caso)
+    "case.chess.did2.h": "The moves are checked",   // BORRADOR (caso)
+    "case.chess.did2": "A script plays through every line and fails if a move is illegal. Stockfish 19 also analyses every position in the courses. That report helped me find and fix weak answers.",   // BORRADOR (caso)
+    "case.chess.did3.h": "What you get wrong comes back",   // BORRADOR (caso)
+    "case.chess.did3": "If you miss an exercise, you get it again that same day. As you get it right it takes longer to come back, up to 90 days.",   // BORRADOR (caso)
+    "case.chess.did4.h": "It looks at your games",   // BORRADOR (caso)
+    "case.chess.did4": "You bring them from Lichess, Chess.com or a PGN file. The site tells you which move leaves the course and what the course teaches there.",   // BORRADOR (caso)
+    "case.chess.result": "It's live at nkchess-tool.vercel.app and works without an account. It has 73 courses, 224 chapters, 387 lines and 1,913 exercises. There's no server: Stockfish runs in your browser, and your progress is saved there too.",   // BORRADOR (caso)
+    "case.chess.video": "Studying a line, getting an exercise wrong and then right, and seeing where a game leaves the course. The game is made up. Pieces: Anarcandy, by caderek (CC BY-NC-SA 4.0)."   // BORRADOR (caso)
+  },
+  es: {
+    "case.problem": "El problema",   // BORRADOR (caso)
+    "case.did": "Qué hice",   // BORRADOR (caso)
+    "case.hard": "Lo más difícil",   // BORRADOR (caso)
+    "case.result": "Cómo ha quedado",   // BORRADOR (caso)
+    "case.video": "En vídeo",   // BORRADOR (caso)
+    "case.open": "ver el caso",   // BORRADOR (caso)
+    "case.play": "ver el vídeo",   // BORRADOR (caso)
+    "case.pkc.problem": "Fue un encargo. Los puntos del campeonato se llevaban en una hoja de cálculo. Cada gran premio tiene tres carreras, y la prefinal puntúa con una escala distinta a la de las dos finales.",   // BORRADOR (caso)
+    "case.pkc.did1.h": "La web calcula los puntos",   // BORRADOR (caso)
+    "case.pkc.did1": "La organización sube el CSV del gran premio y la web solo lee el nombre y la posición. Los puntos los calcula ella con las escalas oficiales, así que un error de suma en la hoja no llega a la clasificación.",   // BORRADOR (caso)
+    "case.pkc.did2.h": "Si no reconoce un nombre, pregunta",   // BORRADOR (caso)
+    "case.pkc.did2": "En la hoja un piloto puede salir escrito de otra manera que en su cuenta. La organización dice quién es una vez y la web lo recuerda para los siguientes grandes premios.",   // BORRADOR (caso)
+    "case.pkc.did3.h": "Nadie pierde sus puntos",   // BORRADOR (caso)
+    "case.pkc.did3": "Si alguien corre sin tener cuenta, sus resultados se guardan. Cuando se registra, la web se los asigna.",   // BORRADOR (caso)
+    "case.pkc.did4.h": "Menores de edad",   // BORRADOR (caso)
+    "case.pkc.did4": "Con menos de 14 años no se puede crear una cuenta. De 14 a 17 hace falta la autorización de un padre, una madre o un tutor.",   // BORRADOR (caso)
+    "case.pkc.hard": "La base de datos y el backend: cuando la hice aún era bastante novato. Por ejemplo, la clasificación salía de una tabla guardada que se quedaba desfasada. Ahora se calcula siempre a partir de los resultados. Los proyectos que he hecho después me han resultado más simples.",   // BORRADOR (caso)
+    "case.pkc.result": "Está publicada en protecsolkartingcup.com, con el calendario, las inscripciones, la clasificación y los perfiles de pilotos y equipos. La temporada 2026 está completa: 8 grandes premios y resultados de 50 pilotos.",   // BORRADOR (caso)
+    "case.pkc.video": "Subir los resultados de un gran premio y ver cómo cambia la clasificación. Los pilotos son inventados.",   // BORRADOR (caso)
+    "case.chess.problem": "Una apertura son muchas jugadas que recordar, y una sola mal puesta en un curso enseña algo falso. La idea era aprender moviendo piezas, sin vídeos, y poder revisar 73 cursos sin repasarlos a mano.",   // BORRADOR (caso)
+    "case.chess.did1.h": "Los ejercicios salen de las líneas",   // BORRADOR (caso)
+    "case.chess.did1": "Escribo la línea de un curso y la web saca de ella los ejercicios: uno por cada posición en la que te toca mover. Así salen 1.913 sin escribirlos uno a uno.",   // BORRADOR (caso)
+    "case.chess.did2.h": "Las jugadas están revisadas",   // BORRADOR (caso)
+    "case.chess.did2": "Un script reproduce todas las líneas y falla si hay una jugada ilegal. Además, Stockfish 19 analiza todas las posiciones de los cursos. Con ese informe encontré y corregí respuestas flojas.",   // BORRADOR (caso)
+    "case.chess.did3.h": "Lo que fallas vuelve",   // BORRADOR (caso)
+    "case.chess.did3": "Si fallas un ejercicio, te vuelve a salir ese mismo día. Cuando lo aciertas tarda cada vez más en volver, hasta 90 días.",   // BORRADOR (caso)
+    "case.chess.did4.h": "Mira tus partidas",   // BORRADOR (caso)
+    "case.chess.did4": "Las traes de Lichess, de Chess.com o en un archivo PGN. La web te dice en qué jugada te sales del curso y qué enseña el curso ahí.",   // BORRADOR (caso)
+    "case.chess.result": "Está publicada en nkchess-tool.vercel.app y funciona sin cuenta. Tiene 73 cursos, 224 capítulos, 387 líneas y 1.913 ejercicios. No hay servidor: Stockfish corre en tu navegador, y el progreso también se guarda ahí.",   // BORRADOR (caso)
+    "case.chess.video": "Estudiar una línea, fallar un ejercicio y acertarlo, y ver en qué jugada se sale del curso una partida. La partida es inventada. Piezas: Anarcandy, de caderek (CC BY-NC-SA 4.0)."   // BORRADOR (caso)
+  },
+  ca: {
+    "case.problem": "El problema",   // BORRADOR (caso)
+    "case.did": "Què vaig fer",   // BORRADOR (caso)
+    "case.hard": "El més difícil",   // BORRADOR (caso)
+    "case.result": "Com ha quedat",   // BORRADOR (caso)
+    "case.video": "En vídeo",   // BORRADOR (caso)
+    "case.open": "veure el cas",   // BORRADOR (caso)
+    "case.play": "veure el vídeo",   // BORRADOR (caso)
+    "case.pkc.problem": "Va ser un encàrrec. Els punts del campionat es portaven en un full de càlcul. Cada gran premi té tres curses, i la prefinal puntua amb una escala diferent de la de les dues finals.",   // BORRADOR (caso)
+    "case.pkc.did1.h": "El web calcula els punts",   // BORRADOR (caso)
+    "case.pkc.did1": "L'organització puja el CSV del gran premi i el web només en llegeix el nom i la posició. Els punts els calcula ell amb les escales oficials, així que un error de suma al full no arriba a la classificació.",   // BORRADOR (caso)
+    "case.pkc.did2.h": "Si no reconeix un nom, pregunta",   // BORRADOR (caso)
+    "case.pkc.did2": "Al full un pilot pot sortir escrit d'una altra manera que al seu compte. L'organització diu qui és una vegada i el web ho recorda per als grans premis següents.",   // BORRADOR (caso)
+    "case.pkc.did3.h": "Ningú perd els seus punts",   // BORRADOR (caso)
+    "case.pkc.did3": "Si algú corre sense tenir compte, els seus resultats es guarden. Quan es registra, el web els hi assigna.",   // BORRADOR (caso)
+    "case.pkc.did4.h": "Menors d'edat",   // BORRADOR (caso)
+    "case.pkc.did4": "Amb menys de 14 anys no es pot crear un compte. De 14 a 17 cal l'autorització d'un pare, una mare o un tutor.",   // BORRADOR (caso)
+    "case.pkc.hard": "La base de dades i el backend: quan el vaig fer encara era força novell. Per exemple, la classificació sortia d'una taula desada que quedava desfasada. Ara es calcula sempre a partir dels resultats. Els projectes que he fet després m'han resultat més simples.",   // BORRADOR (caso)
+    "case.pkc.result": "Està publicat a protecsolkartingcup.com, amb el calendari, les inscripcions, la classificació i els perfils de pilots i equips. La temporada 2026 hi és completa: 8 grans premis i resultats de 50 pilots.",   // BORRADOR (caso)
+    "case.pkc.video": "Pujar els resultats d'un gran premi i veure com canvia la classificació. Els pilots són inventats.",   // BORRADOR (caso)
+    "case.chess.problem": "Una obertura són moltes jugades per recordar, i una de sola mal posada en un curs ensenya una cosa falsa. La idea era aprendre movent peces, sense vídeos, i poder revisar 73 cursos sense repassar-los a mà.",   // BORRADOR (caso)
+    "case.chess.did1.h": "Els exercicis surten de les línies",   // BORRADOR (caso)
+    "case.chess.did1": "Escric la línia d'un curs i el web en treu els exercicis: un per cada posició en què et toca moure. Així en surten 1.913 sense escriure'ls un per un.",   // BORRADOR (caso)
+    "case.chess.did2.h": "Les jugades estan revisades",   // BORRADOR (caso)
+    "case.chess.did2": "Un script reprodueix totes les línies i falla si hi ha una jugada il·legal. A més, Stockfish 19 analitza totes les posicions dels cursos. Amb aquest informe vaig trobar i corregir respostes fluixes.",   // BORRADOR (caso)
+    "case.chess.did3.h": "El que falles torna",   // BORRADOR (caso)
+    "case.chess.did3": "Si falles un exercici, et torna a sortir el mateix dia. Quan l'encertes triga cada vegada més a tornar, fins a 90 dies.",   // BORRADOR (caso)
+    "case.chess.did4.h": "Mira les teves partides",   // BORRADOR (caso)
+    "case.chess.did4": "Les portes de Lichess, de Chess.com o en un arxiu PGN. El web et diu en quina jugada surts del curs i què hi ensenya el curs.",   // BORRADOR (caso)
+    "case.chess.result": "Està publicat a nkchess-tool.vercel.app i funciona sense compte. Té 73 cursos, 224 capítols, 387 línies i 1.913 exercicis. No hi ha servidor: Stockfish corre al teu navegador, i el progrés també s'hi guarda.",   // BORRADOR (caso)
+    "case.chess.video": "Estudiar una línia, fallar un exercici i encertar-lo, i veure en quina jugada surt del curs una partida. La partida és inventada. Peces: Anarcandy, de caderek (CC BY-NC-SA 4.0)."   // BORRADOR (caso)
+  }
+};
+
 registerStrings(strings);
 registerStrings(stringsHero);
 registerStrings(stringsDock);
@@ -1331,6 +1431,7 @@ registerStrings(stringsFooter);
 registerStrings(stringsWorld);
 registerStrings(stringsSimple);
 registerStrings(stringsStage);
+registerStrings(stringsCase);
 
 initI18n();
 

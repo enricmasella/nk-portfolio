@@ -98,7 +98,7 @@ const strip = (p) => {
   return s;
 };
 /* the screenshots (js/shots.js): on a wide screen a button opens them; on a phone, and on the flat page, they are among the words */
-const shots = (p) => window.NK_SHOTS.button(p);
+const shots = (p) => window.NK_CASE.button(p) + window.NK_SHOTS.button(p);   /* (and the case, js/case.js: on every screen it opens over the flight) */
 const pics = (p) => (p.shots ? '<div class="pd__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "");
 /* what you can do with it: the main way out in red, right under its words; the screenshots beside it */
 B.detailLink = (p) =>

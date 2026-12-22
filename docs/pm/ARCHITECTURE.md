@@ -11,6 +11,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/translations.js` | Todo el texto, en CA/ES/EN, con las mismas claves en las tres |
 | `js/data.js` | Datos que no son texto: nombres, enlaces, números |
 | `js/shots.js` + `shots.css` | Capturas de los proyectos y su visor (`<dialog>`), en las dos páginas. Imágenes en `assets/shots/<proyecto>-<n>.webp` (1600x1000) y `-s.webp` (720x450); cuántas tiene cada uno, `shots` en `data.js`; textos `shot.*` |
+| `js/case.js` + `case.css` | Un proyecto contado como caso (problema, qué hice, cómo ha quedado y vídeo). En `simple.html` va dentro del proyecto; en el vuelo y el chat lo abre un botón en un `<dialog>`. Se activa con `case` en `data.js`; textos `case.<proyecto>.*`; vídeos en `assets/case/`, que no se descargan hasta pulsarlos |
 | `js/world.js`, `js/flight.js` | Modo experience: cielo, cámara e ítems colgados a su profundidad |
 | `js/ring.js`, `js/contact.js`, `js/compass.js` | Mundos work y contact, y la orientación |
 | `js/stage.js` | Del landing a un modo (simple / experience / chat) |
