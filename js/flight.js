@@ -612,11 +612,11 @@ NK.boot(async () => {
     }
     const NR = NK.tall ? 420 : Q.tier >= 1 ? 700 : 1100, rk = [];
     for (let k = 0; k < NR; k++) { const off = (hash(k, 3, 31) - 0.5) * 2, rad = R * (1 + off * Math.abs(off) * (off > 0 ? 0.12 : 0.45)); rk.push({ th: hash(k, 1, 31) * Math.PI * 2, rad, z: (hash(k, 4, 31) - 0.5) * tr * 2.2, v: 0.16 * Math.pow(R / rad, 1.5) * (0.85 + 0.3 * hash(k, 2, 31)), big: hash(k, 7, 31) > 0.86 ? 2 : 1, tx: 0.6 + 0.4 * hash(k, 8, 31), nx: hash(k, 5, 31) - 0.5, ny: hash(k, 6, 31) - 0.5 }); }
-    return (PG = { A, N, X, Y, Z, NX, NY, NZ, TX, TH, rk, tr });
+    return (PG = { A, N, NT, NP, R, X, Y, Z, NX, NY, NZ, TX, TH, rk, tr });
   };
   const portalBox = (R) => [2 * Math.ceil(R * 1.52), 2 * Math.ceil(R * 1.08)];
-  const drawPortalChars = (P, T, now, spin, inc, tilt, to) => {   /* the ring in one canvas: its far rock under the beam, its near rock over it */
-    const fs = NK.tall ? 5 : Q.tier >= 2 ? 7 : 6, R = P.rx, G = portalGeom(R, fs), A = G.A, cw = A.cw, ch = A.ch, [W, H] = portalBox(R), d = Q.dpr;
+  const drawPortalChars = (P, T, now, spin, inc, tilt, to, show) => {   /* the ring in one canvas: its far rock under the beam, its near rock over it */
+    const fs = ringFs(), R = P.rx, G = portalGeom(R, fs), A = G.A, cw = A.cw, ch = A.ch, [W, H] = portalBox(R), d = Q.dpr;
     const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), n = cols * rows;
     if (PC.width !== Math.round(W * d) || PC.height !== Math.round(H * d)) { for (const c of [PC, PC2]) { c.width = Math.round(W * d); c.height = Math.round(H * d); } pcLast = -1e9; pcPh = 0; pcOk = false; }
     /* a redraw is spread over a few frames (so no frame carries all of it): the first works out the ring, the next ones stamp a band of rows each into the hidden
@@ -641,6 +641,7 @@ NK.boot(async () => {
     const cb = Math.floor((ox + 0.5) / cw), gx0 = ox + 0.5 - (cb + 0.5) * cw;   /* the grid is shifted so one column of cells is centred on the beam */
     const pulse = reduced ? -9 : T * 0.55, X0 = G.X, Y0 = G.Y, Z0 = G.Z, NX0 = G.NX, NY0 = G.NY, NZ0 = G.NZ, TX = G.TX, TH = G.TH, TWO = Math.PI * 2;
     for (let i = 0; i < G.N; i++) {
+      if (show && ((i * 7919) & 1023) >= show[(i / G.NP) | 0] * 1024) continue;   /* (its grain has not landed yet) */
       const nx1 = NX0[i] * cs - NY0[i] * ss, ny1 = NX0[i] * ss + NY0[i] * cs, ny2 = ny1 * ci - NZ0[i] * si, nz2 = ny1 * si + NZ0[i] * ci; if (nz2 < -0.2) continue;   /* facing away */
       const x1 = X0[i] * cs - Y0[i] * ss, y1 = X0[i] * ss + Y0[i] * cs, y2 = y1 * ci - Z0[i] * si, z2 = y1 * si + Z0[i] * ci, pz = F / (F - z2);
       const sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz, c = Math.floor((ox + sx - gx0) / cw), r = ((oy + sy) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
@@ -654,6 +655,7 @@ NK.boot(async () => {
       HT[k] = hot || (red > 0.1 && red > key * 0.8) ? 1 : 0;
     }
     for (let q = 0; q < G.rk.length; q++) {   /* the loose rocks orbit: the inner ones faster */
+      if (show && show[(q * 37) % G.NT] < 1) continue;
       const o = G.rk[q], th = o.th + (reduced ? 0 : T * o.v), x1 = o.rad * Math.cos(th), y1 = o.rad * Math.sin(th), y2 = y1 * ci - o.z * si, z2 = y1 * si + o.z * ci, pz = F / (F - z2);
       const sx = (x1 * ct - y2 * st) * pz, sy = (x1 * st + y2 * ct) * pz, lam = clamp(0.55 + o.nx * 0.5 - o.ny * 0.6);
       for (let e = 0; e < o.big * o.big; e++) { const c = Math.floor((ox + sx - gx0) / cw + (e % o.big)), r = ((oy + sy) / ch + ((e / o.big) | 0)) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
@@ -673,38 +675,77 @@ NK.boot(async () => {
       const dt = performance.now() - t0; pcCost = pcN++ ? pcCost * 0.8 + dt * 0.2 : dt; return !SPL.on; }   /* (a slow machine finds out within a few frames and goes back to the spread redraw) */
     return false;
   };
-  /* the ring forms out of the space (round 20, NK: "que se forme el anillo con partículas del espacio"): as you arrive on the selector, a few thousand of the ring's
-     own grains start scattered all over the space round it, as faint as stars, then are drawn in, spiralling, each to its place on the turning ring (a sweep runs round
-     it), bright as they land and trailing two dimmer ones; the rock itself fades in under them as they arrive, a ring of light runs out when it closes, and the magic
-     unfolds inside. Drawn on the GPU (one instanced draw), with a drawImage loop where there is no WebGL2 */
-  let FP = null;
-  const formParts = (G) => {
-    if (FP && FP.G === G) return FP;
-    const M = Math.min(G.N, NK.tall ? 1400 : Q.tier >= 1 ? 1800 : 3200), st = G.N / M, I = new Int32Array(M), A0 = new Float32Array(M), R0 = new Float32Array(M), DL = new Float32Array(M), HT = new Uint8Array(M), TW = new Float32Array(M);
-    for (let q = 0; q < M; q++) { const i = Math.min(G.N - 1, Math.floor(q * st + hash(q, 9, 41) * st)); I[q] = i; A0[q] = hash(q, 1, 41) * Math.PI * 2; R0[q] = 0.55 + 0.75 * Math.sqrt(hash(q, 2, 41));
-      DL[q] = 0.38 * hash(q, 3, 41) + 0.16 * (((G.TH[i] / (Math.PI * 2)) % 1 + 1) % 1); HT[q] = hash(q, 4, 41) > 0.82 ? 1 : 0; TW[q] = (0.6 + 0.8 * hash(q, 5, 41)) * (hash(q, 6, 41) > 0.5 ? 1 : -1); }
-    return (FP = { G, M, I, A0, R0, DL, HT, TW });
+  /* the grains: the ring is always built out of something, never faded in. A few thousand of its own grains leave where they are, turn together round the ring as they
+     cross the space, and land each on its place of the turning ring (a sweep runs round it), bright as they land and trailing two dimmer ones; the rock shows only where
+     they have landed (GR.show). Where they come from (src):
+       cells   the picture of the experience mode, which falls to pieces where it stands (stage.js); the worlds of that small ring become the worlds of the selector, and
+               the body in its middle, the beam
+       world   what you leave when you come back from a world
+       space   all over the sky, as faint as stars (you come straight here)
+       home    the way back to the landing, played backwards: the ring comes apart into the dust the hero is made of; from a world (out) it is the world that does
+     Everything is a function of one clock, c (0..1). Drawn on the GPU (one instanced draw), with a drawImage loop where there is no WebGL2 */
+  const GR = { key: "", src: null, M: 0, show: null }, SQ = 0.62, TAU = Math.PI * 2;   /* SQ: the plane the grains turn in, seen as leaning as the ring */
+  const SHAPES = { work: (h, a) => [Math.cos(a) * (0.55 + 0.45 * h), Math.sin(a) * (0.55 + 0.45 * h)], about: (h, a) => [Math.cos(a) * 0.4, (h * 2 - 1) * 1.5], skills: (h, a) => [Math.cos(a) * Math.sqrt(h), Math.sin(a) * Math.sqrt(h) * 0.8], hello: (h, a) => [Math.cos(a), Math.sin(a) * 0.4 - h * 0.3] };
+  const grains = (G, src, spin) => {
+    const key = src.id + "|" + G.N + "|" + VW + "x" + VH; if (GR.key === key && GR.G === G) return GR; GR.key = key; GR.G = G; GR.src = src; GR.fresh = !src.home;
+    const C = src.cells ? src.cells.C : null, n = C ? C.length / 6 : 0, M = (GR.M = Math.min(G.N, NK.tall ? 1500 : Q.tier >= 1 ? 1800 : 3400)), F = () => new Float32Array(M), NT = G.NT, NP = G.NP;
+    Object.assign(GR, { I: new Int32Array(M), A0: F(), R0: F(), V0: F(), DP: F(), FL: F(), B: F(), TR: F(), HT: new Uint8Array(M), H0: new Uint8Array(M), WD: new Int8Array(M).fill(-1), OX: F(), OY: F() });
+    const L = new Float32Array(48), Ln = new Float32Array(48), add = (q, a0, r0, v0, h0, dp, fl, turn, bulge) => { GR.A0[q] = a0; GR.R0[q] = r0; GR.V0[q] = v0; GR.H0[q] = h0; GR.DP[q] = dp; GR.FL[q] = fl; GR.TR[q] = turn; GR.B[q] = bulge; GR.HT[q] = hash(q, 4, 41) > 0.82 ? 1 : 0; };
+    /* a place on the rock at the angle th, on a face that is seen */
+    const onRing = (q, th) => { const a = Math.floor((((th / TAU) % 1) + 1) % 1 * NT) % NT; let i = 0; for (let e = 0; e < 5; e++) { i = a * NP + Math.floor(hash(q, 11 + e, 41) * NP); if (G.NZ[i] > 0 || G.NY[i] > 0.3) break; } GR.I[q] = i; return ((th / TAU) % 1 + 1) % 1; };
+    const land = (q, f) => { const j = (f * 48) | 0; L[j] += GR.DP[q] + GR.FL[q]; Ln[j]++; };
+    if (C) {
+      const S = src.cells, cx = S.w / 2, cy = S.h / 2, br = 0.07 * Math.min(S.h, S.w * 0.74), sp = src.span, ids = []; let k = 0;
+      /* the small worlds: the middle of each one, and which world of the selector it becomes: the same turn for the four, the one that sends each the least far */
+      const mid = [], N = []; for (let i = 0; i < n; i++) { const o = C[i * 6 + 5]; if (!o) { ids.push(i); continue; } const c = mid[o] || (mid[o] = [0, 0, 0]); c[0] += C[i * 6]; c[1] += C[i * 6 + 1]; c[2]++; } for (const c of mid) if (c) { c[0] /= c[2]; c[1] /= c[2]; }
+      { let best = 1e9; const ws = B.sys; for (let sh = 0; sh < 4; sh++) for (const dir of [1, -1]) { let d = 0; for (let w = 0; w < 4; w++) { const c = mid[2 + w], s = ws[(((sh + dir * w) % 4) + 4) % 4]; if (c && s) d += Math.hypot(S.x + c[0] - s.sx, S.y + c[1] - s.sy); } if (d < best) { best = d; for (let w = 0; w < 4; w++) N[2 + w] = (((sh + dir * w) % 4) + 4) % 4; } } }
+      const got = {}; for (let o = 2; o < 6; o++) if (mid[o] && mid[o][2] > 8) got[N[o]] = 1; const miss = [0, 1, 2, 3].filter((w) => !got[w] && B.sys[w]);
+      /* the ring: its cells sorted by their angle, each a stretch of the big ring, half a turn or so further on, so they all go round together */
+      const ang = (i) => Math.atan2((C[i * 6 + 1] - cy) / SQ, C[i * 6] - cx); ids.sort((p, q) => ang(p) - ang(q));
+      const rest = []; for (let i = 0; i < n; i++) if (C[i * 6 + 5]) rest.push(i); const mw = Math.min(rest.length, Math.round(M * 0.3)), mr = M - mw, W = TAU * 0.62;
+      for (let q = 0; q < mr; q++, k++) { const i = ids[Math.floor(((q + 0.5) / mr) * ids.length)]; if (i === undefined) break; const dx = C[i * 6] - cx, dy = (C[i * 6 + 1] - cy) / SQ, h = hash(q, 2, 41), dp = src.t0 + sp * C[i * 6 + 4];
+        add(k, Math.atan2(dy, dx), Math.hypot(dx, dy), C[i * 6 + 2], C[i * 6 + 3], dp, 0.44 + 0.17 * hash(q, 3, 41), W, VW * (0.03 + 0.3 * h * h * h)); land(k, onRing(k, ((q + 0.5) / mr) * TAU - Math.PI + W - spin + (hash(q, 5, 41) - 0.5) * 0.5)); }
+      for (let q = 0; q < mw; q++, k++) { const i = rest[Math.floor((q / mw) * rest.length)], o = C[i * 6 + 5], dx = C[i * 6] - cx, dy = (C[i * 6 + 1] - cy) / SQ, h = hash(q, 2, 43); add(k, Math.atan2(dy, dx), Math.hypot(dx, dy), C[i * 6 + 2], C[i * 6 + 3], src.t0 + sp * C[i * 6 + 4], 0.42 + 0.12 * h, 0, VW * 0.03 * h);
+        if (o === 1 && miss.length && q % 2) { const a = hash(q, 7, 43) * TAU, r = Math.sqrt(hash(q, 8, 43)) * 0.9; GR.WD[k] = miss[q % miss.length]; GR.OX[k] = Math.cos(a) * r; GR.OY[k] = Math.sin(a) * r; }   /* (a small world hidden behind another: its grains come out of the middle) */
+        else if (o === 1) { GR.WD[k] = 9; GR.OY[k] = (hash(q, 6, 43) - 0.5) * 2; GR.HT[k] = 1; } else { GR.WD[k] = N[o]; GR.OX[k] = (C[i * 6] - mid[o][0]) / br + (hash(q, 7, 43) - 0.5) * 0.4; GR.OY[k] = (C[i * 6 + 1] - mid[o][1]) / br + (hash(q, 8, 43) - 0.5) * 0.4; } }
+      GR.M = k;
+    } else for (let q = 0; q < M; q++) {
+      const u = (q + 0.5) / M, h = hash(q, 2, 41), h3 = hash(q, 3, 41), f = onRing(q, u * TAU);
+      const ux = (hash(q, 8, 41) - 0.5) * VW, uy = (hash(q, 9, 41) - 0.5) * VH;   /* (somewhere on the screen) */
+      if (src.out) { const p = SHAPES[src.out](h, hash(q, 1, 41) * TAU), dy = p[1] / SQ; add(q, Math.atan2(dy, p[0]), Math.hypot(p[0], dy), 0.4 + 0.5 * hash(q, 7, 41), 0, 0.3 * h3, 0.5 + 0.2 * hash(q, 6, 41), 0.9, 0); GR.WD[q] = 8; GR.OX[q] = ux; GR.OY[q] = uy; land(q, 0); }
+      else if (src.home) { const a = Math.atan2(uy / SQ, ux); add(q, a, Math.hypot(ux, uy / SQ), 0.45 + 0.4 * h, h3 > 0.9 ? 1 : 0, 0.34 * hash(q, 10, 41) + 0.16 * f, 0.5, 0.9, 0); land(q, onRing(q, a + 0.9 - spin + (hash(q, 5, 41) - 0.5) * 0.8)); }
+      else if (src.shape) { const p = SHAPES[src.shape](h, hash(q, 1, 41) * TAU), dy = p[1] / SQ, W = TAU * 0.55; add(q, Math.atan2(dy, p[0]), Math.hypot(p[0], dy), 0.35 + 0.5 * hash(q, 7, 41), h3 > 0.9 ? 1 : 0, 0.32 * h3, 0.42 + 0.2 * hash(q, 6, 41), W, VW * (0.02 + 0.2 * h * h)); land(q, onRing(q, Math.atan2(dy, p[0]) + W - spin + (hash(q, 5, 41) - 0.5) * 0.9)); }
+      else { const W = (0.6 + 0.8 * hash(q, 5, 41)) * 1.4; add(q, u * TAU + spin - W + (hash(q, 6, 41) - 0.5), Math.max(VW, VH) * 0.62 * (0.55 + 0.75 * Math.sqrt(h)), 0.18 + 0.1 * h, hash(q, 4, 41) > 0.82 ? 1 : 0, 0.38 * h3 + 0.16 * f, 0.4, W, 0); land(q, f); }
+    }
+    for (let j = 0; j < 48; j++) L[j] = Ln[j] ? L[j] / Ln[j] : 0.7; GR.L = L; return GR;
   };
-  const easeIO = (f) => (f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2);
-  const drawForm = (FM, al, R, spin, inc, tilt, cx, cy) => {
-    if (!PG || al < 0.01) return; const G = PG, Fp = formParts(G), A = G.A, n = A.n, cw = A.cw, ch = A.ch, M = Fp.M, buf = NK.glyphBuf(M * 12); let m = 0;
-    const cs = Math.cos(spin), ss = Math.sin(spin), ci = Math.cos(inc), si = Math.sin(inc), ct = Math.cos(tilt), st = Math.sin(tilt), F = R * 5, D = Math.max(VW, VH) * 0.62;
-    const put = (x, y, v, hot) => { if (x < -cw || x > VW || y < -ch || y > VH) return; buf[m++] = x - cw / 2; buf[m++] = y - ch / 2; buf[m++] = Math.min(n - 1, (v * n) | 0); buf[m++] = (hot ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3); };
+  /* how much of the rock shows at each place along the ring (0..1), as its grains land there */
+  const shown = (c) => { const G = GR.G, NT = G.NT, L = GR.L; let any = false; if (!GR.show || GR.show.length !== NT) GR.show = new Float32Array(NT);
+    for (let a = 0; a < NT; a++) { const u = (a / NT) * 48 - 0.5, j = Math.floor(u), w = u - j, l = L[(j + 48) % 48] * (1 - w) + L[(j + 1) % 48] * w; if ((GR.show[a] = smooth(l - 0.1, l + 0.1, c)) > 0) any = true; } GR.any = any; return GR.show; };
+  /* c: the clock; al: how bright; (sx, sy), sk: where what they leave stands now, and its size; the ring as it is this frame */
+  const drawGrains = (c, al, sx, sy, sk, R, spin, inc, tilt, cx, cy, bx) => {
+    if (al < 0.01) return; const G = GR.G, A = G.A, n = A.n, cw = A.cw, ch = A.ch, M = GR.M, sp = !GR.src.cells && !GR.src.shape && !GR.src.out, buf = NK.glyphBuf(M * 12), wk = (1 - smooth(0.45, 1, B.formA)), wr = miniR() * 1.05; let m = 0;
+    const cs = Math.cos(spin), ss = Math.sin(spin), ci = Math.cos(inc), si = Math.sin(inc), ct = Math.cos(tilt), st = Math.sin(tilt), F = G.R * 5, gk = R / G.R;
     for (let q = 0; q < M; q++) {
-      const i = Fp.I[q], f = clamp((FM - Fp.DL[q]) / 0.4); if (f >= 1) continue;   /* (landed: it is the rock now) */
-      const X = G.X[i], Y = G.Y[i], Z = G.Z[i], x1 = X * cs - Y * ss, y1 = X * ss + Y * cs, y2 = y1 * ci - Z * si, z2 = y1 * si + Z * ci, pz = F / (F - z2);
-      const tx = (x1 * ct - y2 * st) * pz, ty = (x1 * st + y2 * ct) * pz, at = Math.atan2(ty, tx), rt = Math.hypot(tx, ty), as = Fp.A0[q], rs = Fp.R0[q] * D, tw = Fp.TW[q];
-      const at2 = at + (((as - at) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;   /* (the start's angle, taken the short way round, plus a turn of spiral) */
-      const pos = (e) => { const a = at2 + (as - at2 + tw * 1.4) * 0 + (at - at2) * e + tw * 1.4 * (1 - e), r = rs + (rt - rs) * e; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * (0.55 + 0.45 * e)]; };
-      if (f <= 0) { const p = pos(0); put(p[0], p[1], 0.18 + 0.1 * Fp.R0[q], Fp.HT[q]); continue; }   /* waiting out in the space, faint as a star */
-      const e = easeIO(f), p = pos(e), v = 0.3 + 0.68 * e; put(p[0], p[1], v, Fp.HT[q] || e < 0.35);
-      for (let k = 1; k <= 2; k++) { const e2 = easeIO(clamp(f - 0.06 * k)); if (e2 <= 0) break; const p2 = pos(e2); put(p2[0], p2[1], v * (0.55 - 0.2 * k), true); }   /* its trail */
+      let f = (c - GR.DP[q]) / GR.FL[q]; const wd = GR.WD[q]; if (f >= 1) { if (wd < 0) continue; f = 1; }   /* (landed: it is the rock now) */
+      if (f <= 0 && !sp) continue;   /* (still part of what it leaves) */
+      let tx, ty; if (wd < 0) { const i = GR.I[q], X = G.X[i], Y = G.Y[i], Z = G.Z[i], x1 = X * cs - Y * ss, y1 = X * ss + Y * cs, y2 = y1 * ci - Z * si, z2 = y1 * si + Z * ci, pz = (F / (F - z2)) * gk; tx = (x1 * ct - y2 * st) * pz; ty = (x1 * st + y2 * ct) * pz; }
+      else if (wd === 9) { tx = bx - cx; ty = GR.OY[q] * VH * 0.5; } else if (wd === 8) { tx = GR.OX[q]; ty = GR.OY[q]; } else { const s = B.sys[wd], K = wr * (s.k || 1); tx = s.sx + GR.OX[q] * K - cx; ty = s.sy + GR.OY[q] * K - cy; }
+      const a0 = GR.A0[q], r0 = GR.R0[q] * sk, v1 = ty / SQ, r1 = Math.sqrt(tx * tx + v1 * v1), V0 = GR.V0[q], w0 = GR.TR[q]; let tr = Math.atan2(v1, tx) - a0; tr -= TAU * Math.round((tr - w0) / TAU); if (f > 0) GR.TR[q] = tr;   /* (its turn, kept: it never changes its mind half way) */
+      for (let k = 0; k < 3; k++) {
+        let e = f - 0.05 * k; if (e <= 0) { if (k) break; e = 0; } if (k && f >= 1) break; e = e * e * (3 - 2 * e);
+        const a = a0 + tr * e, bl = GR.B[q] * Math.sin(Math.PI * e), r = r0 + (r1 - r0) * e + bl, x = sx + (cx - sx) * e + Math.cos(a) * r, y = sy + (cy - sy) * e + Math.sin(a) * r * SQ; if (x < -cw || x > VW || y < -ch || y > VH) continue;
+        const v = (f <= 0 ? V0 : f >= 1 ? (wd === 8 ? 0.5 + 0.35 * GR.V0[q] : 0.85 * wk) : (V0 + (0.35 + 0.6 * e - V0) * Math.min(1, e * 5))) * (k ? 0.6 - 0.2 * k : 1); if (v < 0.05) continue;
+        const hot = k ? 1 : e < 0.08 ? GR.H0[q] : GR.HT[q]; buf[m++] = x - cw / 2; buf[m++] = y - ch / 2; buf[m++] = Math.min(n - 1, (v * n) | 0); buf[m++] = (hot ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3);
+      }
     }
     if (!m) return; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = al;
     if (!NK.glyphQuads(g, A, buf, m, cw, ch, VW, VH)) { const gw = A.gw, gh = A.gh, d = A.d; for (let j = 0; j < m; j += 4) g.drawImage(A.c, buf[j + 2] * gw, buf[j + 3] * gh, gw, gh, buf[j], buf[j + 1], gw / d, gh / d); }
     g.restore();
   };
-  let formOn = false, formT0 = 0, formDur = 2400, formN = 0;
+  let formOn = false, formT0 = 0, formDur = 2100, formN = 0, formSrc = null;
+  const CROSS = 2250, ringFs = () => (NK.tall ? 5 : Q.tier >= 2 ? 7 : 6);   /* CROSS: the way into the experience, from the first grain to the last (ms) */
+  B.warm = () => { portalGeom(portalGeo().rx, ringFs()); setTimeout(() => { planetGeo(); planetMaps(); }, 60); };   /* what the ring and the planet work out once, done while the modes are being looked at and not in the middle of the way in */
   /* round 24: are a world's name and its way in (last frame's places) clear of the ring's footprint, of the bars and of the edges? What is not, fades away. [name, way in] */
   const clearOf = (s) => { const b = s.lb, w = s.way, F = B.orbFoot; if (!b) return [true, true]; const X = B.nameBox(), K = s.k || 1, c = F ? Math.cos(F.tilt) : 1, sn = F ? Math.sin(F.tilt) : 0;
     const bars = (x0, y0, x1, y1) => { if (y0 < 4 || y1 > (B.dockTop || VH - 48) || x0 < 2 || x1 > VW - 2) return true; for (const r of B.chromeR || []) if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return true; return false; };
@@ -826,13 +867,20 @@ NK.boot(async () => {
     const spin = reduced ? 0 : T * 0.14, grow = 1 + 0.35 * (1 - k), cyw = (y) => P.y + gy + y * grow;
     B.portal = { x: P.x, y: P.y, rx: P.rx, ry: P.ry, tilt: P.tilt, a: k, bx, spin, inc: pInc, near: 1, every: Q.tier === 0 && pcCost < 7, cost: pcCost, yF: PG && PG.yF != null ? cyw(PG.yF) : P.y - P.ry, yN: PG && PG.yN != null ? cyw(PG.yN) : P.y + P.ry,
       foot: B.orbFoot && k > 0.98 ? B.orbFoot : Object.assign({ x: P.x + gx, y: P.y + gy, tilt: pTilt }, B.ringFoot(P.rx, pInc, grow)) };   /* (on the selector: the room the orbits keep, which holds the live ring) */   /* round 20: where the ring is on screen (the worlds orbit outside it) */
-    { const hp = B.hubP || 0; if (hp > 0.05 && !formOn) { formOn = true; formT0 = now; formDur = formN++ ? 1500 : 2400; } if (hp < 0.01) formOn = false; }
-    const FM = reduced ? 1 : formOn ? clamp((now - formT0) / formDur) : 0; B.portal.form = FM; B.formA = smooth(0.8, 1, FM);   /* round 20: the ring forming as you arrive */
-    if (k < 0.01) return;
+    /* the ring forming (round 20): out of the picture of the mode (B.cross: the stage has the clock), out of the world you come back from (it starts as you set off), or out of space */
+    const X = B.cross, fl = B.fly, back = !X && !reduced && fl && fl.key === "hub" && fl.from !== "hub" && fl.k > 0.015; let c = 1, FM = 1;
+    if (X) { formOn = !X.home; formT0 = -1e9; formSrc = X.home ? { id: "home" + X.home, home: 1, out: X.out } : X.cells ? (X.cells.src = X.cells.src || { id: "cells" + now, cells: X.cells, t0: X.from / CROSS, span: X.span / CROSS }) : { id: "space" }; c = X.out ? clamp(X.k / 0.8) : X.home ? 1 - clamp(X.k / 0.8) : clamp(X.ms / CROSS); FM = X.home ? c : clamp((X.ms - 900) / 1720); }
+    else {
+      const hp = B.hubP || 0; if ((hp > 0.05 || back) && !formOn) { formOn = true; formT0 = now; formSrc = back ? { id: fl.from + now, shape: fl.from } : { id: "space" }; formDur = back ? 1750 : formN ? 1500 : 2100; formN++; } if (hp < 0.01 && !back) formOn = false;
+      c = FM = reduced ? 1 : formOn ? clamp((now - formT0) / formDur) : 0; }
+    B.portal.form = FM; B.formA = smooth(0.8, 1, FM);
+    if (X && X.out) { const o = B.obj[X.out]; grains(portalGeom(P.rx, ringFs()), formSrc, spin); drawGrains(c, X.al, o.x, o.y, o.r, P.rx, spin, pInc, pTilt, VW / 2, VH / 2, bx); return; }   /* (back to the landing from a world: only its dust) */
+    const kr = X || (formOn && formSrc && formSrc.shape && FM < 1) ? 1 : k, kp = X ? (X.home ? 1 - smooth(0.05, 0.45, X.k) : B.restK) : k;   /* kr: the ring and what it carries (made of grains, it needs no fade); kp: the planet */
+    if (kr < 0.01) return;
     const sx = P.x + gx, sy = P.y + gy;   /* leaving, the portal comes at you and fades (grow) */
-    drawPlanet(T); g.globalAlpha = k; { const P = plG; g.drawImage(PL, P.ox - gx * 1.6, P.oy - gy * 1.6, P.W, P.H); }
+    if (kp > 0.005) { drawPlanet(T); g.globalAlpha = kp; const P = plG; g.drawImage(PL, P.ox - gx * 1.6, P.oy - gy * 1.6, P.W, P.H); }
     /* fine lines: from each world's point to the sight, and the dotted orbit they stand on */
-    g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
+    g.globalAlpha = kr * B.formA; g.lineWidth = 0.6; g.setLineDash([2, 5]); g.strokeStyle = "rgba(255,255,255,0.2)"; g.beginPath();
     for (const s of B.sys) if (s.a > 0.01) { g.moveTo(s.sx, s.sy); g.lineTo(sx, sy); } g.stroke(); g.setLineDash([]);
     /* the worlds' points, each in its own small magic circle (it turns; faster and brighter when pointed at) */
     const pts = (back) => { for (const s of B.sys) { if (s.a < 0.01 || ((s.oz || 0) < 0) !== back) continue; const on = B.sysHov === s.key && !B.fly, K = s.k || 1, R = miniR() * K, rot = T * (on ? 0.9 : 0.25) + s.i; g.globalAlpha = s.a * (back ? 0.55 : 1) * (0.55 + 0.45 * clamp((K - 0.7) / 0.3));   /* (round 23: nearer, bigger and brighter) */
@@ -848,19 +896,21 @@ NK.boot(async () => {
     pts(true);   /* the worlds behind the portal: under it */
     /* the beam across the whole screen and the sparks rising along it, then the portal over them (it carries its own piece of the beam, between its far and near halves) */
     const grd = g.createLinearGradient(0, 0, 0, VH); grd.addColorStop(0, "rgba(255,26,26,0.14)"); grd.addColorStop(clamp(sy / VH - 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(clamp(sy / VH), "rgba(255,26,26,0.85)"); grd.addColorStop(clamp(sy / VH + 0.15), "rgba(255,26,26,0.5)"); grd.addColorStop(1, "rgba(255,26,26,0.14)");
-    g.globalAlpha = k * smooth(0, 0.2, FM); g.strokeStyle = grd; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, VH); g.stroke();   /* (the beam lights first) */
-    if (!reduced) for (let q = 0; q < 26; q++) { const sp = 40 + 70 * hash(q, 1, 61), yy = sy + VH * 0.45 - ((T * sp + hash(q, 2, 61) * VH) % VH), dd = Math.abs(yy - sy) / (VH * 0.5), al = k * (1 - dd) * (0.35 + 0.5 * hash(q, 3, 61));
+    g.globalAlpha = kr * smooth(0, 0.2, FM); g.strokeStyle = grd; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, VH); g.stroke();   /* (the beam lights first) */
+    if (!reduced) for (let q = 0; q < 26; q++) { const sp = 40 + 70 * hash(q, 1, 61), yy = sy + VH * 0.45 - ((T * sp + hash(q, 2, 61) * VH) % VH), dd = Math.abs(yy - sy) / (VH * 0.5), al = kr * smooth(0, 0.3, FM) * (1 - dd) * (0.35 + 0.5 * hash(q, 3, 61));
       if (al < 0.04) continue; g.globalAlpha = 1; g.fillStyle = (hash(q, 4, 61) > 0.7 ? "rgba(255,255,255," : "rgba(255,40,40,") + al.toFixed(2) + ")"; g.fillRect(bx - 0.5 + Math.sin(T * 2 + q) * 2.5 * dd, yy, 1, 1 + 2 * hash(q, 5, 61)); }
-    const mg = smooth(0.5, 0.95, FM); g.globalAlpha = k * 0.95 * mg; if (mg > 0.01) drawMagic(g, P.rx * grow * (0.55 + 0.45 * (1 - Math.pow(1 - mg, 3))), P.rx, T, Math.cos(pInc), pTilt, sx, sy);   /* (it unfolds once the ring is nearly whole) */   /* the magic in the ring's plane, and the sight at its heart */
-    g.globalAlpha = k * smooth(0.7, 1, FM); g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 0.8; g.beginPath(); g.arc(sx, sy, 11, 0, Math.PI * 2);
+    const mg = smooth(0.5, 0.95, FM); g.globalAlpha = kr * 0.95 * mg; if (mg > 0.01) drawMagic(g, P.rx * grow * (0.55 + 0.45 * (1 - Math.pow(1 - mg, 3))), P.rx, T, Math.cos(pInc), pTilt, sx, sy);   /* (it unfolds once the ring is nearly whole) */   /* the magic in the ring's plane, and the sight at its heart */
+    g.globalAlpha = kr * smooth(0.7, 1, FM); g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 0.8; g.beginPath(); g.arc(sx, sy, 11, 0, Math.PI * 2);
     for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(sx + ax * 15, sy + ay * 15); g.lineTo(sx + ax * 22, sy + ay * 22); } g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; g.fillRect(sx - 1, sy - 1, 2, 2);
     { const cx = Math.round(sx), cy = Math.round(sy), [W, H] = portalBox(P.rx), l = cx - (W * grow) / 2, t = cy - (H * grow) / 2;
-      const ra = k * smooth(0.42, 0.92, FM);   /* the rock comes as its grains land */
-      if (ra > 0.005 && !drawPortalChars(P, T, now, spin, pInc, pTilt, { x: g, l, t, s: grow, a: ra })) { g.globalAlpha = ra; g.drawImage(pcFront, l, t, W * grow, H * grow); }
-      else if (ra <= 0.005) portalGeom(P.rx, NK.tall ? 5 : Q.tier >= 2 ? 7 : 6);
-      if (FM < 1) drawForm(FM, k * (1 - smooth(0.86, 1, FM)), P.rx * grow, spin, pInc, pTilt, sx, sy);
+      const G = FM < 1 ? grains(portalGeom(P.rx, ringFs()), formSrc, spin) : null, show = c < 1 ? shown(c) : null;   /* the rock is there where its grains have landed */
+      if (G && GR.fresh) { GR.fresh = false; for (const q of [PC, PC2]) { const x = q.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, q.width, q.height); } pcPh = 0; pcLast = -1e9; }   /* (the last picture kept of the rock is of a whole ring) */
+      if (show && !GR.any) pcPh = 0;   /* (nothing of it yet) */
+      else if (!drawPortalChars(P, T, now, spin, pInc, pTilt, { x: g, l, t, s: grow, a: kr }, show)) { g.globalAlpha = kr; g.drawImage(pcFront, l, t, W * grow, H * grow); }
+      if (G) { const o = formSrc.cells ? { x: formSrc.cells.x + formSrc.cells.w / 2, y: formSrc.cells.y + formSrc.cells.h / 2, r: 1 } : formSrc.shape ? B.obj[formSrc.shape] : { x: sx, y: sy, r: 1 };
+        drawGrains(c, X && X.home ? X.al : kr, o.x, o.y, o.r, P.rx * grow, spin, pInc, pTilt, sx, sy, bx); }
       if (FM > 0.66 && FM < 1) { const q = (FM - 0.66) / 0.34, ci = Math.cos(pInc);   /* the ring of light running out as it closes */
-        for (const [d0, col] of [[0, "255,26,26"], [0.12, "255,255,255"]]) { const u = clamp((q - d0) / (1 - d0)); if (u <= 0) continue; g.globalAlpha = k * Math.pow(1 - u, 2) * 0.6; g.strokeStyle = "rgba(" + col + ",1)"; g.lineWidth = 1.4 - u;
+        for (const [d0, col] of [[0, "255,26,26"], [0.12, "255,255,255"]]) { const u = clamp((q - d0) / (1 - d0)); if (u <= 0) continue; g.globalAlpha = kr * Math.pow(1 - u, 2) * 0.6; g.strokeStyle = "rgba(" + col + ",1)"; g.lineWidth = 1.4 - u;
           g.beginPath(); g.ellipse(sx, sy, P.rx * (1.02 + 0.75 * u), P.rx * ci * (1.02 + 0.75 * u), pTilt, 0, Math.PI * 2); g.stroke(); } } }
     pts(false);   /* and the ones in front of it */
     g.globalAlpha = 1; g.lineWidth = 1;
@@ -988,7 +1038,7 @@ NK.boot(async () => {
     /* the worlds in small, the walls of the letters and the letters behind go in one draw (each trip to the GPU's canvas costs a copy; the orbits keep clear of the ring, so it can all come last) */
     const A = NK.glyphs(NK.tall || NK.short ? 4 : 4.5, false, true), m = NK.mouse, ptr = m.moved && !m.touch && !NK.touch && !reduced; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A);
     for (const s of B.sys) { if (s.a < 0.01) continue; const on = B.sysHov === s.key && !B.fly, K = s.k || 1; s.mt = (s.mt || s.i * 1.7) + (reduced ? 0 : dt * (on ? 2 : 1)); MINI[s.key](A, s.sx, s.sy, miniR() * K * 0.92, s.mt, s.a * (0.6 + 0.4 * clamp((K - B.sysK0()) / (1 - B.sysK0()))), on); }
-    const vo = dt > 0 && NS.t !== undefined ? clamp((B.orbT - NS.t) / dt, -40, 40) : 0; NS.t = B.orbT || 0;
+    const vo = dt > 0 && NS.t !== undefined ? clamp(((B.orbT || 0) - NS.t) / dt, -40, 40) : 0; NS.t = B.orbT || 0;
     WL.sort((p, q) => (p.b.oz || 0) - (q.b.oz || 0));
     for (const it of WL) {
       const b = it.b, px = namePx(), G = ringGeo(it.el.firstElementChild.textContent.toLowerCase(), px, nameR(), 1, 3, 1.75), st = NS[b.key] || (NS[b.key] = { ph: 0.3 - b.i * 0.06, v: 0, on: 0 }), on = B.sysHov === b.key && !B.fly;
@@ -1233,7 +1283,7 @@ NK.boot(async () => {
     return home;
   };
   /* how much a world is shown: the one you are in; in a flight, the one you leave (only at the start) and the one you go to (only at the end). Nothing of the worlds in between */
-  const wv = (k) => { const f = B.fly; if (!f) return B.at === k ? 1 : 0; const e = f.e || 0; return k === f.key ? smooth(0.55, 0.95, e) : k === f.from ? 1 - smooth(0.03, 0.3, e) : 0; };
+  const wv = (k) => { const f = B.fly, X = B.cross; if (!f) return B.at === k ? 1 : X && X.out === k ? 1 - smooth(0, 0.16, X.k) : 0; const e = f.e || 0; return k === f.key ? smooth(0.55, 0.95, e) : k === f.from ? 1 - smooth(0.03, 0.3, e) : 0; };
   B.wv = wv;
 
   /* ───────── frame ───────── */
@@ -1341,10 +1391,10 @@ NK.boot(async () => {
     B.spinK += ((B.sysHov ? 0 : 1) - B.spinK) * (1 - Math.exp(-dtc * 5)); if (!reduced) B.orb += dtc * L.spin * B.spinK;
     carTick(dtc);   /* the worlds turn on the selector (on their own, or by hand: round 24); they hold still while one is pointed at, and during a trip */
     B.hubK = smooth(ZH - 650, ZH - 150, cam) * (1 - smooth(ZH + 150, ZH + 650, cam)) * (1 - smooth(260, 900, Math.hypot(B.cam3.x - B.par.x, B.cam3.y - B.par.y))) * restG;
-    { const f = B.fly, lt = !f ? (B.at === "hub" ? 1 : 0) : f.key === "hub" ? smooth(0.75, 0.98, f.k) : 0; B.labK += (lt - B.labK) * (1 - Math.exp(-dtc * (lt > B.labK ? 6 : 16))); }
+    { const f = B.fly, lt = !f ? (B.at === "hub" || (B.cross && B.cross.ms > 2200) ? 1 : 0) : f.key === "hub" ? smooth(0.75, 0.98, f.k) : 0; B.labK += (lt - B.labK) * (1 - Math.exp(-dtc * (lt > B.labK ? 6 : 16))); }
     /* round 18: the selector shows the worlds as points round a portal; a world's own object shows only as you fly into it (and in it), alone */
-    { const f = B.fly; B.hubP = f ? (f.key === "hub" ? smooth(0.45, 0.95, f.k) : f.from === "hub" ? 1 - smooth(0.04, 0.4, f.k) : 0) : B.at === "hub" ? 1 : 0; }
-    const objShow = (k) => { const f = B.fly; if (!f) return B.at === k ? 1 : 0; if (k === f.key) return f.from === "hub" ? smooth(0.06, 0.42, f.k) : smooth(0.25, 0.65, f.k); if (k === f.from) return f.key === "hub" ? 1 - smooth(0.35, 0.8, f.k) : 1 - smooth(0.05, 0.3, f.k); return 0; };
+    { const f = B.fly; B.hubP = B.cross ? (B.cross.out ? 0 : 1) : f ? (f.key === "hub" ? smooth(0.45, 0.95, f.k) : f.from === "hub" ? 1 - smooth(0.04, 0.4, f.k) : 0) : B.at === "hub" ? 1 : 0; }
+    const objShow = (k) => { const f = B.fly, X = B.cross; if (!f) return B.at === k ? 1 : X && X.out === k ? 1 - smooth(0.02, 0.4, X.k) : 0; if (k === f.key) return f.from === "hub" ? smooth(0.06, 0.42, f.k) : smooth(0.25, 0.65, f.k); if (k === f.from) return f.key === "hub" ? 1 - smooth(0.35, 0.8, f.k) : 1 - smooth(0.05, 0.3, f.k); return 0; };
     /* each world's object: one body at its place in the space, seen from the camera; the near ones grow fast as you come, the far ones slowly */
     {
       const f = B.fly, aboutK = B.at === "about" && !f ? S.p : 0;

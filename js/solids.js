@@ -70,36 +70,47 @@ const SCENES = {
 
 const art = (canvas, kind) => {
   const SC = SCENES[kind], x = canvas.getContext("2d");
-  let W = 0, H = 0, A = null, cols = 0, rows = 0, cw = 1, ch = 1, D = null, HT = null, ZB = null, bodies = null, last = -9, lastM = -1, px = 0, py = 0, tx = 0, ty = 0, glow = 0, hot = 0, U = 1, curLine = -1, tier = -1;
+  let W = 0, H = 0, A = null, cols = 0, rows = 0, cw = 1, ch = 1, D = null, HT = null, ZB = null, bodies = null, last = -9, lastM = -1, lastL = 0, IB = null, LO = null, side = 0.6, inst = 0, px = 0, py = 0, tx = 0, ty = 0, glow = 0, hot = 0, U = 1, curLine = -1, tier = -1;
   const size = () => {
     const d = Q.dpr, w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === H && A && A.d === d && tier === Q.tier)) return; W = w; tier = Q.tier; H = h; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0);
     A = NK.glyphs(Q.tier >= 2 ? 6 : H < 200 ? 4 : 5, false, true); cols = Math.max(12, Math.round(W / A.cw)); rows = Math.max(8, Math.round(H / A.ch)); cw = W / cols; ch = H / rows;
-    D = new Float32Array(cols * rows); HT = new Uint8Array(cols * rows); ZB = new Float32Array(cols * rows); U = Math.min(H, W * SC.fit); bodies = SC.make((Math.min(cw, ch) / U) * 0.74); self.pts = null;   /* (a little under a cell apart: what comes near grows) */
+    D = new Float32Array(cols * rows); HT = new Uint8Array(cols * rows); ZB = new Float32Array(cols * rows); IB = new Uint8Array(cols * rows); LO = null; U = Math.min(H, W * SC.fit); bodies = SC.make((Math.min(cw, ch) / U) * 0.74); self.pts = null;   /* (a little under a cell apart: what comes near grows) */
     if (lastM >= 0) { const t = last; last = -9; self.draw(t, lastM); }   /* a new size empties the canvas: the same picture again */
   };
   const put = (b, X, Y, Z, yaw, pitch, roll, s) => {   /* one body: turned about z (roll), x (pitch), y (yaw), then the whole picture leans to the pointer */
     const P = bodies[b], yw = yaw + px * 0.5, pt = pitch - py * 0.2, cr = Math.cos(roll), sr = Math.sin(roll), cp = Math.cos(pt), sp = Math.sin(pt), cy = Math.cos(yw), sy = Math.sin(yw), redK = 0.5 + 0.75 * glow;
-    const m00 = cy * cr + sy * sp * sr, m01 = -cy * sr + sy * sp * cr, m02 = sy * cp, m10 = cp * sr, m11 = cp * cr, m12 = -sp, m20 = -sy * cr + cy * sp * sr, m21 = sy * sr + cy * sp * cr, m22 = cy * cp;
+    const m00 = cy * cr + sy * sp * sr, m01 = -cy * sr + sy * sp * cr, m02 = sy * cp, m10 = cp * sr, m11 = cp * cr, m12 = -sp, m20 = -sy * cr + cy * sp * sr, m21 = sy * sr + cy * sp * cr, m22 = cy * cp, me = inst++;
     for (let i = 0; i < P.length; i += N) {
       const a = P[i] * s, c = P[i + 1] * s, e = P[i + 2] * s, z = m20 * a + m21 * c + m22 * e + Z, k = FOC / (FOC - z), wx = m00 * a + m01 * c + m02 * e + X, wy = m10 * a + m11 * c + m12 * e + Y;
       const nx = P[i + 3], ny = P[i + 4], nz = P[i + 5], n0 = m00 * nx + m01 * ny + m02 * nz, n1 = m10 * nx + m11 * ny + m12 * nz, n2 = m20 * nx + m21 * ny + m22 * nz;
       if (n2 * (FOC - z) - n0 * wx - n1 * wy <= 0) continue;   /* it looks away */
       const C = ((wx * k * U + W / 2) / cw) | 0, R = ((wy * k * U + H / 2) / ch) | 0; if (C < 0 || R < 0 || C >= cols || R >= rows) continue;
-      const j = R * cols + C; if (z <= ZB[j]) continue; ZB[j] = z;
+      const j = R * cols + C; if (z <= ZB[j]) continue; ZB[j] = z; IB[j] = me;
       const w = Math.max(0, n0 * KEY[0] + n1 * KEY[1] + n2 * KEY[2]), r = Math.max(0, n0 * RED[0] + n1 * RED[1] + n2 * RED[2]) * redK, tone = P[i + 6], own = P[i + 7] >= 0 && P[i + 7] === curLine, wv = tone * (0.1 + 0.9 * w), rv = tone * r * 0.95;
       D[j] = clamp(own ? 0.75 + 0.2 * w : Math.max(wv, rv), 0.05, 0.97); HT[j] = own || rv > wv ? 1 : 0;
     }
   };
+  const order = () => {   /* when each cell comes loose (0..1) */
+    LO = new Float32Array(cols * rows); for (let i = 0; i < LO.length; i++) { const c = i % cols, r = (i / cols) | 0, a = Math.abs((((Math.atan2(((r + 0.5) * ch - H / 2) / 0.6, (c + 0.5) * cw - W / 2) - side) % TAU) + TAU * 1.5) % TAU - Math.PI) / Math.PI; LO[i] = 0.02 + 0.98 * (0.5 * a + 0.5 * hash(c, r, 17)); }
+  };
   const self = {
     /* where the pointer is over it (-1..1 each way), and whether it is the one pointed at */
     aim(ax, ay, on) { tx = ax; ty = ay; hot = on ? 1 : 0; },
-    /* t: seconds; m (0..1): how formed the picture is, cell by cell */
-    draw(t, m = 1) {
-      if (!W || (m === lastM && Math.abs(t - last) < 0.024 && t !== last) || (m === lastM && t === last && glow === hot)) return;   /* about 40 times a second is enough; standing still (reduced motion), once */
-      const dt = clamp(t - last, 0, 0.1), k = reduced ? 1 : 1 - Math.exp(-dt * 7); last = t; lastM = m;
+    /* it is about to come apart (stage.js): from which side (an angle; the nearest cells go first, a little at random). Its cells as they are now, 6 numbers each:
+       x, y, density, red, when it goes (0..1), which body it is of (0 the ring, 1 the one in the middle, 2.. the worlds) */
+    loosen(from) {
+      side = from; LO = null; if (!W) return null; order(); const out = [];
+      for (let i = 0; i < D.length; i++) if (D[i] > 0.05) out.push(((i % cols) + 0.5) * cw, (((i / cols) | 0) + 0.5) * ch, D[i], HT[i], LO[i], IB[i]);
+      return Float32Array.from(out);
+    },
+    /* t: seconds; m (0..1): how formed the picture is, cell by cell; gone (0..1): how much of it has come loose (burn: each cell goes red first) */
+    draw(t, m = 1, gone = 0, burn = false) {
+      if (!W || (m === lastM && gone === lastL && Math.abs(t - last) < 0.024 && t !== last) || (m === lastM && gone === lastL && t === last && glow === hot)) return;   /* about 40 times a second is enough; standing still (reduced motion), once */
+      const dt = clamp(t - last, 0, 0.1), k = reduced ? 1 : 1 - Math.exp(-dt * 7); last = t; lastM = m; lastL = gone;
       px = lerp(px, tx, k); py = lerp(py, ty, k); glow = Math.abs(hot - glow) < 0.01 ? hot : lerp(glow, hot, k);
-      D.fill(0); HT.fill(0); ZB.fill(-9); curLine = SC.line ? SC.line(t) : -1; SC.pose(t, put); if (!self.pts) { self.pts = []; for (let i = 0; i < D.length; i++) if (D[i] > 0.12) self.pts.push(((i % cols) + 0.5) * cw, (((i / cols) | 0) + 0.5) * ch, D[i], HT[i]); }   /* (its cells, for the characters of the hero that come to form it) */
+      D.fill(0); HT.fill(0); ZB.fill(-9); curLine = SC.line ? SC.line(t) : -1; inst = 0; SC.pose(t, put); if (!self.pts) { self.pts = []; for (let i = 0; i < D.length; i++) if (D[i] > 0.12) self.pts.push(((i % cols) + 0.5) * cw, (((i / cols) | 0) + 0.5) * ch, D[i], HT[i]); }   /* (its cells, for the characters of the hero that come to form it) */
       if (m < 1) { const tk = Math.floor(t * 8); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, q = NK.morph(m, c, r, cols, rows, 2); if (q === 0) D[i] = 0; else if (q === 2) { const hh = hash(c, r, tk); D[i] = hh > 0.35 ? 0.3 + 0.6 * hash(c, r, tk + 5) : 0; HT[i] = hh > 0.86 ? 1 : 0; } } }
+      const tkB = Math.floor(t * 14); if (gone > 0 && !LO) order(); if (gone > 0) for (let i = 0; i < D.length; i++) { if (LO[i] <= gone) D[i] = 0; else if (burn && D[i] > 0 && LO[i] < gone + 0.14) { HT[i] = 1; D[i] = 0.35 + 0.6 * hash(i, tkB, 7); } }
       x.clearRect(0, 0, W, H); NK.stamp(x, A, D, HT, cols, rows, cw, ch);
     }
   };

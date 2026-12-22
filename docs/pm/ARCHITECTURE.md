@@ -81,7 +81,17 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
 
 ## Entrar en un modo con un clic (js/stage.js)
-No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y lleva la figura elegida al centro (`measure`), y `commit` sigue sin parar: la cámara la atraviesa y entra. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` (menú de modos, 404) no se enseña el selector: empieza ya con la figura en el centro (`take`).
+No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad del jefe, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` (menú de modos, 404) no se enseña el selector: empieza ya con la figura en el centro (`take`).
+
+## El polvo: de qué se forma el anillo (js/flight.js, `grains`)
+El anillo del selector nunca aparece de la nada: unos miles de granos salen de lo que se deja, giran juntos y aterrizan en su sitio, y la roca solo se ve donde ya han llegado (`shown`). Todo depende de un solo reloj `c` (0 a 1), así que se puede ver al revés.
+- **Entrar en experience (`cells`):** los trozos son las celdas de la figura (`loosen` en solids.js), que empieza a deshacerse por donde se ha pulsado. El anillo pequeño forma el grande, sus cuatro bolas son los cuatro mundos y la del centro, el rayo. El reloj lo lleva stage.js (`B.cross`), y al llegar ya está todo hecho: no se añade tiempo a la entrada.
+- **Volver de un mundo (`world`):** se deshace lo que se deja (`SHAPES`), desde que empieza el viaje.
+- **Volver al inicio (`home`):** lo mismo al revés, desde el anillo o desde un mundo (`out`). El polvo se queda hasta que lo recoge el de la portada (`swarm`).
+- **Llegar directo (`space`):** los granos salen de todo el cielo.
+- `B.warm` prepara el anillo y el planeta mientras se miran los modos, para que no haya un tirón al pulsar.
+
+En el trabajo, el rojo toma el trozo del proyecto celda a celda (`HEAT` en ring.js), y el texto de antes se va antes de que entre el nuevo (`pdGo`).
 
 ## Botón principal y habilidades a la vista
 - `.btn--main` (system.css) es el botón rojo: uno por pantalla, para la acción principal. En la ficha de un proyecto lo pone `B.detailLink` (world.js).

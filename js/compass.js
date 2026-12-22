@@ -29,7 +29,7 @@
   };
   list.addEventListener("click", (e) => {
     const b = e.target.closest("[data-stop]"); if (!b) return; const k = +b.dataset.stop;
-    if (B.at === "work" && B.workY) { if (k === 0) B.glideTo(B.workY(-1)); else if (B.workGo && B.ringCur !== k - 1) B.workGo(k - 1); return; }
+    if (B.at === "work" && B.workY) { if (k === 0 && B.workGo) B.workGo(-1); else if (B.workGo && B.ringCur !== k - 1) B.workGo(k - 1); return; }
     B.glideTo(ys[k]);
   });
   next.addEventListener("click", () => { const w = NEXT[B.at]; if (w) B.travel(w); });

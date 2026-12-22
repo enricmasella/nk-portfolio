@@ -1,7 +1,7 @@
 /* Stage: the way from the landing into a mode.
    landing  the hero, then (scrolling) the selector of three modes: the end of the page
-   pick     a mode was chosen: the other two step aside, its words go out and its body comes to the middle, towards the camera (Escape turns back)
-   commit   without a stop: the camera goes through that body and the flight goes on into the mode
+   pick     a mode was chosen: the other two step aside and its words go out. Experience's body falls to pieces where it stands; the others come to the middle (Escape turns back)
+   commit   without a stop: into the mode. Experience's pieces build the ring of the selector of worlds, chat's ??? burns away as its boss comes, the scan line takes simple's page
    exp      the experience: the selector of worlds and its four worlds (flight.js), chat: its place, simple: the page simple.html (opened with the scan line)
    home     the way back from the experience: the camera flies back to the hero (the same flight, backwards) and it is the landing again
    Every transition is a pure function of ONE progress, X (0 → 1 = pick, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
@@ -15,11 +15,11 @@ const S = (NK.stage = { name: NK.entry === "exp" ? "exp" : "landing", mode: null
 root.dataset.stage = S.name;
 
 const SPEED = reduced ? 0 : FLAT ? 0.25 : 1;                           /* the flat page keeps it short, reduced motion has no animation at all */
-const RATE = { pick: 620, back: 420, commit: 1300, enter: 2000, rewind: 700 };   /* ms per unit of X (enter: the long flight into the experience) */
+const RATE = { pick: 620, back: 420, commit: 1000, enter: 2000, rewind: 700 };   /* ms per unit of X (enter: the long flight into the experience) */
 
 let sel, selH, chat, chatBox, veil, vCover, vLine;
 let cards = [], plates = [];
-let chosen = null, chosenKids = [], cam0 = 0, hCam0 = 0, dx = 0, dy = 0, s1 = 1;   /* dx, dy, s1: the way of the chosen body to the middle of the screen, and its size there */
+let chosen = null, chosenKids = [], cells = null, warm = 0, cam0 = 0, hCam0 = 0, dx = 0, dy = 0, s1 = 1;   /* dx, dy, s1: the way of the chosen body to the middle of the screen, and its size there */
 let X = 0, tw = null, ready = false, pTurn = 0, pNow = 0;
 
 /* ───────── small helpers: only what changed is written to the DOM ───────── */
@@ -50,10 +50,23 @@ const measure = () => {
 /* the chosen card's parts go back to what the stylesheet says */
 const rest = () => { chosenKids.forEach((e) => { e.style.opacity = e.style.transform = ""; e.__o = e.__t = null; }); chosenKids = []; cls(sel, "is-going", false); };
 
+/* ───────── the way into the experience ─────────
+   Its picture is a small ring with its worlds, and it does not come to the camera: it falls to pieces where it stands, from the side it was pressed on, and those same
+   pieces fly on and build the big ring, its beam and its worlds (flight.js, "the grains"). One gesture, from the click to the selector of worlds: B.cross.ms is its clock */
+const PASS = RATE.pick + RATE.enter, LOOSE = [30, 700];   /* LOOSE: when the first piece goes, and how long until the last one does (ms) */
+const crumble = (card) => {
+  const i = cards.indexOf(card), cv = $(".sel__art canvas", card), tr = card.style.transform; card.style.transform = "";
+  const b = cv.getBoundingClientRect(), m = NK.mouse, on = m.moved && m.x >= b.left - 40 && m.x <= b.right + 40 && m.y >= b.top - 40 && m.y <= b.bottom + 160; card.style.transform = tr;
+  const C = plates[i].loosen(on ? Math.atan2((m.y - b.top - b.height / 2) / 0.6, m.x - b.left - b.width / 2) : 0.6);
+  if (C && C.length) cells = { C, x: b.left, y: b.top, w: b.width, h: b.height };
+};
+const crossing = (T, C) => { const ms = T * RATE.pick + C * RATE.enter; B.cross = { ms, k: ms / PASS, from: LOOSE[0], span: LOOSE[1], cells }; return clamp((ms - LOOSE[0]) / LOOSE[1]); };
+
 /* ───────── the stages ───────── */
 const take = (mode, card, cam) => {
   chosen = card; chosenKids = [...card.children]; S.mode = mode; cam0 = cam;
   cls(sel, "is-going", true); measure();
+  cells = null; if (!FLAT) { if (mode === "experience") crumble(card); else if (mode === "chat") plates[cards.indexOf(card)].loosen(0.6); }
   setName("pick");
 };
 const pick = (mode, card) => {
@@ -77,7 +90,7 @@ const chatBack = () => { if (S.name !== "chat") return; if (NK.boss) NK.boss.lea
 /* back at the selector: everything as it was */
 const leave = () => {
   X = 0; tw = null; S.T = S.C = 0; S.mode = null; S.talk = false; bossWait = false;
-  B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0;
+  B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0; B.cross = cells = null;
   rest();
   setName("landing");
   const c = chosen; if (c) setTimeout(() => { if (S.name === "landing") try { c.focus({ preventScroll: true }); } catch (e) {} }, 120);   /* (once the cards are visible again: a hidden one takes no focus) */
@@ -91,7 +104,7 @@ const arrive = () => {
     setName("exp"); root.classList.remove("stage-lock");
     B.setPlan("hub"); if (FLAT) scrollTo({ top: 0, left: 0, behavior: "auto" }); else NK.goto(0, true);
     X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null;
-    B.camOv = null; B.warp = 0; B.restK = 1; B.fov = 0;
+    B.camOv = null; B.warp = 0; B.restK = 1; B.fov = 0; B.cross = cells = null;
     rest();
     hideLanding();
   } else if (m === "simple") {
@@ -108,7 +121,7 @@ const forget = (...els) => els.forEach((e) => { e.__v = e.__o = e.__t = null; e.
 const cleanUrl = () => { try { const u = new URL(location.href); u.searchParams.delete("mode"); u.hash = ""; history.replaceState(null, "", u.pathname + u.search); } catch (e) {} };
 const landed = () => {
   X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null;
-  B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0;
+  B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0; B.cross = null;
   rest();
   forget(sel, chat);
   setName("landing");
@@ -117,12 +130,13 @@ const landed = () => {
 const home = () => {
   if (S.name !== "exp" || tw) return;
   cleanUrl();
-  hCam0 = FLAT ? 0 : B.cam || 0;
+  hCam0 = FLAT ? 0 : B.cam || 0; const at = B.at;
   if (!FLAT) B.camOv = hCam0;
   B.setPlan("land");
   if (FLAT) { scrollTo({ top: 0, left: 0, behavior: "auto" }); landed(); return; }   /* the flat page has no flight: it is the hero again */
   NK.goto(0, true);
   S.mode = null; chosen = null; X = 0;
+  if (at) B.cross = { home: performance.now(), out: at === "hub" ? null : at, k: 0, al: 1 };   /* what you leave comes apart (flight.js, "the grains") */
   setName("home");
   go(1, Math.min(2700, Math.max(1300, 900 + hCam0 * 0.14)), landed);                  /* a longer way takes a little longer */
 };
@@ -132,6 +146,7 @@ const renderHome = () => {
   B.warp = 0.9 * Math.sin(Math.PI * W(0.04, 0.96, k)); B.fov = 0.25 * Math.pow(Math.sin(Math.PI * k), 2);
   B.flyDim = W(0.04, 0.16, k) * (1 - W(0.84, 0.98, k));   /* the worlds it flies back through pass as space, not as text to read */
   B.restK = 1 - W(0.5, 0.9, k);
+  if (B.cross) { B.cross.k = k; B.cross.al = W(0.45, 0.95, B.camOv / B.ZSEL); }   /* its dust, until the hero's own takes over (drawHero) */
 };
 
 /* ───────── every frame: what X says, drawn ───────── */
@@ -157,14 +172,19 @@ const render = (t, now) => {
   });
   put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
   let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
+  if (!warm && !FLAT && idle && landK > 0.9) { warm = 1; setTimeout(B.warm, 300); }
   if (shown && X === 0) {   /* the bodies take turns, so no frame pays for all three: one a frame on a fast screen or a slow phone, two at 60 Hz (each has its own limit, solids.js) */
     const n = tt === 0 ? plates.length : now - pNow < 12 || (NK.touch && Q1()) ? 1 : 2; for (let i = 0; i < n; i++) plates[pTurn = (pTurn + 1) % plates.length].draw(tt, form(pTurn, p)); }
   pNow = now;
-  /* the chosen body: its words go out, it comes to the middle, and the camera goes through it */
-  if (X > 0 && chosen) {
-    const out = boss ? 1 - W(0, 0.35, C) : mode === "simple" ? 1 - W(0.3, 0.8, C) : 1 - W(0.3, 0.72, C), m = W(0, 1, T), z = lerp(1, s1, m) * (1 + (boss ? 0.5 : 4) * C * C);
+  /* the chosen body: its words go out; experience's falls to pieces where it stands, the others come to the middle */
+  if (X > 0 && chosen && cells) {
+    const gone = crossing(T, C); chosenKids.forEach((e) => put(e, e.classList.contains("sel__art") ? "1" : opx(1 - W(0, 0.45, T))));
+    if (gone < 1 || !cells.off) { cells.off = gone >= 1; plates[ci].draw(tt, 1, gone); }
+  } else if (X > 0 && chosen) {
+    /* chat's ??? burns away, cell by cell, as it gets there and the dark falls on it (and comes back the same way); simple's page only comes a little nearer: the scan line takes it */
+    const fire = boss && !FLAT, gone = fire ? clamp((X - 0.72) / 0.62) : 0, out = fire ? (gone < 1 ? 1 : 0) : boss ? 1 - W(0, 0.35, C) : mode === "simple" ? 1 : 1 - W(0.3, 0.72, C), m = W(0, 1, T), z = lerp(1, s1, m) * (1 + (mode === "simple" ? 0.35 * C * C : 0));
     chosenKids.forEach((e) => { if (e.classList.contains("sel__art")) put(e, opx(out), FLAT ? "" : "translate3d(" + (dx * m).toFixed(1) + "px," + (dy * m).toFixed(1) + "px,0) scale(" + z.toFixed(3) + ")"); else put(e, opx(1 - W(0, 0.45, T))); });
-    if (out > 0.01) plates[ci].draw(tt, 1);
+    if (out > 0.01) { plates[ci].draw(tt, 1, gone, fire); }
   }
 
   /* the camera and the stars: lent to the transition, given back at the selector */
@@ -186,7 +206,7 @@ const render = (t, now) => {
   { const k = mode === "chat" ? (NK.boss ? (S.name === "chat" || NK.stage.talk ? 1 : 0) : W(0.6, 0.9, C)) : 0; put(chatBox, opx(k), rise(k, 12)); }   /* (round 31: the dialogue comes in when the eye wakes) */
 
   /* the scan line that closes the landing on its way to simple mode */
-  const v = mode === "simple" ? W(0.3, 0.96, C) : 0; vis(veil, v > 0.001);
+  const v = mode === "simple" ? W(0.02, 0.96, C) : 0; vis(veil, v > 0.001);
   if (v > 0.001) { vCover.style.clipPath = "inset(0 0 " + ((1 - v) * 100).toFixed(2) + "% 0)"; vLine.style.top = (v * 100).toFixed(2) + "%"; }
 };
 

@@ -14,7 +14,7 @@ NK.boot(() => {
   const fit = () => { if (cv.width !== off.width || cv.height !== off.height) { cv.width = off.width; cv.height = off.height; cv.style.width = NK.VW + "px"; cv.style.height = NK.VH + "px"; } };
   const setCells = () => field.set(NK.tall ? { cw: 7, ch: 12, size: 11 } : { cw: 8, ch: 14, size: 12 });
   setCells(); NK.onMode(setCells);
-  const NS = D.projects.length, TAU = 6.2832, SEG = TAU / NS, GAP = 0.07, A0 = 1.12, B0 = -0.38;
+  const NS = D.projects.length, TAU = 6.2832, SEG = TAU / NS, GAP = 0.07, A0 = 1.12, B0 = -0.38, HEAT = new Float32Array(NS);   /* HEAT: how red each segment is (0..1) */
   /* the torus is sampled finely enough that no cell is skipped at the size it is drawn: about one cell between two samples, measured: the same cells lit, ±2% (round 27: a fixed fine step oversampled a small ring, on a phone, more than twice; the cells lit stay the same) */
   const SMP = new Map(), FINE = [0.0135, 0.04];
   const samples = (Rpx, cw) => { let sp = B.ringFine ? FINE[0] : Math.min(0.03, Math.max(FINE[0], (1.1 * cw) / Rpx)); let st = B.ringFine ? FINE[1] : Math.min(0.09, Math.max(FINE[1], (1.1 * cw) / (0.283 * Rpx)));
@@ -23,7 +23,7 @@ NK.boot(() => {
     return o; };
   const D0 = Math.atan2(Math.sin(A0) * Math.sin(B0), Math.cos(B0));            // the phase that faces left, for the tilt the ring has
   const E0 = Math.atan2(Math.sin(A0) * Math.cos(B0), -Math.sin(B0));           // the phase that faces down
-  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, lastHv = -9, open = 0, labK = 0, labW = [], focusTo = -1;
+  let ZB = new Float32Array(1), SB = new Int8Array(1), spin = 0.6, sel = -1, hovSeg = -1, hovUi = -1, shown = false, cursorOn = false, lastHv = -9, open = 0, pdGo = null, dimK = 0, labK = 0, labW = [], focusTo = -1;
 
   /* ───────── the labels around the ring and its core; the explanation of each project is a layer in the world, one step deeper each (world.js) ───────── */
   const dot = (p) => (p.live ? '<i class="dot live"></i>' : '<i class="dot dim"></i>');
@@ -55,7 +55,7 @@ NK.boot(() => {
     const to = k === B.ringCur ? -1 : k, ae = document.activeElement;
     focusTo = ae && ae.closest && ae.closest(".pdl") ? (to >= 0 ? to : 9) : -1;
     /* round 19 (NK: "al ir cambiando de work que no aparezcan los otros"): the camera jumps straight to the chosen layer, which fades in while the ring turns it toward you */
-    B.pdFade = 0; NK.goto(B.workY(to), true);
+    if (reduced) { B.pdFade = 0; NK.goto(B.workY(to), true); } else pdGo = to;   /* (first the one you are reading goes out, a tenth of a second: see the frame) */
   };
   B.workGo = select;
   /* the project you are at changed (by the scroll or a glide): the labels, the announcement, its name decodes */
@@ -66,7 +66,7 @@ NK.boot(() => {
     if (k >= 0) { const e = pd[k].el, h = $("[data-name]", e), sm = $("[data-sum]", e); if (h) NK.decode.play(h, h.textContent, { duration: 650, delay: 120 }); if (sm) NK.decode.play(sm, sm.textContent, { duration: 950, delay: 220 }); e.scrollTop = 0; }
   };
   labels(); placeTall();
-  B.world.addEventListener("click", (e) => { const t = e.target.closest(".pdl .rtab"), x = e.target.closest(".pdl [data-x]"); if (t) select(+t.dataset.k); else if (x) B.glideTo(B.workY(-1)); });
+  B.world.addEventListener("click", (e) => { const t = e.target.closest(".pdl .rtab"), x = e.target.closest(".pdl [data-x]"); if (t) select(+t.dataset.k); else if (x) select(-1); });
   B.world.addEventListener("pointerover", (e) => { const t = e.target.closest(".pdl .rtab"); hovUi = t && e.pointerType !== "touch" ? +t.dataset.k : -1; });
   labs.addEventListener("click", (e) => { const b = e.target.closest(".rlab"); if (b) select(+b.dataset.k); });
   lab.forEach((b) => { b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") hovUi = +b.dataset.k; }); b.addEventListener("pointerleave", () => { hovUi = -1; }); });
@@ -98,14 +98,14 @@ NK.boot(() => {
     const A = A0 + 0.1 * Math.sin(T * 0.4) + (tall ? 0 : m.ny * 0.14), Bb = B0 + 0.1 * Math.sin(T * 0.31) + (tall ? 0 : m.nx * 0.2), sA = Math.sin(A), cA = Math.cos(A), sB = Math.sin(Bb), cB = Math.cos(Bb), Ls = cB * cA - sA;
     for (let pi = 0; pi < PH.length; pi++) {
       const base = PH[pi], k = Math.floor(base / SEG), fr = base / SEG - k; if (fr < GAP || fr > 1 - GAP) continue;
-      const on = hv === -2 || k === sel || k === hv, dim = hv !== -2 && (sel >= 0 || hv >= 0) && !on, ph = base + spin, sp = Math.sin(ph), cp = Math.cos(ph);
+      const on = hv === -2 || k === sel || k === hv, ph = base + spin, sp = Math.sin(ph), cp = Math.cos(ph);
       const cpB = cB * cp + sA * sB * sp, spB = sB * cp - sA * cB * sp, zq = cA * sp, Lc = cp * sB - cA * sp - cB * sA * sp;
       for (let ti = 0; ti < TH.length; ti++) {
         const st = TH[ti][0], ct = TH[ti][1], rx = 2.15 + 0.85 * ct, ry = 0.85 * st;
         const x = rx * cpB - ry * cA * sB, y = rx * spB + ry * cA * cB, z = K2 + rx * zq + ry * sA, ooz = 1 / z;
         const c = ((cx + K1 * ooz * x) / cw) | 0, r = ((cy - K1 * ooz * y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
         const i = r * cols + c; if (ooz <= ZB[i]) continue; if (!ZB[i]) { cells++; if (r < rT) rT = r; if (r > rB) rB = r; } ZB[i] = ooz; SB[i] = k;
-        let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (dim) d *= 0.72; if (on) { d = k === sel ? Math.max(d, 0.5) : Math.min(1, d * 1.1 + 0.07); if (k === sel) field.Hot[i] = 1; }   /* the pointer only lifts it a little (round 19: subtler); red is for the open project */ field.D[i] = d;
+        let d = 0.06 + 0.94 * Math.pow(clamp((ct * Lc + st * Ls + 0.3) / 1.7), 1.25); if (!on) d *= 1 - 0.28 * dimK; if (on) d = k === sel ? Math.max(d, 0.5 * HEAT[k]) : Math.min(1, d * 1.1 + 0.07); field.Hot[i] = HEAT[k] >= 1 || (HEAT[k] > 0 && hash(c, r, 5) < HEAT[k]) ? 1 : 0;   /* the pointer only lifts it a little (round 19: subtler); red is for the open project */ field.D[i] = d;
       }
     }
     /* round 39: each segment is a solid piece: its two ends are closed with a cut face (they were open, and the ring looked like an empty shell). A bright edge, a turned
@@ -113,13 +113,13 @@ NK.boot(() => {
     for (let e = 0; e < NS * 2; e++) {
       const k = e >> 1, end = e & 1, ph = (k + (end ? 1 - GAP : GAP)) * SEG + spin, sp = Math.sin(ph), cp = Math.cos(ph), dir = end ? 1 : -1;
       const cpB = cB * cp + sA * sB * sp, spB = sB * cp - sA * cB * sp, zq = cA * sp, facing = dir * cA * cp; if (facing > 0.25) continue;   /* (turned away) */
-      const Lt = dir * (-sp * sB - cA * cp - cB * sA * cp), on = hv === -2 || k === sel || k === hv, dim = hv !== -2 && (sel >= 0 || hv >= 0) && !on, nr = Math.ceil(TH.length / 6.3);
+      const Lt = dir * (-sp * sB - cA * cp - cB * sA * cp), on = hv === -2 || k === sel || k === hv, nr = Math.ceil(TH.length / 6.3);
       for (let q = 1; q <= nr; q++) { const u = q / nr, stp = u > 0.5 ? 1 : u > 0.25 ? 2 : 4, face = u > 0.9 ? 1 : u > 0.62 ? 0.62 : u > 0.54 ? 0.16 : u > 0.2 ? 0.46 : 0.1;
         for (let ti = 0; ti < TH.length; ti += stp) {
           const rx = 2.15 + 0.85 * u * TH[ti][1], ry = 0.85 * u * TH[ti][0], x = rx * cpB - ry * cA * sB, y = rx * spB + ry * cA * cB, z = K2 + rx * zq + ry * sA, ooz = 1 / z;
           const c = ((cx + K1 * ooz * x) / cw) | 0, r = ((cy - K1 * ooz * y) / ch) | 0; if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
           const i = r * cols + c; if (ooz < ZB[i]) continue; if (!ZB[i]) { cells++; if (r < rT) rT = r; if (r > rB) rB = r; } ZB[i] = ooz; SB[i] = k;
-          let d = face * (0.42 + 0.58 * clamp((Lt + 0.3) / 1.3)); if (dim) d *= 0.72; field.Hot[i] = 0; if (k === sel) { d = Math.max(d, 0.3); field.Hot[i] = 1; } else if (on) d = Math.min(1, d * 1.1 + 0.07); field.D[i] = d;
+          let d = face * (0.42 + 0.58 * clamp((Lt + 0.3) / 1.3)); if (!on) d *= 1 - 0.28 * dimK; field.Hot[i] = HEAT[k] >= 1 || (HEAT[k] > 0 && hash(c, r, 5) < HEAT[k]) ? 1 : 0; if (k === sel) d = Math.max(d, 0.3); else if (on) d = Math.min(1, d * 1.1 + 0.07); field.D[i] = d;
         } }
     }
     B.ringCells = cells; B.ringPts = PH.length * TH.length; if (rB >= 0) B.ringBox = [0, rT * ch, W, (rB + 1) * ch];   /* (the rows the ring covers on screen: on a phone its names keep out of them) */
@@ -141,7 +141,12 @@ NK.boot(() => {
   const timed = (f) => { const t0 = performance.now(); B.ringAt = NK.fno; f(); const d = performance.now() - t0; rCost = rN++ ? rCost * 0.85 + d * 0.15 : d; B.ringCost = rCost; };
   NK.onFrame((t, dt) => {
     const vis = B.ringVis, o = B.obj && B.obj.work, oa = o ? o.a : 0, inWork = vis > 0.01 && !B.fly && B.at === "work", on = inWork || oa > 0.01;
-    B.ringWP = home(); if (B.pdFade !== undefined && B.pdFade < 1) B.pdFade = Math.min(1, B.pdFade + Math.min(dt, 0.05) * 4.5);
+    B.ringWP = home(); const ft = Math.min(dt, 0.05), ek = reduced ? 1 : 1 - Math.exp(-ft * 7);
+    if (pdGo !== null) { if (B.at !== "work" || B.fly) pdGo = null; else { B.pdFade = Math.max(0, (B.pdFade === undefined ? 1 : B.pdFade) - ft * 9); if (!B.pdFade) { NK.goto(B.workY(pdGo), true); pdGo = null; } } }
+    else if (B.pdFade !== undefined && B.pdFade < 1) B.pdFade = Math.min(1, B.pdFade + ft * 4.5);
+    /* the red takes the segment you open cell by cell, and leaves it the same way; the others step back with it */
+    for (let k = 0; k < NS; k++) { const w = k === sel ? 1 : 0; HEAT[k] = Math.abs(w - HEAT[k]) < 0.02 ? w : HEAT[k] + (w - HEAT[k]) * ek; }
+    dimK += ((sel >= 0 || hovSeg >= 0 || hovUi >= 0 ? 1 : 0) - dimK) * ek;
     if (B.ringCur !== sel) became(B.ringCur);
     if (focusTo >= 0) { const it = focusTo === 9 ? pi : pd[focusTo], f = it && (focusTo === 9 ? $(".rtab", it.el) : $("[data-name]", it.el)); if (!it || !f) focusTo = -1; else if (it.el.style.visibility === "visible") { f.focus({ preventScroll: true }); focusTo = -1; } }
     /* the names are placed on the ring once you are in the work: they come in then, and go as you leave (they showed during the flight in, still in the corner of the screen) */
