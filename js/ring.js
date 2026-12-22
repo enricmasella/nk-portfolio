@@ -135,6 +135,9 @@ NK.boot(() => {
     core.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0) translate(-50%,-50%)";
   };
 
+  /* the picture of the ring as you find it when you come (js/flight.js, photo) */
+  B.ringPhoto = (x) => { open = dimK = 0; HEAT.fill(0); sel = -1; labels(); pdGo = null; drawRing(reduced ? 0 : B.To || 0, -1, false); x.drawImage(off, 0, 0, NK.VW, NK.VH); };
+
   /* round 19 (NK: "el anillo de work también lagueado"): a fast machine draws it every frame; one where a drawing costs more goes back to every other frame */
   let rCost = 0, rN = 0;
   const skipN = () => (Q.tier === 0 && rCost < 6 ? 1 : Q.skip);
@@ -154,7 +157,7 @@ NK.boot(() => {
     labs.style.visibility = lo > 0.01 ? "visible" : "hidden"; labs.style.opacity = lo.toFixed(2);
     if (!on) { B.ringScale = 0; if (shown) { shown = false; cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, cv.width, cv.height); if (cursorOn) { cursorOn = false; root.style.cursor = ""; } } return; }
     shown = true;
-    const T = reduced ? 0 : t, m = NK.mouse;
+    const T = reduced ? 0 : B.To || 0, m = NK.mouse;
     if (!inWork) {
       /* the selector (or a flight): the ring turns by itself; lit as a whole when it is pointed at */
       if (cursorOn) { cursorOn = false; root.style.cursor = ""; }

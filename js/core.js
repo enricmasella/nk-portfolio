@@ -113,6 +113,7 @@ if (touch && !reduced) addEventListener("deviceorientation", (e) => {
   tilt.b = e.beta - tilt.rb; tilt.g = e.gamma - tilt.rg; tilt.at = now; tilt.on = true;
 }, { passive: true });
 NK.onFrame((t, dt) => {
+  if (mouse.hold) return;   /* (a trip between two screens: the view holds its lean until it is over, js/flight.js) */
   const now = performance.now(), idle = touch && now - mouse.at > 2200, tl = idle && tilt.on && now - tilt.at < 1500;
   /* with no pointer (a phone) the view leans with the phone's tilt, or else sways on its own, slowly; a finger on the glass takes over */
   const tx = tl ? NK.VW * (0.5 + 0.46 * clamp(tilt.g / 11, -1, 1)) : idle ? NK.VW * (0.5 + 0.3 * Math.sin(t * 0.23)) : mouse.x, ty = tl ? NK.VH * (0.5 + 0.36 * clamp(tilt.b / 11, -1, 1)) : idle ? NK.VH * (0.5 + 0.22 * Math.sin(t * 0.31 + 1.3)) : mouse.y;

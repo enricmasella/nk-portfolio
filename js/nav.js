@@ -11,7 +11,7 @@
     const S = NK.stage; if (!S) return null;
     if (S.name === "landing") return "";
     if (S.name !== "exp") return null;
-    const w = B.fly ? B.fly.key : B.at; if (!w || !HASH[w]) return null;
+    const w = B.fly ? B.fly.next || B.fly.key : B.at; if (!w || !HASH[w]) return null;
     if (w === "work" && !B.fly && B.ringCur >= 0 && D.projects[B.ringCur]) return "work/" + D.projects[B.ringCur].id;
     return HASH[w];
   };
@@ -31,13 +31,15 @@
   };
   const go = (to) => {   /* make the place named by the address the place you are in */
     const S = NK.stage; popTo = to; popT = performance.now();
-    if (to === "") { if (S.name === "exp" && S.home) S.home(); else popTo = null; return; }
-    if (S.name !== "exp") { popTo = null; try { history.replaceState(st("", null), "", url("")); } catch (e) {} return; }   /* (forward into the worlds from the landing: the landing stays, it has its own way in) */
+    if (to === "") { if ((S.name === "exp" || S.name === "home") && S.home) S.home(); else popTo = null; return; }
+    if (S.name !== "exp") { const [q, pr] = to.split("/"); if (S.into && S.into(WORLD[q])) { wantProj = pr ? projIx(pr) : -1; return; }   /* (forward into the worlds from the landing: the way you came back, the other way round) */
+      popTo = null; try { history.replaceState(st("", null), "", url("")); } catch (e) {} return; }
     const [w, id] = to.split("/"), key = WORLD[w];
     if (key === "work" && B.at === "work" && !B.fly) { B.glideTo(B.workY(id ? projIx(id) : -1)); return; }
     if (id) wantProj = projIx(id);
     B.travel(key);
   };
+  NK.nav.want = (k) => { wantProj = k; };
   /* a project, from anywhere in the worlds (the terminal's open): flies to work first if you are elsewhere; each place is a step, as if you had gone there yourself */
   NK.nav.openProject = (k) => { if (k < 0 || NK.stage.name !== "exp") return; if (B.at === "work" && !B.fly) NK.goto(B.workY(k), true); else { wantProj = k; B.travel("work"); } };
   addEventListener("popstate", () => {
@@ -54,7 +56,8 @@
       const p = place(); if (p === null || p === cur) return;
       if (popTo !== null) {   /* on the way to where back (or forward) asked: nothing new goes in the history */
         if (p === popTo || performance.now() - popT > 8000) { popTo = null; try { history.replaceState(st(p, history.state && history.state.prev), "", url(p)); } catch (e) {} }
-        cur = p; return;
+        if (p === null || popTo === null || p.split("/")[0] === popTo.split("/")[0]) { cur = p; return; }
+        cur = popTo; popTo = null; if (p === cur) return;   /* (another button on the way: you go there from where back had taken you) */
       }
       write(p); cur = p;
     });
