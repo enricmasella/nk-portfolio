@@ -204,15 +204,18 @@ NK.boot(async () => {
   B.lock = LK;
   const RET = { lw: 0.6, a: 0.45, L: 6 }; B.reticle = RET;   /* the focus corners (subtle) */
   const lg = $$("[data-lg] button"), pick = $("[data-pick]");
+  /* the skills of a group in short lines, to read them under its name without choosing it (wide screens) */
+  const TECHW = 24, TFS = 13, TLH = 18, wrapTech = (list) => { const out = [""]; for (const s of list) { const i = out.length - 1, j = out[i] ? out[i] + " · " + s : s; if (j.length <= TECHW) out[i] = j; else out.push(s); } return out; };
   const buildConst = () => {
     C = NK.tall ? CT : CW; nodes = []; edges = [];
-    const core = { label: "enric", x: 0, y: 0, z: 0, kind: "core", cat: -1, la: 0, use: [] }; nodes.push(core);
+    const CORE = 4, own = NK.tall || NK.short, core = { label: "enric", x: 0, y: own ? ((CORE / 7) * 2 - 1) * C.hy * (NK.tall ? 1 : 1.2) : 0, z: 0, kind: "core", cat: -1, la: 0, use: [] }; nodes.push(core);
+    /* (on a phone the core has a height of its own between two categories, so no name crosses it) */
     /* round 19: the categories stand on a slow spiral round the vertical axis, each at its own height, so as the cloud turns no two names ever meet; the skills of a
        category sit on a small sphere round it and only show when it is chosen */
     const cats = sk.worked.map(([key, list], k) => ({ key, list, k, exp: false })).concat([{ key: "skills.exploring", list: sk.exploring, k: 6, exp: true }]), NC = cats.length;
     const hubs = cats.map(({ key, list, k, exp }, q) => {
-      const v = NC > 1 ? q / (NC - 1) : 0.5, y = (v * 2 - 1) * C.hy * (NK.tall ? 1 : 1.2), a = q * 2.39996 + 0.4, rr = C.hx * (0.62 + 0.16 * Math.sin(q * 1.3 + 0.5));
-      const hub = { label: I.t(key).toLowerCase(), x: Math.cos(a) * rr, y, z: Math.sin(a) * rr, kind: "hub", cat: k, key, exp, la: 0, use: [], cnt: list.length, tl: 0.5 + 0.7 * hash(k, 5, 47) * (k % 2 ? 1 : -1) }; nodes.push(hub); edges.push([core, hub, exp ? 2 : 0]);
+      const v = own ? (q < CORE ? q : q + 1) / NC : q / (NC - 1), y = (v * 2 - 1) * C.hy * (NK.tall ? 1 : 1.2), a = q * 2.39996 + 0.4, rr = C.hx * (0.62 + 0.16 * Math.sin(q * 1.3 + 0.5));
+      const hub = { label: I.t(key).toLowerCase(), x: Math.cos(a) * rr, y, z: Math.sin(a) * rr, kind: "hub", cat: k, key, exp, la: 0, use: [], cnt: list.length, tech: wrapTech(list), tl: 0.5 + 0.7 * hash(k, 5, 47) * (k % 2 ? 1 : -1) }; nodes.push(hub); edges.push([core, hub, exp ? 2 : 0]);
       list.forEach((s, j) => { const yy = 1 - ((j + 0.5) / list.length) * 2, r2 = Math.sqrt(1 - yy * yy), ph = j * 2.39996 + k * 1.3, r = C.sr * 0.8 + hash(k, j, 43) * C.sv * 0.6;
         const n = { label: s, x: hub.x + Math.cos(ph) * r2 * r * C.skx, y: hub.y + yy * r * C.sky, z: hub.z + Math.sin(ph) * r2 * r * C.skz, kind: "skill", cat: k, exp, hub, j, la: 0, vis: 0, use: D.projects.filter((p) => p.stack.some((q) => q.toLowerCase() === s.toLowerCase())).map((p) => p.name) }; nodes.push(n); edges.push([hub, n, exp ? 2 : 0]); });
       return hub;
@@ -295,7 +298,7 @@ NK.boot(async () => {
   const drawConst = (t, k, dt, o) => {
     const base = o.base; B.cDraws = 0; if (o.al < 0.01 || base < -9800 || base > 560) { B.constPic.names = 0; return; }
     B.cDraws = 1; const mini = o.rs < 0.8, kS = smooth(0.5, 0.85, o.rs);
-    const tall = NK.tall, sm = NK.short && VW < 760, small = tall || sm, fsm = sm ? Math.min(clamp((VW - 200) / 640, 0.55, 1), clamp((VH - 110) / 470, 0.5, 1)) : 1, ft = tall && fitC.on, m = NK.mouse;
+    const tall = NK.tall, sm = NK.short && VW < 760, small = tall || sm, fsm = sm ? Math.min(clamp((VW - 200) / 640, 0.55, 1), clamp((VH - 110) / 470, 0.5, 1)) : 1, ft = tall && fitC.on, m = NK.mouse, room = !small && VH >= 600;   /* room: the skills of each group fit under its name */
     /* on a wide screen the cloud grows with the screen; on a phone it follows the free band */
     const zx = small ? 1 : clamp(VW / 1600, 0.7, 1.25), zy = small ? 1 : Math.min(zx, clamp((VH - 150) / 660, 0.7, 1.25));
     /* focus: the view eases to the chosen group (zoom, and the point the cloud turns around) */
@@ -309,32 +312,31 @@ NK.boot(async () => {
     /* it never leaves the screen: the room it has (right of the legend, clear of the bars; a phone: its free band), and the scale at which every name it shows fits there,
        over a whole turn while it turns (so it does not breathe), for the view it stands in once a category is chosen */
     {
-      const rL = small ? (ft ? 8 : sm ? lsm + 46 : 8) : le + 90, rR = VW - 14, rT = ft ? fitC.a + 22 : sm ? 90 : 96, rB = ft ? fitC.b - 22 : sm ? VH - 96 : VH - 100, fsN = small ? (tall ? 13.5 : 12) : 15;   /* (inside where it fades out near the legend and the bars) */
+      const rL = small ? (ft ? 8 : sm ? lsm + 46 : 8) : le + 90, rR = VW - 14, bm = fitC.b - fitC.a < 230 ? 16 : 22, rT = ft ? fitC.a + bm : sm ? 90 : 96, rB = ft ? fitC.b - bm : sm ? VH - 96 : VH - 100, fsN = small ? (tall ? 13.5 : 12) : 15;   /* (inside where it fades out near the legend and the bars) */
       const fx0 = (ft ? fitC.fx : fsm) * zx * V.zoom, fy0 = (ft ? fitC.fy : fsm) * zy * V.zoom;
       const ext = (ys, pt, list) => { let xr = 1, xl = 1, yt = 1, yb = 1, sH = 9, sV = 9; const c2 = Math.cos(pt), s2 = Math.sin(pt), R = rR - ox, L = ox - rL, T = cyy - rT, Bm = rB - cyy;
         for (const y0 of ys) { const c1 = Math.cos(y0), s1 = Math.sin(y0); for (const n of list) { const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * c1 + dz * s1, z1 = -dx * s1 + dz * c1, y2 = dy * c2 - z1 * s2, zc = dy * s2 + z1 * c2 + base;
-          if (zc > 480) continue; const sc = P / (P - (base + (zc - base) * CDZ)), X = x1 * sc * fx0, Y = y2 * sc * fy0, w = n.label.length * fsN * 0.62 * Math.min(1.25, sc) + (n.kind === "hub" ? (small ? 36 : 70) : 24);   /* (round 40: with the room its sphere and orbit take) */
+          if (zc > 480) continue; const sc = P / (P - (base + (zc - base) * CDZ)), X = x1 * sc * fx0, Y = y2 * sc * fy0, w = Math.max(n.label.length * fsN * 0.62 * Math.min(1.25, sc), !room || foc || !n.tech ? 0 : Math.max(...n.tech.map((q) => q.length)) * TFS * 0.56) + (n.kind === "hub" ? (small ? 36 : 70) : 24);   /* (round 40: with the room its sphere and orbit take) */
           /* (round 29: on a phone a name stands on the inner side of its point, as it is drawn: the right half's to its left, the left half's to its right; it was counted always to the right, which held the cloud at half its room) */
           if (tall) {   /* exactly: the scale at which this point and its name (on the point's inner side, a fixed width) still fit; a point near the middle limits nothing by its position */
-            const inR = X > VW * 0.02, wr = inR ? 12 : w, wl = inR ? w : 12;
-            if (X > 0.5) sH = Math.min(sH, (R - wr) / X); else if (X < -0.5) sH = Math.min(sH, (L - wl) / -X);
+            if (X > VW * 0.02) sH = Math.min(sH, (R - 12) / X); else if (X < -0.5) sH = Math.min(sH, (L - 12) / -X);
             if (Y > 0.5) sV = Math.min(sV, (Bm - fsN) / Y); else if (Y < -0.5) sV = Math.min(sV, (T - fsN) / -Y);
           } else { xr = Math.max(xr, X + w); xl = Math.max(xl, -X + 10); yt = Math.max(yt, -Y + fsN); yb = Math.max(yb, Y + fsN); } } }
-        const fh = tall ? Math.min(2.6, sH) : Math.min(1.2, R / xr, L / xl); extH = Math.min(extH, fh);
-        return Math.min(fh, tall ? sV : Math.min(T / yt, Bm / yb)); };   /* (round 29: on a phone, names stand on the inner side of their points, as they are drawn; counted always to the right, as on a wide screen, they held the cloud at half its room) */
+        const fh = tall ? Math.min(2.6, sH) : Math.min(1.7, R / xr, L / xl); extH = Math.min(extH, fh);
+        return Math.min(fh, tall ? sV : Math.min(1.2, T / yt, Bm / yb)); };   /* (round 29: on a phone, names stand on the inner side of their points, as they are drawn; counted always to the right, as on a wide screen, they held the cloud at half its room) */
       let extH = 9;
       const cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay; let tgt;   /* (round 29: on a phone, once there, it stands in the middle of its band: it stood 50 px low, and the bottom held it small) */
       if (!foc) { const key = VW + "x" + VH + ":" + Math.round(base / 40) + ":" + fx0.toFixed(2) + ":" + nodes.length + ":" + V.pit.toFixed(2); if (key !== V.fk) { V.fk = key; const ys = []; for (let q = 0; q < 24; q++) ys.push((q / 24) * Math.PI * 2); V.fr = Math.min(ext(ys, -0.12, nodes.filter((n) => n.kind !== "skill")), ext(ys, -0.04, nodes.filter((n) => n.kind !== "skill"))); V.frH = extH; } tgt = V.fr; extH = V.frH; }
       else tgt = ext([yaw], pit, nodes.filter((n) => n.cat === selCat));
       V.fit += (Math.max(0.3, tgt) - V.fit) * (V.fit > tgt ? 0.35 : ek);
       /* (round 29: on a phone the cloud also widens on its own to the width it has, up to 2.6 times as wide as tall: it is a tall cloud, and stood in a narrow column in the middle) */
-      const tgtH = tall ? Math.min(extH, tgt * 2.6) : tgt; V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH ? 0.35 : ek);
+      const tgtH = Math.min(extH, tgt * (tall ? 2.6 : room ? 1.5 : 1));   /* (a wide screen too: its names carry their skills, and need the room) */ V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH ? 0.35 : ek);
     }
-    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * (tall ? V.fitH || V.fit : V.fit), fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay;
+    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * (V.fitH || V.fit), fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay;
     for (const n of nodes) {
       const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * cyw + dz * syw, z1 = -dx * syw + dz * cyw, y2 = dy * cp - z1 * sp, z2 = dy * sp + z1 * cp, zc = z2 + base;
       n.zc = zc; if (zc > 560) { n.sx = 1e5; n.a = 0; continue; }
-      const sc = P / (P - (base + z2 * CDZ)); n.sc = sc; n.rad = (n.kind === "hub" ? (small ? 19 : 36) * (0.84 + 0.04 * n.cnt) : n.kind === "core" ? (small ? 13 : 22) : small ? 7 : 12) * clamp(sc * (small ? 1 : zx), 0.6, 1.5) * (foc ? 1.12 : 1) * Math.min(1, o.rs); n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;   /* (round 19: a gentler perspective, so the categories' heights stay in order) */
+      const sc = P / (P - (base + z2 * CDZ)); n.sc = sc; n.rad = (n.kind === "hub" ? (small ? 19 : room ? 42 : 36) * (0.84 + 0.04 * n.cnt) : n.kind === "core" ? (small ? 13 : 22) : small ? 7 : 12) * clamp(sc * (small ? 1 : zx), 0.6, 1.5) * (foc ? 1.12 : 1) * Math.min(1, o.rs); n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;   /* (round 19: a gentler perspective, so the categories' heights stay in order) */
       n.a = smooth(-9800, -7000, zc) * (1 - smooth(260, 540, zc)) * o.al * (k > 0.5 || !o.lit ? 1 : 1.15) * (k > 0.5 ? 1 : 0.88) * smooth(-6, 56, n.sx) * smooth(VW + 6, VW - 56, n.sx);
       let mk = 1;   /* in its world, where its legend and the bars are, it keeps clear (the selector has no legend) */
       if (!small) mk = smooth(le - 10, le + 90, n.sx) * smooth(40, 96, n.sy) * smooth(VH, VH - 100, n.sy);   /* nothing under the legend, the bar or the dock */
@@ -427,21 +429,23 @@ NK.boot(async () => {
       const lit = on_(n) || n === sel, dim = hc >= 0 && !lit && n.kind !== "core" && n.kind !== "hub", s0 = clamp(n.sc * (small ? 1 : ls), 0.9, 1.25), fs0 = (small ? (tall ? 13.5 * clamp(s0, 0.95, 1.3) : 12 * clamp(s0, 0.85, 1.3) * (ft ? clamp(fy * 1.3, 0.82, 1) : 1)) : 14 * s0)   /* (round 29: on a phone 13.5 px, whatever the band) */ * (n.kind === "hub" ? 0.94 : 1), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
       /* far away (on the selector) its names keep a size you can read, and step aside from each other */
       const fs = Math.round(mini ? Math.max(n.kind === "skill" ? 7 : 8, fs0 * o.rs) : fs0), s = mini ? Math.max(0.6, o.rs) : s0;
-      const w = lbl.length * fs * 0.6, y0 = n.sy - fs * 0.62;
+      const tech = n.kind === "hub" && room && !mini && !foc ? n.tech : null, w = Math.max(lbl.length * fs * 0.6, tech ? Math.max(...tech.map((q) => q.length)) * TFS * 0.56 : 0), bh = fs * 1.24 + (tech ? tech.length * TLH + 2 : 0), up = (bh - fs * 1.24) / 2;   /* up: with its skills under it, the name stands higher, so the block is centred on its sphere */
+      const y0 = n.sy - fs * 0.62 - up;
       const ofs = mini ? 9 * s : n.kind === "hub" ? n.rad * 1.55 + 7 : n.rad + 6;
-      let right = mini ? n.sx > ox + o.r * 0.55 : n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + ofs + 1 + w > VW - 14), x0 = right ? n.sx - ofs - w : n.sx + ofs, ok = fits(x0, y0, w, fs * 1.24) || n === sel;
-      if (ok && !mini && n !== sel) { const hit = (xa) => order.some((q) => q !== n && q.rad && (q.kind !== "skill" || q.op > 0.2) && q.op > 0.05 && xa < q.sx + q.rad && xa + w > q.sx - q.rad && y0 < q.sy + q.rad * 0.8 && y0 + fs * 1.24 > q.sy - q.rad * 0.8), x1 = right ? n.sx + ofs : n.sx - ofs - w;   /* (round 40: a name that would lie on another sphere takes the other side, if that one is free) */
-        if (hit(x0) && !hit(x1) && x1 > (small ? 8 : le) && x1 + w < VW - 14 && fits(x1, y0, w, fs * 1.24)) { right = !right; x0 = x1; } }
-      if (!ok) { const x1 = right ? n.sx + ofs : n.sx - ofs - w; if (fits(x1, y0, w, fs * 1.24) && (mini || (x1 > 14 && x1 + w < VW - 14))) { right = !right; x0 = x1; ok = true; } }   /* a name that does not fit on its side tries the other one */   /* small and far: a name that does not fit on its side tries the other one */
-      if (ok) rects.push([x0, y0, x0 + w, y0 + fs * 1.24]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
+      let right = mini ? n.sx > ox + o.r * 0.55 : n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + ofs + 1 + w > VW - 14), x0 = right ? n.sx - ofs - w : n.sx + ofs, ok = fits(x0, y0, w, bh) || n === sel;
+      if (ok && !mini && n !== sel) { const hit = (xa) => order.some((q) => q !== n && q.rad && (q.kind !== "skill" || q.op > 0.2) && q.op > 0.05 && xa < q.sx + q.rad && xa + w > q.sx - q.rad && y0 < q.sy + q.rad * 0.8 && y0 + bh > q.sy - q.rad * 0.8), x1 = right ? n.sx + ofs : n.sx - ofs - w;   /* (round 40: a name that would lie on another sphere takes the other side, if that one is free) */
+        if (hit(x0) && !hit(x1) && x1 > (small ? 8 : le) && x1 + w < VW - 14 && fits(x1, y0, w, bh)) { right = !right; x0 = x1; } }
+      if (!ok) { const x1 = right ? n.sx + ofs : n.sx - ofs - w; if (fits(x1, y0, w, bh) && (mini || (x1 > 14 && x1 + w < VW - 14))) { right = !right; x0 = x1; ok = true; } }   /* a name that does not fit on its side tries the other one */   /* small and far: a name that does not fit on its side tries the other one */
+      if (ok) rects.push([x0, y0, x0 + w, y0 + bh]); n.la += ((ok ? 1 : 0) - n.la) * 0.28;
       let a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
       if (!mini && !dim) { if (a < 0.16) { names--; continue; } a = Math.max(a, 0.5 * Math.min(1, n.la * 1.6)); }   /* a name is either readable (far ones dim, never below a readable grey) or not there: no half-seen ghosts */
       g.font = (n.kind === "hub" || n === sel ? "700 " : "400 ") + fs + 'px "Share Tech Mono", ui-monospace, monospace'; g.textAlign = right ? "right" : "left";
       /* the name stays on screen, clear of the top bar and the dock (a point near an edge keeps its name inside) */
-      const sx = mini ? n.sx : clamp(n.sx + (right ? -ofs : ofs), right ? 14 + w : 14, right ? VW - 14 : VW - 14 - w), tx = mini ? n.sx + (right ? -ofs : ofs) : sx, ty = mini ? n.sy + 0.5 : clamp(n.sy + 0.5, 72, VH - (NK.dockH || 64) - fs);
+      const sx = mini ? n.sx : clamp(n.sx + (right ? -ofs : ofs), right ? 14 + w : 14, right ? VW - 14 : VW - 14 - w), tx = mini ? n.sx + (right ? -ofs : ofs) : sx, ty = mini ? n.sy + 0.5 : clamp(y0 + fs * 0.62 + 0.5, 72, VH - (NK.dockH || 64) - fs);
       if (!mini) shownNames.push([right ? tx - w : tx, ty - fs * 0.62, right ? tx : tx + w, ty + fs * 0.62, +a.toFixed(2), lbl]);
       g.lineWidth = fs > 10 ? 3.2 : 2.2; g.strokeStyle = "rgba(0,0,0," + Math.min(0.9, a * 0.95).toFixed(3) + ")"; g.strokeText(lbl, tx, ty); g.lineWidth = 1;
       g.fillStyle = "rgba(255,255,255," + Math.min(1, a * (n.kind === "hub" ? 1 : lit || n.kind === "core" ? 1.05 : 0.97)).toFixed(3) + ")"; g.fillText(lbl, tx, ty);
+      if (tech) { g.font = "400 " + TFS + 'px "Share Tech Mono", ui-monospace, monospace'; tech.forEach((q, i) => { const yy = ty + fs * 0.62 + 2 + TLH * (i + 0.5); g.lineWidth = 3.2; g.strokeText(q, tx, yy); g.lineWidth = 1; g.fillStyle = on_(n) ? "rgba(255,255,255," + a.toFixed(3) + ")" : "rgba(196,198,205," + a.toFixed(3) + ")"; g.fillText(q, tx, yy); }); }
     }
     B.constPic.names = names; B.constPic.rects = shownNames;
     /* the name tag of the pointed or chosen point */

@@ -79,7 +79,9 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .home::after{content:"";position:absolute;top:30%;bottom:30%;right:-5px;width:1px;background:var(--l2);pointer-events:none}
 
 /* ───────── intro ───────── */
-.intro{padding:76px 0 8px}
+.intro{position:relative;z-index:0;padding:76px 0 8px}
+/* the portrait stands on the right, behind the name */
+.face{position:absolute;z-index:-1;right:-24px;top:26px;width:min(470px,46vw);aspect-ratio:1;pointer-events:none}
 .name{font:700 clamp(52px,12vw,132px)/.92 var(--disp);text-transform:uppercase;letter-spacing:.005em;color:#fff;margin:20px 0 26px;text-wrap:balance}
 .rows{font-size:15px;line-height:2;letter-spacing:.06em;color:#fff}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
@@ -167,6 +169,8 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
   .pj__stats{display:flex;flex-wrap:wrap;gap:16px 32px}
   .sk{grid-template-columns:minmax(0,1fr)}
 }
+/* the name in one line reaches the right edge: the portrait goes over it, not behind */
+@media (min-width:641px) and (max-width:1099px){.face{position:static;display:block;width:290px;margin:-30px 0 -64px auto}}
 @media (max-width:640px){
   .brand__name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* round 27: hidden from sight, not from a screen reader: the logo link keeps its name */
   .jump{justify-content:space-between}
@@ -174,11 +178,12 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
   .full{font-size:11px;letter-spacing:.04em;padding:.9em .8em}
   .lang button{padding:.8em .6em}
   .top__in{column-gap:8px}
-  .intro{padding-top:44px}
+  .intro{padding-top:32px}
+  .face{position:static;display:block;width:min(290px,78vw);margin:6px auto -74px}   /* on a phone, over the name, which stands in front of it, as in the landing */
   .sec{margin-top:76px}
   .pj{padding:22px 18px 20px}
   .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pj__shots{gap:12px}
+  .pj__shots{grid-template-columns:minmax(0,1fr);gap:20px}
   .pj__stats{gap:14px 26px}
   .pj__stats dt{font-size:24px}
   .glance>div{grid-template-columns:96px minmax(0,1fr);gap:12px}
@@ -220,7 +225,7 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 /* ───────── on paper ───────── */
 @media print{
   html,body{background:#fff;color:#000}
-  .top,.skip,.btn,.foot a,[data-copy],.top__read{display:none!important}
+  .top,.skip,.face,.btn,.foot a,[data-copy],.top__read{display:none!important}
   .name,.sec__h h2,.pj__name,.pj__stats dt,.lead,.rows,.glance dd,.chip,.flow b,.mail__a,.sk dt,.st{color:#000}
   .pj,.chip,.flow li,.sec__h::after{border-color:#999}
   .dot,.sec__h h2::before{background:#000}

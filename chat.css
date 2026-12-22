@@ -124,6 +124,7 @@ html.boss-side .boss__hp{left:var(--boss-cx,50%)}
 /* ───────── a phone upright: the idol on top, the words under it ───────── */
 html.tall #chat{padding:var(--boss-low,44vh) max(var(--padr),18px) max(10px,env(safe-area-inset-bottom,0px)) max(var(--pad),18px)}
 html.tall .boss__hp{top:max(66px,env(safe-area-inset-top,0px));width:calc(100vw - 36px)}
+html.tall .boss__hpn{padding-left:36px}   /* (clear of the flame in the corner) */
 html.tall .boss__hpn b{font-size:17px}
 html.tall .boss__hpb{height:9px}
 html.tall .chatx__box{gap:10px;max-width:none}

@@ -31,7 +31,7 @@ const RO = { readOnlyHint: true, untrustedContentHint: false };
 
 const tools = [
   { name: "get_profile",
-    description: "Who Enric Masella (NK) is: role, place, a short introduction, the languages he speaks and whether he is looking for an internship.",
+    description: "Who Enric Masella (NK) is: role, place, a short introduction, the languages he speaks and whether he is looking for work and projects.",
     inputSchema: { type: "object", properties: { lang: LANG_IN } },
     execute: ({ lang } = {}) => { const l = pickLang(lang);
       return out({ name: D.name, alias: "NK", role: tr(l, "hero.rowRole"), place: "Girona, Catalonia", about: tr(l, "about.me.lead"), availability: tr(l, "hero.mail"),

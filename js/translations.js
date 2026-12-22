@@ -198,7 +198,7 @@ const stringsHero = {
     "hero.lv.es": "Spanish: native",
     "hero.lv.ca": "Catalan: native",
     "hero.lv.en": "English: C1",
-    "hero.mail": "open to internships",
+    "hero.mail": "open to work and projects",   // BORRADOR (revisión de diseño)
     "hero.cta": "view projects",
     "hero.photoAlt": "Portrait of Enric Masella.",
     "hero.monoAlt": "Portrait frame with the initials NK drawn in characters."
@@ -215,7 +215,7 @@ const stringsHero = {
     "hero.lv.es": "Español: nativo",
     "hero.lv.ca": "Catalán: nativo",
     "hero.lv.en": "Inglés: C1",
-    "hero.mail": "abierto a prácticas",
+    "hero.mail": "abierto a trabajo y proyectos",   // BORRADOR (revisión de diseño)
     "hero.cta": "ver proyectos",
     "hero.photoAlt": "Retrato de Enric Masella.",
     "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres."
@@ -232,7 +232,7 @@ const stringsHero = {
     "hero.lv.es": "Castellà: natiu",
     "hero.lv.ca": "Català: natiu",
     "hero.lv.en": "Anglès: C1",
-    "hero.mail": "obert a pràctiques",
+    "hero.mail": "obert a feina i projectes",   // BORRADOR (revisión de diseño)
     "hero.cta": "veure projectes",
     "hero.photoAlt": "Retrat d'Enric Masella.",
     "hero.monoAlt": "Marc de retrat amb les inicials NK dibuixades amb caràcters."
@@ -519,7 +519,7 @@ const stringsTimeline = {
     "timeline.r6.label": "exploring",
     "timeline.r7.label": "next",
     "timeline.r7.lead": "What's next.",
-    "timeline.r7.body": "I'm looking for an internship, and after that I'll do DAM. New projects go here once they're official.",
+    "timeline.r7.body": "I'm looking for work and projects, and after that I'll do DAM. New projects go here once they're official.",   // BORRADOR (revisión de diseño)
     "timeline.r7.alt": "A stylised circuit map seen from above, with one lap lit in red",
     "timeline.art.now": "now",
     "timeline.art.planned": "planned",
@@ -558,7 +558,7 @@ const stringsTimeline = {
     "timeline.r6.label": "explorando",
     "timeline.r7.label": "siguiente",
     "timeline.r7.lead": "Lo que viene.",
-    "timeline.r7.body": "Busco prácticas, y después haré DAM. Los proyectos nuevos irán aquí cuando sean oficiales.",
+    "timeline.r7.body": "Busco trabajo y proyectos, y después haré DAM. Los proyectos nuevos irán aquí cuando sean oficiales.",   // BORRADOR (revisión de diseño)
     "timeline.r7.alt": "Un mapa estilizado de un circuito visto desde arriba, con una vuelta iluminada en rojo",
     "timeline.art.now": "ahora",
     "timeline.art.planned": "previsto",
@@ -597,7 +597,7 @@ const stringsTimeline = {
     "timeline.r6.label": "explorant",
     "timeline.r7.label": "següent",
     "timeline.r7.lead": "El que ve.",
-    "timeline.r7.body": "Busco pràctiques, i després faré DAM. Els projectes nous aniran aquí quan siguin oficials.",
+    "timeline.r7.body": "Busco feina i projectes, i després faré DAM. Els projectes nous aniran aquí quan siguin oficials.",   // BORRADOR (revisión de diseño)
     "timeline.r7.alt": "Un mapa estilitzat d'un circuit vist des de dalt, amb una volta il·luminada en vermell",
     "timeline.art.now": "ara",
     "timeline.art.planned": "previst",
@@ -705,7 +705,7 @@ const stringsWorld = {
     "mode.chat.s": "ask me anything",
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
-    "about.internship": "an internship",
+    "about.seek": "work and projects",   // BORRADOR (revisión de diseño)
     "about.langs.more": "IT upper-intermediate, FR intermediate",
     "about.me.head1": "a bit more",
     "about.me.head2": "about me",
@@ -741,7 +741,7 @@ const stringsWorld = {
     "skills.note.near": "bright, near: worked with.",
     "skills.note.far": "dim, far: exploring.",
     "skills.hoverHint": "hover a skill to light it, click to focus it, drag to turn",
-    "skills.title": "constellation",
+    "skills.title": "my stack",   // BORRADOR (revisión de diseño)
     "proj.how": "how it is made",
     "skills.tapHint": "tap a point or a group to focus it",
     "skills.usedIn": "used in"
@@ -764,7 +764,7 @@ const stringsWorld = {
     "mode.chat.s": "pregúntame",
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
-    "about.internship": "unas prácticas",
+    "about.seek": "trabajo y proyectos",   // BORRADOR (revisión de diseño)
     "about.langs.more": "IT intermedio alto, FR intermedio",
     "about.me.head1": "un poco más",
     "about.me.head2": "sobre mí",
@@ -800,7 +800,7 @@ const stringsWorld = {
     "skills.note.near": "brillante y cerca: trabajado con.",
     "skills.note.far": "tenue y lejos: explorando.",
     "skills.hoverHint": "pasa el cursor por una habilidad para iluminarla, haz clic para enfocarla, arrastra para girar",
-    "skills.title": "constelación",
+    "skills.title": "mi stack",   // BORRADOR (revisión de diseño)
     "proj.how": "cómo está hecho",
     "skills.tapHint": "toca un punto o un grupo para enfocarlo",
     "skills.usedIn": "usado en"
@@ -823,7 +823,7 @@ const stringsWorld = {
     "mode.chat.s": "pregunta'm",
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
-    "about.internship": "unes pràctiques",
+    "about.seek": "feina i projectes",   // BORRADOR (revisión de diseño)
     "about.langs.more": "IT intermedi alt, FR intermedi",
     "about.me.head1": "una mica més",
     "about.me.head2": "sobre mi",
@@ -859,7 +859,7 @@ const stringsWorld = {
     "skills.note.near": "brillant i a prop: treballat amb.",
     "skills.note.far": "tènue i lluny: explorant.",
     "skills.hoverHint": "passa el cursor per una habilitat per il·luminar-la, fes clic per enfocar-la, arrossega per girar",
-    "skills.title": "constel·lació",
+    "skills.title": "el meu stack",   // BORRADOR (revisión de diseño)
     "proj.how": "com està fet",
     "skills.tapHint": "toca un punt o un grup per enfocar-lo",
     "skills.usedIn": "usat a"
@@ -962,9 +962,6 @@ const stringsStage = {
     "stage.chat.t1": "ask anything",
     "stage.chat.t2": "short answers",
     "stage.chat.t3": "real data only",
-    "stage.q": "are you sure you want to continue?",
-    "stage.yes": "yes",
-    "stage.back": "back",
     "stage.soon": "soon",
     "stage.chat.soon": "This mode is not ready yet. For now, pick another one.",
     "stage.chat.back": "back to the modes",
@@ -989,7 +986,7 @@ const stringsStage = {
     "chat.r.exploring": "What he is still learning to tame",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "You want to summon him? These are his seals. Email is the fastest:",   // BORRADOR (ronda 31: ???)
     "chat.r.cv": "His scroll. Read all of it, or do not come back:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "The human is looking for an internship. If you want him, come for him before the others do.",   // BORRADOR (ronda 31: ???)
+    "chat.r.avail": "The human is looking for work and projects. If you want him, come for him before the others do.",   // BORRADOR (revisión de diseño)
     "chat.r.langs": "The tongues the human speaks:",   // BORRADOR (ronda 31: ???)
     "chat.r.none": "That does not matter to ???. Ask about the human: his projects, his stack, his CV or how to reach him.",   // BORRADOR (ronda 31: ???)
     "chat.ai": "Answered by your browser's on-device AI from this site's data. It can be wrong.",
@@ -1010,7 +1007,7 @@ const stringsStage = {
     "boss.warn": "something approaches",   // BORRADOR (ronda 37)
     "boss.title": "guardian of the portfolio",   // BORRADOR (ronda 37)
     "chat.about": "tell me about {name}",   // BORRADOR (chat nuevo)
-    "chat.s5": "is he looking for an internship?",   // BORRADOR (chat nuevo)
+    "chat.s5": "is he looking for work?",   // BORRADOR (revisión de diseño)
     "chat.s6": "who is Enric?",   // BORRADOR (chat nuevo)
     "chat.how": "Every answer costs it life. Tear out its {n} secrets and the human is yours.",   // BORRADOR (chat nuevo)
     "chat.left": "{n} secrets left",   // BORRADOR (chat nuevo)
@@ -1056,9 +1053,6 @@ const stringsStage = {
     "stage.chat.t1": "pregunta lo que quieras",
     "stage.chat.t2": "respuestas cortas",
     "stage.chat.t3": "solo datos reales",
-    "stage.q": "¿seguro que quieres continuar?",
-    "stage.yes": "sí",
-    "stage.back": "volver",
     "stage.soon": "pronto",
     "stage.chat.soon": "Este modo todavía no está listo. Por ahora, elige otro.",
     "stage.chat.back": "volver a los modos",
@@ -1083,7 +1077,7 @@ const stringsStage = {
     "chat.r.exploring": "Lo que aún aprende a domar",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "¿Quieres invocarlo? Estos son sus sellos. El correo es lo más rápido:",   // BORRADOR (ronda 31: ???)
     "chat.r.cv": "Su pergamino. Léelo entero o no vuelvas:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "El humano busca prácticas. Si lo quieres, ven a por él antes que los demás.",   // BORRADOR (ronda 31: ???)
+    "chat.r.avail": "El humano busca trabajo y proyectos. Si lo quieres, ven a por él antes que los demás.",   // BORRADOR (revisión de diseño)
     "chat.r.langs": "Las lenguas que habla el humano:",   // BORRADOR (ronda 31: ???)
     "chat.r.none": "Eso a ??? no le importa. Pregunta por el humano: sus proyectos, su stack, su CV o cómo contactarlo.",   // BORRADOR (ronda 31: ???)
     "chat.ai": "Respondido por la IA local de tu navegador con los datos de esta web. Puede equivocarse.",
@@ -1104,7 +1098,7 @@ const stringsStage = {
     "boss.warn": "algo se acerca",   // BORRADOR (ronda 37)
     "boss.title": "guardián del portafolio",   // BORRADOR (ronda 37)
     "chat.about": "háblame de {name}",   // BORRADOR (chat nuevo)
-    "chat.s5": "¿busca prácticas?",   // BORRADOR (chat nuevo)
+    "chat.s5": "¿busca trabajo?",   // BORRADOR (revisión de diseño)
     "chat.s6": "¿quién es Enric?",   // BORRADOR (chat nuevo)
     "chat.how": "Cada respuesta le quita vida. Arráncale sus {n} secretos y el humano es tuyo.",   // BORRADOR (chat nuevo)
     "chat.left": "le quedan {n} secretos",   // BORRADOR (chat nuevo)
@@ -1150,9 +1144,6 @@ const stringsStage = {
     "stage.chat.t1": "pregunta el que vulguis",
     "stage.chat.t2": "respostes curtes",
     "stage.chat.t3": "només dades reals",
-    "stage.q": "segur que vols continuar?",
-    "stage.yes": "sí",
-    "stage.back": "tornar",
     "stage.soon": "aviat",
     "stage.chat.soon": "Aquest mode encara no està llest. De moment, tria'n un altre.",
     "stage.chat.back": "tornar als modes",
@@ -1177,7 +1168,7 @@ const stringsStage = {
     "chat.r.exploring": "El que encara aprèn a domar",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "Vols invocar-lo? Aquests són els seus segells. El correu és el més ràpid:",   // BORRADOR (ronda 31: ???)
     "chat.r.cv": "El seu pergamí. Llegeix-lo sencer o no tornis:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "L'humà busca pràctiques. Si el vols, vine a buscar-lo abans que els altres.",   // BORRADOR (ronda 31: ???)
+    "chat.r.avail": "L'humà busca feina i projectes. Si el vols, vine a buscar-lo abans que els altres.",   // BORRADOR (revisión de diseño)
     "chat.r.langs": "Les llengües que parla l'humà:",   // BORRADOR (ronda 31: ???)
     "chat.r.none": "Això a ??? no li importa. Pregunta per l'humà: els seus projectes, el seu stack, el seu CV o com contactar-lo.",   // BORRADOR (ronda 31: ???)
     "chat.ai": "Respost per la IA local del teu navegador amb les dades d'aquesta web. Es pot equivocar.",
@@ -1198,7 +1189,7 @@ const stringsStage = {
     "boss.warn": "alguna cosa s'acosta",   // BORRADOR (ronda 37)
     "boss.title": "guardià del portafoli",   // BORRADOR (ronda 37)
     "chat.about": "parla'm de {name}",   // BORRADOR (chat nuevo)
-    "chat.s5": "busca pràctiques?",   // BORRADOR (chat nuevo)
+    "chat.s5": "busca feina?",   // BORRADOR (revisión de diseño)
     "chat.s6": "qui és l'Enric?",   // BORRADOR (chat nuevo)
     "chat.how": "Cada resposta li treu vida. Arrenca-li els seus {n} secrets i l'humà és teu.",   // BORRADOR (chat nuevo)
     "chat.left": "li queden {n} secrets",   // BORRADOR (chat nuevo)

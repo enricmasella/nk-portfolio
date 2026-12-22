@@ -20,7 +20,7 @@ const PROJ = { pkc: W("pkc protecsol karting kart carreras curses races"), chess
 const INTENTS = [
   ["cv", W("cv curriculum curriculo resume")],
   ["contact", W("contact contacto contacte contactar contactarte contactarlo email mail correo correu linkedin github instagram hire contratar contratarte contractar escribir escribirte escriure escriuret write reach telefono phone")],
-  ["avail", W("practicas practiques internship internships intern disponible available availability disponibilidad disponibilitat becario")],
+  ["avail", W("practicas practiques internship internships intern disponible available availability disponibilidad disponibilitat becario busca buscas buscando busques looking job jobs empleo freelance")],
   ["skills", W("stack skill skills habilidad habilidades habilitats tecnologia tecnologias tecnologies technology technologies tech sabes saps know php react typescript javascript docker programming programacion programacio frameworks framework lenguajes llenguatges herramientas eines tools")],
   ["langs", W("idioma idiomas idiomes languages language ingles english angles catalan castellano espanol spanish hablas parles speak")],
   ["projects", W("proyecto proyectos projecte projectes project projects work trabajo trabajos feina treball treballs hecho fet built build portfolio portafolio hiciste")],
@@ -153,8 +153,8 @@ const VIEW = {
     out.push(foot); return out; },
   skills: () => { const s = NK.tool("get_skills"); return [rows("", s.worked.map((c) => [c.category, c.items.join(", ")]).concat([[t("skills.exploring"), s.exploring.join(", "), "is-x"]]))]; },
   contact: () => { const c = NK.tool("get_contact"); return [mail(), links([a("linkedin", c.linkedin), a("github", c.github), a("instagram", c.instagram), a(t("common.cv"), c.cv, true)])]; },
-  cv: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.internship")], [t("simple.k.langs"), t("simple.v.langs")]]), links([a(t("common.cv"), c.cv, true)])]; },
-  avail: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.base"), t("common.location")], [t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.internship")]]), mail(), links([a(t("common.cv"), c.cv, true)])]; },
+  cv: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")], [t("simple.k.langs"), t("simple.v.langs")]]), links([a(t("common.cv"), c.cv, true)])]; },
+  avail: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.base"), t("common.location")], [t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")]]), mail(), links([a(t("common.cv"), c.cv, true)])]; },
   about: () => [rows("", ["f1", "f2", "f3"].map((k) => [t("about.me." + k + ".label"), t("about.me." + k)]).concat([[t("simple.k.study"), t("simple.v.study")]]))],
   langs: () => [rows("", [[t("simple.k.langs"), t("simple.v.langs")]])]
 };
