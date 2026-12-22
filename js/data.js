@@ -12,9 +12,9 @@ window.NK_DATA = {
   /* shots: how many screenshots the project has (assets/shots, js/shots.js) */
   projects: [
     { id: "pkc", name: "Protecsol Karting Cup", live: true, shots: 2, art: "track", stack: ["PHP", "React", "TypeScript", "SEO"], strip: 5,
-      fig: [[8, "stat.gp"], [5, "stat.class"]], stats: [[8, "stat.gp"], [5, "stat.class"], [270, "stat.cc"], ["sprint", "stat.format"]], link: ["https://protecsolkartingcup.com", "protecsolkartingcup.com"] },
-    { id: "chess", name: "NK_Chess", live: false, shots: 2, art: "board", stack: ["React", "TypeScript", "Vite", "chess.js", "Stockfish 19"], strip: 5, repo: "https://github.com/enricmasella/NK_Chess",
-      fig: [[73, "stat.courses"], [1262, "stat.exercises"]], stats: [[73, "stat.courses"], [197, "stat.chapters"], [302, "stat.lines"], [1262, "stat.exercises"]] },
+      fig: [[8, "stat.gp"], [5, "stat.class"]], stats: [[8, "stat.gp"], [5, "stat.class"], [270, "stat.cc"], ["sprint", "stat.format"]], link: ["https://protecsolkartingcup.com", "protecsolkartingcup.com"], credit: "paddock.credit" },
+    { id: "chess", name: "NK_Chess", live: true, shots: 2, art: "board", stack: ["React", "TypeScript", "Vite", "chess.js", "Stockfish 19"], strip: 5, repo: "https://github.com/enricmasella/NK_Chess",
+      fig: [[73, "stat.courses"], [1262, "stat.exercises"]], stats: [[73, "stat.courses"], [197, "stat.chapters"], [302, "stat.lines"], [1262, "stat.exercises"]], link: ["https://nkchess-tool.vercel.app", "nkchess-tool.vercel.app"] },
     { id: "uni", name: "uni", live: false, shots: 2, art: "bars", stack: ["Next.js", "PostgreSQL"], strip: 5,
       fig: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"]], stats: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"], ["Next.js", "stat.framework"], ["PostgreSQL", "stat.database"]] },
     { id: "snap", name: "SnapRoulette", live: false, shots: 2, art: "wheel", stack: ["React", "TypeScript", "Node.js", "Socket.IO", "Zod", "Docker"], strip: 4, repo: "https://github.com/enricmasella/SnapRoulette",

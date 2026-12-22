@@ -275,6 +275,7 @@ html.short:not(.flat) .sysn{font-size:19px}
 .rdet__chips{display:flex;flex-wrap:wrap;gap:6px}
 .rdet__link{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .rdet__link small{font-size:12px;letter-spacing:.04em;color:var(--steel5)}
+.rdet__link small a{text-decoration:underline;text-underline-offset:3px}
 @keyframes rin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* skills caption (the constellation itself is drawn on the sky canvas) */
