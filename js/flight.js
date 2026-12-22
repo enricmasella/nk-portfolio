@@ -501,12 +501,14 @@ NK.boot(async () => {
     if (!hB || hB.n < n) hB = { n, Z: new Float32Array(n), V: new Float32Array(n), H: new Uint8Array(n) };
     const Z = hB.Z.subarray(0, n).fill(-1e9), V = hB.V, H = hB.H, yM = mark >= 0 ? top + mark * h : -1e9, band = ch * 7, ox = o.x - X0;
     const put = (x, y, z, v, hot) => { const c = Math.floor((ox + x) / cw), r = Math.floor((y - Y0) / ch); if (c < 0 || r < 0 || c >= cols || r >= rows) return; const q = r * cols + c; if (z <= Z[q]) return; Z[q] = z; V[q] = v; H[q] = hot; };
-    const light = (nx, ny, nz, z) => { const d = Math.max(0, -0.5 * nx - 0.55 * ny + 0.67 * nz); return (0.13 + 0.62 * d + 0.42 * Math.pow(d, 7)) * (0.34 + 0.66 * (0.5 + 0.5 * z)); };
-    const kw = k * w, ln = Math.hypot(1, kw), st = (Math.min(cw * 0.95, ch * 0.5) * 1.15) / ln, nb = Math.max(6, Math.ceil((TURN * ro) / (cw * 1.1))), y0 = Math.max(top, Y0 - ro), y1 = Math.min(top + h, VH + ch + ro);
+    const light = (nx, ny, nz, z) => { const d = Math.max(0, -0.5 * nx - 0.55 * ny + 0.67 * nz); const q = d * d; return (0.13 + 0.62 * d + 0.42 * q * q * q * d) * (0.67 + 0.33 * z); };
+    const kw = k * w, ln = Math.hypot(1, kw), st = (Math.min(cw, ch * 0.52) * 1.3) / ln, nb = Math.max(6, Math.ceil((TURN * ro) / (cw * 1.15))), y0 = Math.max(top, Y0 - ro), y1 = Math.min(top + h, VH + ch + ro);
+    const tu = []; for (let b = 0; b < nb; b++) tu.push(Math.cos((b / nb) * TURN), Math.sin((b / nb) * TURN));   /* (once round the tube) */
     for (let s = 0; s < 2; s++) for (let y = y0; y < y1; y += st) {
       const a = (y - top) * k + ph + s * Math.PI, ca = Math.cos(a), sa = Math.sin(a), hot = Math.abs(y - yM) < band || (s === 1 && (((y - top) * k) % 2.4) < 0.34) ? 1 : 0;
       const bx = sa / ln, by = kw / ln, bz = -ca / ln;   /* across the tube: out from the axis (ca, 0, sa) and this */
-      for (let b = 0; b < nb; b++) { const u = (b / nb) * TURN, cu = Math.cos(u), su = Math.sin(u), nz = cu * sa + su * bz; if (nz <= 0) continue; const nx = cu * ca + su * bx, ny = su * by; put(w * ca + ro * nx, y + ro * ny, w * sa + ro * nz, light(nx, ny, nz, sa), hot); }
+      for (let b = 0; b < nb; b++) { const cu = tu[b * 2], su = tu[b * 2 + 1], nz = cu * sa + su * bz; if (nz <= 0) continue; const ny = su * by, z = w * sa + ro * nz, r = Math.floor((y + ro * ny - Y0) / ch); if (r < 0 || r >= rows) continue;
+        const nx = cu * ca + su * bx, c = Math.floor((ox + w * ca + ro * nx) / cw); if (c < 0 || c >= cols) continue; const q = r * cols + c; if (z > Z[q]) { Z[q] = z; V[q] = light(nx, ny, nz, sa); H[q] = hot; } }
     }
     const gap = 0.66, i0 = Math.floor(((y0 - top) * k) / gap), i1 = Math.ceil(((y1 - top) * k) / gap), nl = Math.max(4, Math.ceil((2 * w) / (cw * 0.95))), nr = Math.max(2, Math.ceil((rb * 2) / (ch * 0.5)));
     for (let i = i0; i <= i1; i++) {   /* the bars: two halves that meet in the middle, a little apart */
@@ -1000,10 +1002,10 @@ NK.boot(async () => {
   { const a = singles[0] && $(".mail", singles[0].el); if (a) { const set = (v) => () => { CS.held = v; }; a.addEventListener("pointerenter", set(true)); a.addEventListener("pointerleave", set(false)); a.addEventListener("focusin", set(true)); a.addEventListener("focusout", set(false)); } }
   const drawCall = (o, dt, vel) => {
     const H = hw || hello3(), K = o.r / (H.R * HF), fl = B.fly, al = o.a * smooth(0.12, 0.3, K) * (fl && !fl.end && fl.from === "hub" && fl.key === "hello" ? smooth(0.3, 0.6, fl.k) : 1); if (al < 0.01) return;   /* (from the selector, once its small ring has opened) */
-    const m = NK.mouse, G = ringGeo(I.t("footer.cta").toLowerCase(), H.px, H.R, 2, 4, NK.tall ? 2.6 : 2.1, 0.8), ptr = m.moved && !m.touch && !NK.touch && B.at === "hello" && !B.fly;
+    const m = NK.mouse, G = ringGeo(I.t("footer.cta").toLowerCase(), H.px, H.R, NK.tall || NK.short ? 2 : 3, NK.tall || NK.short ? 4 : 6, NK.tall ? 2.6 : 2.1, 0.8), ptr = m.moved && !m.touch && !NK.touch && B.at === "hello" && !B.fly;
     CS.on += ((CS.held && !B.fly ? 1 : 0) - CS.on) * (1 - Math.exp(-dt * 7)); ringRoll(CS, G.n, CS.held && !B.fly, 0.42, clamp(-vel / 900, -5, 5), dt);
     const q = { x: o.x, y: o.y - H.ro * H.R * K, K, R: H.R, E: H.px * 0.42 * (1 + 0.12 * CS.on), ph: CS.ph, pt: Math.asin(H.t) - m.ny * 0.05, ro: -0.05 + m.nx * 0.03, wf: H.R * HW, disc: 0, on: CS.on, a: al, wall: 1 - smooth(1.6, 2.4, K), ptr };
-    const A = NK.glyphs(NK.tall || NK.short ? 4.5 : 6, false, true); g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A); ringCells(A, G, q, dt); glFlush(); g.restore(); ringFaces(G, q);
+    const A = NK.glyphs(NK.tall || NK.short ? 4.5 : 7.5, false, true); g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A); ringCells(A, G, q, dt); glFlush(); g.restore(); ringFaces(G, q);
   };
 
   /* the hero: the same letters bent round the frame, ENRIC and MASELLA mirrored about it (NK, round 25: "simétrico y estructurado"). They come rolling from both sides, the
