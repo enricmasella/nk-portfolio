@@ -1127,10 +1127,23 @@ NK.boot(async () => {
     if (!sh) (tall ? it.pt : it.pw)[1] = (tall ? fy + npx + 14 + h / 2 : foot - Math.max(20, VH * 0.035) - h / 2) / VH - 0.5; it.bobA = tall ? 2 : 3;
     for (const p of [fr.pw, fr.pt, fr.ps]) { p[0] = cx / VW - 0.5; p[1] = (top + S / 2) / VH - 0.5; } fr.el.style.width = fr.el.style.height = Math.round(S) + "px";
   };
+  /* its eyes, drawn a little taller than the map has them (2026-12-22, NK asked for it): only the drawing, the map stays as it is. Rows are read from nearer the middle of the eye
+     and the skin above and below gives way, so the glasses do not move and no eye gets wider. [middle, top, bottom, the glasses above, where the cheek is as before], in pixels of a map of 384 */
+  const EYES = [[162, 129.5, 138, 126, 154], [221.5, 130.5, 138.5, 127, 155]], TALLER = [1, 2];
+  const eyed = (im) => {
+    const W = im.width, H = im.height, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    const I = x.getImageData(0, 0, W, H), D = I.data, O = D.slice(), u = W / 384;
+    for (const [cx, t, b, y0, y1] of EYES) for (let q = Math.ceil((cx - 21) * u); q < (cx + 21) * u; q++) {
+      const k = 1 - smooth(13, 21, Math.abs(q / u - cx)), A = [y0, t - TALLER[0] * k, b + TALLER[1] * k, y1], B = [y0, t, b, y1];
+      for (let r = Math.ceil(y0 * u); r < y1 * u; r++) { const y = r / u, j = y < A[1] ? 0 : y < A[2] ? 1 : 2, v = (B[j] + (y - A[j]) / (A[j + 1] - A[j]) * (B[j + 1] - B[j])) * u, f = Math.floor(v);
+        for (let e = 0; e < 3; e++) D[(r * W + q) * 4 + e] = O[(f * W + q) * 4 + e] * (1 - v + f) + O[((f + 1) * W + q) * 4 + e] * (v - f); }
+    }
+    x.putImageData(I, 0, 0); return c;
+  };
   /* the portrait as cells: where each one is, how light, how near (the head is a rounded body, so it turns a little as you move) and which way it faces */
   const faceGeo = (S, A) => {
     const im = NK.img.face; if (!im) return null; const key = S + "|" + A.cw + "|" + A.ch; if (FG && FG.key === key) return FG;
-    const ch = A.ch * 0.88, cols = Math.ceil(S / A.cw), rows = Math.ceil(S / ch), c = document.createElement("canvas"); c.width = cols; c.height = rows; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, cols, rows);
+    const ch = A.ch * 0.88, cols = Math.ceil(S / A.cw), rows = Math.ceil(S / ch), c = document.createElement("canvas"); c.width = cols; c.height = rows; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(eyed(im), 0, 0, cols, rows);
     const D = x.getImageData(0, 0, cols, rows).data, P = [];
     for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const i = (r * cols + q) * 4, u = (q + 0.5) / cols, t = (r + 0.5) / rows, low = smooth(0.66, 0.94, t), side = 1 - smooth(0, 0.16, Math.min(u, 1 - u)), h = hash(q, r, 21); if (D[i + 3] < 128 || h < Math.max(low, side)) continue;   /* (it comes apart towards its edges) */
       const ex = (u - 0.5) / 0.29, ey = (t - 0.33) / 0.31, e = ex * ex + ey * ey, z = e < 1 ? Math.sqrt(1 - e) : 0, nx = e < 1 ? ex : clamp((u - 0.5) * 1.6, -0.8, 0.8), ny = e < 1 ? ey * 0.8 : -0.25;

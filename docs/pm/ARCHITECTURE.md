@@ -75,6 +75,7 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - `heroLay` decide dónde va cada cosa (retrato, NK, nombre y textos) según la pantalla.
 - **Retrato** (`faceGeo`, `drawFace`): sale de `assets/face.webp`, un mapa de luz de 384 px en gris y sin fondo. La foto original no está en el repositorio.
   Se dibuja en la tarjeta gráfica (`GLS.face` en `core.js`): las celdas se suben una vez y cada fotograma solo cambia la luz. Sin WebGL2, `drawFace` hace lo mismo celda a celda.
+- **Altura de los ojos:** `eyed()` en `js/flight.js` los dibuja un poco más altos que en `assets/face.webp` (mismo ancho, gafas en su sitio; el mapa no se toca). Se ajusta con `TALLER`.
 - **Glitch de los ojos** (`tears`, `drawShards`): cada pocos segundos, durante medio segundo, las franjas a la altura de los ojos saltan de lado con trozos en rojo y vuelven a su sitio.
 - **Luz:** el puntero ilumina caras, paredes, retrato y sombra de NK. Sin puntero, la luz se mueve sola.
 - **Letras vivas** (`openCells`): las caras se abren en caracteres al entrar, con la onda, al pasar el puntero y al bajar.
