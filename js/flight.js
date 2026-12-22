@@ -1058,7 +1058,7 @@ NK.boot(async () => {
     for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const i = (r * cols + q) * 4, u = (q + 0.5) / cols, t = (r + 0.5) / rows, low = smooth(0.66, 0.94, t), side = 1 - smooth(0, 0.16, Math.min(u, 1 - u)), h = hash(q, r, 21); if (D[i + 3] < 128 || h < Math.max(low, side)) continue;   /* (it comes apart towards its edges) */
       const ex = (u - 0.5) / 0.29, ey = (t - 0.33) / 0.31, e = ex * ex + ey * ey, z = e < 1 ? Math.sqrt(1 - e) : 0, nx = e < 1 ? ex : clamp((u - 0.5) * 1.6, -0.8, 0.8), ny = e < 1 ? ey * 0.8 : -0.25;
       P.push((q + 0.5) * A.cw, (r + 0.5) * ch, Math.pow(D[i] / 255, 1.05) * (1 - 0.75 * low) * (1 - 0.5 * side), z, nx, ny, h, t); }
-    return (FG = { key, P: Float32Array.from(P) });
+    return (FG = { key, S, P: Float32Array.from(P) });
   };
   /* its tones: how much light each character really gives at this size, measured once from the atlas. For every tone, the three nearest that fill their cell evenly (a "_" or
      a "-" side by side make dark lines across a cheek), so the light runs without steps */
@@ -1072,10 +1072,12 @@ NK.boot(async () => {
   const toned = (A, v, h, x, y) => {   /* one cell in those tones, black behind it */
     if (gbA !== A) return cell(A, v, 0, x, y); if (x < -24 || x > VW + 24 || y < -24 || y > VH + 24) return; const Q = tones(A), i = Math.min(127, (v * 128) | 0) * 6 + ((h * 97 * 3) % 3 | 0) * 2, X = x - A.cw / 2, Y = y - A.ch / 2;
     if (gbM + 12 >= GBN) glFlush(true); GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = 0; GB[gbM++] = -1; if (v < 0.025) return; GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = Q[i]; GB[gbM++] = Q[i + 1];
-    if (v > 1) { const j = Math.min(127, 8 + (((v - 1) * 190) | 0)) * 6; GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = Q[j]; GB[gbM++] = Q[j + 1]; }   /* (the brightest are struck twice) */
+    if (v > 1) { const j = Math.min(127, 3 + (((v - 1) * 200) | 0)) * 6; GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = Q[j]; GB[gbM++] = Q[j + 1]; }   /* (the brightest are struck twice) */
   };
   const drawFace = (A, o) => {   /* o: k how formed (0..1, from the top down), out how undone, dx, dy where it stands, sc its scale, light, lamp */
     const F = faceGeo(HY.S, A); if (!F) return; const P = F.P, [lx, ly] = o.light, r2 = HY.S * HY.S * 0.09, tk = Math.floor(o.T * 9), mx = HY.cx, my = HY.y + HY.S * 0.45;
+    if (NK.glyphFace && NK.glyphFace(g, A, F, tones(A), { org: [HY.x, HY.y], mov: [o.dx, o.dy], mid: [mx, my], lamp: o.lamp, light: o.light, k: o.k, out: o.out, sc: o.sc, r2, tk }, VW, VH)) return;
+    glBegin(A);   /* (no WebGL2: the same, a cell at a time) */
     for (let i = 0; i < P.length; i += 8) {
       const h = P[i + 6], t = P[i + 7], f = o.k * 1.35 - t - h * 0.12; if (f < 0 || (o.out && h * 0.8 + 0.1 < o.out)) continue;
       let x = HY.x + P[i], y = HY.y + P[i + 1]; const z = P[i + 3], v0 = P[i + 2], ddx = x - o.lamp[0], ddy = y - o.lamp[1]; x += z * o.dx; y += z * o.dy;
@@ -1084,6 +1086,7 @@ NK.boot(async () => {
       if (f < 0.09) { v = 0.35 + 0.6 * hash(i, tk, 3); hot = 1; } else v += (h - 0.5) * 0.03 + (hash(i, tk, 7) > 0.97 ? 0.12 : 0);   /* (a grain, so the light has no steps; some of its characters change) */
       if (hot) cell(A, v, 1, x, y); else toned(A, 1.36 * (v > 0.9 ? 0.9 + (v - 0.9) * 0.5 : Math.max(0, v)), h, x, y);
     }
+    glFlush();
   };
   /* the characters of the letters fly past you and on to the three pictures of the modes. Each one leaves a point of a letter and has a place in a picture */
   const SW = { key: "", n: 0, T: null };
@@ -1131,7 +1134,7 @@ NK.boot(async () => {
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (gone < 1) {
       or.half = -1; glBegin(A); ringCells(A, GR, or, dt); glFlush();
-      if (NK.img.face) { if (!HS.f0) HS.f0 = now; const k = clamp((now - Math.max(HS.f0, t0 + 300)) / 1700); glBegin(AF); drawFace(AF, { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }); glFlush(); }
+      if (NK.img.face) { if (!HS.f0) HS.f0 = now; const k = clamp((now - Math.max(HS.f0, t0 + 300)) / 1700); drawFace(AF, { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }); }
       /* the shadow of NK on the portrait, away from the light */
       if (raw < 0.9) { g.save(); g.fillStyle = "#000"; g.font = GN.font; g.textAlign = "center"; g.globalAlpha = 0.3 * (1 - raw); const d = Y.px * 0.045; for (let q = 1; q <= 5; q++) for (const l of GN.L) if (l.face) { g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, (l.x - vx / vl * d * q) * dpr, (l.y - vy / vl * d * q) * dpr); g.fillText(l.g.ch, 0, GN.base); } g.restore(); }
       or.half = 1; glBegin(A); ringCells(A, GN, on, dt); ringCells(A, GR, or, dt); glFlush();

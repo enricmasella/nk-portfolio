@@ -204,7 +204,7 @@ NK.charAtlas = (weight, fs, chars, styles) => {
 /* round 19: the stamp on the GPU. Thousands of drawImage calls a frame were the cost of the dense ASCII (NK: "se nota lageado"); here every cell is one instance of
    a quad in a single WebGL2 draw, read from the same atlas, and the result is drawn onto the caller's canvas in one drawImage. Where WebGL2 is missing, the old loop. */
 const GLS = (() => {
-  let cv = null, gl = null, ok = null, vao, ibuf, uRes, uDsz, uOff, uGsz, uTsz, cap = 0, data = null, W = 0, H = 0; const tex = new WeakMap();
+  let cv = null, gl = null, ok = null, prog, vao, ibuf, uRes, uDsz, uOff, uGsz, uTsz, cap = 0, data = null, W = 0, H = 0; const tex = new WeakMap();
   const init = () => {
     try {
       cv = document.createElement("canvas"); cv.width = cv.height = 16; gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
@@ -213,7 +213,7 @@ const GLS = (() => {
       const pr = gl.createProgram();
       gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nlayout(location=0) in vec2 q;layout(location=1) in vec4 a;uniform vec2 res,dsz,off,gsz,tsz;out vec2 uv;flat out float solid;void main(){vec2 p=a.xy-off+q*dsz;if(a.w<0.0){p=a.xy+q*(dsz-2.0*off);}gl_Position=vec4(p.x/res.x*2.0-1.0,1.0-p.y/res.y*2.0,0.0,1.0);solid=a.w<0.0?1.0:0.0;uv=(vec2(a.z,max(a.w,0.0))*gsz+q*gsz)/tsz;}"));
       gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision mediump float;in vec2 uv;flat in float solid;uniform sampler2D t;out vec4 o;void main(){o=solid>0.5?vec4(0.0,0.0,0.0,1.0):texture(t,uv);}"));
-      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(prog = pr);
       [uRes, uDsz, uOff, uGsz, uTsz] = ["res", "dsz", "off", "gsz", "tsz"].map((u) => gl.getUniformLocation(pr, u));
       vao = gl.createVertexArray(); gl.bindVertexArray(vao);
       const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -243,6 +243,54 @@ const GLS = (() => {
     if (ex > bx && ey > by) x.drawImage(cv, bx, by, ex - bx, ey - by, bx / d - ow, by / d - oh, (ex - bx) / d, (ey - by) / d);
     return true;
   };
+  /* the portrait of the hero: its cells stay on the card (F.P, 8 numbers each: x, y, light, depth, the way it faces, its chance, its height) and the shader gives each one its
+     place, its light and its characters, so a frame costs a few uniforms and not a loop over 28,000 cells. L: the tones (128 levels × 3 choices × glyph, row). False when it cannot */
+  let FC = null;
+  const FV = `#version 300 es
+precision highp float;layout(location=0) in vec2 q;layout(location=1) in vec4 a;layout(location=2) in vec4 b;
+uniform vec2 res,off,org,mov,mid,lamp,ld,gsz;uniform float k,gone,sc,r2,tk,n;uniform highp sampler2D lut;
+flat out vec4 g;flat out float two;out vec2 uv;
+float rnd(vec2 p){vec3 v=fract(vec3(p.xyx)*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
+void main(){float h=b.z,t=b.w,f=k*1.35-t-h*.12,id=float(gl_InstanceID);
+if(f<0.||(gone>0.&&h*.8+.1<gone)){gl_Position=vec4(2.,2.,0.,1.);return;}
+vec2 p=org+a.xy,w=p-lamp;p+=a.w*mov;p=mid+(p-mid)*sc;
+float v=a.z*(.92+.22*dot(b.xy,ld)+.3*exp(-dot(w,w)/r2));vec2 r=vec2(mod(id,997.),floor(id/997.));two=0.;g=vec4(0.);
+if(f<.09){v=.35+.6*rnd(r+vec2(tk*7.,3.));g.xy=vec2(min(n-1.,floor(v*n)),4.+(v<.3?0.:v<.55?1.:v<.8?2.:3.));}
+else{v+=(h-.5)*.03+(rnd(r+vec2(tk*7.,71.))>.97?.12:0.);v=1.36*(v>.9?.9+(v-.9)*.5:max(0.,v));int c=int(mod(h*291.,3.));
+if(v<.025)two=-1.;else g.xy=floor(texelFetch(lut,ivec2(min(127,int(v*128.)),c),0).xy*255.+.5);
+if(v>1.){two=1.;g.zw=floor(texelFetch(lut,ivec2(min(127,3+int((v-1.)*200.)),c),0).xy*255.+.5);}}
+p+=(q-.5)*gsz+off;uv=q;gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);}`;
+  const FF = `#version 300 es
+precision highp float;flat in vec4 g;flat in float two;in vec2 uv;uniform vec2 tsz,gpx,cs,gsz;uniform sampler2D t;out vec4 o;
+void main(){vec4 c=vec4(0.);if(two>=0.)c=texture(t,(g.xy+uv)*gpx/tsz);if(two>.5){vec4 d=texture(t,(g.zw+uv)*gpx/tsz);c=d+c*(1.-d.a);}vec2 e=abs(uv-.5)*gsz;o=e.x<=cs.x*.5&&e.y<=cs.y*.5?vec4(c.rgb,1.):c;}`;   /* (black behind the character, only inside its cell) */
+  const face = (x, A, F, L, o, w, h) => {
+    if (ok === null) ok = init(); if (!ok || NK.noGL || FC === false) return false;
+    if (!FC) try {
+      const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }, pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, FV)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FF)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      const U = {}; for (const u of ["res", "off", "cs", "org", "mov", "mid", "lamp", "ld", "gsz", "tsz", "gpx", "k", "gone", "sc", "r2", "tk", "n", "lut", "t"]) U[u] = gl.getUniformLocation(pr, u);
+      const va = gl.createVertexArray(), ib = gl.createBuffer(), qb = gl.createBuffer(); gl.bindVertexArray(va);
+      gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, ib); for (const i of [1, 2]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 1) * 16); gl.vertexAttribDivisor(i, 1); }
+      FC = { pr, U, va, ib, F: null, L: null, tx: gl.createTexture() };
+    } catch (e) { FC = false; gl.bindVertexArray(vao); return false; }
+    const { U } = FC, d = A.d, ow = (A.gw / d - A.cw) / 2, oh = (A.gh / d - A.ch) / 2, pw = Math.ceil((w + 2 * ow) * d), ph = Math.ceil((h + 2 * oh) * d); if (pw > W || ph > H) { W = Math.max(W, pw); H = Math.max(H, ph); cv.width = W; cv.height = H; }
+    const T = texOf(A); gl.useProgram(FC.pr); gl.bindVertexArray(FC.va);
+    if (FC.F !== F) { FC.F = F; gl.bindBuffer(gl.ARRAY_BUFFER, FC.ib); gl.bufferData(gl.ARRAY_BUFFER, F.P, gl.STATIC_DRAW); }
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, FC.tx);
+    if (FC.L !== L) { FC.L = L; const D = new Uint8Array(128 * 3 * 4); for (let i = 0; i < 128; i++) for (let c = 0; c < 3; c++) { const j = (c * 128 + i) * 4; D[j] = L[i * 6 + c * 2]; D[j + 1] = L[i * 6 + c * 2 + 1]; D[j + 3] = 255; }
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 3, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T); gl.uniform1i(U.t, 0); gl.uniform1i(U.lut, 1);
+    gl.viewport(0, H - ph, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const two = { res: [pw / d, ph / d], off: [ow, oh], cs: [A.cw, A.ch], org: o.org, mov: o.mov, mid: o.mid, lamp: o.lamp, ld: o.light, gsz: [A.gw / d, A.gh / d], tsz: [A.c.width, A.c.height], gpx: [A.gw, A.gh] }; for (const u in two) gl.uniform2f(U[u], two[u][0], two[u][1]);
+    gl.uniform1f(U.k, o.k); gl.uniform1f(U.gone, o.out || 0); gl.uniform1f(U.sc, o.sc); gl.uniform1f(U.r2, o.r2); gl.uniform1f(U.tk, o.tk % 1000); gl.uniform1f(U.n, A.n);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, F.P.length / 8);
+    gl.bindVertexArray(vao); gl.useProgram(prog);
+    const at = (v, m, q) => m + (v - m) * o.sc + q, pad = 80 * o.sc, x0 = Math.max(0, Math.floor((at(o.org[0], o.mid[0], 0) - pad) * d)), y0 = Math.max(0, Math.floor((at(o.org[1], o.mid[1], 0) - pad) * d)), x1 = Math.min(pw, Math.ceil((at(o.org[0] + F.S, o.mid[0], 0) + pad) * d)), y1 = Math.min(ph, Math.ceil((at(o.org[1] + F.S, o.mid[1], 0) + pad) * d));
+    if (x1 > x0 && y1 > y0) x.drawImage(cv, x0, y0, x1 - x0, y1 - y0, x0 / d - ow, y0 / d - oh, (x1 - x0) / d, (y1 - y0) / d);   /* (the same half step as the stamp's, so both look alike) */
+    return true;
+  };
   const buf = (need) => { if (need > cap) { cap = need; data = new Float32Array(cap); } return data; };
   const stamp = (x, A, D, HOT, cols, rows, cw, ch, cut, BACK) => {
     if (ok === null) ok = init(); if (!ok || NK.noGL) return false;
@@ -251,9 +299,9 @@ const GLS = (() => {
     for (let i = 0; i < N; i++) { const v = D[i]; if (v < cut) continue; b[m++] = (i % cols) * cw; b[m++] = ((i / cols) | 0) * ch; b[m++] = Math.min(n - 1, (v * n) | 0); b[m++] = (HOT && HOT[i] > 0.5 ? 4 : 0) + (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3); }
     return quads(x, A, b, m, cw, ch, cols * cw, rows * ch);
   };
-  return { stamp, quads, buf };
+  return { stamp, quads, buf, face };
 })();
-NK.glyphQuads = GLS.quads; NK.glyphBuf = GLS.buf;
+NK.glyphQuads = GLS.quads; NK.glyphBuf = GLS.buf; NK.glyphFace = GLS.face;
 /* D: brightness per cell (0..1); HOT: red marks (or null); cw, ch: the cell size it is drawn at (the atlas's own by default); cut: below it nothing is drawn;
    BACK: cells that are solid (black behind their character) */
 NK.stamp = (x, A, D, HOT, cols, rows, cw = A.cw, ch = A.ch, cut = 0.04, BACK = null) => {
