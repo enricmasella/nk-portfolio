@@ -50,7 +50,7 @@ html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
 .boot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;font:400 12px/1 var(--mono);letter-spacing:.06em;color:var(--steel6);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s ease}
 .boot b{font-weight:400;color:var(--red)}.boot__n{color:var(--w);margin-left:1em}
 .boot.is-on{opacity:1}
-html:not([data-ready]) .boot{animation:boot-in .3s ease 1.2s forwards}@keyframes boot-in{to{opacity:1}}   /* a slow connection: the loader shows while the scripts are still coming, not only once they run */
+html:not([data-ready]) .boot{animation:boot-in .3s ease .5s forwards}@keyframes boot-in{to{opacity:1}}   /* a slow connection: the loader shows while the scripts are still coming, not only once they run */
 html[data-ready] .boot{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
 @media (prefers-reduced-motion:reduce){.boot{transition:none}}
 
