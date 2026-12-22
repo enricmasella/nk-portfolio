@@ -449,7 +449,7 @@ NK.boot(async () => {
     /* the names: most important first (the pointed point, the hubs, the lit group, then the rest nearest first); a name that would land on another one waits */
     late.push(() => {   /* the names: written over the objects */
     const want = [], tag = (n) => (n === sel ? 0 : on_(n) ? 1 : n.kind === "hub" ? 2 : 3), on_ = (n) => hc >= 0 && n.cat === hc;   /* (round 19: the chosen category's names first, then the other categories) */
-    for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "core" || (foc && n.kind === "hub" && n.cat === selCat) || (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02))) { n.la += (0 - n.la) * (still ? 1 : 0.3); continue; } want.push(n); }   /* (a chosen category is named on its frame) */
+    for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "core" || (foc && n.kind === "hub" && n.cat === selCat) || (tall && !mini && hc >= 0 && n.kind === "hub" && !lit) || (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02))) { n.la += (0 - n.la) * (still ? 1 : 0.3); continue; } want.push(n); }   /* (a chosen category is named on its frame; on a phone only the lit one has its name: seven crossed each other, and the buttons below name them all) */
     want.sort((a, b) => tag(a) - tag(b) || b.zc - a.zc);
     const px_ = mini ? 3 : 5, py_ = mini ? 0 : 2, rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + px_ && x0 + w > r[0] - px_ && y0 < r[3] + py_ && y0 + h > r[1] - py_) return false; return true; };
     g.textBaseline = "middle"; g.lineJoin = "round"; let names = 0; const shownNames = [];

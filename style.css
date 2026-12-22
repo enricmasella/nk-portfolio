@@ -605,3 +605,16 @@ html.term-on .term{opacity:1;visibility:visible;pointer-events:auto;transform:tr
 .nextw:hover,.nextw:focus-visible{color:#fff;border-color:#fff}
 html.short .nextw{bottom:max(0px,calc((var(--dock) - 44px) / 2))}
 @media (max-width:640px){.nextw{letter-spacing:.12em;padding:0 .75em 0 .9em}.compass{right:2px}}
+
+/* ───────── fingers: on a phone the ways into the worlds say their names (the letters round them are small there), and what is small to see is not small to touch ───────── */
+.sysb__nm{display:none}
+html:is(.tall,.short):not(.flat) .sysb__nm{display:inline}
+html:is(.tall,.short):not(.flat) .sysb__w>:first-child{display:none}
+html.short .it--scap .scap__top .tag,html.short .it--pi>.tag:first-child{display:none}   /* (on its side, they stood under the logo) */
+@media (pointer:coarse){
+  .lang button,.hud-term,.hud-home,.hud-modeb{position:relative}
+  :is(.lang button,.hud-term,.hud-home,.hud-modeb)::after{content:"";position:absolute;inset:-7px -3px}
+  .it--contact .btn{min-height:44px;display:inline-flex;align-items:center}
+  .mail__a{padding:12px 0;margin:-12px 0}
+  .skills__pick .chip{min-height:34px}
+}

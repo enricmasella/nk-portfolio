@@ -230,6 +230,16 @@ const greet = () => {
   if (beaten) { told.clear(); beaten = false; }   /* (beaten and called again: it has recovered) */
   lastTopic = ""; youEl.textContent = ""; show(hello(seen ? "boss.hi2" : "chat.hi")); greeted = true; rude = 0;
 };
+/* a phone's keyboard covers the page without making it smaller: while you type, the dialogue takes the part that is left in sight (chat.css, .is-kbd) */
+const keyboard = (root) => {
+  const V = window.visualViewport; if (!V || !NK.touch) return;
+  const fit = () => {
+    const on = document.activeElement === input && V.scale < 1.05 && V.height < NK.VH - 120;
+    root.classList.toggle("is-kbd", on); document.documentElement.classList.toggle("kbd", on);
+    root.style.top = on ? V.offsetTop + "px" : ""; root.style.height = on ? V.height + "px" : ""; over();
+  };
+  V.addEventListener("resize", fit); V.addEventListener("scroll", fit); input.addEventListener("focus", fit); input.addEventListener("blur", fit);
+};
 const init = () => {
   box = $("#chat .chatx__box"); if (!box) return; const root = $("#chat");
   const at = (k) => $("[data-chat-" + k + "]", root);
@@ -237,7 +247,8 @@ const init = () => {
   if (![log, form, sug, typeEl, restEl, sayEl, youEl, evEl, talk, hp, leftEl].every(Boolean)) return;
   input = form.elements.q; SECRETS.forEach(() => hp.appendChild(el("b"))); life(); drawSug();
   if (NK.boss) NK.boss.onWake(greet); else greet();
-  form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; input.value = ""; askQ(q); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; input.value = ""; if (root.classList.contains("is-kbd")) input.blur(); askQ(q); });
+  keyboard(root);
   root.addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (b) pick(b.dataset.s); });
   talk.addEventListener("scroll", over, { passive: true }); if (window.ResizeObserver) new ResizeObserver(over).observe(talk);
   evEl.addEventListener("load", over, true);
