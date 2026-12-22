@@ -720,8 +720,8 @@ NK.boot(async () => {
     for (let j = 0; j < 48; j++) L[j] = Ln[j] ? L[j] / Ln[j] : 0.7; GR.L = L; return GR;
   };
   /* how much of the rock shows at each place along the ring (0..1), as its grains land there */
-  const shown = (c) => { const G = GR.G, NT = G.NT, L = GR.L; if (!GR.show || GR.show.length !== NT) GR.show = new Float32Array(NT);
-    for (let a = 0; a < NT; a++) { const u = (a / NT) * 48 - 0.5, j = Math.floor(u), w = u - j, l = L[(j + 48) % 48] * (1 - w) + L[(j + 1) % 48] * w; GR.show[a] = smooth(l - 0.1, l + 0.1, c); } return GR.show; };
+  const shown = (c) => { const G = GR.G, NT = G.NT, L = GR.L; let any = false; if (!GR.show || GR.show.length !== NT) GR.show = new Float32Array(NT);
+    for (let a = 0; a < NT; a++) { const u = (a / NT) * 48 - 0.5, j = Math.floor(u), w = u - j, l = L[(j + 48) % 48] * (1 - w) + L[(j + 1) % 48] * w; if ((GR.show[a] = smooth(l - 0.1, l + 0.1, c)) > 0) any = true; } GR.any = any; return GR.show; };
   /* c: the clock; al: how bright; (sx, sy), sk: where what they leave stands now, and its size; the ring as it is this frame */
   const drawGrains = (c, al, sx, sy, sk, R, spin, inc, tilt, cx, cy, bx) => {
     if (al < 0.01) return; const G = GR.G, A = G.A, n = A.n, cw = A.cw, ch = A.ch, M = GR.M, sp = !GR.src.cells && !GR.src.shape && !GR.src.out, buf = NK.glyphBuf(M * 12), wk = (1 - smooth(0.45, 1, B.formA)), wr = miniR() * 1.05; let m = 0;
@@ -905,7 +905,8 @@ NK.boot(async () => {
     { const cx = Math.round(sx), cy = Math.round(sy), [W, H] = portalBox(P.rx), l = cx - (W * grow) / 2, t = cy - (H * grow) / 2;
       const G = FM < 1 ? grains(portalGeom(P.rx, ringFs()), formSrc, spin) : null, show = c < 1 ? shown(c) : null;   /* the rock is there where its grains have landed */
       if (G && GR.fresh) { GR.fresh = false; for (const q of [PC, PC2]) { const x = q.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, q.width, q.height); } pcPh = 0; pcLast = -1e9; }   /* (the last picture kept of the rock is of a whole ring) */
-      if (!drawPortalChars(P, T, now, spin, pInc, pTilt, { x: g, l, t, s: grow, a: kr }, show)) { g.globalAlpha = kr; g.drawImage(pcFront, l, t, W * grow, H * grow); }
+      if (show && !GR.any) pcPh = 0;   /* (nothing of it yet) */
+      else if (!drawPortalChars(P, T, now, spin, pInc, pTilt, { x: g, l, t, s: grow, a: kr }, show)) { g.globalAlpha = kr; g.drawImage(pcFront, l, t, W * grow, H * grow); }
       if (G) { const o = formSrc.cells ? { x: formSrc.cells.x + formSrc.cells.w / 2, y: formSrc.cells.y + formSrc.cells.h / 2, r: 1 } : formSrc.shape ? B.obj[formSrc.shape] : { x: sx, y: sy, r: 1 };
         drawGrains(c, X && X.home ? X.al : kr, o.x, o.y, o.r, P.rx * grow, spin, pInc, pTilt, sx, sy, bx); }
       if (FM > 0.66 && FM < 1) { const q = (FM - 0.66) / 0.34, ci = Math.cos(pInc);   /* the ring of light running out as it closes */
