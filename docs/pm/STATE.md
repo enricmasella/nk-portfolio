@@ -4,7 +4,7 @@ Actualizado: 2026-12-15 (PM). Fuente: el código y `git log` del repo. [V] verif
 
 ## Dónde estamos
 - **Último commit:** `21c6e2c` (ronda 38). 121 commits en `main`. Remoto: `github.com/enricmasella/nk-portfolio`. [V]
-- **Sitio estático**, sin build ni framework: `index.html` + `js/*.js` + `style.css` + `stage.css`, y la página aparte `simple.html` + `simple.css` + `js/simple.js`. [V]
+- **Sitio estático**, sin framework (al publicar solo se minifica, ver ARCHITECTURE): `index.html` + `js/*.js` + `style.css` + `stage.css`, y la página aparte `simple.html` + `simple.css` + `js/simple.js`. [V]
 - **Trilingüe:** CA / ES / EN (`js/translations.js`). [V]
 
 ## Qué funciona (hecho)
@@ -35,13 +35,13 @@ Actualizado: 2026-12-15 (PM). Fuente: el código y `git log` del repo. [V] verif
 - **Proyecto:** `nk_portfolio` (equipo "NK's projects").
 - **Producción:** activa, estado READY, en el commit `21c6e2c` (ronda 38).
 - **Dominio:** `nk-dev.site`. También responden `nkportfolio-nk-dev-projects.vercel.app` y la rama main.
-- **Despliegue automático:** cada push a `main` sale a producción. Ojo: todo lo del repo se publica (también `docs/`); lo resuelve la feature tests-al-repo.
+- **Despliegue automático:** cada push a `main` sale a producción. `docs/` y la configuración no se publican (`build.mjs`).
 - **Protección SSO:** activa en todo salvo en los dominios propios.
 
 ## Roadmap
 Ver `ROADMAP.md`. Features aprobadas, en orden:
 1. tests al repo;
-2. limpieza de código muerto;
+2. limpieza de código muerto (hecha el 2026-12-22);
 3. sonido en toda la web;
 4. escenario ASCII del chat.
 
@@ -49,7 +49,7 @@ Aparte, textos BORRADOR. **Ninguna en curso.**
 
 ## Avisos abiertos
 1. **No hay `CLAUDE.md`** en el repo. Se crea en la feature tests-al-repo.
-2. **`js/scene.js` (138 KB) y `js/ai.js` no se cargan** en `index.html`. → feature limpieza-codigo-muerto.
+2. **El repo de GitHub es público:** `docs/pm/` ya no está en la web, pero ahí se puede leer.
 3. **56 claves de texto BORRADOR** pendientes de NK. → `features/textos-borrador.md`.
 4. **Binarios al PC:** `device_commit_files` los corrompe; pasarlos en base64.
 5. **Datos de contenido sin verificar:** Lighthouse y red real; Safari, Firefox y Android reales.

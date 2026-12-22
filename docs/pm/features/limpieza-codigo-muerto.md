@@ -22,4 +22,4 @@ Refactorizar el código vivo.
 FEATURE tests al repo (para validar).
 
 ## Estado
-Aprobada (2.ª).
+Hecha el 2026-12-22, sin esperar a la feature 1. Nadie cargaba ni nombraba `js/scene.js` ni `js/ai.js` (html, js y css), y se borraron. No se buscaron claves de texto ni CSS huérfanos.
