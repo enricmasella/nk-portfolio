@@ -1066,25 +1066,43 @@ NK.boot(async () => {
     if (A.tone) return A.tone; const x = A.c.getContext("2d"), D = x.getImageData(0, 0, A.gw * A.n, A.gh * 4).data, W = A.gw * A.n, C = [];
     for (let row = 0; row < 4; row++) for (let k = 0; k < A.n; k++) { const R = []; let m = 0; for (let y = 0; y < A.gh - 1; y++) { let q = 0; for (let i = 0; i < A.gw - 1; i++) q += D[((row * A.gh + y) * W + k * A.gw + i) * 4 + 3]; R.push(q); m += q; } m /= R.length; if (m) C.push([m, Math.sqrt(R.reduce((e, q) => e + (q - m) * (q - m), 0) / R.length) / m, k, row]); }
     const L = C.map((c) => c[0]).sort((p, q) => p - q), top = L[Math.floor(L.length * 0.985)], out = new Uint8Array(128 * 6);
-    for (let i = 0; i < 128; i++) { const w = (i / 127) * top, cost = (c) => Math.abs(c[0] - w) / top + 0.09 * c[1]; C.sort((p, q) => cost(p) - cost(q)); for (let j = 0; j < 3; j++) { out[i * 6 + j * 2] = C[j][2]; out[i * 6 + j * 2 + 1] = C[j][3]; } }
+    for (let i = 0; i < 128; i++) { const w = (i / 127) * top, cost = (c) => Math.abs(c[0] - w) / top + 0.1 * Math.min(1, (2.5 * w) / top) * c[1]; C.sort((p, q) => cost(p) - cost(q)); for (let j = 0; j < 3; j++) { out[i * 6 + j * 2] = C[j][2]; out[i * 6 + j * 2 + 1] = C[j][3]; } }
     return (A.tone = out);
   };
-  const toned = (A, v, h, x, y) => {   /* one cell in those tones, black behind it */
-    if (gbA !== A) return cell(A, v, 0, x, y); if (x < -24 || x > VW + 24 || y < -24 || y > VH + 24) return; const Q = tones(A), i = Math.min(127, (v * 128) | 0) * 6 + ((h * 97 * 3) % 3 | 0) * 2, X = x - A.cw / 2, Y = y - A.ch / 2;
-    if (gbM + 12 >= GBN) glFlush(true); GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = 0; GB[gbM++] = -1; if (v < 0.025) return; GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = Q[i]; GB[gbM++] = Q[i + 1];
-    if (v > 1) { const j = Math.min(127, 3 + (((v - 1) * 200) | 0)) * 6; GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = Q[j]; GB[gbM++] = Q[j + 1]; }   /* (the brightest are struck twice) */
+  const toned = (A, v, h, x, y, red = 0) => {   /* one cell in those tones, black behind it */
+    if (gbA !== A) return cell(A, v, red, x, y); if (x < -24 || x > VW + 24 || y < -24 || y > VH + 24) return; const Q = tones(A), i = Math.min(127, (v * 128) | 0) * 6 + ((h * 97 * 3) % 3 | 0) * 2, X = x - A.cw / 2, Y = y - A.ch / 2;
+    if (gbM + 12 >= GBN) glFlush(true); GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = 0; GB[gbM++] = -1; if (v < 0.025) return; GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = Q[i]; GB[gbM++] = Q[i + 1] + 4 * red;
+    if (v > 1) { const j = Math.min(127, 3 + (((v - 1) * 200) | 0)) * 6; GB[gbM++] = X; GB[gbM++] = Y; GB[gbM++] = Q[j]; GB[gbM++] = Q[j + 1] + 4 * red; }   /* (the brightest are struck twice) */
+  };
+  /* the glitch in the eyes: every few seconds, for half a second, slices at their height jump aside in fits and starts and some of their characters turn red, then all is back in
+     its place. [from, to, how far] six times; the last two are only a line that trembles now and then, so the look is never quite still */
+  const EYE = 0.347, TEAR = new Float32Array(18);
+  const tears = (T, S, k) => {
+    TEAR.fill(0); if (k < 1) return 0; const n = Math.floor(T / 3.2), q = T - n * 3.2 - 1.6 * hash(n, 1, 51), on = q > 0 && q < 0.55 && !(q > 0.24 && q < 0.32), s = n * 16 + Math.floor(q * 9), w = Math.floor(T * 2.3);
+    const put = (i, y, h, d) => { TEAR[i * 3] = y; TEAR[i * 3 + 1] = y + h; TEAR[i * 3 + 2] = d; };
+    if (on) for (let i = 0; i < 4; i++) put(i, EYE - 0.045 + i * 0.022 + hash(s, i, 52) * 0.012, 0.009 + 0.016 * hash(s, i, 53), (hash(s, i, 54) < 0.5 ? -1 : 1) * (0.025 + 0.075 * hash(s, i, 55)) * S);
+    else if (hash(w, 1, 56) > 0.7) put(4, EYE - 0.03 + 0.06 * hash(w, 2, 56), 0.006, (hash(w, 3, 56) - 0.5) * S * 0.035);
+    return on ? 1 + s : 0;
+  };
+  /* and with it, scraps of big characters over the eyes: a few short runs that last a blink */
+  const drawShards = (A, o, tr) => {
+    const S = HY.S, mx = HY.cx, my = HY.y + S * 0.45; for (let i = 0; i < 5; i++) {
+      const len = 3 + Math.floor(hash(tr, i, 61) * 9), x0 = mx + ((i % 2 ? 0.085 : -0.085) + (hash(tr, i, 62) - 0.5) * 0.2) * S, y = HY.y + S * (EYE + (hash(tr, i, 63) - 0.5) * 0.08) + 0.9 * o.dy, hot = hash(tr, i, 64) > 0.55 ? 1 : 0;
+      for (let c = 0; c < len; c++) { const h = hash(tr * 7 + c, i, 65); if (o.out && h * 0.8 + 0.1 < o.out) continue; cell(A, 0.55 + 0.43 * h, hot, mx + (x0 + (c - len / 2) * A.cw + 0.9 * o.dx - mx) * o.sc, my + (y - my) * o.sc); }
+    }
   };
   const drawFace = (A, o) => {   /* o: k how formed (0..1, from the top down), out how undone, dx, dy where it stands, sc its scale, light, lamp */
     const F = faceGeo(HY.S, A); if (!F) return; const P = F.P, [lx, ly] = o.light, r2 = HY.S * HY.S * 0.09, tk = Math.floor(o.T * 9), mx = HY.cx, my = HY.y + HY.S * 0.45;
-    if (NK.glyphFace && NK.glyphFace(g, A, F, tones(A), { org: [HY.x, HY.y], mov: [o.dx, o.dy], mid: [mx, my], lamp: o.lamp, light: o.light, k: o.k, out: o.out, sc: o.sc, r2, tk }, VW, VH)) return;
+    if (NK.glyphFace && NK.glyphFace(g, A, F, tones(A), { org: [HY.x, HY.y], mov: [o.dx, o.dy], mid: [mx, my], lamp: o.lamp, light: o.light, k: o.k, out: o.out, sc: o.sc, r2, tk, tear: TEAR }, VW, VH)) return;
     glBegin(A);   /* (no WebGL2: the same, a cell at a time) */
     for (let i = 0; i < P.length; i += 8) {
       const h = P[i + 6], t = P[i + 7], f = o.k * 1.35 - t - h * 0.12; if (f < 0 || (o.out && h * 0.8 + 0.1 < o.out)) continue;
-      let x = HY.x + P[i], y = HY.y + P[i + 1]; const z = P[i + 3], v0 = P[i + 2], ddx = x - o.lamp[0], ddy = y - o.lamp[1]; x += z * o.dx; y += z * o.dy;
+      let x = HY.x + P[i], y = HY.y + P[i + 1]; const z = P[i + 3], v0 = P[i + 2], ddx = x - o.lamp[0], ddy = y - o.lamp[1]; x += z * o.dx; y += z * o.dy; let red = 0;
+      for (let j = 0; j < 18; j += 3) if (t >= TEAR[j] && t < TEAR[j + 1]) { x += TEAR[j + 2]; red = j < 12 && hash(i >> 6, tk, 9) > 0.7 ? 1 : 0; }
       if (o.sc !== 1) { x = mx + (x - mx) * o.sc; y = my + (y - my) * o.sc; }
       let v = v0 * (0.92 + 0.22 * (P[i + 4] * lx + P[i + 5] * ly) + 0.3 * Math.exp(-(ddx * ddx + ddy * ddy) / r2)), hot = 0;
-      if (f < 0.09) { v = 0.35 + 0.6 * hash(i, tk, 3); hot = 1; } else v += (h - 0.5) * 0.03 + (hash(i, tk, 7) > 0.97 ? 0.12 : 0);   /* (a grain, so the light has no steps; some of its characters change) */
-      if (hot) cell(A, v, 1, x, y); else toned(A, 1.36 * (v > 0.9 ? 0.9 + (v - 0.9) * 0.5 : Math.max(0, v)), h, x, y);
+      if (f < 0.09) { v = 0.35 + 0.6 * hash(i, tk, 3); hot = 1; } else v += (h - 0.5) * 0.11 + (hash(i, tk, 7) > 0.97 ? 0.12 : 0);   /* (a grain, so the light has no steps; some of its characters change) */
+      if (hot) cell(A, v, 1, x, y); else toned(A, 1.36 * (v > 0.9 ? 0.9 + (v - 0.9) * 0.5 : Math.max(0, v)), h, x, y, red);
     }
     glFlush();
   };
@@ -1130,11 +1148,11 @@ NK.boot(async () => {
     HS.on += ((over ? 1 : 0) - HS.on) * (1 - Math.exp(-dt * 8)); const inn = 1 - Math.pow(1 - clamp(el / 2000), 3); ringRoll(HS, GR.n, over || el < 2600, 0.34, clamp(-NK.scroll.vel / 900, -5, 5), dt); for (const l of GR.L) l.late = (1 - inn) * 2.2;
     const zr = 1 / (1 - 0.72 * e), KR = ((HWF - 1) / HWF) * zr, pt = Math.asin(clamp((Y.fy - Y.ny) / Y.R, 0, 0.6)) - m.ny * 0.05;
     const or = { x: Y.cx, y: ny, K: KR, R: Y.R * (1.5 - 0.5 * inn), E: Y.npx * 0.5, ph: HS.ph, pt, ro: -0.03 + m.nx * 0.03, wf: Y.R * HWF, disc: 0, on: HS.on, a: a * inn, wall: 1 - smooth(1.3, 1.9, zr), ptr, bare: true, light, lamp, wx, T, y0: Y.fy, burst, raw };
-    const A = NK.glyphs(small ? 4 : 5, false, true), AF = NK.glyphs(small ? 4 : clamp(Y.S / 170, 3.5, 7), false, true), A2 = NK.glyphs(small ? 5 : clamp(VW / 190, 6, 10), false, true);
+    const A = NK.glyphs(small ? 4 : 5, false, true), AF = NK.glyphs(small ? 4 : clamp(Y.S / 170, 3.5, 7), false, true), AB = NK.glyphs(clamp(Y.S / 58, 6, 16), false, true), A2 = NK.glyphs(small ? 5 : clamp(VW / 190, 6, 10), false, true);
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (gone < 1) {
       or.half = -1; glBegin(A); ringCells(A, GR, or, dt); glFlush();
-      if (NK.img.face) { if (!HS.f0) HS.f0 = now; const k = clamp((now - Math.max(HS.f0, t0 + 300)) / 1700); drawFace(AF, { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }); }
+      if (NK.img.face) { if (!HS.f0) HS.f0 = now; const k = clamp((now - Math.max(HS.f0, t0 + 300)) / 1700); const f = { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }, tr = p < 0.24 ? tears(T, Y.S, k) : 0; drawFace(AF, f); if (tr) { glBegin(AB); drawShards(AB, f, tr); glFlush(); } }
       /* the shadow of NK on the portrait, away from the light */
       if (raw < 0.9) { g.save(); g.fillStyle = "#000"; g.font = GN.font; g.textAlign = "center"; g.globalAlpha = 0.3 * (1 - raw); const d = Y.px * 0.045; for (let q = 1; q <= 5; q++) for (const l of GN.L) if (l.face) { g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, (l.x - vx / vl * d * q) * dpr, (l.y - vy / vl * d * q) * dpr); g.fillText(l.g.ch, 0, GN.base); } g.restore(); }
       or.half = 1; glBegin(A); ringCells(A, GN, on, dt); ringCells(A, GR, or, dt); glFlush();
