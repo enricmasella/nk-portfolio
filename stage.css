@@ -92,6 +92,11 @@ html.boss-on:not(.boss-intro) .hud-top{z-index:12}   /* (2026-12-21: once the en
 
 /* ───────── what belongs to which stage ───────── */
 html:not([data-stage="exp"]) .hud-x{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}   /* simple mode is chosen in the selector and the start IS the landing: both top-bar links are the experience's own */
+/* (2026-12-22, NK: "la nav en la hero se podria quitar, repite cosas") the bottom bar only names the worlds, so it is the experience's own too: outside it, it only repeated the name and the CV
+   of the hero. Its room stays (var(--dock), B.dockTop): the scroll hint stands there, on the bare sky. What the top bar has and the hero does not (terminal, languages, GitHub) stays, without boxes */
+html:not([data-stage="exp"]) .dock{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.dock{transition:opacity .45s ease .1s,visibility 0s}html:not([data-stage="exp"]) .dock{transition:opacity .3s ease,visibility 0s .3s}}
+html[data-stage="landing"] :is(.hud-term,.hud-gh):not(:hover,:focus-visible,.term-on *){background:none;border-color:transparent}
 html[data-stage="exp"] #sel,html[data-stage="exp"] #chat,html[data-stage="exp"] .veil{display:none!important}
 html[data-stage="home"] .hint{opacity:0!important}   /* the way back is a flight, not a place to scroll: the hint comes back with the hero */
 
