@@ -67,6 +67,13 @@ Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las 
 - **Selector de mundos** (`drawNames`): el nombre de cada mundo, alrededor de su miniatura. El nombre está siempre entero de frente y solo gira al arrastrar. `B.nameBox` da el hueco que ocupa y `B.sysPad` (world.js) se lo reserva en la órbita.
 - **Sobre mí** (`drawTitles`): los dos titulares, en dos líneas un poco curvadas.
 - **Contacto** (`drawCall`): la llamada, alrededor del correo. `hello3` da sus medidas; `--up` y `--dn` son el hueco que deja la página.
-- **Portada** (`drawHero`): ENRIC y MASELLA a los lados del marco, y el NK de dentro mientras no haya foto.
+- **Portada** (`drawHero`): el nombre, alrededor de NK y del retrato.
 
 La página plana (movimiento reducido) no las usa: conserva las letras del HTML y el "escríbeme" de píxeles.
+
+## La portada (js/flight.js, `drawHero`)
+- `heroLay` decide dónde va cada cosa (retrato, NK, nombre y textos) según la pantalla.
+- **Retrato** (`faceGeo`, `drawFace`): sale de `assets/face.webp`, un mapa de luz de 384 px en gris y sin fondo. La foto original no está en el repositorio.
+- **Luz:** el puntero ilumina caras, paredes, retrato y sombra de NK. Sin puntero, la luz se mueve sola.
+- **Letras vivas** (`openCells`): las caras se abren en caracteres al entrar, con la onda, al pasar el puntero y al bajar.
+- **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
