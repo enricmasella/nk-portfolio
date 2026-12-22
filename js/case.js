@@ -11,7 +11,7 @@ const row = (key, inner) => '<div class="case__r">' + text(key, "h4") + "<div>" 
 const film = (p) => { const v = p.case.video; return '<div class="case__v"><button type="button" class="case__p" data-film="' + p.id + '"><img src="' + v.poster + '" width="' + v.w + '" height="' + v.h + '" alt="" loading="lazy" decoding="async"><span class="btn btn--main">' +
   text("case.play", "span") + "<span>" + v.time + "</span></span></button>" + text("case." + p.id + ".video", "small") + "</div>"; };
 
-const html = (p) => { const k = "case." + p.id; return '<div class="case">' + row("case.problem", text(k + ".problem", "p")) + row("case.did", list(k, p.case.did)) + row("case.result", text(k + ".result", "p")) + (p.case.video ? row("case.video", film(p)) : "") + "</div>"; };
+const html = (p) => { const k = "case." + p.id; return '<div class="case">' + row("case.problem", text(k + ".problem", "p")) + row("case.did", list(k, p.case.did)) + (p.case.hard ? row("case.hard", text(k + ".hard", "p")) : "") + row("case.result", text(k + ".result", "p")) + (p.case.video ? row("case.video", film(p)) : "") + "</div>"; };
 const button = (p) => (p.case ? '<button type="button" class="btn btn--ghost" data-case="' + p.id + '" aria-haspopup="dialog">' + text("case.open", "span") + "</button>" : "");
 
 let box = null;
