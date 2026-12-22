@@ -1,15 +1,15 @@
 /* round 28 (NK: "para que sea más intuitivo"): the browser's back (and a phone's back gesture) walks back the way you came.
-   Each place has its address: #system (the worlds), #about, #work, #work/<project>, #skills, #contact; the landing has none of its own.
+   Each place has its address: #system (the worlds), #about, #work, #work/<project>, #skills, #contact; the landing has none of its own. Chat has #chat.
    Going somewhere new adds a step to the history; going back to where you just came from (the × of a project, the way back to the worlds) is the
    browser's own back, so the history stays the path you walked. Scrolling from one project to the next follows in the address without adding steps. */
 (() => {
   const NK = window.NK, B = NK.B, D = NK.DATA;
-  const HASH = { hub: "system", about: "about", work: "work", skills: "skills", hello: "contact" }, WORLD = { system: "hub", about: "about", work: "work", project: "work", skills: "skills", contact: "hello" };
+  const HASH = { hub: "system", about: "about", work: "work", skills: "skills", hello: "contact", chat: "chat" }, WORLD = { system: "hub", about: "about", work: "work", project: "work", skills: "skills", contact: "hello", chat: "chat" };
   const projIx = (id) => D.projects.findIndex((p) => p.id === id);
   /* where you are now ("" = the landing; null = between two places: a stage transition, nothing to write yet) */
   const place = () => {
     const S = NK.stage; if (!S) return null;
-    if (S.name === "landing") return "";
+    if (S.name === "landing") return ""; if (S.name === "chat") return "chat";
     if (S.name !== "exp") return null;
     const w = B.fly ? B.fly.next || B.fly.key : B.at; if (!w || !HASH[w]) return null;
     if (w === "work" && !B.fly && B.ringCur >= 0 && D.projects[B.ringCur]) return "work/" + D.projects[B.ringCur].id;
@@ -31,6 +31,8 @@
   };
   const go = (to) => {   /* make the place named by the address the place you are in */
     const S = NK.stage; popTo = to; popT = performance.now();
+    if (to === "chat") { if (S.name !== "chat" && !S.open("chat")) popTo = null; return; }
+    if (S.name === "chat") { const [q, pr] = to.split("/"); wantProj = pr ? projIx(pr) : -1; S.chatBack(WORLD[q]); return; }
     if (to === "") { if ((S.name === "exp" || S.name === "home") && S.home) S.home(); else popTo = null; return; }
     if (S.name !== "exp") { const [q, pr] = to.split("/"); if (S.into && S.into(WORLD[q])) { wantProj = pr ? projIx(pr) : -1; return; }   /* (forward into the worlds from the landing: the way you came back, the other way round) */
       popTo = null; try { history.replaceState(st("", null), "", url("")); } catch (e) {} return; }
@@ -39,6 +41,7 @@
     if (id) wantProj = projIx(id);
     B.travel(key);
   };
+  NK.nav.at = () => cur;   /* (the step of the history you are on: the landing writes its own sections only on its own step) */
   NK.nav.want = (k) => { wantProj = k; };
   /* a project, from anywhere in the worlds (the terminal's open): flies to work first if you are elsewhere; each place is a step, as if you had gone there yourself */
   NK.nav.openProject = (k) => { if (k < 0 || NK.stage.name !== "exp") return; if (B.at === "work" && !B.fly) NK.goto(B.workY(k), true); else { wantProj = k; B.travel("work"); } };

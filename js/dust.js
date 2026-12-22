@@ -52,7 +52,19 @@ const WAYS = {
   /* the ring of the projects tips over and lies down round the call */
   "work hello": { ua: "ang", ub: "ang", sw: mid, fl: 0.54, ms: 1500, turn: -0.9, out: 0.04, flip: -0.42 },
   /* the constellation turns like a galaxy, closes on its middle and opens as the ring of the call */
-  "skills hello": { ua: "ang", ub: "ang", sw: up, fl: 0.54, ms: 1600, turn: 3.4, out: -0.2 }
+  "skills hello": { ua: "ang", ub: "ang", sw: up, fl: 0.54, ms: 1600, turn: 3.4, out: -0.2 },
+  /* to chat: the ring closes on itself and is the three marks; the strand wrings itself out; the five pieces fall in, one by one; the groups are swallowed; the call flips shut */
+  "hub chat": { ua: "ang", ub: "ang", sw: mid, fl: 0.54, ms: 1500, turn: 2.6, out: -0.12 },
+  "about chat": { ua: "y", ub: "y", sw: mid, fl: 0.54, ms: 1500, spin: -1.5 },
+  "work chat": { ua: "ang", ub: "ang", sw: (u) => (Math.floor(u * 5) * 2 % 5) / 4, fl: 0.5, ms: 1600, turn: -2.4, out: -0.06, five: 0.08 },
+  "skills chat": { ua: "ang", ub: "ang", sw: (u) => (u * 7) % 1, fl: 0.56, ms: 1500, turn: 1.5, out: -0.24 },
+  "hello chat": { ua: "ang", ub: "ang", sw: ends, fl: 0.54, ms: 1500, turn: -1.4, out: -0.04, flip: 0.7 },
+  /* to simple: everything is laid out as a page. The ring unrolls into it; the strand is cut into lines; the five pieces are dealt like sheets; the groups are written line by line; the call is folded */
+  "hub simple": { ua: "ang", ub: "y", sw: ends, fl: 0.54, ms: 1500, g: (u, s, C, o) => { unroll(u, s, C.a, C.b, C.H, o); o[1] = lerp(o[1], C.b.y + (u - 0.5) * C.b.r * 2, s); } },
+  "about simple": { ua: "y", ub: "y", sw: (u) => (Math.floor(u * 14) % 3) / 2, fl: 0.54, ms: 1500, g: (u, s, C, o) => { const n = Math.sin(Math.PI * s); o[0] = lerp(C.a.x, C.b.x, s) + (Math.floor(u * 14) % 2 ? 1 : -1) * n * C.W * 0.26; o[1] = lerp(u * C.H, C.b.y + (u - 0.5) * C.b.r * 2, s); } },
+  "work simple": { ua: "ang", ub: "y", sw: (u) => Math.floor(u * 5) / 5, fl: 0.54, ms: 1600, turn: 1.8, out: 0.04, five: 0.14 },
+  "skills simple": { ua: "x", ub: (x, y, C) => { const l = Math.floor((y / C.H) * 26); return (l + x / C.W) / 26; }, sw: up, fl: 0.4, ms: 1700, turn: -0.5, out: 0.02 },
+  "hello simple": { ua: "x", ub: "x", sw: ends, fl: 0.54, ms: 1500, g: (u, s, C, o) => { const n = Math.sin(Math.PI * s); o[0] = lerp(u * C.W, C.b.x + (u - 0.5) * C.b.r * 2, s); o[1] = lerp(C.a.y, C.b.y, s) - Math.sin(u * Math.PI) * n * C.H * 0.22; } }
 };
 const FREE = { ua: "ang", ub: "ang", sw: (u) => (u * 5) % 1, fl: 0.56, ms: 1350, turn: 1.2, out: 0.08 };   /* turned aside in the middle of another one: from wherever everything is */
 D.wayOf = (a, b) => (a === "sel" && (a = "hero"), b === "sel" && (b = "hero"), WAYS[a + " " + b] ? [WAYS[a + " " + b], false] : WAYS[b + " " + a] ? [WAYS[b + " " + a], true] : [FREE, false]);

@@ -12,13 +12,15 @@ const wireLang = () => {
 };
 
 /* Simple mode: the link of the top bar (shown only in the experience, see stage.css) carries the language and the section you are in. */
+const plain = (e) => !(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);   /* (a new tab or window is the browser's business) */
+const shut = () => { const l = $("[data-mode-list]"), b = $("[data-mode-btn]"); if (l) l.hidden = true; if (b) b.setAttribute("aria-expanded", "false"); };
 const wireSimple = () => {
   const links = $$("[data-simple]"), alias = { project: "work" }, known = ["about", "work", "skills", "contact"];
   const base = () => "simple.html?lang=" + I.getLang();
   const sync = () => links.forEach((a) => { a.href = base(); });
   sync(); I.onLang(sync);
   links.forEach((a) => {
-    a.addEventListener("click", () => { const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase().split("/")[0], s = alias[h] || h; a.href = base() + (known.includes(s) ? "#" + s : ""); });
+    a.addEventListener("click", (e) => { const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase().split("/")[0], s = alias[h] || h; a.href = base() + (known.includes(s) ? "#" + s : ""); if (plain(e) && NK.stage.open("simple", a.href)) { e.preventDefault(); shut(); } });
     const w = $("span[data-i18n]", a); if (w) a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") NK.scramble(w, { duration: 360 }); });
   });
 };
@@ -28,6 +30,7 @@ const wireMode = () => {
   const btn = $("[data-mode-btn]"), list = $("[data-mode-list]"); if (!btn || !list) return;
   const items = () => $$('[role="menuitem"]', list), chat = $("[data-mode-chat]", list);
   const syncChat = () => { if (chat) chat.href = "index.html?lang=" + I.getLang() + "&mode=chat"; }; syncChat(); I.onLang(syncChat);
+  if (chat) chat.addEventListener("click", (e) => { if (plain(e) && NK.stage.open("chat")) { e.preventDefault(); shut(); } });
   const set = (on, focus) => { if (on === !list.hidden) return; list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on && focus) { const it = items()[0]; if (it) it.focus(); } else if (!on && focus) btn.focus(); };
   btn.addEventListener("click", () => set(list.hidden, true));
   const exp = $("[data-mode-exp]", list); if (exp) exp.addEventListener("click", (e) => { e.preventDefault(); set(false, true); });

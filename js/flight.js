@@ -139,12 +139,12 @@ NK.boot(async () => {
   };
   /* key: a world, or "hero" (the start). In the middle of a trip: the screen you came from is the same way backwards; any other starts from the grains as they are now.
      cams: where the camera of each screen stands, so its words stay in their place while the stars go by; old: words still going out from a trip that was turned aside */
-  const trip = (B.trip = (key) => {
-    const D = NK.dust, f = B.fly, kb = lastKey > lastPtr, view = (k) => (k === "hero" ? { x: 0, y: 0, z: 0 } : B.view(k)); glide = null;
+  const trip = (B.trip = (key, at) => {
+    const D = NK.dust, f = B.fly, kb = lastKey > lastPtr, view = (k) => (k === "hero" ? { x: 0, y: 0, z: 0 } : body(k) ? { x: 0, y: 0, z: ZSEL + PUSH } : B.view(k)); glide = null;
     if (f && (f.end || D.phase < 2)) { f.next = key; return; }
     if (f && key === f.key) return;
     if (f && key === f.from && D.pure) { D.turn(); f.from = f.key; f.key = key; f.k = f.e = D.k; f.kb = kb; const p = f.p0; f.p0 = f.p1; f.p1 = p; return; }
-    const from = f ? "" : B.at || (NK.scroll.p > 0.3 ? "sel" : "hero"), p0 = v3(B.cam3), p1 = view(key), old = {}, cams = {};
+    const from = f ? "" : at || B.at || (NK.scroll.p > 0.3 ? "sel" : "hero"), p0 = v3(B.cam3), p1 = view(key), old = {}, cams = {};
     if (f) { for (const k in f.cams) { cams[k] = f.cams[k]; old[k] = wv(k); } D.snap(layer()); } else { cams[from] = p0; photo(""); }
     cams[key] = p1; if (key === "hub") cams.hub = p1;
     if (!D.start(from, LY)) return;
@@ -158,9 +158,9 @@ NK.boot(async () => {
     D.step(now); f.k = f.e = D.k; const e = f.from ? q5(f.k) : f.k * (2 - f.k); for (const a of ["x", "y", "z"]) B.cam3[a] = lerp(f.p0[a], f.p1[a], e); B.camOv = B.cam3.z;
     B.restK = home0(f.key) ? 1 - smooth(0.25, 0.9, f.k) : home0(f.from) ? smooth(0.1, 0.75, f.k) : B.restK + (1 - B.restK) * f.k;
     if (f.next && D.phase >= 2 && !D.done) { const nx = f.next; f.next = null; (nx === "hero" ? NK.stage.home : trip)(nx); return; }
-    if (D.done) { f.k = f.e = 1; f.end = 1; if (f.key !== "sel") { if (NK.stage.name === "exp") html.classList.remove("stage-lock"); B.setPlan(f.key === "hero" ? "land" : f.key); NK.goto(0, true); } if (!home0(f.key)) arrived(f.key, f.kb); }
+    if (D.done) { f.k = f.e = 1; f.end = 1; if (f.key !== "sel") { if (NK.stage.name === "exp") html.classList.remove("stage-lock"); B.setPlan(home0(f.key) ? "land" : f.key); NK.goto(body(f.key) ? NK.scroll.max : 0, true); } if (!home0(f.key)) arrived(f.key, f.kb); }
   };
-  const home0 = (k) => k === "hero" || k === "sel";
+  const body = (k) => k === "chat" || k === "simple", home0 = (k) => k === "hero" || k === "sel" || body(k);   /* (body: a mode, by its body in the middle of the screen: js/stage.js, open) */
   /* a trip does not outlive its size: it ends where it was going */
   const endTrip = () => { const f = B.fly; if (f && f.dust && !f.end) { if (NK.dust.phase < 2) NK.dust.phase = 3; NK.dust.k = 1; NK.dust.done = true; } }; NK.onResize(endTrip); NK.onQuality(endTrip);
   const stepFly = (t, dt) => {
@@ -1333,13 +1333,14 @@ NK.boot(async () => {
   const layer = () => { if (LY.width !== sky.width || LY.height !== sky.height) { LY.width = sky.width; LY.height = sky.height; } lyx.setTransform(1, 0, 0, 1, 0, 0); lyx.globalAlpha = 1; lyx.clearRect(0, 0, LY.width, LY.height); return lyx; };
   const KEEP = ["fly", "at", "plan", "camOv", "cam", "restK", "labK", "cross", "ringVis", "constK", "contactK", "ringCur", "sysHov", "hubP", "hubK", "fov", "orbFoot", "constScale", "inWorld", "deep", "glows", "lights", "spinK", "nameBox", "orbPaths", "camL"];
   const photo = (key) => {
-    const was = KEEP.map((k) => B[k]), g0 = g, plan0 = plan, P0_ = P, cam0 = v3(B.cam3), obj0 = Object.keys(B.obj).map((k) => [B.obj[k], Object.assign({}, B.obj[k])]), form0 = [formOn, formT0, formDur, formN, formSrc, B.formA, B.portal], hero = key === "hero";
-    layer(); g = lyx; still = key; B.fly = B.cross = null; B.fov = 0; if (key) { B.camOv = null; plan = PLANS[hero ? "land" : key]; B.plan = plan.name; B.at = hero ? null : key; B.restK = hero ? 0 : 1; B.labK = 1; B.sysHov = null; }
+    const was = KEEP.map((k) => B[k]), fig = body(key), g0 = g, plan0 = plan, P0_ = P, cam0 = v3(B.cam3), obj0 = Object.keys(B.obj).map((k) => [B.obj[k], Object.assign({}, B.obj[k])]), form0 = [formOn, formT0, formDur, formN, formSrc, B.formA, B.portal], hero = key === "hero";
+    layer(); g = lyx; still = key; B.fly = B.cross = null; B.fov = 0; if (key) { B.camOv = null; plan = PLANS[hero || fig ? "land" : key]; B.plan = plan.name; B.at = hero || fig ? null : key; B.restK = hero || fig ? 0 : 1; B.labK = 1; B.sysHov = null; }
     if (key === "hub") formed(); if (hero && No - NK.startAt < 6500) heroT = No - 6500; if (hero && NK.img.face) HS.f0 = Math.min(HS.f0 || 1e12, No - 4000);
     try { frame(tNow, 0); } finally { g = g0; still = null; plan = plan0; P = P0_; KEEP.forEach((k, i) => { B[k] = was[i]; }); Object.assign(B.cam3, cam0); for (const [o, was0] of obj0) Object.assign(o, was0); [formOn, formT0, formDur, formN, formSrc, B.formA, B.portal] = form0; }
     lyx.setTransform(dpr, 0, 0, dpr, 0, 0); lyx.globalAlpha = 1;
+    if (fig) { const q = NK.stage.figure(key); lyx.drawImage(q.cv, q.x - q.w / 2, q.y - q.h / 2, q.w, q.h); }
     if (key === "work") B.ringPhoto(lyx); else if (!key && B.at === "work") lyx.drawImage($("#ring"), 0, 0, VW, VH);
-    if (!key && !B.at && NK.scroll.p > 0.3) $$("#sel .sel__art canvas").forEach((c) => { const r = c.getBoundingClientRect(); lyx.globalAlpha = +getComputedStyle(c.closest(".sel__card")).opacity; lyx.drawImage(c, r.left, r.top, r.width, r.height); });
+    if (!key && !B.at && NK.scroll.p > 0.3) $$("#sel .sel__art canvas").forEach((c) => { const r = c.getBoundingClientRect(); lyx.globalAlpha = getComputedStyle(c.closest(".sel__card")).opacity * getComputedStyle(c.parentNode).opacity; lyx.drawImage(c, r.left, r.top, r.width, r.height); });
     return LY;
   };
   /* what a trip would draw for the first time is drawn once before, one screen at a time, while nothing happens: so the first trip is as light as the rest */
@@ -1353,6 +1354,7 @@ NK.boot(async () => {
   const middle = (key) => {
     if (key === "hub") { const q = portalGeo(); return { x: q.x, y: q.y, r: q.rx, keep: (x, y, h) => h < 0.25 || Math.hypot(x - q.x, (y - q.y) / 0.62) < q.rx * 1.9 }; }
     if (key === "hero") { if (!HY) heroLay(); return { x: HY.cx, y: HY.ny, r: HY.S * 0.4 }; }
+    if (body(key)) return { x: VW / 2, y: VH / 2, r: Math.min(VW, VH) * 0.26 };
     if (PLANS[key]) { const w = WPn(key, performance.now()); return { x: w.x, y: w.y, r: w.r * (key === "about" ? 0.5 : 1) }; }
     return { x: VW / 2, y: VH / 2, r: VH * 0.3 };
   };
@@ -1427,7 +1429,7 @@ NK.boot(async () => {
   let perW = "", porW = "";
   const frame = (t, dt) => {
     if (NK.covered) return;   /* (round 31: under the boss of the chat mode nothing of the flight shows) */
-    const live = still === null, S = still ? Object.assign({}, NK.scroll, { y: 0, target: 0, p: 0, vel: 0 }) : NK.scroll; if (!NK.scroll) return; const m = NK.mouse, now = performance.now(), dtc = live ? Math.min(dt || 0.016, 0.05) : 0;
+    const live = still === null, S = still ? Object.assign({}, NK.scroll, { y: 0, target: 0, p: body(still) ? 1 : 0, vel: 0 }) : NK.scroll; if (!NK.scroll) return; const m = NK.mouse, now = performance.now(), dtc = live ? Math.min(dt || 0.016, 0.05) : 0;
     tNow = t; VW = NK.VW; VH = NK.VH; P = 900 - 330 * B.fov;
     if (live) { const pv = P.toFixed(1) + "px"; if (pv !== perW) { perW = pv; view.style.perspective = pv; } }
     const tall = NK.tall; if (live && tall && ((B.fc = (B.fc || 0) + 1) % 90 === 0)) B.measureC();

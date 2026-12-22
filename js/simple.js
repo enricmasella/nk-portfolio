@@ -39,14 +39,15 @@ const render = () => {
   $$("[data-home]").forEach((a) => { a.href = "index.html?lang=" + I.getLang(); });                        /* the way back: the landing, in the language you are reading */
 };
 
-/* ───────── the way back to the start: the page closes with the red scan line going down (simple.css), the landing opens with it ───────── */
+/* ───────── the way back to the start, or on to the experience: the page closes with the red scan line going down (simple.css), and what comes opens with it (the experience,
+   on the body of simple mode, which comes apart and builds the ring: js/stage.js) ───────── */
 const wireHome = () => {
   const root = document.documentElement, calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  $$("[data-home]").forEach((a) => a.addEventListener("click", (e) => {
+  $$("[data-home],[data-full]").forEach((a) => a.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   /* a new tab or window is the browser's business */
     if (calm() || root.classList.contains("leave")) return;                                               /* reduced motion: the link just goes */
     e.preventDefault();
-    try { sessionStorage.setItem("nk:home", String(Date.now())); } catch (x) {}
+    try { sessionStorage.setItem(a.hasAttribute("data-full") ? "nk:full" : "nk:home", String(Date.now())); } catch (x) {}
     root.classList.add("leave");
     setTimeout(() => { location.href = a.href; }, 1100);
   }));
