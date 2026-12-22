@@ -13,7 +13,7 @@
   - `test:e2e:full`.
 - **`devDependencies` nuevas:** `playwright`, `pngjs`.
 - **Instrucciones** en `CLAUDE.md`, que se crea en esta feature (cómo lanzar, tiempos, tests inestables).
-- **Que Vercel no publique `tests/` ni `docs/`.** Cada push a `main` despliega en nk-dev.site. Se resuelve con `.vercelignore` o equivalente. *Toca la configuración del deploy: necesita aprobación.*
+- **Que Vercel no publique `tests/` ni `docs/`.** *(Hecho el 2026-12-22 con `build.mjs`.)* Cada push a `main` despliega en nk-dev.site. Se resuelve con `.vercelignore` o equivalente. *Toca la configuración del deploy: necesita aprobación.*
 
 ## Fuera de alcance
 Arreglar los tests inestables (solo se documentan) y montar CI.

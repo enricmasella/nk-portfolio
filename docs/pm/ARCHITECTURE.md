@@ -1,6 +1,6 @@
 # ARCHITECTURE — portfolio_NK
 
-Sin framework ni build. Scripts clásicos con `defer`, en este orden (`index.html`):
+Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` minifica (ver Deploy). Scripts clásicos con `defer`, en este orden (`index.html`):
 `translations → data → core → tools → world → flight → ring → contact → logo → sound → eye → boss → stage → chat → nav → term → compass → main`.
 
 ## Capas
@@ -30,12 +30,12 @@ Sin framework ni build. Scripts clásicos con `defer`, en este orden (`index.htm
 - **Calidad:** tier ≥ 1 (los móviles empiezan ahí) significa menos partículas, menos rayos y re-bake más lento.
 - **Assets:** `assets/boss-idol.webp`. Canales: R = luz, G = grietas, A = forma.
 
-## Sin verificar
-- `js/scene.js` y `js/ai.js` existen pero `index.html` no los carga.
-
 ## Deploy
 - **Dónde:** Vercel, proyecto `nk_portfolio`, dominio `nk-dev.site`. Push a `main` = producción.
-- **Cómo:** se sirve el repo tal cual, sin build (framework: ninguno).
+- **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`.
+- **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
+- **Para verlo como en producción:** `npm install` una vez y `npm run preview`. `npm run dev` sirve el repo sin minificar.
+- **Fuentes:** se guardan un año en el navegador; si una cambia, tiene que cambiar de nombre.
 - **Analítica:** `@vercel/analytics` en `package.json`.
 
 ## Heredado de PROJECT_CONTEXT.md (9-nov) que sigue siendo válido
