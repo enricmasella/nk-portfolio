@@ -250,3 +250,4 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 @keyframes leave-cover{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes leave-line{from{top:0}to{top:100%}}
 @media print{html.leave::before,html.leave::after{display:none}}
+.pj__case{margin-top:28px}

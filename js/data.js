@@ -12,7 +12,9 @@ window.NK_DATA = {
   /* shots: how many screenshots the project has (assets/shots, js/shots.js) */
   projects: [
     { id: "pkc", name: "Protecsol Karting Cup", live: true, shots: 2, art: "track", stack: ["PHP", "React", "TypeScript", "SEO"], strip: 5,
-      fig: [[8, "stat.gp"], [5, "stat.class"]], stats: [[8, "stat.gp"], [5, "stat.class"], [270, "stat.cc"], ["sprint", "stat.format"]], link: ["https://protecsolkartingcup.com", "protecsolkartingcup.com"] },
+      fig: [[8, "stat.gp"], [50, "stat.drivers"]], stats: [[8, "stat.gp"], [50, "stat.drivers"], [270, "stat.cc"], ["sprint", "stat.format"]], link: ["https://protecsolkartingcup.com", "protecsolkartingcup.com"],
+      /* case: the project told as a case (js/case.js); did: how many points "what I did" has */
+      case: { did: 4, video: { src: "assets/case/pkc.mp4", poster: "assets/case/pkc.webp", w: 1280, h: 800, time: "0:23" } } },
     { id: "chess", name: "NK_Chess", live: false, shots: 2, art: "board", stack: ["React", "TypeScript", "Vite", "chess.js", "Stockfish 19"], strip: 5, repo: "https://github.com/enricmasella/NK_Chess",
       fig: [[73, "stat.courses"], [1262, "stat.exercises"]], stats: [[73, "stat.courses"], [197, "stat.chapters"], [302, "stat.lines"], [1262, "stat.exercises"]] },
     { id: "uni", name: "uni", live: false, shots: 2, art: "bars", stack: ["Next.js", "PostgreSQL"], strip: 5,

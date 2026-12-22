@@ -1,0 +1,27 @@
+/* a project told as a case (js/case.js): in the simple page it is part of the project; in the flight and the chat it opens over them */
+.case{display:grid}
+.case__r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 28px;padding:20px 0;border-top:1px solid var(--l1)}
+.case h4{font:600 17px/1.3 var(--disp);color:#fff}
+.case p,.case li{font-size:15px;line-height:1.65;color:#e3e4e8;max-width:66ch}
+.case__l{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.case__l b{display:block;font-weight:400;color:#fff}
+.case__l span{color:#c4c5cc}
+.case__v{max-width:760px}
+.case__v small{display:block;margin-top:10px;font-size:13px;line-height:1.5;color:#c4c5cc}
+.case__p{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.case__v img,.case__v video{display:block;width:100%;height:auto;aspect-ratio:16/10;background:#050506;border:1px solid var(--l2)}
+.case__p .btn{position:absolute;left:16px;bottom:16px;min-height:44px}
+.case__p:hover .btn,.case__p:focus-visible .btn{background:#fff;color:#000;border-color:#fff}
+.case__p:focus-visible img{border-color:#fff}
+.casebox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fff;background:rgba(0,0,0,.96);overflow-y:auto;overscroll-behavior:contain;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(32px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.casebox::backdrop{background:transparent}
+.casebox__in{max-width:940px;margin:0 auto}
+.casebox header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px}
+.casebox h3{font:700 clamp(26px,4.4vw,44px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.015em}
+.casebox .btn{min-height:44px;cursor:pointer;flex:none}
+.casebox__f{padding-top:20px;border-top:1px solid var(--l1)}
+html.case-on{overflow:hidden}
+@media (max-width:680px){.case__r{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.casebox[open]{animation:case-in .22s ease both}@keyframes case-in{from{opacity:0}to{opacity:1}}}
+@media print{.casebox,.case__v{display:none!important}.case p,.case li,.case h4,.case b,.case span{color:#000}}

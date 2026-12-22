@@ -21,8 +21,8 @@ const projects = () => D.projects.map((p) => {
   const shots = p.shots ? '<div class="pj__shots">' + Array.from({ length: p.shots }, (_, i) => window.NK_SHOTS.picture(p, i + 1)).join("") + "</div>" : "";
   return '<article class="pj" aria-labelledby="pj-' + p.id + '"><header><p class="pj__tags"><span class="st"><i class="dot' + (p.live ? "" : " dim") + '"></i><span data-i18n="' + (p.live ? "hero.p1.live" : "hero.p1.dev") + '"></span></span><span class="type" data-i18n="' + k + 'type"></span></p>' +
     '<h3 class="pj__name" id="pj-' + p.id + '">' + esc(p.name) + '</h3></header>' + shots + '<div class="pj__b"><div class="pj__main"><p class="pj__sum" data-i18n="' + k + 'summary"></p>' +
-    '<ul class="chips">' + p.stack.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + '</ul><div class="how"><p class="tag" data-i18n="' + k + 'strip"></p><ol class="flow">' + flow + '</ol></div></div>' +
-    '<dl class="pj__stats">' + stats + '</dl></div><footer class="pj__f">' + foot + "</footer></article>";
+    '<ul class="chips">' + p.stack.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + '</ul>' + (p.case ? "" : '<div class="how"><p class="tag" data-i18n="' + k + 'strip"></p><ol class="flow">' + flow + '</ol></div>') + '</div>' +
+    '<dl class="pj__stats">' + stats + '</dl></div>' + (p.case ? '<div class="pj__case">' + window.NK_CASE.html(p) + "</div>" : "") + '<footer class="pj__f">' + foot + "</footer></article>";
 }).join("");
 
 const skills = () => '<p class="sub"><span class="tag"><i class="dot"></i><span data-i18n="skills.worked"></span></span></p>' +
