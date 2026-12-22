@@ -168,3 +168,8 @@ html.short .chatx__sug .is-final{min-height:44px;margin:4px 0;font-size:18px}
 html.short .chatx__form input{height:40px}
 html.short .chatx__k{min-height:32px;font-size:12px}
 html.short .chatx__p{display:none}
+
+/* ───────── a phone's keyboard is open (js/chat.js, keyboard): the words and the question line fill what it leaves in sight ───────── */
+html:is(.tall,.short) #chat.is-kbd{bottom:auto;padding:12px max(var(--padr),18px) 8px max(var(--pad),18px);background:#000}
+.is-kbd :is(.chatx__sug,.chatx__bar){display:none}
+html.kbd .hud-top{visibility:hidden}

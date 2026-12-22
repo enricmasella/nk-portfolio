@@ -124,3 +124,8 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - `.btn--main` (system.css) es el botón rojo: uno por pantalla, para la acción principal. En la ficha de un proyecto lo pone `B.detailLink` (world.js).
 - La constelación escribe las tecnologías bajo cada categoría en pantallas anchas (`wrapTech` y `tech` en flight.js). En el móvil solo van los nombres, y el núcleo tiene su propia altura para que ninguno lo cruce.
 - El retrato del modo simple lo dibuja `face()` (simple.js) una sola vez, con `assets/face.webp`.
+
+## En el móvil
+- **Mundos:** el botón de cada mundo dice su nombre en vez de "entrar" (`.sysb__nm`, style.css), porque las letras que lo rodean son pequeñas. En pantallas anchas sigue "entrar".
+- **Habilidades:** en vertical solo lleva nombre el grupo encendido; los demás están en los botones de debajo.
+- **Teclado en el chat:** `keyboard` (chat.js) sigue a `visualViewport` y, mientras se escribe, el diálogo ocupa la parte que deja libre (`.is-kbd`, chat.css). Al enviar, el teclado se cierra para leer la respuesta.
