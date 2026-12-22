@@ -124,10 +124,9 @@ B.build = () => {
   parts.length = 0;
   parts.push('<h1 class="sr">' + esc(D.name) + "</h1>");
   /* hero */
-  asc("nameL", "it--nameL", -260, "-0.205,0.15,-1,0", "0,0,0,0", 'data-zt="0" data-ps="-0.225,0.17,-1,0"');
-  asc("nameR", "it--nameR", -260, "0.205,-0.18,0,0", "0,0,-1,0", 'data-zt="0" data-ps="0.22,-0.18,0,0"');
+  if (NK.FLAT) { asc("nameL", "it--nameL", 0, "0,0,0,0"); asc("nameR", "it--nameR", 0, "0,0,0,0"); }   /* (in the flight the name rolls round NK: drawHero) */
   add("it--frame", NK.frameHTML(), 0, "0,-0.085,-0.5,0", "0,0,-0.5,0", 'data-ps="0,0.01,-0.5,0"');
-  add("it--rows", '<p class="tag"><i class="dot live"></i><span data-dc data-i18n="world.portfolio"></span><span data-dc data-i18n="common.location"></span></p><ul class="rows"><li><span class="gt">&gt;</span> <span data-dc data-i18n="hero.rowRole"></span></li></ul><p class="ctas"><a class="btn" href="mailto:' + D.email + '"><i class="dot live"></i><span data-i18n="hero.mail"></span></a><a class="btn btn--cv" href="' + D.cv + '" download data-cv data-i18n="common.cv"></a></p>', 60, "0,0.3,-0.5,0", "0,0,-0.5,0", 'data-zt="0" data-ps="0.3,0.19,-0.5,0"');
+  add("it--rows", '<div class="who"><p class="tag"><i class="dot live"></i><span data-dc data-i18n="world.portfolio"></span><span data-dc data-i18n="common.location"></span></p><p class="role" data-dc data-i18n="hero.rowRole"></p></div><p class="ctas"><a class="btn btn--open" href="mailto:' + D.email + '"><span data-i18n="hero.mail"></span></a><a class="btn btn--cv" href="' + D.cv + '" download data-cv data-i18n="common.cv"></a></p>', 0, "0,0.36,-0.5,0", "0,0.25,-0.5,0", 'data-ps="0.27,0.06,-0.5,0"');   /* (its height on the screen: heroLay, flight.js) */
   /* the world "about": a column on the left that the scroll reads through, stop by stop; the helix of the world stands on the right and turns with it (drawn by the flight) */
   const AW = (z) => 'data-w="about" data-fi="580" data-fo="120" data-zt="' + z + '" data-zs="' + z + '"';
   parts.push('<h2 class="sr" data-head="about" tabindex="-1"><span data-i18n="timeline.head1"></span> <span data-i18n="timeline.head2"></span></h2>');
@@ -174,8 +173,6 @@ B.fmtNums = (scope = document) => $$("[data-fmt]", scope).forEach((el) => { el.t
 /* ───────── the ASCII type: a word is rasterised once into cells; each frame decides, cell by cell, what it shows ───────── */
 /* look of every word: base + one set for wide screens and one for tall ones */
 const S = {
-  nameL: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.36, cwDiv: 275, track: 0.05, alpha: 0.92 }, sh: { maxW: 0.29 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.9, cwMin: 3.4, cwDiv: 110 } },
-  nameR: { base: { capVW: 0.082, capVH: 0.2, maxW: 0.38, cwDiv: 275, track: 0.05, alpha: 0.92 }, sh: { maxW: 0.3 }, t: { capVW: 0.15, capVH: 0.07, capMin: 40, capMax: 64, maxW: 0.92, cwMin: 3.4, cwDiv: 110 } },
   about: { base: { capVW: 0.06, capVH: 0.12, maxW: 0.46, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.11, maxW: 0.44 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } },
   work: { base: { capVW: 0.17, capVH: 0.26, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.32, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
   skills: { base: { capVW: 0.16, capVH: 0.23, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.3, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
@@ -186,23 +183,18 @@ B.spec = (key) => {
   o.lines = AT_LINES[key].map(([k, g, lit]) => [(k ? up(k) : lit), g]);
   return o;
 };
-B.heroGap = () => Math.max(22, NK.VW * 0.024);   /* round 25: between the frame and each name */
 const FONT = (s) => "700 " + s + 'px Tektur, "Arial Narrow", Impact, sans-serif';
 B.AT_ = class {
   constructor(el, key) { this.el = el; this.key = key; this.cv = document.createElement("canvas"); this.cv.setAttribute("aria-hidden", "true"); el.appendChild(this.cv); this.x = this.cv.getContext("2d"); this.last = 0; this.pl = -1; this.dirty = true; this.hotUntil = 0; this.flow = 0; this.fx = 0; this.lastNow = 0; this.ph = hash(+el.dataset.z | 0, 7); this.layout(); }
   layout() {
     const s = (this.s = B.spec(this.key)), VW = NK.VW, VH = NK.VH, off = document.createElement("canvas"), ox = off.getContext("2d", { willReadFrequently: true });
-    /* round 25 (NK: "alinea el Enric Masella en la hero para que quede simétrico y estructurado"): the two names are one size (the longer one sets it) and each fits its
-       side of the frame: beside it on a wide screen (they stand 260 deep, so they are drawn at 900/1160 of their size), above and under it on a phone held upright */
-    const hn = this.key === "nameL" || this.key === "nameR";
-    if (hn) { const fr = document.querySelector(".it--frame"), fw = (fr && fr.offsetWidth) || VW * (NK.tall ? 0.68 : 0.23), sN = NK.tall ? 1 : 900 / 1160, gap = B.heroGap();
-      s.maxW = (NK.tall ? VW * 0.8 : (VW / 2 - fw / 2 - gap - Math.max(30, VW * 0.03)) / sN - 24) / VW; }    const tr = s.track || 0.04, wid = (t, z) => { let w = 0; for (const c of t) w += ox.measureText(c).width; return w + (t.length - 1) * tr * z; };
-    ox.font = FONT(100); const cap100 = ox.measureText("H").actualBoundingBoxAscent || 78; let w100 = 0, own = 0; for (const [t] of hn ? [...B.spec("nameL").lines, ...B.spec("nameR").lines] : s.lines) w100 = Math.max(w100, wid(t, 100)); for (const [t] of s.lines) own = Math.max(own, wid(t, 100));   /* (w100 sets the size; own, the canvas: it hugs its own word) */
+    const tr = s.track || 0.04, wid = (t, z) => { let w = 0; for (const c of t) w += ox.measureText(c).width; return w + (t.length - 1) * tr * z; };
+    ox.font = FONT(100); const cap100 = ox.measureText("H").actualBoundingBoxAscent || 78; let w100 = 0; for (const [t] of s.lines) w100 = Math.max(w100, wid(t, 100));
     const gap = 0.16, n = s.lines.length;
     let capTarget = Math.min(s.capVW * VW, s.capVH * VH); if (s.capMin) capTarget = clamp(capTarget, s.capMin, s.capMax);
     const fs = Math.min((capTarget / cap100) * 100, ((s.maxW * VW) / w100) * 100);
     const cap = (cap100 * fs) / 100, cw0 = clamp(VW / (s.cwDiv * (NK.quality.tier >= 1 ? 1.3 : 1.75)), (s.cwMin || 4.6) * (NK.quality.tier >= 1 ? 0.75 : 0.58), 8), cw = Math.max(1.5, Math.min(cw0, cap / 16)),   /* (round 20: at least ~8 rows of cells to a capital, so a small title stays legible on a phone) */ ch = cw * 1.9, padX = cw * 2.5, padY = ch * 1.6;   /* dense cells (round 18): each character nearly a pixel */
-    const bw = (own * fs) / 100 + 2 * padX, bh = n * cap + (n - 1) * gap * cap + 2 * padY, cols = Math.ceil(bw / cw), rows = Math.ceil(bh / ch), SX = 4, SY = 7, N = cols * rows;
+    const bw = (w100 * fs) / 100 + 2 * padX, bh = n * cap + (n - 1) * gap * cap + 2 * padY, cols = Math.ceil(bw / cw), rows = Math.ceil(bh / ch), SX = 4, SY = 7, N = cols * rows;
     Object.assign(this, { cols, rows, cw, ch, cap, fs, W: cols * cw, H: rows * ch });
     const d = (this.dpr = NK.quality.dpr);
     this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.cv.style.width = this.W + "px"; this.cv.style.height = this.H + "px";

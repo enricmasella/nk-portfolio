@@ -44,6 +44,7 @@ html.flat .deep{display:none}
 /* the camera banks in a flight: the sky, the ring and the world turn together (a hair larger, so no corner shows) */
 /* nothing shows until the photo, the fonts and the first frame are ready; then it all arrives together */
 #sky,#view,.fx,.hud-top,.dock,.hint{transition:opacity .9s ease .15s}
+html[data-stage=landing] .fx{opacity:.3}   /* (the hero uses its corners: the role and the buttons) */
 html:not([data-ready]) :is(#sky,#view,.fx,.hud-top,.dock,.hint){opacity:0}
 /* round 26: the loader. The build of the page runs in steps and this counts them; it only shows when they take a while (a phone): on a fast machine the site is up before it would appear */
 .boot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;font:400 12px/1 var(--mono);letter-spacing:.06em;color:var(--steel6);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s ease}
@@ -75,7 +76,6 @@ html[data-ready] .boot{opacity:0;visibility:hidden;transition:opacity .35s ease,
 
 /* the portrait frame: the NK monogram in characters, or the photo */
 .frame{position:relative;width:100%;aspect-ratio:4/5;background:#050506;border:1px solid var(--l2);overflow:visible;touch-action:pan-y;cursor:crosshair}
-.frame--open{background:none}
 .frame>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .reticle{position:absolute;left:0;top:0;width:28px;height:28px;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s;border:1px solid rgba(255,26,26,.9)}
 .reticle::before,.reticle::after{content:"";position:absolute;background:var(--red)}
@@ -173,13 +173,19 @@ html.tall .hud-menu::before{right:auto;left:50%;margin-left:-4px}
 #world .it:not(.it--frame){text-shadow:0 0 18px rgba(0,0,0,.95),0 0 3px #000}
 
 /* hero */
-.it--frame{width:max(170px,min(23vw,calc((var(--vh) - 410px)*.8)))}
-.it--frame .frame:not(.frame--open){box-shadow:0 60px 100px -40px #000}
-.it--rows{width:min(620px,70vw);text-align:center;display:grid;gap:14px;justify-items:center}
+html:not(.flat) .it--frame{pointer-events:none!important}
+html:not(.flat) .frame{height:100%;aspect-ratio:auto;border:0;background:none}   /* (the flight draws the portrait and NK on the sky: here is only their place, for whoever reads the page by ear) */
+.it--rows{width:calc(var(--vw) - var(--pad) - var(--padr) - 56px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.who{display:grid;gap:12px}
+.role{margin:0;max-width:13ch;font:600 clamp(22px,2.35vw,46px)/1.02 var(--disp);letter-spacing:.005em;text-transform:uppercase;color:#fff}
+.btn--open{background:var(--red);border-color:var(--red);color:#000;font-weight:700;text-shadow:none}
+.it--rows .btn{font-size:clamp(13px,1vw,19px)}
+html:not(.tall):not(.short):not(.flat) .it--rows .ctas{flex-direction:column;align-items:stretch}
+html:not(.tall):not(.short):not(.flat) .it--rows .btn{justify-content:center}
+@media (max-width:1180px){html:not(.tall):not(.flat) .it--rows .tag{display:none}}
+.btn--open:hover,.btn--open:focus-visible{background:#fff;border-color:#fff;color:#000}
 .ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0}
 html.flat .ctas{justify-content:flex-start}
-.rows{font-size:clamp(11px,.95vw,14px);letter-spacing:.06em;line-height:1.9}
-@media (max-height:800px){html:not(.tall):not(.short) .it--rows{gap:10px}html:not(.tall):not(.short) .rows{line-height:1.7}}
 
 /* about */
 .tg{padding:6px 0 6px 16px;width:min(300px,24vw);min-width:210px;border-left:0}
@@ -309,12 +315,10 @@ html.short .hint{display:none}
 html.short .dock{grid-template-columns:1fr;justify-items:center}
 html.short .dock__l,html.short .dock__r{display:none}
 html.short .logo{--lh:50px}
-html.short .it--frame{width:min(25vw,calc((var(--vh) - 112px)*.8))}
-html.short .it--rows{width:min(300px,34vw);gap:10px}
+html.short .it--rows{width:min(320px,40vw);display:grid;gap:14px;justify-items:start}
+html.short .ctas{justify-content:flex-start}
+html.short .role{font-size:clamp(20px,3vw,28px)}
 html.short .it--rows .tag{display:none}
-html.short .rows{font-size:12px;line-height:1.7;letter-spacing:.1em}
-@media (max-height:340px){html.short .it--rows{width:min(300px,36vw);gap:8px;margin:-16px 0 0 -12px}html.short .rows{font-size:12px;line-height:1.6;letter-spacing:.04em}}
-html.short .pj{padding:14px 18px 16px}
 html.short .pj__name{margin-bottom:12px;font-size:clamp(26px,4vw,44px)}
 html.short .pj__head{margin-bottom:10px}
 html.short .pj__sum{min-height:0;margin-bottom:10px;font-size:12px;line-height:1.55}
@@ -364,8 +368,6 @@ html.short .it--scap .big2{font-size:27px;margin:3px 0 6px}
 }
 
 /* ───────── tall flight (phones, tablets upright): the same flight, laid out for a narrow screen ───────── */
-html.tall{--cap:clamp(40px,min(calc(var(--vw)*.15),calc(var(--vh)*.07)),64px);--sg:clamp(8px,calc((var(--vh) - 560px)*.07),18px);--fw:max(130px,min(calc(var(--vw)*.68),calc((var(--vh) - 349px - 3*var(--sg) - 2*var(--cap))*.8)));
-  --hy:max(0px,calc((var(--vh) - var(--dock) - 100px - (2*var(--cap) + 169px + 3*var(--sg) + 1.25*var(--fw)))/2))}
 html.tall .hud-gh{display:none}
 html.tall .logo{--lh:58px}
 html.tall .dock{grid-template-columns:1fr;justify-items:center}
@@ -376,12 +378,12 @@ html.tall .dock__c button{white-space:nowrap}
 @media (max-width:379px){html.tall .dock__c button{--bl:.9ch;--br:1.75ch;font-size:11.5px}}
 @media (max-width:339px){html.tall .dock__c button{--bl:.85ch;--br:1.7ch;font-size:11px}}
 html.tall .hint{letter-spacing:.06em}
-html.tall .it--nameL{left:calc(var(--vw)/2);top:calc(66px + var(--cap)/2 + var(--hy))}
-html.tall .it--frame{width:var(--fw);top:calc(83px + var(--sg) + var(--cap) + var(--fw)*.625 + var(--hy))}
-html.tall .it--nameR{left:calc(var(--vw)/2);top:calc(82.5px + 2.5*var(--sg) + 1.5*var(--cap) + 1.25*var(--fw) + var(--hy))}
-html.tall .it--rows{width:min(92vw,420px);top:calc(174.5px + 3*var(--sg) + 2*var(--cap) + 1.25*var(--fw) + var(--hy));gap:12px}
+html.tall .it--rows{width:min(92vw,420px);display:grid;gap:14px;justify-items:center;text-align:center}
 html.tall .it--rows .tag{display:none}
-html.tall .rows{font-size:12px;letter-spacing:.1em;line-height:1.8}
+html.tall .role{max-width:20ch;font-size:clamp(20px,6vw,27px)}
+html.tall .ctas{flex-wrap:nowrap}
+html.tall .it--rows .btn{font-size:clamp(12px,2.1vw,17px);white-space:nowrap}
+@media (max-width:375px){html.tall .it--rows .btn{padding-inline:.8em}}
 html.tall .tg{width:min(262px,64vw);min-width:0;padding:14px 15px}
 html.tall .tg .big2{font-size:24px}
 html.tall .tg .small{font-size:12px}
@@ -472,7 +474,7 @@ html.flat .it--about .lt,html.flat .it--me .lt{font-size:min(11.2vw,120px)}
 html.flat .it--nameL .lt,html.flat .it--nameR .lt{font-size:min(19vw,200px)}
 html.flat .it--frame{width:min(84%,420px)!important;align-self:center}
 html.flat .it--nameR{margin-top:-34px}
-html.flat .it--rows{text-align:left;justify-items:start;width:100%}
+html.flat .it--rows{display:grid;gap:14px;justify-items:start;text-align:left;width:100%}
 html.flat .pj__name{white-space:normal;width:auto}
 html.flat .pj__more{display:block}
 html.flat .pdl{width:100%!important;max-height:none;overflow:visible;padding:0}

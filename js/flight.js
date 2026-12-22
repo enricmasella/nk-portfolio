@@ -39,25 +39,10 @@ NK.boot(async () => {
   });
   $$("[data-art]").forEach((cv) => { const it = items.find((q) => q.el.contains(cv)); if (it) it.art = NK.art(cv, cv.dataset.art); });
   B.items = items;
-  /* round 25 (NK: "simétrico y estructurado"): the names of the hero mirrored about the frame. Wide (and a phone on its side): ENRIC ending where the frame begins, MASELLA
-     beginning where it ends, as far from it each, level with its middle, and floating with it. Upright phone: both centred, above and under it (style.css) */
-  const heroPlace = () => {
-    const F = items.find((q) => q.el.classList.contains("it--frame")), nl = items.find((q) => q.el.classList.contains("it--nameL")), nr = items.find((q) => q.el.classList.contains("it--nameR"));
-    if (!F || !nl || !nr) return; const fw = F.el.offsetWidth || NK.VW * 0.23, VW = NK.VW, gap = B.heroGap();
-    for (const [it, side] of [[nl, -1], [nr, 1]]) { const sN = 900 / (900 - it.z);
-      it.pw = [(side * (fw / 2 + gap)) / sN / VW, F.pw[1] / sN, side < 0 ? -1 : 0, 0];
-      /* a phone on its side: the words of the hero stand right of the frame, so the two names stack on its left, ENRIC over MASELLA, both ending where it begins */
-      if (it.ps && F.ps) { const h = Math.max(nl.el.offsetHeight, nr.el.offsetHeight) || 50, dy = (h * sN) / 2 + 4; it.ps = [-(fw / 2 + gap) / sN / VW, (F.ps[1] * NK.VH + side * dy) / sN / NK.VH, -1, 0]; }
-      it.pt = [0, 0, -0.5, 0]; it.bobI = F.i; it.bobA = 6 / sN; }
-  };
-  heroPlace(); setTimeout(heroPlace, 400); NK.onResize(() => { setTimeout(heroPlace, 0); setTimeout(heroPlace, 200); }); NK.onMode(() => setTimeout(heroPlace, 60));
   items.forEach((it, j) => { if (it.sys >= 0) it.pair = items.findIndex((q) => q.sys === it.sys && q.btn !== it.btn); });   /* each way in knows its name, and each name its way in */
-  const portrait = new NK.Portrait($("[data-frame]"));
-  B.portrait = portrait;
-  if (!FLAT && portrait.open()) items.find((q) => q.frame).big = true;   /* no photo yet: its NK is made of letters (drawHero), and the frame is a window */
-
   /* ───────── flat page: normal flow, nothing flies ───────── */
   if (FLAT) {
+    new NK.Portrait($("[data-frame]"));
     NK.flatScroll();
     const at = (sel) => () => { const e = $(sel); return e ? e.getBoundingClientRect().top + scrollY - 70 : 0; };
     /* the landing page (the hero, then the selector) has no dock buttons; the experience page is the flat page without the hero */
@@ -79,8 +64,7 @@ NK.boot(async () => {
   }
 
   /* ───────── the flight ───────── */
-  for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); if (it.hero || it.at.key === "about" || it.at.key === "me") { it[it.hero ? "big" : "title"] = true; it.at.cv.style.visibility = "hidden"; } await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
-  heroPlace();   /* (the names are placed again once their type is built: the timer above may have come between two steps) */
+  for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); if (it.at.key === "about" || it.at.key === "me") { it.title = true; it.at.cv.style.visibility = "hidden"; } await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
   /* on a phone the stops that hold several pieces are stacked by their real heights (so no language or font size makes two of them overlap) */
   const stacks = [[".it--about", ".it--tg1"], [".it--tg2", ".it--tg3"], [".it--me", ".it--me1"], [".it--me2"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
   const singles = items.filter((it) => it.el.matches(".it--contact"));
@@ -880,9 +864,9 @@ NK.boot(async () => {
   /* rings of letters (NK: "las letras molaría si rodaran alrededor de su planeta"): a word of solid letters, as many times as it fits, that rolls round something. On the
      selector each world has its own name round it; in the contact the call rolls, big, round the way to write. The letters in front have a crisp face, so they read, and
      walls in the site's dense characters; the ones behind are characters alone, dim, and pass behind what they go round.
-     letterGeo: one letter, flat, measured from its middle: the points of its outline, with the way each one faces, and the points of its body
+     letterGeo: one letter, flat, measured from its middle: the points of its outline, with the way each one faces, and the points of its body, and its picture (M)
      ringGeo: the letters of a ring and their places on it; ringCells: its walls and the letters behind, as characters (inside glBegin / glFlush); ringFaces: the faces */
-  const TURN = Math.PI * 2, BEAD = "\u25A0", RG = new Map(), LG = new Map(); let wBuf = null;
+  const LIGHT = [-0.5, -0.74, 0.45], TURN = Math.PI * 2, BEAD = "\u25A0", RG = new Map(), LG = new Map(); let wBuf = null;
   const GREY = Array.from({ length: 17 }, (_, i) => { const v = Math.round(70 + 185 * (i / 16)); return "rgb(" + v + "," + v + "," + v + ")"; });
   const letterGeo = (ch, font, px, base, sx, sy) => {   /* sx, sy: how far apart the points are (px), across and down: a cell or less */
     const key = ch + font + sx + "," + sy; let G = LG.get(key); if (G) return G;
@@ -896,7 +880,8 @@ NK.boot(async () => {
       let gx = 0, gy = 0; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const q = al(i + u, j + v); gx -= u * q; gy -= v * q; }
       const l = Math.hypot(gx, gy) || 1; if (Math.abs(gy / l) < 0.5 ? j % sy : i % sx) continue;
       P.push(i + 0.5 - W / 2, j + 0.5 - H / 2, gx / l, gy / l); }
-    G = { ch, w, bead, bw, by, P: Float32Array.from(P), F: Float32Array.from(F) }; if (LG.size > 240) LG.clear(); LG.set(key, G); return G;
+    const M = new Uint8Array(W * H); for (let i = 0; i < M.length; i++) M[i] = D[i * 4 + 3];
+    G = { ch, w, bead, bw, by, W, H, M, P: Float32Array.from(P), F: Float32Array.from(F) }; if (LG.size > 240) LG.clear(); LG.set(key, G); return G;
   };
   const ringGeo = (txt, px, R, sx, sy, arc = 2.2, gap = 0.75) => {   /* arc: how much of the ring one word may take (radians): a long one is a little smaller; gap: between one word and the next, in letters (0: the word once, alone) */
     const ok = !document.fonts || document.fonts.check("700 " + px + "px Tektur"), key = txt + "|" + px + "|" + R + "|" + sx + "|" + sy + "|" + gap + ok; let G = RG.get(key); if (G) return G;
@@ -908,19 +893,42 @@ NK.boot(async () => {
     for (let c = 0; c < n; c++) { for (const [ch, at] of cs) if (ch.trim()) put(ch, (c * TURN) / n + (at - w / 2) / R, c); if (gap) put(BEAD, ((c + 0.5) * TURN) / n, -1); }
     G = { px, font, base, w, n, R, L }; if (ok) { if (RG.size > 40) RG.clear(); RG.set(key, G); } return G;
   };
+  /* the ASCII of the hero (NK: "con lo que ya hay se anima mejor o con efecto ascii"): the solid faces open into characters and close again, cell by cell. How open each
+     cell is (0..1): o.raw everywhere (they arrive as characters and set; they come apart as you leave), a wave that crosses the three words (o.wx, its front), and the
+     path of the pointer (HT), which heals behind it. An open cell is black with its character on it; the ones just opening are red. Inside glBegin / glFlush */
+  const HT = [];
+  const openCells = (G, o, A) => {
+    const cw = A.cw, ch = A.ch, tk = Math.floor(o.T * 11), wd = G.px * 0.62, rd = G.px * 0.5, any = o.raw > 0.001;
+    for (const l of G.L) { if (!l.face || l.g.bead) continue; const det = l.a * l.e - l.b * l.d; if (Math.abs(det) < 0.02) continue;
+      const hw = l.g.w / 2 + 3, hh = G.px * 0.52, ex = Math.abs(l.a) * hw + Math.abs(l.d) * hh + cw, ey = Math.abs(l.b) * hw + Math.abs(l.e) * hh + ch;
+      const wave = Math.abs(l.x - o.wx) < ex + wd * 1.6, hs = HT.filter((h) => Math.abs(h.x - l.x) < ex + rd && Math.abs(h.y - l.y) < ey + rd); if (!any && !wave && !hs.length) continue;
+      const { M, W, H: LH } = l.g, ia = l.e / det, ib = -l.b / det, id = -l.d / det, ie = l.a / det, lum = 0.55 + 0.45 * clamp((l.c0 - 0.05) / 0.7), burst = o.burst * G.px;
+      const at = (X, Y) => { const u = Math.round(X * ia + Y * id + W / 2), v = Math.round(X * ib + Y * ie + LH / 2); return u < 0 || v < 0 || u >= W || v >= LH ? 0 : M[v * W + u]; };
+      const c0 = Math.floor((l.x - ex) / cw), c1 = Math.ceil((l.x + ex) / cw), r0 = Math.floor((l.y - ey) / ch), r1 = Math.ceil((l.y + ey) / ch);
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const x = (c + 0.5) * cw, y = (r + 0.5) * ch, X = x - l.x, Y = y - l.y, h0 = hash(c, r, 3);
+        let k = any ? o.raw * 1.5 - 0.5 * h0 : 0;
+        if (wave) { const d = (o.wx - x + (h0 - 0.5) * wd * 0.9 + (y - o.y0) * 0.25) / wd; if (d > -0.2 && d < 1.6) k = Math.max(k, d < 0.25 ? (d + 0.2) / 0.45 : 1 - (d - 0.25) / 1.35 * 0.95); }
+        for (const h of hs) { const d = Math.hypot(x - h.x, y - h.y) / rd; if (d < 1) k = Math.max(k, h.a * (1.35 - d) - 0.3 * h0); }
+        if (k < 0.18) continue;
+        const q = (at(X - cw * 0.3, Y - ch * 0.33) + at(X + cw * 0.3, Y - ch * 0.33) + at(X - cw * 0.3, Y) + at(X + cw * 0.3, Y) + at(X - cw * 0.3, Y + ch * 0.33) + at(X + cw * 0.3, Y + ch * 0.33)) / 1530; if (q <= 0) continue;
+        const h1 = hash(c, r, tk + 1), hot = k < 0.36 || h1 > 0.985 ? 1 : 0, v = o.a * lum * (q < 0.4 ? 0 : (0.5 + 0.5 * h1) * (hot ? 1 : 0.62 + 0.38 * k));
+        cell(A, 0, 0, x, y); if (v) gl(A, v, hot, x + (burst ? (x - o.x) * o.burst * (0.3 + h0) : 0), y + (burst ? (hash(r, c, 5) - 0.5) * burst * 1.6 : 0));
+      } }
+  };
   /* o: x, y its middle on the screen; K its scale; R, E its radius and how deep the letters are; ph how far it has rolled; pt, ro how it leans toward you and sideways;
      wf the eye's distance; disc the radius (px on the screen) of what it goes round, which hides what passes behind; on (0..1) how lit it is (red); a how present;
-     wall (0..1) how present its walls are; ptr whether the letters lean out to the pointer; bare: nothing stands behind it, so its cells need no black under them */
+     wall (0..1) how present its walls are; ptr whether the letters lean out to the pointer; light: where it comes from; lamp: the same light on the faces [x, y, reach]; half: only what is in front (1) or behind (-1); bare: nothing stands behind it, so its cells need no black under them */
   const ringCells = (A, G, o, dt) => {
-    const cw = A.cw, ch = A.ch, m = NK.mouse, K = o.K, WF = o.wf, E = o.E, on = o.on, cp = Math.cos(o.pt), sp = Math.sin(o.pt), cr = Math.cos(o.ro), sr = Math.sin(o.ro), disc = o.disc * o.disc, walls = o.wall > 0.02, reach = G.px * G.px * 0.75;
+    const cw = A.cw, ch = A.ch, m = NK.mouse, K = o.K, WF = o.wf, E = o.E, on = o.on, cp = Math.cos(o.pt), sp = Math.sin(o.pt), cr = Math.cos(o.ro), sr = Math.sin(o.ro), disc = o.disc * o.disc, [lx, ly, lz] = o.light || LIGHT, walls = o.wall > 0.02, reach = G.px * G.px * 0.75;
     /* its cells: a small screen of its own, with a depth for each */
     const near = WF / (WF - o.R), hx = (o.R * 1.03 + G.px * 0.5) * K * Math.max(1, near * 0.9) + cw * 3, hy = (o.R * (Math.abs(sp) + Math.abs(sr)) + G.px * 0.8) * near * K + ch * 2;
     const x0 = Math.floor(Math.max(-cw * 2, o.x - hx) / cw) * cw, y0 = Math.floor(Math.max(-ch * 2, o.y - hy) / ch) * ch, cols = walls ? Math.max(0, Math.ceil((Math.min(VW + cw * 2, o.x + hx) - x0) / cw) + 1) : 0, rows = walls ? Math.max(0, Math.ceil((Math.min(VH + ch * 2, o.y + hy) - y0) / ch) + 1) : 0, n = cols * rows, ox = o.x - x0, oy = o.y - y0;
     if (!wBuf || wBuf.n < n) wBuf = { n, Z: new Float32Array(n), V: new Float32Array(n), H: new Uint8Array(n) };
     const Z = wBuf.Z.subarray(0, n).fill(-1e9), V = wBuf.V, H = wBuf.H;
     for (const l of G.L) {
-      const th = l.f + o.ph + l.late, s = Math.sin(th), c = Math.cos(th);
-      if (o.ptr && c > 0) { const d = (m.x - l.x) * (m.x - l.x) + (m.y - l.y) * (m.y - l.y), to = G.px * 0.32 * Math.exp(-d / reach); l.pop += (to - l.pop) * (1 - Math.exp(-dt * 12)); } else if (l.pop) l.pop = l.pop < 0.05 ? 0 : l.pop * Math.exp(-dt * 8);
+      const th = l.f + o.ph + l.late, s = Math.sin(th), c = Math.cos(th); if (o.half && c > 0 !== o.half > 0) { if (o.half > 0) l.face = false; continue; }
+      if ((o.ptr || o.wx !== undefined) && c > 0) { const d = (m.x - l.x) * (m.x - l.x) + (m.y - l.y) * (m.y - l.y), wv = o.wx !== undefined ? (o.wx - l.x - G.px * 0.3) / G.px : 9, to = G.px * Math.max(o.ptr ? 0.32 * Math.exp(-d / reach) : 0, 0.3 * Math.exp(-wv * wv * 2)); l.pop += (to - l.pop) * (1 - Math.exp(-dt * 12)); } else if (l.pop) l.pop = l.pop < 0.05 ? 0 : l.pop * Math.exp(-dt * 8);
       const R = o.R + l.pop, Nx = s * cr - c * sp * sr, Ny = s * sr + c * sp * cr, Nz = c * cp, Tx = c * cr + s * sp * sr, Ty = c * sr - s * sp * cr, Tz = -s * cp, Vx = -cp * sr, Vy = cp * cr, Vz = -sp;   /* its way out, along and down */
       const far = 0.5 + 0.5 * c, hot = l.g.bead || on > 0.35 ? 1 : 0, dim = 0.24 + 0.76 * far * far, bx = R * Nx, by = R * Ny, bz = R * Nz;
       l.face = c > R / (WF * cp); l.c0 = c;
@@ -930,7 +938,7 @@ NK.boot(async () => {
       for (let i = 0; i < P.length; i += 4) {
         const wx = P[i + 2] * Tx + P[i + 3] * Vx, wy = P[i + 2] * Ty + P[i + 3] * Vy, wz = P[i + 2] * Tz + P[i + 3] * Vz; let qx = bx + P[i] * Tx + P[i + 1] * Vx, qy = by + P[i] * Ty + P[i + 1] * Vy, qz = bz + P[i] * Tz + P[i + 1] * Vz;
         if (wz * (WF - qz) - wx * qx - wy * qy <= 0) continue;   /* (a wall turned away) */
-        const lit = (0.2 + 0.8 * Math.max(0, -0.5 * wx - 0.74 * wy + 0.45 * wz)) * dim;
+        const lit = (0.2 + 0.8 * Math.max(0, lx * wx + ly * wy + lz * wz)) * dim;
         for (let q = 0; q <= ST; q++, qx -= dE * Nx, qy -= dE * Ny, qz -= dE * Nz) { const u = (WF / (WF - qz)) * K, X = qx * u, Y = qy * u; if (qz < 0 && X * X + Y * Y < disc) continue;   /* (behind what it goes round) */
           const C = Math.floor((ox + X) / cw), r = Math.floor((oy + Y) / ch); if (C < 0 || r < 0 || C >= cols || r >= rows) continue; const k = r * cols + C; if (qz <= Z[k]) continue; Z[k] = qz; V[k] = Math.min(1, lit * (1 - 0.72 * (q / ST)) + 0.14 * on * far); H[k] = hot; }
       }
@@ -942,6 +950,10 @@ NK.boot(async () => {
     }
     const a = o.a * o.wall, put = o.bare ? gl : cell; for (let k = 0; k < n; k++) if (Z[k] > -1e8) put(A, V[k] * a, H[k], x0 + ((k % cols) + 0.5) * cw, y0 + (((k / cols) | 0) + 0.5) * ch);
   };
+  const lampOn = (l, [x, y, r]) => {   /* the light of the pointer on one face, in the letter's own plane: white by it, stone far from it */
+    const det = l.a * l.e - l.b * l.d || 1e-3, X = x - l.x, Y = y - l.y, u = (X * l.e - Y * l.d) / det, v = (Y * l.a - X * l.b) / det, q = r / Math.sqrt(Math.abs(det)), f = g.createRadialGradient(u, v, 0, u, v, q), k = 0.5 + 0.5 * clamp((l.c0 - 0.05) / 0.6);
+    for (const [at, c] of [[0, 255], [0.35, 250], [0.7, 205], [1, 158]]) { const w = Math.round(c * k); f.addColorStop(at, "rgb(" + w + "," + w + "," + w + ")"); } return f;
+  };
   const ringFaces = (G, o) => {   /* each in its own plane */
     g.save(); g.globalAlpha = o.a; g.font = G.font; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; g.strokeStyle = "#000"; g.lineWidth = Math.max(1.2, G.px * 0.036);
     const deep = o.wall < 0.98 ? 7 : 0;   /* (too big for characters, going through it: its walls are a few layers of itself) */
@@ -950,7 +962,7 @@ NK.boot(async () => {
     g.globalAlpha = o.a;
     for (const l of G.L) { if (!l.face || l.x < -G.px * o.K * 2 || l.x > VW + G.px * o.K * 2) continue; g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, l.x * dpr, l.y * dpr);
       if (l.g.bead) { g.fillStyle = "#ff1a1a"; g.fillRect(-l.g.bw / 2, l.g.by, l.g.bw, l.g.bw); continue; }
-      g.strokeText(l.g.ch, 0, G.base); g.fillStyle = GREY[Math.round(16 * clamp((l.c0 - 0.05) / 0.75))]; g.fillText(l.g.ch, 0, G.base); }
+      g.strokeText(l.g.ch, 0, G.base); g.fillStyle = o.lamp ? lampOn(l, o.lamp) : GREY[Math.round(16 * clamp((l.c0 - 0.05) / 0.75))]; g.fillText(l.g.ch, 0, G.base); }
     g.restore();
   };
   /* how a ring rolls: on its own it slows down as a word comes to face you (so it reads) and hurries to the next; held, it brings the nearest word round to the front.
@@ -1008,9 +1020,6 @@ NK.boot(async () => {
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A); rim(A); ringCells(A, G, q, dt); glFlush(); g.restore(); ringFaces(G, q);
   };
 
-  /* the hero: the same letters bent round the frame, ENRIC and MASELLA mirrored about it (NK, round 25: "simétrico y estructurado"). They come rolling from both sides, the
-     letters by the frame first, and lean to the pointer; on a phone held upright one arches over the frame and the other under it. The type of the page keeps their
-     place and size (B.AT_), unseen */
   /* the headings of "about" (de aprender / a construir, un poco más / sobre mí): two lines of the same solid letters, each bent a little, one up and one down, like the two
      sides of one drum. Their letters roll in as you arrive; the type of the page keeps their place and size, unseen */
   const AWF = 3.4, TL = [];
@@ -1028,25 +1037,95 @@ NK.boot(async () => {
     }
     glFlush(); g.restore(); for (const [G, o] of rings) ringFaces(G, o);
   };
-  const HWF = 2.6, HL = [];   /* the eye's distance, in radii; the names of this frame */
-  const drawHero = (now, T, dt) => {
-    if (!HL.length) return; const m = NK.mouse, tall = NK.tall, ptr = m.moved && !m.touch && !NK.touch, t0 = NK.startAt + 450;
-    const A = NK.glyphs(tall || NK.short ? 4 : 5, false, true); g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A);
-    for (const it of HL) {
-      const at = it.at, mono = !at, sd = mono ? 0 : at.key === "nameL" ? -1 : 1, al = it.ps3[2], sN = mono || tall || NK.short ? 1 : 900 / (900 - it.z), fw = mono ? it.el.offsetWidth : 0, R = Math.round(mono ? fw : VW * (tall ? 0.62 : 0.78));
-      const G = mono ? ringGeo("NK", 600, R, 2, 3, 0.7, 0) : ringGeo(at.s.lines[0][0], Math.round(at.fs * sN * (tall ? 1.1 : NK.short ? 1.04 : 1.24)), R, 2, 3, 3, 0), px = G.px, K = ((HWF - 1) / HWF) * (it.sc / sN), wf = R * HWF, n = G.L.length, inn = al === 0 || (al === -0.5 && sd > 0);
-      let ph = 0;
-      if (!mono && al !== -0.5) { const X = (it.hx - VW / 2) / K / R; let th = 0; for (let q = 0; q < 8; q++) th = Math.asin(clamp((X * (HWF - Math.cos(th))) / HWF, -1, 1)); ph = th + (al === 0 ? 1 : -1) * (G.w / 2 / R); }   /* the angle whose place on the screen is where the word's end by the frame goes */
-      for (let i = 0; i < n; i++) { const k = inn ? i : n - 1 - i, q = reduced ? 1 : clamp((now - t0 - 80 * k) / 1500), e = 1 - Math.pow(1 - q, 4); G.L[i].late = (mono ? 3.1 : (al === -1 && NK.short ? -1 : sd) * 1.9) * (1 - e); }
-      let over = false; if (ptr) for (const l of G.L) if (l.face && Math.abs(m.x - l.x) < px * 0.5 && Math.abs(m.y - l.y) < px * 0.7) { over = true; break; }
-      it.on = (it.on || 0) + ((over ? 1 : 0) - (it.on || 0)) * (1 - Math.exp(-dt * 8));
-      const sway = reduced ? 0 : Math.sin(T * 0.55) * 0.012 * sd, pt = (mono ? 0.12 : tall ? 0.34 * sd : 0.06) - m.ny * (mono ? 0.16 : tall ? 0.05 : 0.1), c = Math.cos(ph), u = HWF / (HWF - c * Math.cos(pt));
-      if (mono) ph = (reduced ? 0 : Math.sin(T * 0.4) * 0.06) + m.nx * 0.2;   /* (it turns nearly in place) */
-      const o = (it.o = { x: mono ? it.hx - R * Math.sin(ph) * u * K * 0.8 : VW / 2, y: it.hy - R * c * Math.sin(pt) * u * K, K, R, E: px * (mono ? 0.42 : 0.55), ph: ph + sway, pt, ro: 0, wf, disc: 0, on: it.on, a: it.hop, wall: 1 - smooth(1.7, 2.6, it.sc / sN), ptr, bare: true });
-      it.G = G; ringCells(A, G, o, dt);
+  /* the hero (NK, 2026-12-22: "hazlo todo"): the portrait in characters, NK in front of it, big and solid, and the name rolling round both, behind the neck and in front
+     of the chest. The pointer is the light: the faces of the letters, their walls, the portrait and the shadow of NK on it all follow it. Everything opens into characters
+     and closes again (openCells). Scrolling goes through NK: the letters come apart and their characters fly on to form the pictures of the modes (swarm).
+     heroLay: where each thing stands (px): the portrait's square, NK, the ring (its front letters at fy) */
+  const HWF = 2.6, HS = { ph: 2.6, v: 0, on: 0, lx: 0, ly: 0, lk: 0, f0: 0 }; let HY = null, FG = null;
+  const heroLay = () => {
+    const tall = NK.tall, sh = NK.short, it = items.find((q) => q.el.classList.contains("it--rows")), fr = items.find((q) => q.frame), h = it.el.offsetHeight, foot = VH - 44, cx = sh ? VW * 0.31 : VW / 2;
+    const U = tall ? Math.min(VW * 1.95, (foot - 58 - h - 40) / 0.72) : sh ? foot : Math.min(VH, VW * 0.58), S = U * (tall ? 0.6 : 0.8), px = Math.round(U * (tall ? 0.2 : sh ? 0.3 : 0.33)), npx = Math.round(tall ? Math.min(VW * 0.112, U * 0.07) : U * (sh ? 0.105 : 0.098));
+    const high = S * 0.6 + px * 0.82 + npx * (tall ? 1.05 : 0.95), top = tall ? 58 + Math.max(0, foot - 58 - high - npx - 24 - h) * 0.42 : sh ? 12 : 46 + (VH - U) * 0.42, ny = top + S * 0.6 + px * 0.42, fy = top + high;
+    HY = { key: VW + "x" + VH, cx, S, x: cx - S / 2, y: top, px, ny, npx, fy, R: Math.round(tall ? VW * 0.8 : U * 0.74) };
+    if (!sh) (tall ? it.pt : it.pw)[1] = (tall ? fy + npx + 14 + h / 2 : foot - Math.max(20, VH * 0.035) - h / 2) / VH - 0.5; it.bobA = tall ? 2 : 3;
+    for (const p of [fr.pw, fr.pt, fr.ps]) { p[0] = cx / VW - 0.5; p[1] = (top + S / 2) / VH - 0.5; } fr.el.style.width = fr.el.style.height = Math.round(S) + "px";
+  };
+  /* the portrait as cells: where each one is, how light, how near (the head is a rounded body, so it turns a little as you move) and which way it faces */
+  const faceGeo = (S, A) => {
+    const im = NK.img.face; if (!im) return null; const key = S + "|" + A.cw + "|" + A.ch; if (FG && FG.key === key) return FG;
+    const ch = A.ch * 0.88, cols = Math.ceil(S / A.cw), rows = Math.ceil(S / ch), c = document.createElement("canvas"); c.width = cols; c.height = rows; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, cols, rows);
+    const D = x.getImageData(0, 0, cols, rows).data, P = [];
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const i = (r * cols + q) * 4, u = (q + 0.5) / cols, t = (r + 0.5) / rows, low = smooth(0.7, 0.98, t), h = hash(q, r, 21); if (D[i + 3] < 128 || h < low) continue;
+      const ex = (u - 0.505) / 0.215, ey = (t - 0.31) / 0.3, e = ex * ex + ey * ey, z = e < 1 ? Math.sqrt(1 - e) : 0, nx = e < 1 ? ex : clamp((u - 0.5) * 1.6, -0.8, 0.8), ny = e < 1 ? ey * 0.8 : -0.25;
+      P.push((q + 0.5) * A.cw, (r + 0.5) * ch, Math.pow(D[i] / 255, 0.92) * (1 - 0.75 * low), z, nx, ny, h, t); }
+    return (FG = { key, P: Float32Array.from(P) });
+  };
+  const drawFace = (A, o) => {   /* o: k how formed (0..1, from the top down), out how undone, dx, dy where it stands, sc its scale, light, lamp */
+    const F = faceGeo(HY.S, A); if (!F) return; const P = F.P, [lx, ly] = o.light, r2 = HY.S * HY.S * 0.09, tk = Math.floor(o.T * 9), mx = HY.cx, my = HY.y + HY.S * 0.45;
+    for (let i = 0; i < P.length; i += 8) {
+      const h = P[i + 6], t = P[i + 7], f = o.k * 1.35 - t - h * 0.12; if (f < 0 || (o.out && h * 0.8 + 0.1 < o.out)) continue;
+      let x = HY.x + P[i], y = HY.y + P[i + 1]; const z = P[i + 3], v0 = P[i + 2], ddx = x - o.lamp[0], ddy = y - o.lamp[1]; x += z * o.dx; y += z * o.dy;
+      if (o.sc !== 1) { x = mx + (x - mx) * o.sc; y = my + (y - my) * o.sc; }
+      let v = v0 * (0.86 + 0.2 * (P[i + 4] * lx + P[i + 5] * ly) + 0.3 * Math.exp(-(ddx * ddx + ddy * ddy) / r2)), hot = 0;
+      if (f < 0.09) { v = 0.35 + 0.6 * hash(i, tk, 3); hot = 1; } else v += (h - 0.5) * 0.05 + (hash(i, tk, 7) > 0.97 ? 0.12 : 0);   /* (a grain, so the light has no steps; some of its characters change) */
+      cell(A, v > 0.62 ? 0.62 + (v - 0.62) * 0.55 : Math.max(0, v), hot, x, y);
     }
-    glFlush(); g.restore();
-    for (const it of HL) ringFaces(it.G, it.o);
+  };
+  /* the characters of the letters fly past you and on to the three pictures of the modes. Each one leaves a point of a letter and has a place in a picture */
+  const SW = { key: "", n: 0, T: null };
+  const swarmTo = () => {   /* the places: cells of the pictures, as they stand when all has come in */
+    const pl = NK.stage && NK.stage.plates ? NK.stage.plates() : []; for (const q of pl) if (!q.pts) q.draw(0); if (pl.length < 3 || pl.some((q) => !q.pts)) return false; const key = VW + "x" + VH; if (SW.key === key) return true;
+    const cvs = $$("#sel .sel__art canvas"), out = [], n = (SW.n = NK.quality.tier >= 2 ? 500 : NK.tall || NK.short ? 900 : 2100);
+    for (let i = 0; i < n; i++) { const k = i % 3, p = pl[k].pts, j = Math.floor(hash(i, 1, 31) * (p.length / 4)) * 4; let x = 0, y = 0; for (let e = cvs[k]; e && e.id !== "sel"; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } out.push(x + p[j], y + p[j + 1], p[j + 2], p[j + 3]); }
+    SW.T = Float32Array.from(out); SW.key = key; return true;
+  };
+  const swarm = (A, p, T, Gs) => {
+    if (!swarmTo()) return; const N = SW.n, Q = SW.T, tk = Math.floor(T * 10), Ls = []; for (const [G, w] of Gs) for (const l of G.L) if (l.face && !l.g.bead) for (let q = 0; q < w; q++) Ls.push(l);
+    if (!SW.src || SW.src.length < N * 2) SW.src = Float32Array.from({ length: N * 2 }, (_, i) => (hash(i, 5, 31) - 0.5) * (i % 2 ? VH : VW));   /* (come upon half way: from all round) */
+    for (let i = 0; i < N; i++) {
+      const h = hash(i, 2, 31), h2 = hash(i, 3, 31), h3 = hash(i, 4, 31), born = smooth(0.1 + 0.08 * h, 0.16 + 0.1 * h, p), k = smooth(0.3 + 0.16 * h2, 0.72 + 0.14 * h2, p), end = 1 - smooth(0.86, 0.97, p); if (born <= 0 || end <= 0) continue;
+      if (p < 0.36 && Ls.length) { const l = Ls[i % Ls.length], F = l.g.F, j = Math.floor(h3 * (F.length / 2)) * 2; SW.src[i * 2] = l.x + l.a * F[j] + l.d * F[j + 1] - HY.cx; SW.src[i * 2 + 1] = l.y + l.b * F[j] + l.e * F[j + 1] - VH / 2; }
+      const b = smooth(0.1, 0.5, p), q = (1 + b * (0.25 + 1.5 * h * h)) / (1 + (b * Math.hypot(SW.src[i * 2] / VW, SW.src[i * 2 + 1] / VH)) / (0.35 + 0.35 * h3)), sx = HY.cx + SW.src[i * 2] * q, sy = VH / 2 + SW.src[i * 2 + 1] * q,   /* (they spread, but stay round the screen) */
+        w = Math.sin(Math.PI * k) * (h2 - 0.5) * VH * 0.35, j = i * 4;
+      const x = lerp(sx, Q[j], k) + w * 0.6, y = lerp(sy, Q[j + 1], k) + w, hot = (k > 0.9 ? Q[j + 3] : h3 > 0.9) ? 1 : 0;
+      gl(A, born * end * lerp(0.5 + 0.45 * hash(i, tk, 5), Q[j + 2], k * k), hot, x, y);
+    }
+  };
+  I.onLang(() => { HY = null; SW.key = ""; }); NK.onMode(() => { HY = null; SW.key = ""; });
+  const drawHero = (now, T, dt, p) => {
+    if (!HY || HY.key !== VW + "x" + VH || now - (HY.at || 0) > 1500) { const f = HY && HY.at; if (!f || HY.key !== VW + "x" + VH || p === 0) { heroLay(); HY.at = now; } }   /* (measured again now and then: the fonts, the language) */
+    const m = NK.mouse, tall = NK.tall, small = tall || NK.short, ptr = m.moved && !m.touch && !NK.touch, t0 = NK.startAt + 450, el = now - t0, Y = HY; if (el < 0) return;
+    const e = smooth(0, 0.5, p), zoom = 1 / (1 - 0.9 * e), out = smooth(0.05, 0.22, p), gone = smooth(0.2, 0.36, p), ny = lerp(Y.ny, VH * 0.5, smooth(0, 0.3, p));   /* (you go through its middle) */
+    /* the light: the pointer; without one it goes slowly round by itself */
+    HS.lk += ((ptr && now - m.at < 6000 ? 1 : 0) - HS.lk) * (1 - Math.exp(-dt * 3));
+    { const ax = Y.cx + Math.cos(T * 0.5) * Y.S * 0.62, ay = Y.ny - Y.S * 0.3 + Math.sin(T * 0.37) * Y.S * 0.3, k = HS.lx ? 1 - Math.exp(-dt * 7) : 1; HS.lx += (lerp(ax, m.x, HS.lk) - HS.lx) * k; HS.ly += (lerp(ay, m.y, HS.lk) - HS.ly) * k; }
+    const vx = (HS.lx - Y.cx) / (Y.S * 0.6), vy = (HS.ly - Y.ny) / (Y.S * 0.6), vl = Math.hypot(vx, vy, 0.75), light = [vx / vl, vy / vl, 0.75 / vl], lamp = [HS.lx, HS.ly, Y.S * 1.15];
+    const wx = (((el - 3600) % 7000) / 2600) * 1.3 * VW - 0.15 * VW;   /* the wave: 2.6 s to cross, every 7 s */
+    if (ptr && now - m.at < 120) { const q = HT[HT.length - 1]; if (!q || Math.hypot(q.x - m.x, q.y - m.y) > 14) HT.push({ x: m.x, y: m.y, a: 1 }); else q.a = 1; if (HT.length > 22) HT.shift(); }
+    for (let i = HT.length - 1; i >= 0; i--) { HT[i].a -= dt * 1.1; if (HT[i].a <= 0) HT.splice(i, 1); }
+    const raw = Math.max(1 - smooth(900, 2300, el), out), a = 1 - gone, burst = smooth(0.08, 0.3, p) * 0.4;
+    /* NK */
+    const RN = Math.round(Y.px * 1.9), GN = ringGeo("NK", Y.px, RN, 2, 3, 2, 0); GN.L.forEach((l, i) => { const q = clamp((el - 120 * i) / 1500); l.late = 2.6 * Math.pow(1 - q, 4) * (i ? 1 : -1); });
+    const KN = ((HWF - 1) / HWF) * zoom, phN = Math.sin(T * 0.4) * 0.05 + m.nx * 0.16, ptN = 0.06 - m.ny * 0.12, uN = HWF / (HWF - Math.cos(phN) * Math.cos(ptN));
+    const on = { x: Y.cx - RN * Math.sin(phN) * uN * KN * 0.8, y: ny - RN * Math.cos(phN) * Math.sin(ptN) * uN * KN, K: KN, R: RN, E: Y.px * 0.5, ph: phN, pt: ptN, ro: 0, wf: RN * HWF, disc: 0, on: 0, a, wall: 1 - smooth(1.15, 1.6, zoom), ptr: false, bare: true, light, lamp, wx, T, y0: Y.ny, burst, raw };
+    /* the name */
+    const GR = ringGeo(D.name.toUpperCase(), Y.npx, Y.R, 2, small ? 3 : 4, tall ? 1.05 : 1.5, 1.1); let over = false; if (ptr && !p) for (const l of GR.L) if (l.face && Math.abs(m.x - l.x) < Y.npx * 0.6 && Math.abs(m.y - l.y) < Y.npx * 0.8) { over = true; break; }
+    HS.on += ((over ? 1 : 0) - HS.on) * (1 - Math.exp(-dt * 8)); const inn = 1 - Math.pow(1 - clamp(el / 2000), 3); ringRoll(HS, GR.n, over || el < 2600, 0.34, clamp(-NK.scroll.vel / 900, -5, 5), dt); for (const l of GR.L) l.late = (1 - inn) * 2.2;
+    const zr = 1 / (1 - 0.72 * e), KR = ((HWF - 1) / HWF) * zr, pt = Math.asin(clamp((Y.fy - Y.ny) / Y.R, 0, 0.6)) - m.ny * 0.05;
+    const or = { x: Y.cx, y: ny, K: KR, R: Y.R * (1.5 - 0.5 * inn), E: Y.npx * 0.5, ph: HS.ph, pt, ro: -0.03 + m.nx * 0.03, wf: Y.R * HWF, disc: 0, on: HS.on, a: a * inn, wall: 1 - smooth(1.3, 1.9, zr), ptr, bare: true, light, lamp, wx, T, y0: Y.fy, burst, raw };
+    const A = NK.glyphs(small ? 4 : 5, false, true), AF = NK.glyphs(small ? 4 : clamp(Y.S / 150, 4, 7), false, true), A2 = NK.glyphs(small ? 5 : clamp(VW / 190, 6, 10), false, true);
+    g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (gone < 1) {
+      or.half = -1; glBegin(A); ringCells(A, GR, or, dt); glFlush();
+      if (NK.img.face) { if (!HS.f0) HS.f0 = now; const k = clamp((now - Math.max(HS.f0, t0 + 300)) / 1700); glBegin(AF); drawFace(AF, { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }); glFlush(); }
+      /* the shadow of NK on the portrait, away from the light */
+      if (raw < 0.9) { g.save(); g.fillStyle = "#000"; g.font = GN.font; g.textAlign = "center"; g.globalAlpha = 0.3 * (1 - raw); const d = Y.px * 0.045; for (let q = 1; q <= 5; q++) for (const l of GN.L) if (l.face) { g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, (l.x - vx / vl * d * q) * dpr, (l.y - vy / vl * d * q) * dpr); g.fillText(l.g.ch, 0, GN.base); } g.restore(); }
+      or.half = 1; glBegin(A); ringCells(A, GN, on, dt); ringCells(A, GR, or, dt); glFlush();
+      ringFaces(GN, on); ringFaces(GR, or);
+      glBegin(A2); openCells(GN, on, A2); openCells(GR, or, A2); glFlush();
+    } else { on.wall = or.wall = 0; or.half = 1; ringCells(A, GN, on, dt); ringCells(A, GR, or, dt); }
+    if (p > 0.08) { glBegin(A2); swarm(A2, p, T, [[GN, 7], [GR, 1]]); glFlush(); }
+    g.restore();
   };
 
   /* ───────── one space ─────────
@@ -1208,13 +1287,12 @@ NK.boot(async () => {
     { const cv = B.cv || (B.cv = { x: 0, y: 0, z: 0, px: B.cam3.x, py: B.cam3.y, pz: cam }), k = 1 - Math.exp(-dtc * 18), id = 1 / Math.max(dtc, 0.008);
       cv.x += ((B.cam3.x - cv.px) * id - cv.x) * k; cv.y += ((B.cam3.y - cv.py) * id - cv.y) * k; cv.z += ((cam - cv.pz) * id - cv.z) * k; cv.px = B.cam3.x; cv.py = B.cam3.y; cv.pz = cam; }
     /* what is shown: in the landing the hero leaves early and the experience waits (the stage lets it in when it is confirmed); in the experience the hero is not part of it */
-    const heroG = plan.name === "land" ? 1 - smooth(0.3, 0.58, S.p) : 0, restG = B.restK, ZRe = ZR + NP * PD, cW = camL("work"), cS = camL("skills");
+    const heroP = plan.name !== "land" ? 1 : B.camOv === null ? S.p : clamp(cam / ZSEL), heroG = 1 - smooth(0.03, 0.15, heroP), restG = B.restK, ZRe = ZR + NP * PD, cW = camL("work"), cS = camL("skills");
     B.ringVis = smooth(ZR - 600, ZR - 50, cW) * (1 - smooth(ZRe + 60, ZRe + 520, cW)) * wv("work");
     B.contactK = smooth(-1000, -350, Z.contact + camL("hello")) * wv("hello");
     const ck = smooth(ZP - 1100, ZP - 250, cS) * (1 - smooth(ZP + 250, ZP + 900, cS)) * wv("skills"); B.constK = ck;
     B.ringCur = B.ringVis > 0.5 ? clamp(Math.round((cW - ZR) / PD) - 1, -1, NP - 1) : -1;
     NK.decode.gain = reduced ? 1 : smooth(0, 1, (now - NK.startAt - 500) / 1800);
-    portrait.ascii = smooth(0.1, 0.85, cam / 1100);
     { const inW = NK.stage && NK.stage.name === "exp" && !FLAT && (B.fly ? B.fly.key !== "hub" : B.at && B.at !== "hub"); if (inW !== B.inWorld) { B.inWorld = inW; html.classList.toggle("in-world", inW); } }   /* the way back to the worlds shows inside one */
     if (hint) { const lnd = NK.stage && NK.stage.name === "landing", hk = lnd ? (NK.touch ? "hint.modesSwipe" : "hint.modes") : NK.touch ? "hint.swipe" : "hint.scroll", ht = hint._t || (hint._t = $("[data-i18n]", hint));   /* round 25: on the landing the scroll leads to the modes, and says so */
       if (ht && ht.dataset.i18n !== hk) { ht.dataset.i18n = hk; ht.textContent = I.t(hk); } }
@@ -1304,7 +1382,7 @@ NK.boot(async () => {
       for (const s of B.sys) { const c = B.hubP > 0.05 ? clearOf(s) : [true, true]; if (!c[0]) s.ovT = 2; s.wy = (s.wy || 0) + ((c[1] && s.over === s.overW ? 0 : 1) - (s.wy || 0)) * (1 - Math.exp(-dtc * 14)); if (s.wy > 0.9) s.overW = s.over; }   /* round 24: words that would touch the ring or leave the screen (passing the sides) fade away */
       for (const s of B.sys) { s.ov = (s.ov || 0) + (Math.min(1, s.ovT) - (s.ov || 0)) * (1 - Math.exp(-dtc * (s.ovT > 1 ? 18 : 9))); } }   /* (out of room: gone quicker) */
     /* the pieces: each at its depth; what is far from the plane in focus goes soft (depth of field); everything within reading distance of a stop stays sharp */
-    const dof = !reduced && Q.tier < 2; WL.length = 0; HL.length = 0; TL.length = 0;
+    const dof = !reduced && Q.tier < 2; WL.length = 0; TL.length = 0;
     for (const it of items) {
       if (it.sys >= 0) {   /* the names and ways in of the worlds ride on their structure */
         const b = B.sys[it.sys], fl = B.fly, out = !it.btn && fl && !fl.end && fl.from === "hub" && fl.key === b.key ? fl.k : 0, op = out ? restG * (1 - smooth(0.26, 0.6, out)) : b.a * b.a * B.labK * (1 - 0.92 * B.flyDim) * (1 - (b.ov || 0)) * (it.btn ? 1 - (b.wy || 0) : 1) * (0.62 + 0.38 * clamp(((b.oz || 0) + 1) / 2)), vis = op > 0.01;   /* (further, dimmer) */
@@ -1338,13 +1416,9 @@ NK.boot(async () => {
       const vis = op > 0.01 && zc > -5200 && zc < 700;
       if (vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
       if (!vis) continue;
-      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), X = ps[0] * VW + wo.wx - B.cam3.x, Y = ps[1] * VH + Math.sin(t * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) + wo.wy - B.cam3.y;
-      it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * (tall ? 0.6 : 1)).toFixed(2) + "deg)" + (it.k !== 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
+      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), lean = it.hero ? 0.2 : tall ? 0.6 : 1, X = ps[0] * VW + wo.wx - B.cam3.x, Y = ps[1] * VH + Math.sin(t * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) + wo.wy - B.cam3.y;
+      it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * lean).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * lean).toFixed(2) + "deg)" + (it.k !== 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
       it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 ? "auto" : "none";
-      if (it.big) {   /* the names of the hero and the NK in its frame: drawn on the sky (drawHero) */
-        const sz = VW + "x" + VH + (it.at ? it.at.W : 0); if (it.hsz !== sz) { it.hsz = sz; it.hl = it.el.offsetLeft; it.ht = it.el.offsetTop; }
-        it.sc = 900 / (900 - zc); it.ps3 = ps; it.hx = VW / 2 + (it.hl - VW / 2 + X) * it.sc; it.hy = VH / 2 + (it.ht - VH / 2 + Y) * it.sc; it.hop = op; HL.push(it); if (it.at) continue;
-      }
       if (dof) { const bl = clamp((Math.abs(zc) - 300) / 260) * 4.5, f = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : ""; if (f !== it.blur) { it.blur = f; it.el.style.filter = f; } }
       if (it.dc) NK.decode.setGroup(it.el, smooth(-fi * 0.85, -fi * 0.22, zc) * (1 - smooth(60, 380, zc)) * NK.decode.gain);
       if (it.art) it.art.draw(T);
@@ -1359,7 +1433,8 @@ NK.boot(async () => {
       }
     }
     if (SPL.on) { SPL.wdt += dtc; onLayer("words", SPL.b, () => { drawNames(SPL.wdt); SPL.wdt = 0; }); } else { SPL.wdt = 0; drawNames(dtc); }   /* the worlds' names, over everything of the sky */
-    drawHero(now, T, dtc); drawTitles(T, dtc);
+    if (heroP < 1) drawHero(now, T, dtc, heroP);
+    drawTitles(T, dtc);
   });
 });
 })();

@@ -125,6 +125,7 @@ NK.onFrame((t, dt) => {
 NK.img = {};
 NK.ready = (async () => {
   const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  if (NK.DATA.face && !NK.FLAT) load(NK.DATA.face).then((i) => { NK.img.face = i; });   /* (nobody waits for it: it forms when it comes) */
   if (NK.DATA.portrait) NK.img.portrait = await load(NK.DATA.portrait);
   try { await Promise.all([document.fonts.load('700 100px Tektur'), document.fonts.load('500 40px Tektur'), document.fonts.load('400 13px "Share Tech Mono"'), document.fonts.load('700 13px "Share Tech Mono"')]); } catch (e) {}
   if (document.fonts && document.fonts.ready) { try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) {} }
@@ -462,7 +463,7 @@ NK.art = (canvas, kind) => {
 };
 
 /* markup of the framed portrait (the canvas is driven by NK.Portrait) */
-NK.frameHTML = () => '<figure class="frame bk" data-frame role="img" data-i18n-attr="aria-label:' + (NK.img.portrait ? "hero.photoAlt" : "hero.monoAlt") + '"><canvas aria-hidden="true"></canvas><i class="reticle" data-rt aria-hidden="true"></i></figure>';   /* (round 30: no rulers, no coordinates, no labels on the frame: a portrait, not a HUD) */
+NK.frameHTML = () => '<figure class="frame bk" data-frame role="img" data-i18n-attr="aria-label:' + (!NK.FLAT || NK.img.portrait ? "hero.photoAlt" : "hero.monoAlt") + '"><canvas aria-hidden="true"></canvas><i class="reticle" data-rt aria-hidden="true"></i></figure>';   /* (round 30: no rulers, no coordinates, no labels on the frame: a portrait, not a HUD) */
 
 /* ───────── the dock (bottom bar): my name, the sections, the CV (round 30: no clock, no scroll %, no coordinates); the section in view is also the #hash of the address ───────── */
 NK.sections = [];
@@ -529,7 +530,6 @@ NK.Portrait = class {
     this.onScr = true; if (window.IntersectionObserver) { this.io = new IntersectionObserver((es) => { this.onScr = es[es.length - 1].isIntersecting; }, { rootMargin: "40px" }); this.io.observe(el); }
     NK.onFrame((t) => this.frame(t));
   }
-  open() { if (this.img) return false; this.bare = true; this.el.classList.add("frame--open"); this.size(); return true; }   /* the flight draws the monogram itself, behind the frame: here only its stray characters and the pointer's */
   point(e) { const r = this.cv.getBoundingClientRect(), sx = this.w / Math.max(r.width, 1), sy = this.h / Math.max(r.height, 1); this.pos.x = (e.clientX - r.left) * sx; this.pos.y = (e.clientY - r.top) * sy; }
   size() {
     const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const d = (this.dpr = Q.dpr);
@@ -539,7 +539,7 @@ NK.Portrait = class {
     this.makePanel(); this.makeMap();
   }
   makePanel() {
-    const d = this.dpr, x = this.panel.getContext("2d"), w = this.w, h = this.h; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); if (this.bare) return;
+    const d = this.dpr, x = this.panel.getContext("2d"), w = this.w, h = this.h; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
     x.fillStyle = "#050506"; x.fillRect(0, 0, w, h);
     /* (round 30: no vignette, no target circles, no dot grid, no scanlines behind the face: a flat dark field, the letters carry it) */
   }
@@ -553,7 +553,6 @@ NK.Portrait = class {
       const px = x.getImageData(0, 0, cols, rows).data; for (let i = 0; i < m.length; i++) m[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
       return;
     }
-    if (this.bare) { for (let i = 0; i < m.length; i++) m[i] = hash(i % cols, (i / cols) | 0, 9) > 0.94 ? 0.1 + 0.08 * hash(i % cols, (i / cols) | 0, 10) : 0; return; }
     /* the monogram is set in the same face as the big ASCII words (Tektur), measured into cells like they are */
     const SX = 4, SY = 8, k = SX / this.cw, off = document.createElement("canvas"); off.width = cols * SX; off.height = rows * SY;
     const ox = off.getContext("2d", { willReadFrequently: true }), FT = (px) => "700 " + px + 'px Tektur, "Arial Narrow", Impact, sans-serif';
