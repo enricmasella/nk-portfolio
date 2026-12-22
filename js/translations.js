@@ -126,8 +126,8 @@ const NAV = [
 
 const strings = {
   en: {
-    "meta.title": "Enric Masella, full-stack developer in training",
-    "meta.description": "I'm Enric, a DAW student in Girona learning full-stack development. Projects: Protecsol Karting Cup (live), NK_Chess, uni and SnapRoulette.",
+    "meta.title": "Enric Masella, junior full-stack developer",   // BORRADOR (revisión de textos)
+    "meta.description": "I'm Enric, a web development student in Girona, looking for work and projects. I built the Protecsol Karting Cup site and I'm now on NK_Chess, uni and SnapRoulette.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Skip to content",
     "a11y.primaryNav": "Primary",
     "a11y.language": "Language",
@@ -145,8 +145,8 @@ const strings = {
     "proj.code": "see the code"
   },
   es: {
-    "meta.title": "Enric Masella, desarrollador full-stack en formación",
-    "meta.description": "Soy Enric, estudio DAW en Girona y aprendo desarrollo full-stack. Proyectos: Protecsol Karting Cup (publicado), NK_Chess, uni y SnapRoulette.",
+    "meta.title": "Enric Masella, desarrollador full-stack junior",   // BORRADOR (revisión de textos)
+    "meta.description": "Soy Enric, estudio DAW en Girona y busco trabajo y proyectos. He hecho la web de la Protecsol Karting Cup y ahora estoy con NK_Chess, uni y SnapRoulette.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Saltar al contenido",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -164,8 +164,8 @@ const strings = {
     "proj.code": "ver el código"
   },
   ca: {
-    "meta.title": "Enric Masella, desenvolupador full-stack en formació",
-    "meta.description": "Sóc l'Enric, estudio DAW a Girona i aprenc desenvolupament full-stack. Projectes: Protecsol Karting Cup (publicat), NK_Chess, uni i SnapRoulette.",
+    "meta.title": "Enric Masella, desenvolupador full-stack júnior",   // BORRADOR (revisión de textos)
+    "meta.description": "Soc l'Enric, estudio DAW a Girona i busco feina i projectes. He fet el web de la Protecsol Karting Cup i ara estic amb NK_Chess, uni i SnapRoulette.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Salta al contingut",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -188,7 +188,7 @@ const strings = {
 const stringsHero = {
   en: {
     "hero.logoLabel": "Enric Masella, back to top",
-    "hero.rowRole": "Aspiring Full-\u2060Stack Developer",
+    "hero.rowRole": "Junior Full-\u2060Stack Developer",   // BORRADOR (revisión de textos)
     "hero.p1.eyebrow": "projects",
     "hero.p1.live": "live",
     "hero.p1.dev": "in development",
@@ -207,7 +207,7 @@ const stringsHero = {
   },
   es: {
     "hero.logoLabel": "Enric Masella, volver arriba",
-    "hero.rowRole": "Desarrollador Full-\u2060Stack en formación",
+    "hero.rowRole": "Desarrollador Full-\u2060Stack junior",   // BORRADOR (revisión de textos)
     "hero.p1.eyebrow": "proyectos",
     "hero.p1.live": "publicado",
     "hero.p1.dev": "en desarrollo",
@@ -226,7 +226,7 @@ const stringsHero = {
   },
   ca: {
     "hero.logoLabel": "Enric Masella, torna a dalt",
-    "hero.rowRole": "Desenvolupador Full-\u2060Stack en formació",
+    "hero.rowRole": "Desenvolupador Full-\u2060Stack júnior",   // BORRADOR (revisión de textos)
     "hero.p1.eyebrow": "projectes",
     "hero.p1.live": "publicat",
     "hero.p1.dev": "en desenvolupament",
@@ -257,7 +257,7 @@ const stringsSeason = {
   en: {
     "season.head1": "selected work",
     "season.head2": "so far",
-    "season.intro": "Four projects: one live, three in development.",
+    "season.intro": "Four projects. The karting one is live and I'm still working on the other three.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projects",
     "season.scroll": "scroll",
     "season.k.type": "type",
@@ -268,7 +268,7 @@ const stringsSeason = {
   es: {
     "season.head1": "trabajo destacado",
     "season.head2": "hasta ahora",
-    "season.intro": "Cuatro proyectos: uno publicado y tres en desarrollo.",
+    "season.intro": "Cuatro proyectos. El del karting ya está publicado y en los otros tres sigo trabajando.",   // BORRADOR (revisión de textos)
     "season.index.label": "Proyectos",
     "season.scroll": "desliza",
     "season.k.type": "tipo",
@@ -279,7 +279,7 @@ const stringsSeason = {
   ca: {
     "season.head1": "treball destacat",
     "season.head2": "fins ara",
-    "season.intro": "Quatre projectes: un de publicat i tres en desenvolupament.",
+    "season.intro": "Quatre projectes. El del karting ja està publicat i en els altres tres hi continuo treballant.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projectes",
     "season.scroll": "llisca",
     "season.k.type": "tipus",
@@ -312,49 +312,49 @@ const stringsProjects = {
     "stat.rooms": "rooms",
     "stat.license": "license",
 
-    "proj.pkc.area": "web development",
-    "proj.pkc.type": "championship platform",
-    "proj.pkc.summary": "Protecsol Karting Cup is the amateur karting championship of Empuriabrava. Calendar, registration and live rankings live in one site I built end to end: database, PHP backend, React frontend and SEO.",
+    "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
+    "proj.pkc.type": "championship website",   // BORRADOR (revisión de textos)
+    "proj.pkc.summary": "The amateur karting championship of Empuriabrava. I built the whole site myself: calendar, registration and live standings. PHP and a database at the back, React at the front.",   // BORRADOR (revisión de textos)
     "proj.pkc.meet3": "2026 season",
     "proj.pkc.alt": "Illustration of the Protecsol Karting Cup website layout",
     "proj.pkc.strip": "How the live site is made",
-    "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Database", "proj.pkc.s1.bottom": "data layer",
+    "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Database", "proj.pkc.s1.bottom": "entries and results",   // BORRADOR (revisión de textos)
     "proj.pkc.s2.top": "back end", "proj.pkc.s2.name": "PHP", "proj.pkc.s2.bottom": "MVC",
     "proj.pkc.s3.top": "online", "proj.pkc.s3.name": "Live site", "proj.pkc.s3.bottom": "2026 season",
     "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interface", "proj.pkc.s4.bottom": "React, TypeScript",
     "proj.pkc.s5.top": "visibility", "proj.pkc.s5.name": "SEO", "proj.pkc.s5.bottom": "search & sharing",
 
-    "proj.chess.area": "chess education",
-    "proj.chess.type": "learning platform",
-    "proj.chess.summary": "A chess learning platform. Courses are built from studies and lines, and the exercises are derived from those lines and their traps. Moves are audited with Stockfish 19. Progress and XP are saved in the browser: no accounts, no backend, no videos.",
+    "proj.chess.area": "education",   // BORRADOR (revisión de textos)
+    "proj.chess.type": "chess courses",   // BORRADOR (revisión de textos)
+    "proj.chess.summary": "Chess you learn by moving pieces, with no videos. Each course teaches a few lines, and the exercises come from them and their traps. The moves are checked with Stockfish 19. You don't need an account: your progress and XP stay in your browser.",   // BORRADOR (revisión de textos)
     "proj.chess.meet2": "chess platform",
     "proj.chess.alt": "Line drawing of a chess course: a board with a highlighted line and a list of exercises",
-    "proj.chess.strip": "How the content is built",
+    "proj.chess.strip": "What's inside",   // BORRADOR (revisión de textos)
     "proj.chess.s1.top": "content", "proj.chess.s1.name": "Courses", "proj.chess.s1.bottom": "studies and lines",
     "proj.chess.s2.top": "structure", "proj.chess.s2.name": "Chapters", "proj.chess.s2.bottom": "inside each course",
     "proj.chess.s3.top": "content", "proj.chess.s3.name": "Lines", "proj.chess.s3.bottom": "variations and traps",
     "proj.chess.s4.top": "practice", "proj.chess.s4.name": "Exercises", "proj.chess.s4.bottom": "from lines and traps",
-    "proj.chess.s5.top": "quality", "proj.chess.s5.name": "Audit", "proj.chess.s5.bottom": "Stockfish 19",
+    "proj.chess.s5.top": "quality", "proj.chess.s5.name": "Checking", "proj.chess.s5.bottom": "Stockfish 19",   // BORRADOR (revisión de textos)
 
-    "proj.uni.area": "student tools",
-    "proj.uni.type": "study tools",
-    "proj.uni.summary": "Free tools for students taking the PAU, the Spanish university entrance exams. Made to work out grades, weightings and access marks without the spreadsheet.",
+    "proj.uni.area": "getting into university",   // BORRADOR (revisión de textos)
+    "proj.uni.type": "grade calculator",   // BORRADOR (revisión de textos)
+    "proj.uni.summary": "You're sitting the PAU, Spain's university entrance exams, and you want to know if you'll get in. Here you work out your mark with its weightings and compare it with the official cut-off marks. It's free.",   // BORRADOR (revisión de textos)
     "proj.uni.meet2": "tools for PAU students",
     "proj.uni.alt": "Line drawing of study tools: a grade calculator with input fields and a result",
-    "proj.uni.strip": "Scope, in development",
+    "proj.uni.strip": "What it includes",   // BORRADOR (revisión de textos)
     "proj.uni.fig.price": "free",
     "proj.uni.s1.name": "Grade calculation",
     "proj.uni.s2.name": "Weightings",
     "proj.uni.s3.name": "Cut-off marks",
     "proj.uni.s4.name": "Access simulator",
-    "proj.uni.s5.name": "Study utilities",
+    "proj.uni.s5.name": "Dates and grants",   // BORRADOR (revisión de textos)
 
     "proj.snap.area": "real-time multiplayer",
     "proj.snap.type": "guessing game",
-    "proj.snap.summary": "A real-time multiplayer game: players join private rooms and try to guess who sent a photo or video before it disappears.",
+    "proj.snap.summary": "You open a private room, share the code and the others join. A photo or video comes up and you all have to guess who sent it before it disappears. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "multiplayer game",
     "proj.snap.alt": "Line drawing of a game room: player avatars around a photo that is fading away",
-    "proj.snap.strip": "The game loop, in development",
+    "proj.snap.strip": "How a game goes",   // BORRADOR (revisión de textos)
     "proj.snap.fig.rooms": "private",
     "proj.snap.s1.name": "Private room",
     "proj.snap.s2.name": "Photo or video",
@@ -380,49 +380,49 @@ const stringsProjects = {
     "stat.rooms": "salas",
     "stat.license": "licencia",
 
-    "proj.pkc.area": "desarrollo web",
-    "proj.pkc.type": "plataforma de campeonato",
-    "proj.pkc.summary": "Protecsol Karting Cup es el campeonato amateur de karting de Empuriabrava. El calendario, las inscripciones y las clasificaciones en directo están en una sola web que he hecho yo de principio a fin: base de datos, backend en PHP, frontend en React y SEO.",
+    "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
+    "proj.pkc.type": "web de un campeonato",   // BORRADOR (revisión de textos)
+    "proj.pkc.summary": "El campeonato amateur de karting de Empuriabrava. Su web la he hecho entera yo: calendario, inscripciones y clasificaciones en directo. Detrás hay PHP y una base de datos. Delante, React.",   // BORRADOR (revisión de textos)
     "proj.pkc.meet3": "temporada 2026",
     "proj.pkc.alt": "Ilustración del diseño de la web de Protecsol Karting Cup",
     "proj.pkc.strip": "Cómo está hecha la web",
-    "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Base de datos", "proj.pkc.s1.bottom": "capa de datos",
+    "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Base de datos", "proj.pkc.s1.bottom": "inscripciones y resultados",   // BORRADOR (revisión de textos)
     "proj.pkc.s2.top": "back end", "proj.pkc.s2.name": "PHP", "proj.pkc.s2.bottom": "MVC",
     "proj.pkc.s3.top": "online", "proj.pkc.s3.name": "Web publicada", "proj.pkc.s3.bottom": "temporada 2026",
     "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interfaz", "proj.pkc.s4.bottom": "React, TypeScript",
     "proj.pkc.s5.top": "visibilidad", "proj.pkc.s5.name": "SEO", "proj.pkc.s5.bottom": "buscadores y redes",
 
-    "proj.chess.area": "ajedrez educativo",
-    "proj.chess.type": "plataforma de aprendizaje",
-    "proj.chess.summary": "Una plataforma para aprender ajedrez. Los cursos se construyen con estudios y líneas, y los ejercicios salen de esas líneas y de sus trampas. Las jugadas se auditan con Stockfish 19. El progreso y la XP se guardan en el navegador: sin cuentas, sin backend y sin vídeos.",
+    "proj.chess.area": "educación",   // BORRADOR (revisión de textos)
+    "proj.chess.type": "cursos de ajedrez",   // BORRADOR (revisión de textos)
+    "proj.chess.summary": "Ajedrez que se aprende moviendo piezas, sin vídeos. Cada curso enseña unas líneas, y los ejercicios salen de ellas y de sus trampas. Las jugadas están revisadas con Stockfish 19. No hace falta cuenta: el progreso y la XP se guardan en tu navegador.",   // BORRADOR (revisión de textos)
     "proj.chess.meet2": "plataforma de ajedrez",
     "proj.chess.alt": "Dibujo de un curso de ajedrez: un tablero con una línea resaltada y una lista de ejercicios",
-    "proj.chess.strip": "Cómo se construye el contenido",
+    "proj.chess.strip": "Qué hay dentro",   // BORRADOR (revisión de textos)
     "proj.chess.s1.top": "contenido", "proj.chess.s1.name": "Cursos", "proj.chess.s1.bottom": "estudios y líneas",
     "proj.chess.s2.top": "estructura", "proj.chess.s2.name": "Capítulos", "proj.chess.s2.bottom": "dentro de cada curso",
     "proj.chess.s3.top": "contenido", "proj.chess.s3.name": "Líneas", "proj.chess.s3.bottom": "variantes y trampas",
     "proj.chess.s4.top": "práctica", "proj.chess.s4.name": "Ejercicios", "proj.chess.s4.bottom": "de líneas y trampas",
-    "proj.chess.s5.top": "calidad", "proj.chess.s5.name": "Auditoría", "proj.chess.s5.bottom": "Stockfish 19",
+    "proj.chess.s5.top": "calidad", "proj.chess.s5.name": "Revisión", "proj.chess.s5.bottom": "Stockfish 19",   // BORRADOR (revisión de textos)
 
-    "proj.uni.area": "herramientas para estudiantes",
-    "proj.uni.type": "herramientas de estudio",
-    "proj.uni.summary": "Herramientas gratuitas para estudiantes que se presentan a la PAU (selectividad). Hechas para calcular notas, ponderaciones y notas de acceso sin hojas de cálculo.",
+    "proj.uni.area": "acceso a la universidad",   // BORRADOR (revisión de textos)
+    "proj.uni.type": "calculadora de notas",   // BORRADOR (revisión de textos)
+    "proj.uni.summary": "Te presentas a la PAU (selectividad) y quieres saber si entras en tu carrera. Aquí calculas tu nota con las ponderaciones y la comparas con las notas de corte oficiales. Es gratis.",   // BORRADOR (revisión de textos)
     "proj.uni.meet2": "herramientas para la PAU",
     "proj.uni.alt": "Dibujo de herramientas de estudio: una calculadora de notas con campos y un resultado",
-    "proj.uni.strip": "Alcance, en desarrollo",
+    "proj.uni.strip": "Qué incluye",   // BORRADOR (revisión de textos)
     "proj.uni.fig.price": "gratis",
     "proj.uni.s1.name": "Cálculo de notas",
     "proj.uni.s2.name": "Ponderaciones",
     "proj.uni.s3.name": "Notas de corte",
     "proj.uni.s4.name": "Simulador de acceso",
-    "proj.uni.s5.name": "Utilidades de estudio",
+    "proj.uni.s5.name": "Calendario y becas",   // BORRADOR (revisión de textos)
 
     "proj.snap.area": "multijugador en tiempo real",
     "proj.snap.type": "juego de adivinar",
-    "proj.snap.summary": "Un juego multijugador en tiempo real: los jugadores entran en salas privadas e intentan adivinar quién ha enviado una foto o un vídeo antes de que desaparezca.",
+    "proj.snap.summary": "Creas una sala privada, pasas el código y entran los demás. Sale una foto o un vídeo y tenéis que adivinar quién lo ha enviado antes de que desaparezca. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "juego multijugador",
     "proj.snap.alt": "Dibujo de una sala de juego: avatares de jugadores alrededor de una foto que se desvanece",
-    "proj.snap.strip": "El bucle de juego, en desarrollo",
+    "proj.snap.strip": "Cómo va una partida",   // BORRADOR (revisión de textos)
     "proj.snap.fig.rooms": "privadas",
     "proj.snap.s1.name": "Sala privada",
     "proj.snap.s2.name": "Foto o vídeo",
@@ -448,49 +448,49 @@ const stringsProjects = {
     "stat.rooms": "sales",
     "stat.license": "llicència",
 
-    "proj.pkc.area": "programació web",
-    "proj.pkc.type": "plataforma de campionat",
-    "proj.pkc.summary": "Protecsol Karting Cup és el campionat amateur de karting d'Empuriabrava. El calendari, les inscripcions i les classificacions en directe són en un sol lloc web que he fet jo de dalt a baix: base de dades, backend en PHP, frontend en React i SEO.",
+    "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
+    "proj.pkc.type": "web d'un campionat",   // BORRADOR (revisión de textos)
+    "proj.pkc.summary": "El campionat amateur de karting d'Empuriabrava. El seu web l'he fet tot jo: calendari, inscripcions i classificacions en directe. Al darrere hi ha PHP i una base de dades. Al davant, React.",   // BORRADOR (revisión de textos)
     "proj.pkc.meet3": "temporada 2026",
     "proj.pkc.alt": "Il·lustració del disseny del lloc web de Protecsol Karting Cup",
-    "proj.pkc.strip": "Com està fet el lloc web",
-    "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Base de dades", "proj.pkc.s1.bottom": "capa de dades",
+    "proj.pkc.strip": "Com està fet el web",   // BORRADOR (revisión de textos)
+    "proj.pkc.s1.top": "back end", "proj.pkc.s1.name": "Base de dades", "proj.pkc.s1.bottom": "inscripcions i resultats",   // BORRADOR (revisión de textos)
     "proj.pkc.s2.top": "back end", "proj.pkc.s2.name": "PHP", "proj.pkc.s2.bottom": "MVC",
-    "proj.pkc.s3.top": "en línia", "proj.pkc.s3.name": "Lloc web publicat", "proj.pkc.s3.bottom": "temporada 2026",
+    "proj.pkc.s3.top": "en línia", "proj.pkc.s3.name": "Web publicat", "proj.pkc.s3.bottom": "temporada 2026",
     "proj.pkc.s4.top": "front end", "proj.pkc.s4.name": "Interfície", "proj.pkc.s4.bottom": "React, TypeScript",
     "proj.pkc.s5.top": "visibilitat", "proj.pkc.s5.name": "SEO", "proj.pkc.s5.bottom": "cercadors i xarxes",
 
-    "proj.chess.area": "escacs educatius",
-    "proj.chess.type": "plataforma d'aprenentatge",
-    "proj.chess.summary": "Una plataforma per aprendre escacs. Els cursos es construeixen amb estudis i línies, i els exercicis surten d'aquestes línies i de les seves trampes. Les jugades s'auditen amb Stockfish 19. El progrés i l'XP es desen al navegador: sense comptes, sense backend i sense vídeos.",
+    "proj.chess.area": "educació",   // BORRADOR (revisión de textos)
+    "proj.chess.type": "cursos d'escacs",   // BORRADOR (revisión de textos)
+    "proj.chess.summary": "Escacs que s'aprenen movent peces, sense vídeos. Cada curs ensenya unes línies, i els exercicis surten d'elles i de les seves trampes. Les jugades estan revisades amb Stockfish 19. No cal cap compte: el progrés i l'XP es guarden al teu navegador.",   // BORRADOR (revisión de textos)
     "proj.chess.meet2": "plataforma d'escacs",
     "proj.chess.alt": "Dibuix d'un curs d'escacs: un tauler amb una línia ressaltada i una llista d'exercicis",
-    "proj.chess.strip": "Com es construeix el contingut",
+    "proj.chess.strip": "Què hi ha a dins",   // BORRADOR (revisión de textos)
     "proj.chess.s1.top": "contingut", "proj.chess.s1.name": "Cursos", "proj.chess.s1.bottom": "estudis i línies",
     "proj.chess.s2.top": "estructura", "proj.chess.s2.name": "Capítols", "proj.chess.s2.bottom": "dins de cada curs",
     "proj.chess.s3.top": "contingut", "proj.chess.s3.name": "Línies", "proj.chess.s3.bottom": "variants i trampes",
     "proj.chess.s4.top": "pràctica", "proj.chess.s4.name": "Exercicis", "proj.chess.s4.bottom": "de línies i trampes",
-    "proj.chess.s5.top": "qualitat", "proj.chess.s5.name": "Auditoria", "proj.chess.s5.bottom": "Stockfish 19",
+    "proj.chess.s5.top": "qualitat", "proj.chess.s5.name": "Revisió", "proj.chess.s5.bottom": "Stockfish 19",   // BORRADOR (revisión de textos)
 
-    "proj.uni.area": "eines per a estudiants",
-    "proj.uni.type": "eines d'estudi",
-    "proj.uni.summary": "Eines gratuïtes per a estudiants que es presenten a la PAU (selectivitat). Fetes per calcular notes, ponderacions i notes d'accés sense fulls de càlcul.",
+    "proj.uni.area": "accés a la universitat",   // BORRADOR (revisión de textos)
+    "proj.uni.type": "calculadora de notes",   // BORRADOR (revisión de textos)
+    "proj.uni.summary": "Et presentes a la PAU (selectivitat) i vols saber si entres a la teva carrera. Aquí calcules la teva nota amb les ponderacions i la compares amb les notes de tall oficials. És gratis.",   // BORRADOR (revisión de textos)
     "proj.uni.meet2": "eines per a la PAU",
     "proj.uni.alt": "Dibuix d'eines d'estudi: una calculadora de notes amb camps i un resultat",
-    "proj.uni.strip": "Abast, en desenvolupament",
+    "proj.uni.strip": "Què inclou",   // BORRADOR (revisión de textos)
     "proj.uni.fig.price": "gratuït",
     "proj.uni.s1.name": "Càlcul de notes",
     "proj.uni.s2.name": "Ponderacions",
     "proj.uni.s3.name": "Notes de tall",
     "proj.uni.s4.name": "Simulador d'accés",
-    "proj.uni.s5.name": "Utilitats d'estudi",
+    "proj.uni.s5.name": "Calendari i beques",   // BORRADOR (revisión de textos)
 
     "proj.snap.area": "multijugador en temps real",
     "proj.snap.type": "joc d'endevinar",
-    "proj.snap.summary": "Un joc multijugador en temps real: els jugadors entren a sales privades i intenten endevinar qui ha enviat una foto o un vídeo abans que desaparegui.",
+    "proj.snap.summary": "Crees una sala privada, passes el codi i entren els altres. Surt una foto o un vídeo i heu d'endevinar qui l'ha enviat abans que desaparegui. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "joc multijugador",
     "proj.snap.alt": "Dibuix d'una sala de joc: avatars de jugadors al voltant d'una foto que s'esvaeix",
-    "proj.snap.strip": "El bucle de joc, en desenvolupament",
+    "proj.snap.strip": "Com va una partida",   // BORRADOR (revisión de textos)
     "proj.snap.fig.rooms": "privades",
     "proj.snap.s1.name": "Sala privada",
     "proj.snap.s2.name": "Foto o vídeo",
@@ -502,8 +502,8 @@ const stringsProjects = {
 
 const stringsTimeline = {
   en: {
-    "timeline.head1": "from learning",
-    "timeline.head2": "to building",
+    "timeline.head1": "i study",   // BORRADOR (revisión de textos)
+    "timeline.head2": "and i code",   // BORRADOR (revisión de textos)
     "timeline.listLabel": "The path so far",
     "timeline.r1.label": "studies",
     "timeline.r1.lead": "Studying DAW.",
@@ -523,26 +523,26 @@ const stringsTimeline = {
     "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students and a real-time multiplayer game. One is live; three are in development.",
     "timeline.r5.alt": "Four small line drawings, one per project: a website, a chessboard, a calculator and a game room",
     "timeline.r6.label": "exploring",
-    "timeline.r7.label": "next",
+    "timeline.r7.label": "looking for",   // BORRADOR (revisión de textos)
     "timeline.r7.lead": "What's next.",
-    "timeline.r7.body": "I'm looking for work and projects, and after that, ???. New projects go here once they're official.",   // BORRADOR (revisión de diseño)
+    "timeline.r7.body": "I'm looking for work and projects. If you have something in mind, write to me. And after DAW, ???.",   // BORRADOR (revisión de textos)
     "timeline.r7.alt": "A stylised circuit map seen from above, with one lap lit in red",
     "timeline.art.now": "now",
     "timeline.art.planned": "next",
 
-    "skills.worked": "worked with",
-    "skills.exploring": "exploring",
+    "skills.worked": "I've used it",   // BORRADOR (revisión de textos)
+    "skills.exploring": "learning",   // BORRADOR (revisión de textos)
     "skills.cat.frontend": "Frontend",
     "skills.cat.backend": "Backend",
     "skills.cat.data": "Databases",
     "skills.cat.ops": "DevOps & Systems",
     "skills.cat.vcs": "Version control",
-    "skills.cat.ai": "AI & workflow",
-    "skills.exploringNote": "still learning"
+    "skills.cat.ai": "AI tools",   // BORRADOR (revisión de textos)
+    "skills.exploringNote": "I'm on it right now"   // BORRADOR (revisión de textos)
   },
   es: {
-    "timeline.head1": "de aprender",
-    "timeline.head2": "a construir",
+    "timeline.head1": "estudio",   // BORRADOR (revisión de textos)
+    "timeline.head2": "y programo",   // BORRADOR (revisión de textos)
     "timeline.listLabel": "Trayectoria hasta ahora",
     "timeline.r1.label": "estudios",
     "timeline.r1.lead": "Estudio DAW.",
@@ -562,26 +562,26 @@ const stringsTimeline = {
     "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes y un juego multijugador en tiempo real. Uno está publicado; tres están en desarrollo.",
     "timeline.r5.alt": "Cuatro pequeños dibujos de líneas, uno por proyecto: una web, un tablero de ajedrez, una calculadora y una sala de juego",
     "timeline.r6.label": "explorando",
-    "timeline.r7.label": "siguiente",
+    "timeline.r7.label": "lo que busco",   // BORRADOR (revisión de textos)
     "timeline.r7.lead": "Lo que viene.",
-    "timeline.r7.body": "Busco trabajo y proyectos, y después, ???. Los proyectos nuevos irán aquí cuando sean oficiales.",   // BORRADOR (revisión de diseño)
+    "timeline.r7.body": "Busco trabajo y proyectos. Si tienes algo entre manos, escríbeme. Y después de DAW, ???.",   // BORRADOR (revisión de textos)
     "timeline.r7.alt": "Un mapa estilizado de un circuito visto desde arriba, con una vuelta iluminada en rojo",
     "timeline.art.now": "ahora",
     "timeline.art.planned": "después",
 
-    "skills.worked": "trabajado con",
-    "skills.exploring": "explorando",
+    "skills.worked": "ya lo he usado",   // BORRADOR (revisión de textos)
+    "skills.exploring": "aprendiendo",   // BORRADOR (revisión de textos)
     "skills.cat.frontend": "Frontend",
     "skills.cat.backend": "Backend",
     "skills.cat.data": "Bases de datos",
     "skills.cat.ops": "DevOps y sistemas",
     "skills.cat.vcs": "Control de versiones",
-    "skills.cat.ai": "IA y flujo de trabajo",
-    "skills.exploringNote": "aún aprendiendo"
+    "skills.cat.ai": "Herramientas de IA",   // BORRADOR (revisión de textos)
+    "skills.exploringNote": "estoy con ello ahora"   // BORRADOR (revisión de textos)
   },
   ca: {
-    "timeline.head1": "d'aprendre",
-    "timeline.head2": "a construir",
+    "timeline.head1": "estudio",   // BORRADOR (revisión de textos)
+    "timeline.head2": "i programo",   // BORRADOR (revisión de textos)
     "timeline.listLabel": "Trajectòria fins ara",
     "timeline.r1.label": "estudis",
     "timeline.r1.lead": "Estudio DAW.",
@@ -601,22 +601,22 @@ const stringsTimeline = {
     "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants i un joc multijugador en temps real. Un està publicat; tres estan en desenvolupament.",
     "timeline.r5.alt": "Quatre petits dibuixos de línies, un per projecte: un lloc web, un tauler d'escacs, una calculadora i una sala de joc",
     "timeline.r6.label": "explorant",
-    "timeline.r7.label": "següent",
+    "timeline.r7.label": "el que busco",   // BORRADOR (revisión de textos)
     "timeline.r7.lead": "El que ve.",
-    "timeline.r7.body": "Busco feina i projectes, i després, ???. Els projectes nous aniran aquí quan siguin oficials.",   // BORRADOR (revisión de diseño)
+    "timeline.r7.body": "Busco feina i projectes. Si tens alguna cosa entre mans, escriu-me. I després de DAW, ???.",   // BORRADOR (revisión de textos)
     "timeline.r7.alt": "Un mapa estilitzat d'un circuit vist des de dalt, amb una volta il·luminada en vermell",
     "timeline.art.now": "ara",
     "timeline.art.planned": "després",
 
-    "skills.worked": "treballat amb",
-    "skills.exploring": "explorant",
+    "skills.worked": "ja ho he fet servir",   // BORRADOR (revisión de textos)
+    "skills.exploring": "aprenent",   // BORRADOR (revisión de textos)
     "skills.cat.frontend": "Frontend",
     "skills.cat.backend": "Backend",
     "skills.cat.data": "Bases de dades",
     "skills.cat.ops": "DevOps i sistemes",
     "skills.cat.vcs": "Control de versions",
-    "skills.cat.ai": "IA i flux de treball",
-    "skills.exploringNote": "encara aprenent"
+    "skills.cat.ai": "Eines d'IA",   // BORRADOR (revisión de textos)
+    "skills.exploringNote": "ara mateix hi estic"   // BORRADOR (revisión de textos)
   }
 };
 
@@ -640,7 +640,7 @@ const stringsPaddock = {
     "paddock.head1": "dins dels",
     "paddock.head2": "projectes",
     "paddock.tabs.label": "Tria un projecte",
-    "paddock.cta": "visita el lloc web",
+    "paddock.cta": "visitar el web",   // BORRADOR (revisión de textos)
     "paddock.credit": "Es mostra amb permís de Protecsol."
   }
 };
@@ -694,11 +694,11 @@ const stringsFooter = {
 // ─────────────────────────────────────────────────────────────────
 const stringsWorld = {
   en: {
-    "hint.scroll": "scroll to go on",
-    "hint.swipe": "swipe up to go on",
+    "hint.scroll": "scroll to keep going",   // BORRADOR (revisión de textos)
+    "hint.swipe": "swipe up to keep going",   // BORRADOR (revisión de textos)
     "hint.modes": "scroll to see the modes",   // BORRADOR (ronda 25): revisar copy
     "hint.modesSwipe": "swipe up to see the modes",   // BORRADOR
-    "hint.aria": "scroll down, or press here to go on",
+    "hint.aria": "scroll down, or press here to keep going",   // BORRADOR (revisión de textos)
     "back.worlds.aria": "back to the selector of worlds",
     "mode.btn": "mode",
     "mode.aria": "change the mode: experience, simple or chat",
@@ -706,24 +706,24 @@ const stringsWorld = {
     "mode.exp": "experience",
     "mode.here": "you are here",
     "mode.simple": "simple",
-    "mode.simple.s": "one plain page",
+    "mode.simple.s": "all on one page",   // BORRADOR (revisión de textos)
     "mode.chat": "chat",
-    "mode.chat.s": "ask me anything",
+    "mode.chat.s": "ask ???",   // BORRADOR (revisión de textos)
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "work and projects",   // BORRADOR (revisión de diseño)
     "about.me.head1": "a bit more",
     "about.me.head2": "about me",
-    "about.me.label": "who",
-    "about.me.lead": "I'm Enric, NK online. I'm from Girona and I'm learning to be a full-stack developer. One project is live and three are in development.",
-    "about.me.f1.label": "background",
-    "about.me.f1": "I come from science: I take a problem apart before I solve it.",
+    "about.me.label": "who I am",   // BORRADOR (revisión de textos)
+    "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, which is live, and I have three more projects on the go.",   // BORRADOR (revisión de textos)
+    "about.me.f1.label": "where I come from",   // BORRADOR (revisión de textos)
+    "about.me.f1": "I did science at school. Before I write any code, I take the problem apart.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "discipline",
-    "about.me.f2": "Martial arts and music gave me focus and routine.",
-    "about.me.f3.label": "off the keyboard",
-    "about.me.f3": "F1, karting, games and retro terminals, which is why this site looks like one.",
+    "about.me.f2": "Mixed martial arts, piano and drums. That's where I learned to stick at things.",   // BORRADOR (revisión de textos)
+    "about.me.f3.label": "when I'm not coding",   // BORRADOR (revisión de textos)
+    "about.me.f3": "F1, karting, video games and retro terminals. That's why this site looks like one.",   // BORRADOR (revisión de textos)
     "ring.title": "four projects, one already live",   // BORRADOR (titular de trabajo)
-    "ring.hint": "each segment of the ring is one project. pick one to see what it is and how it is made.",
+    "ring.hint": "each piece of the ring is a project. pick one and I'll show you.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projects",
     "sys.head": "worlds",
     "sys.enter": "enter",
@@ -735,28 +735,28 @@ const stringsWorld = {
     "art.chess": "lines & exercises",
     "art.uni": "access marks",
     "art.snap": "private room",
-    "proj.pkc.blurb": "The amateur karting championship of Empuriabrava. Calendar, registration and live rankings in one site I built end to end.",
-    "proj.chess.blurb": "A chess learning platform. Courses are built from studies and lines; exercises come from those lines and their traps, audited with Stockfish 19.",
-    "proj.uni.blurb": "Free tools for students taking the PAU, the Spanish university entrance exams: grades, weightings and access marks without the spreadsheet.",
-    "proj.snap.blurb": "Players join private rooms and try to guess who sent a photo or video before it disappears. Real time.",
+    "proj.pkc.blurb": "The amateur karting championship of Empuriabrava, with calendar, registration and live standings. I built the whole site myself.",   // BORRADOR (revisión de textos)
+    "proj.chess.blurb": "Chess you learn by moving pieces. The exercises come from each course's lines and traps, and the moves are checked with Stockfish 19.",   // BORRADOR (revisión de textos)
+    "proj.uni.blurb": "For anyone sitting the PAU, Spain's university entrance exams: it works out your mark with its weightings and compares it with the official cut-off marks. Free.",   // BORRADOR (revisión de textos)
+    "proj.snap.blurb": "A private room, a photo or video, and a few seconds to guess who sent it. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
     "common.copy": "copy",
     "common.cv": "download CV (PDF)",
     "common.copied": "copied",
     "common.copyFail": "select + ctrl c",
-    "skills.note.near": "bright, near: worked with.",
-    "skills.note.far": "dim, far: exploring.",
-    "skills.hoverHint": "hover a skill to light it, click to focus it, drag to turn",
+    "skills.note.near": "the bright ones I've already used.",   // BORRADOR (revisión de textos)
+    "skills.note.far": "the dim ones I'm still learning.",   // BORRADOR (revisión de textos)
+    "skills.hoverHint": "hover to light them up, click to get closer, drag to turn",   // BORRADOR (revisión de textos)
     "skills.title": "my stack",   // BORRADOR (revisión de diseño)
     "proj.how": "how it is made",
-    "skills.tapHint": "tap a point or a group to focus it",
+    "skills.tapHint": "tap a point or a group to get closer",   // BORRADOR (revisión de textos)
     "skills.usedIn": "used in"
   },
   es: {
-    "hint.scroll": "desplázate para seguir",
+    "hint.scroll": "baja para seguir",   // BORRADOR (revisión de textos)
     "hint.swipe": "desliza hacia arriba para seguir",
-    "hint.modes": "desplázate para ver los modos",   // BORRADOR (ronda 25)
+    "hint.modes": "baja para ver los modos",   // BORRADOR (revisión de textos)
     "hint.modesSwipe": "desliza hacia arriba para ver los modos",   // BORRADOR
-    "hint.aria": "desplázate hacia abajo, o pulsa aquí para avanzar",
+    "hint.aria": "baja, o pulsa aquí para seguir",   // BORRADOR (revisión de textos)
     "back.worlds.aria": "volver al selector de mundos",
     "mode.btn": "modo",
     "mode.aria": "cambiar de modo: experiencia, simple o chat",
@@ -764,24 +764,24 @@ const stringsWorld = {
     "mode.exp": "experiencia",
     "mode.here": "estás aquí",
     "mode.simple": "simple",
-    "mode.simple.s": "una página sencilla",
+    "mode.simple.s": "todo en una página",   // BORRADOR (revisión de textos)
     "mode.chat": "chat",
-    "mode.chat.s": "pregúntame",
+    "mode.chat.s": "pregúntale a ???",   // BORRADOR (revisión de textos)
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "trabajo y proyectos",   // BORRADOR (revisión de diseño)
     "about.me.head1": "un poco más",
     "about.me.head2": "sobre mí",
-    "about.me.label": "quién",
-    "about.me.lead": "Soy Enric, NK en internet. Soy de Girona y estoy aprendiendo a ser desarrollador full-stack. Tengo un proyecto publicado y tres en desarrollo.",
-    "about.me.f1.label": "base",
-    "about.me.f1": "Vengo de ciencias: desmonto el problema antes de resolverlo.",
+    "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, que ya está publicada, y tengo tres proyectos más en marcha.",   // BORRADOR (revisión de textos)
+    "about.me.f1.label": "de dónde vengo",   // BORRADOR (revisión de textos)
+    "about.me.f1": "Hice el bachillerato de ciencias. Antes de escribir código, desmonto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
-    "about.me.f2": "Las artes marciales y la música me han dado foco y constancia.",
-    "about.me.f3.label": "fuera del teclado",
-    "about.me.f3": "F1, karting, videojuegos y terminales retro; por eso esta web parece una.",
+    "about.me.f2": "Artes marciales mixtas, piano y batería. De ahí me viene la constancia.",   // BORRADOR (revisión de textos)
+    "about.me.f3.label": "cuando no programo",   // BORRADOR (revisión de textos)
+    "about.me.f3": "F1, karting, videojuegos y terminales retro. Por eso esta web parece una.",   // BORRADOR (revisión de textos)
     "ring.title": "cuatro proyectos, uno ya publicado",   // BORRADOR (titular de trabajo)
-    "ring.hint": "cada segmento del anillo es un proyecto. elige uno para ver qué es y cómo está hecho.",
+    "ring.hint": "cada trozo del anillo es un proyecto. elige uno y te lo enseño.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} proyectos",
     "sys.head": "mundos",
     "sys.enter": "entrar",
@@ -793,28 +793,28 @@ const stringsWorld = {
     "art.chess": "líneas y ejercicios",
     "art.uni": "notas de acceso",
     "art.snap": "sala privada",
-    "proj.pkc.blurb": "El campeonato amateur de karting de Empuriabrava. Calendario, inscripciones y clasificaciones en directo en una sola web que he hecho yo de principio a fin.",
-    "proj.chess.blurb": "Una plataforma para aprender ajedrez. Los cursos se construyen con estudios y líneas; los ejercicios salen de esas líneas y sus trampas, auditados con Stockfish 19.",
-    "proj.uni.blurb": "Herramientas gratuitas para estudiantes de la PAU: notas, ponderaciones y notas de acceso sin hojas de cálculo.",
-    "proj.snap.blurb": "Los jugadores entran en salas privadas e intentan adivinar quién ha enviado una foto o un vídeo antes de que desaparezca. En tiempo real.",
+    "proj.pkc.blurb": "El campeonato amateur de karting de Empuriabrava, con calendario, inscripciones y clasificaciones en directo. La web la he hecho entera yo.",   // BORRADOR (revisión de textos)
+    "proj.chess.blurb": "Ajedrez que se aprende moviendo piezas. Los ejercicios salen de las líneas de cada curso y de sus trampas, y las jugadas están revisadas con Stockfish 19.",   // BORRADOR (revisión de textos)
+    "proj.uni.blurb": "Para quien se presenta a la PAU: calcula tu nota con las ponderaciones y la compara con las notas de corte oficiales. Gratis.",   // BORRADOR (revisión de textos)
+    "proj.snap.blurb": "Una sala privada, una foto o un vídeo y pocos segundos para adivinar quién lo ha enviado. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
     "common.copy": "copiar",
     "common.cv": "descargar CV (PDF)",
     "common.copied": "copiado",
     "common.copyFail": "selecciona + ctrl c",
-    "skills.note.near": "brillante y cerca: trabajado con.",
-    "skills.note.far": "tenue y lejos: explorando.",
-    "skills.hoverHint": "pasa el cursor por una habilidad para iluminarla, haz clic para enfocarla, arrastra para girar",
+    "skills.note.near": "las que brillan ya las he usado.",   // BORRADOR (revisión de textos)
+    "skills.note.far": "las apagadas las estoy aprendiendo.",   // BORRADOR (revisión de textos)
+    "skills.hoverHint": "pasa el ratón para encenderlas, haz clic para acercarte, arrastra para girar",   // BORRADOR (revisión de textos)
     "skills.title": "mi stack",   // BORRADOR (revisión de diseño)
     "proj.how": "cómo está hecho",
-    "skills.tapHint": "toca un punto o un grupo para enfocarlo",
+    "skills.tapHint": "toca un punto o un grupo para acercarte",   // BORRADOR (revisión de textos)
     "skills.usedIn": "usado en"
   },
   ca: {
-    "hint.scroll": "desplaça't per seguir",
+    "hint.scroll": "baixa per seguir",   // BORRADOR (revisión de textos)
     "hint.swipe": "llisca cap amunt per seguir",
-    "hint.modes": "desplaça't per veure els modes",   // BORRADOR (ronda 25)
+    "hint.modes": "baixa per veure els modes",   // BORRADOR (revisión de textos)
     "hint.modesSwipe": "llisca cap amunt per veure els modes",   // BORRADOR
-    "hint.aria": "desplaça't cap avall, o prem aquí per avançar",
+    "hint.aria": "baixa, o prem aquí per seguir",   // BORRADOR (revisión de textos)
     "back.worlds.aria": "tornar al selector de móns",
     "mode.btn": "mode",
     "mode.aria": "canviar de mode: experiència, simple o xat",
@@ -822,24 +822,24 @@ const stringsWorld = {
     "mode.exp": "experiència",
     "mode.here": "ets aquí",
     "mode.simple": "simple",
-    "mode.simple.s": "una pàgina senzilla",
+    "mode.simple.s": "tot en una pàgina",   // BORRADOR (revisión de textos)
     "mode.chat": "xat",
-    "mode.chat.s": "pregunta'm",
+    "mode.chat.s": "pregunta a ???",   // BORRADOR (revisión de textos)
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "feina i projectes",   // BORRADOR (revisión de diseño)
     "about.me.head1": "una mica més",
     "about.me.head2": "sobre mi",
-    "about.me.label": "qui",
-    "about.me.lead": "Sóc l'Enric, NK a internet. Sóc de Girona i estic aprenent a ser desenvolupador full-stack. Tinc un projecte publicat i tres en desenvolupament.",
-    "about.me.f1.label": "base",
-    "about.me.f1": "Vinc de ciències: desmunto el problema abans de resoldre'l.",
+    "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, que ja està publicat, i tinc tres projectes més en marxa.",   // BORRADOR (revisión de textos)
+    "about.me.f1.label": "d'on vinc",   // BORRADOR (revisión de textos)
+    "about.me.f1": "Vaig fer el batxillerat de ciències. Abans d'escriure codi, desmunto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
-    "about.me.f2": "Les arts marcials i la música m'han donat focus i constància.",
-    "about.me.f3.label": "fora del teclat",
-    "about.me.f3": "F1, karting, videojocs i terminals retro; per això aquesta web sembla una.",
+    "about.me.f2": "Arts marcials mixtes, piano i bateria. D'aquí em ve la constància.",   // BORRADOR (revisión de textos)
+    "about.me.f3.label": "quan no programo",   // BORRADOR (revisión de textos)
+    "about.me.f3": "F1, karting, videojocs i terminals retro. Per això aquest web en sembla una.",   // BORRADOR (revisión de textos)
     "ring.title": "quatre projectes, un ja publicat",   // BORRADOR (titular de trabajo)
-    "ring.hint": "cada segment de l'anell és un projecte. tria'n un per veure què és i com està fet.",
+    "ring.hint": "cada tros de l'anell és un projecte. tria'n un i te l'ensenyo.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projectes",
     "sys.head": "mons",
     "sys.enter": "entrar",
@@ -851,20 +851,20 @@ const stringsWorld = {
     "art.chess": "línies i exercicis",
     "art.uni": "notes d'accés",
     "art.snap": "sala privada",
-    "proj.pkc.blurb": "El campionat amateur de karting d'Empuriabrava. Calendari, inscripcions i classificacions en directe en un sol lloc web que he fet jo de dalt a baix.",
-    "proj.chess.blurb": "Una plataforma per aprendre escacs. Els cursos es construeixen amb estudis i línies; els exercicis surten d'aquestes línies i les seves trampes, auditats amb Stockfish 19.",
-    "proj.uni.blurb": "Eines gratuïtes per a estudiants de la PAU: notes, ponderacions i notes d'accés sense fulls de càlcul.",
-    "proj.snap.blurb": "Els jugadors entren a sales privades i intenten endevinar qui ha enviat una foto o un vídeo abans que desaparegui. En temps real.",
+    "proj.pkc.blurb": "El campionat amateur de karting d'Empuriabrava, amb calendari, inscripcions i classificacions en directe. El web l'he fet tot jo.",   // BORRADOR (revisión de textos)
+    "proj.chess.blurb": "Escacs que s'aprenen movent peces. Els exercicis surten de les línies de cada curs i de les seves trampes, i les jugades estan revisades amb Stockfish 19.",   // BORRADOR (revisión de textos)
+    "proj.uni.blurb": "Per a qui es presenta a la PAU: calcula la teva nota amb les ponderacions i la compara amb les notes de tall oficials. Gratis.",   // BORRADOR (revisión de textos)
+    "proj.snap.blurb": "Una sala privada, una foto o un vídeo i pocs segons per endevinar qui l'ha enviat. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
     "common.copy": "copia",
     "common.cv": "descarrega el CV (PDF)",
     "common.copied": "copiat",
     "common.copyFail": "selecciona + ctrl c",
-    "skills.note.near": "brillant i a prop: treballat amb.",
-    "skills.note.far": "tènue i lluny: explorant.",
-    "skills.hoverHint": "passa el cursor per una habilitat per il·luminar-la, fes clic per enfocar-la, arrossega per girar",
+    "skills.note.near": "les que brillen ja les he fet servir.",   // BORRADOR (revisión de textos)
+    "skills.note.far": "les apagades les estic aprenent.",   // BORRADOR (revisión de textos)
+    "skills.hoverHint": "passa el ratolí per encendre-les, fes clic per acostar-t'hi, arrossega per girar",   // BORRADOR (revisión de textos)
     "skills.title": "el meu stack",   // BORRADOR (revisión de diseño)
     "proj.how": "com està fet",
-    "skills.tapHint": "toca un punt o un grup per enfocar-lo",
+    "skills.tapHint": "toca un punt o un grup per acostar-t'hi",   // BORRADOR (revisión de textos)
     "skills.usedIn": "usat a"
   }
 };
@@ -880,18 +880,18 @@ const stringsSimple = {
     "simple.hud": "simple",
     "simple.aria": "Open the simple version of this portfolio",
     "simple.title": "Enric Masella, simple mode",
-    "simple.desc": "Enric Masella's portfolio in a plain, quick-to-read version: about, projects, skills and contact on one page.",
+    "simple.desc": "Enric Masella's portfolio on a single page: who I am, what I've built and how to write to me.",   // BORRADOR (revisión de textos)
     "simple.full": "full experience",
     "simple.full.aria": "Go to the full interactive experience",
-    "simple.glance": "at a glance",
-    "simple.k.base": "based in",
+    "simple.glance": "the basics",   // BORRADOR (revisión de textos)
+    "simple.k.base": "where",   // BORRADOR (revisión de textos)
     "simple.k.study": "studying",
     "simple.k.seek": "looking for",
     "simple.k.projects": "projects",
     "simple.k.langs": "languages",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Web Application Development) now, ??? next",
-    "simple.v.projects": "4: 1 live, 3 in development",
+    "simple.v.projects": "one live and three on the go",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Spanish and Catalan native, English C1, Italian upper-intermediate, French intermediate",
     "simple.top": "back to top",
     "simple.nav": "Sections"
@@ -902,18 +902,18 @@ const stringsSimple = {
     "simple.hud": "simple",
     "simple.aria": "Abrir la versión simple de este portfolio",
     "simple.title": "Enric Masella, modo simple",
-    "simple.desc": "El portfolio de Enric Masella en una versión sencilla y rápida de leer: sobre mí, proyectos, habilidades y contacto en una sola página.",
+    "simple.desc": "Portfolio de Enric Masella en una sola página: quién soy, qué he hecho y cómo escribirme.",   // BORRADOR (revisión de textos)
     "simple.full": "experiencia completa",
     "simple.full.aria": "Ir a la experiencia interactiva completa",
-    "simple.glance": "de un vistazo",
-    "simple.k.base": "ubicación",
+    "simple.glance": "lo básico",   // BORRADOR (revisión de textos)
+    "simple.k.base": "dónde",   // BORRADOR (revisión de textos)
     "simple.k.study": "estudia",
     "simple.k.seek": "busca",
     "simple.k.projects": "proyectos",
     "simple.k.langs": "idiomas",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Desarrollo de Aplicaciones Web) ahora, ??? después",
-    "simple.v.projects": "4: 1 publicado, 3 en desarrollo",
+    "simple.v.projects": "uno publicado y tres en marcha",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Español y catalán nativos, inglés C1, italiano intermedio-alto, francés intermedio",
     "simple.top": "volver arriba",
     "simple.nav": "Secciones"
@@ -924,18 +924,18 @@ const stringsSimple = {
     "simple.hud": "simple",
     "simple.aria": "Obrir la versió simple d'aquest portfolio",
     "simple.title": "Enric Masella, mode simple",
-    "simple.desc": "El portfolio d'Enric Masella en una versió senzilla i ràpida de llegir: sobre mi, projectes, habilitats i contacte en una sola pàgina.",
+    "simple.desc": "Portfolio de l'Enric Masella en una sola pàgina: qui soc, què he fet i com escriure'm.",   // BORRADOR (revisión de textos)
     "simple.full": "experiència completa",
     "simple.full.aria": "Anar a l'experiència interactiva completa",
-    "simple.glance": "d'un cop d'ull",
-    "simple.k.base": "ubicació",
+    "simple.glance": "el més bàsic",   // BORRADOR (revisión de textos)
+    "simple.k.base": "on",   // BORRADOR (revisión de textos)
     "simple.k.study": "estudia",
     "simple.k.seek": "busca",
     "simple.k.projects": "projectes",
     "simple.k.langs": "idiomes",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Desenvolupament d'Aplicacions Web) ara, ??? després",
-    "simple.v.projects": "4: 1 publicat, 3 en desenvolupament",
+    "simple.v.projects": "un de publicat i tres en marxa",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Castellà i català natius, anglès C1, italià intermedi-alt, francès intermedi",
     "simple.top": "tornar a dalt",
     "simple.nav": "Seccions"
@@ -946,30 +946,17 @@ const stringsSimple = {
 // Los nombres «modo simple» y su frase salen de simple.btn / simple.hint (arriba). Borrador de copy: revisar.
 const stringsStage = {
   en: {
-    "stage.pick": "choose how to explore",
+    "stage.pick": "pick how to see it",   // BORRADOR (revisión de textos)
     "stage.enter": "enter",
-    "stage.chosen": "you chose",
     "stage.exp.name": "experience mode",
-    "stage.exp.hint": "The portfolio as a 3D flight.",
-    "stage.exp.desc": "You scroll and the camera moves from one section to the next.",
-    "stage.exp.t1": "3d flight",
-    "stage.exp.t2": "scroll to move",
-    "stage.exp.t3": "interactive skills",
-    "stage.simple.desc": "One page with everything: who I am, what I've built and how to reach me. No animations, so it loads fast on any device.",
-    "stage.simple.t1": "no effects",
-    "stage.simple.t2": "one page",
-    "stage.simple.t3": "quick to read",
+    "stage.exp.hint": "You fly through my projects in 3D.",   // BORRADOR (revisión de textos)
     "stage.chat.name": "chat mode",
-    "stage.chat.hint": "Ask what you want to know.",
-    "stage.chat.desc": "Something guards this site. Ask it about my projects, my stack or when I'm available. It answers, but it bites.",   // BORRADOR (ronda 31: ???)
-    "stage.chat.t1": "ask anything",
-    "stage.chat.t2": "short answers",
-    "stage.chat.t3": "real data only",
+    "stage.chat.hint": "Ask the guardian. It answers, but it bites.",   // BORRADOR (revisión de textos)
     "stage.soon": "soon",
     "stage.chat.soon": "This mode is not ready yet. For now, pick another one.",
     "stage.chat.back": "back to the modes",
     "stage.home": "start",
-    "stage.home.aria": "Back to the start, to choose how to explore again",
+    "stage.home.aria": "Back to the start, to pick another mode",   // BORRADOR (revisión de textos)
     "chat.h": "???",   // BORRADOR (ronda 31: ???)
     "chat.logLabel": "conversation",
     "chat.sugLabel": "questions to try",
@@ -979,25 +966,25 @@ const stringsStage = {
     "chat.privacy": "Answers come from this site's data. What you type stays in your browser.",
     "chat.me": "???",   // BORRADOR (ronda 31: ???)
     "chat.you": "you",
-    "chat.hi": "So you woke ???. Ask about the human: his projects, his stack, his CV or how to find him. Be quick, mortal.",   // BORRADOR (ronda 31: ???)
-    "chat.s1": "what have you built?",
-    "chat.s2": "what's your stack?",
-    "chat.s3": "how can I reach you?",
-    "chat.s4": "can I see your CV?",
-    "chat.r.projects": "{n} creations of the human, {live} already loose in the world. Look, and tremble:",   // BORRADOR (ronda 31: ???)
-    "chat.r.skills": "His arsenal. What he already wields:",   // BORRADOR (ronda 31: ???)
+    "chat.hi": "So you woke ???. If you came for the human, ask. Be quick, mortal.",   // BORRADOR (revisión de textos)
+    "chat.s1": "what has he built?",   // BORRADOR (revisión de textos)
+    "chat.s2": "what's his stack?",   // BORRADOR (revisión de textos)
+    "chat.s3": "how do I reach him?",   // BORRADOR (revisión de textos)
+    "chat.s4": "can I see his CV?",   // BORRADOR (revisión de textos)
+    "chat.r.projects": "The human has made {n} creatures. {live} is already loose:",   // BORRADOR (revisión de textos)
+    "chat.r.skills": "His arsenal. He has already fought with these:",   // BORRADOR (revisión de textos)
     "chat.r.exploring": "What he is still learning to tame",   // BORRADOR (ronda 31: ???)
-    "chat.r.contact": "You want to summon him? These are his seals. Email is the fastest:",   // BORRADOR (ronda 31: ???)
+    "chat.r.contact": "You want to summon him? An email will do:",   // BORRADOR (revisión de textos)
     "chat.r.cv": "His scroll. Read all of it, or do not come back:",   // BORRADOR (ronda 31: ???)
     "chat.r.avail": "The human is looking for work and projects. If you want him, come for him before the others do.",   // BORRADOR (revisión de diseño)
     "chat.r.langs": "The tongues the human speaks:",   // BORRADOR (ronda 31: ???)
-    "chat.r.none": "That does not matter to ???. Ask about the human: his projects, his stack, his CV or how to reach him.",   // BORRADOR (ronda 31: ???)
+    "chat.r.none": "??? does not care. Ask about the human: what he has built, what he uses or how to reach him.",   // BORRADOR (revisión de textos)
     "chat.ai": "Answered by your browser's on-device AI from this site's data. It can be wrong.",
     "chat.history": "history",   // BORRADOR (ronda 31: ???)
     "boss.hi2": "You again. Ask, and do not waste my eternity.",   // BORRADOR (ronda 31: ???)
     "boss.project": "{name}. A work of the human. Look, do not touch.",   // BORRADOR (ronda 31: ???)
-    "boss.about": "The human is called Enric. I guard his work; you are only visiting.",   // BORRADOR (ronda 31: ???)
-    "boss.rude1": "You dare? Watch your tongue, mortal, or it burns. Now ask something worth my time.",   // BORRADOR (ronda 31: ???)
+    "boss.about": "The human is called Enric. I guard what he makes. You are only visiting.",   // BORRADOR (revisión de textos)
+    "boss.rude1": "Watch your tongue, mortal, or you lose it. Now ask something worth my time.",   // BORRADOR (revisión de textos)
     "boss.rude2": "ENOUGH. Ask properly or burn with the rest.",   // BORRADOR (ronda 31: ???)
     "boss.laugh": "HA. HA. HA. Having fun? So am I, watching you stuck in here.",   // BORRADOR (ronda 31: ???)
     "boss.name": "My name? You will never know it. To you I am ???.",   // BORRADOR (ronda 31: ???)
@@ -1037,30 +1024,17 @@ const stringsStage = {
     "shot.snap.2": "The room, your photos and the vote (test game)"   // BORRADOR (capturas)
   },
   es: {
-    "stage.pick": "elige cómo explorar",
+    "stage.pick": "elige cómo verlo",   // BORRADOR (revisión de textos)
     "stage.enter": "entrar",
-    "stage.chosen": "has elegido",
-    "stage.exp.name": "modo experience",
-    "stage.exp.hint": "El portfolio como un vuelo en 3D.",
-    "stage.exp.desc": "Haces scroll y la cámara pasa de una sección a la siguiente.",
-    "stage.exp.t1": "vuelo 3d",
-    "stage.exp.t2": "scroll para moverte",
-    "stage.exp.t3": "habilidades interactivas",
-    "stage.simple.desc": "Una página con todo: quién soy, qué he hecho y cómo contactarme. Sin animaciones, así que carga rápido en cualquier dispositivo.",
-    "stage.simple.t1": "sin efectos",
-    "stage.simple.t2": "una página",
-    "stage.simple.t3": "rápido de leer",
+    "stage.exp.name": "modo experiencia",   // BORRADOR (revisión de textos)
+    "stage.exp.hint": "Vuelas por mis proyectos en 3D.",   // BORRADOR (revisión de textos)
     "stage.chat.name": "modo chat",
-    "stage.chat.hint": "Pregunta lo que quieras saber.",
-    "stage.chat.desc": "Algo guarda esta web. Pregúntale por mis proyectos, mi stack o mi disponibilidad. Contesta, pero muerde.",   // BORRADOR (ronda 31: ???)
-    "stage.chat.t1": "pregunta lo que quieras",
-    "stage.chat.t2": "respuestas cortas",
-    "stage.chat.t3": "solo datos reales",
+    "stage.chat.hint": "Pregúntale al guardián. Contesta, pero muerde.",   // BORRADOR (revisión de textos)
     "stage.soon": "pronto",
     "stage.chat.soon": "Este modo todavía no está listo. Por ahora, elige otro.",
     "stage.chat.back": "volver a los modos",
     "stage.home": "inicio",
-    "stage.home.aria": "Volver al inicio, para elegir cómo explorar otra vez",
+    "stage.home.aria": "Volver al inicio y elegir otro modo",   // BORRADOR (revisión de textos)
     "chat.h": "???",   // BORRADOR (ronda 31: ???)
     "chat.logLabel": "conversación",
     "chat.sugLabel": "preguntas para probar",
@@ -1070,25 +1044,25 @@ const stringsStage = {
     "chat.privacy": "Las respuestas salen de los datos de esta web. Lo que escribes se queda en tu navegador.",
     "chat.me": "???",   // BORRADOR (ronda 31: ???)
     "chat.you": "tú",
-    "chat.hi": "Así que has despertado a ???. Pregunta por el humano: sus proyectos, su stack, su CV o cómo encontrarlo. Rápido, mortal.",   // BORRADOR (ronda 31: ???)
-    "chat.s1": "¿qué has hecho?",
-    "chat.s2": "¿qué stack usas?",
-    "chat.s3": "¿cómo te contacto?",
-    "chat.s4": "¿puedo ver tu CV?",
-    "chat.r.projects": "{n} creaciones del humano, {live} ya suelta por el mundo. Mira y tiembla:",   // BORRADOR (ronda 31: ???)
-    "chat.r.skills": "Su arsenal. Lo que ya domina:",   // BORRADOR (ronda 31: ???)
+    "chat.hi": "Así que has despertado a ???. Si vienes por el humano, pregunta. Rápido, mortal.",   // BORRADOR (revisión de textos)
+    "chat.s1": "¿qué ha hecho?",   // BORRADOR (revisión de textos)
+    "chat.s2": "¿qué stack usa?",   // BORRADOR (revisión de textos)
+    "chat.s3": "¿cómo doy con él?",   // BORRADOR (revisión de textos)
+    "chat.s4": "¿puedo ver su CV?",   // BORRADOR (revisión de textos)
+    "chat.r.projects": "El humano ha creado {n} criaturas. {live} ya anda suelta:",   // BORRADOR (revisión de textos)
+    "chat.r.skills": "Su arsenal. Con esto ya ha peleado:",   // BORRADOR (revisión de textos)
     "chat.r.exploring": "Lo que aún aprende a domar",   // BORRADOR (ronda 31: ???)
-    "chat.r.contact": "¿Quieres invocarlo? Estos son sus sellos. El correo es lo más rápido:",   // BORRADOR (ronda 31: ???)
+    "chat.r.contact": "¿Quieres invocarlo? Con un correo basta:",   // BORRADOR (revisión de textos)
     "chat.r.cv": "Su pergamino. Léelo entero o no vuelvas:",   // BORRADOR (ronda 31: ???)
     "chat.r.avail": "El humano busca trabajo y proyectos. Si lo quieres, ven a por él antes que los demás.",   // BORRADOR (revisión de diseño)
     "chat.r.langs": "Las lenguas que habla el humano:",   // BORRADOR (ronda 31: ???)
-    "chat.r.none": "Eso a ??? no le importa. Pregunta por el humano: sus proyectos, su stack, su CV o cómo contactarlo.",   // BORRADOR (ronda 31: ???)
+    "chat.r.none": "Eso a ??? le da igual. Pregunta por el humano: qué ha hecho, qué usa o cómo dar con él.",   // BORRADOR (revisión de textos)
     "chat.ai": "Respondido por la IA local de tu navegador con los datos de esta web. Puede equivocarse.",
     "chat.history": "historial",   // BORRADOR (ronda 31: ???)
     "boss.hi2": "Otra vez tú. Pregunta, y no me hagas perder la eternidad.",   // BORRADOR (ronda 31: ???)
     "boss.project": "{name}. Obra del humano. Mira, pero no toques.",   // BORRADOR (ronda 31: ???)
-    "boss.about": "El humano se llama Enric. Yo guardo su obra; tú solo estás de visita.",   // BORRADOR (ronda 31: ???)
-    "boss.rude1": "¿Te atreves? Cuida esa lengua, mortal, o arderá. Ahora pregunta algo que valga la pena.",   // BORRADOR (ronda 31: ???)
+    "boss.about": "El humano se llama Enric. Yo guardo lo que hace. Tú estás de visita.",   // BORRADOR (revisión de textos)
+    "boss.rude1": "Cuida esa lengua, mortal, o te quedas sin ella. Y ahora pregunta algo que valga la pena.",   // BORRADOR (revisión de textos)
     "boss.rude2": "BASTA. Pregunta como es debido o arde con los demás.",   // BORRADOR (ronda 31: ???)
     "boss.laugh": "JA. JA. JA. ¿Te diviertes? Yo también, viéndote aquí atrapado.",   // BORRADOR (ronda 31: ???)
     "boss.name": "¿Mi nombre? Nunca lo sabrás. Para ti soy ???.",   // BORRADOR (ronda 31: ???)
@@ -1128,30 +1102,17 @@ const stringsStage = {
     "shot.snap.2": "La sala, tus fotos y el voto (partida de prueba)"   // BORRADOR (capturas)
   },
   ca: {
-    "stage.pick": "tria com explorar",
+    "stage.pick": "tria com veure-ho",   // BORRADOR (revisión de textos)
     "stage.enter": "entrar",
-    "stage.chosen": "has triat",
-    "stage.exp.name": "mode experience",
-    "stage.exp.hint": "El portfolio com un vol en 3D.",
-    "stage.exp.desc": "Fas scroll i la càmera passa d'una secció a la següent.",
-    "stage.exp.t1": "vol 3d",
-    "stage.exp.t2": "scroll per moure't",
-    "stage.exp.t3": "habilitats interactives",
-    "stage.simple.desc": "Una pàgina amb tot: qui sóc, què he fet i com contactar-me. Sense animacions, així que carrega ràpid a qualsevol dispositiu.",
-    "stage.simple.t1": "sense efectes",
-    "stage.simple.t2": "una pàgina",
-    "stage.simple.t3": "ràpid de llegir",
-    "stage.chat.name": "mode chat",
-    "stage.chat.hint": "Pregunta el que vulguis saber.",
-    "stage.chat.desc": "Alguna cosa guarda aquesta web. Pregunta-li pels meus projectes, el meu stack o la meva disponibilitat. Contesta, però mossega.",   // BORRADOR (ronda 31: ???)
-    "stage.chat.t1": "pregunta el que vulguis",
-    "stage.chat.t2": "respostes curtes",
-    "stage.chat.t3": "només dades reals",
+    "stage.exp.name": "mode experiència",   // BORRADOR (revisión de textos)
+    "stage.exp.hint": "Voles pels meus projectes en 3D.",   // BORRADOR (revisión de textos)
+    "stage.chat.name": "mode xat",
+    "stage.chat.hint": "Pregunta al guardià. Contesta, però mossega.",   // BORRADOR (revisión de textos)
     "stage.soon": "aviat",
     "stage.chat.soon": "Aquest mode encara no està llest. De moment, tria'n un altre.",
     "stage.chat.back": "tornar als modes",
     "stage.home": "inici",
-    "stage.home.aria": "Tornar a l'inici, per triar com explorar un altre cop",
+    "stage.home.aria": "Tornar a l'inici i triar un altre mode",   // BORRADOR (revisión de textos)
     "chat.h": "???",   // BORRADOR (ronda 31: ???)
     "chat.logLabel": "conversa",
     "chat.sugLabel": "preguntes per provar",
@@ -1161,28 +1122,28 @@ const stringsStage = {
     "chat.privacy": "Les respostes surten de les dades d'aquesta web. El que escrius es queda al teu navegador.",
     "chat.me": "???",   // BORRADOR (ronda 31: ???)
     "chat.you": "tu",
-    "chat.hi": "Així que has despertat ???. Pregunta per l'humà: els seus projectes, el seu stack, el seu CV o com trobar-lo. Ràpid, mortal.",   // BORRADOR (ronda 31: ???)
-    "chat.s1": "què has fet?",
-    "chat.s2": "quin stack fas servir?",
-    "chat.s3": "com et contacto?",
-    "chat.s4": "puc veure el teu CV?",
-    "chat.r.projects": "{n} creacions de l'humà, {live} ja deslliurada pel món. Mira i tremola:",   // BORRADOR (ronda 31: ???)
-    "chat.r.skills": "El seu arsenal. El que ja domina:",   // BORRADOR (ronda 31: ???)
+    "chat.hi": "Així que has despertat ???. Si véns per l'humà, pregunta. Ràpid, mortal.",   // BORRADOR (revisión de textos)
+    "chat.s1": "què ha fet?",   // BORRADOR (revisión de textos)
+    "chat.s2": "quin stack fa servir?",   // BORRADOR (revisión de textos)
+    "chat.s3": "com el trobo?",   // BORRADOR (revisión de textos)
+    "chat.s4": "puc veure el seu CV?",   // BORRADOR (revisión de textos)
+    "chat.r.projects": "L'humà ha creat {n} criatures. {live} ja corre solta:",   // BORRADOR (revisión de textos)
+    "chat.r.skills": "El seu arsenal. Amb això ja ha lluitat:",   // BORRADOR (revisión de textos)
     "chat.r.exploring": "El que encara aprèn a domar",   // BORRADOR (ronda 31: ???)
-    "chat.r.contact": "Vols invocar-lo? Aquests són els seus segells. El correu és el més ràpid:",   // BORRADOR (ronda 31: ???)
+    "chat.r.contact": "Vols invocar-lo? Amb un correu n'hi ha prou:",   // BORRADOR (revisión de textos)
     "chat.r.cv": "El seu pergamí. Llegeix-lo sencer o no tornis:",   // BORRADOR (ronda 31: ???)
     "chat.r.avail": "L'humà busca feina i projectes. Si el vols, vine a buscar-lo abans que els altres.",   // BORRADOR (revisión de diseño)
     "chat.r.langs": "Les llengües que parla l'humà:",   // BORRADOR (ronda 31: ???)
-    "chat.r.none": "Això a ??? no li importa. Pregunta per l'humà: els seus projectes, el seu stack, el seu CV o com contactar-lo.",   // BORRADOR (ronda 31: ???)
+    "chat.r.none": "Això a ??? li és igual. Pregunta per l'humà: què ha fet, què fa servir o com trobar-lo.",   // BORRADOR (revisión de textos)
     "chat.ai": "Respost per la IA local del teu navegador amb les dades d'aquesta web. Es pot equivocar.",
     "chat.history": "historial",   // BORRADOR (ronda 31: ???)
     "boss.hi2": "Tu, una altra vegada. Pregunta, i no em facis perdre l'eternitat.",   // BORRADOR (ronda 31: ???)
     "boss.project": "{name}. Obra de l'humà. Mira, però no toquis.",   // BORRADOR (ronda 31: ???)
-    "boss.about": "L'humà es diu Enric. Jo guardo la seva obra; tu només estàs de visita.",   // BORRADOR (ronda 31: ???)
-    "boss.rude1": "T'atreveixes? Vigila aquesta llengua, mortal, o cremarà. Ara pregunta alguna cosa que valgui la pena.",   // BORRADOR (ronda 31: ???)
+    "boss.about": "L'humà es diu Enric. Jo guardo el que fa. Tu estàs de visita.",   // BORRADOR (revisión de textos)
+    "boss.rude1": "Vigila aquesta llengua, mortal, o te'n quedaràs sense. I ara pregunta alguna cosa que valgui la pena.",   // BORRADOR (revisión de textos)
     "boss.rude2": "PROU. Pregunta com cal o crema amb els altres.",   // BORRADOR (ronda 31: ???)
     "boss.laugh": "JA. JA. JA. T'ho passes bé? Jo també, veient-te aquí atrapat.",   // BORRADOR (ronda 31: ???)
-    "boss.name": "El meu nom? No el sabràs mai. Per a tu sóc ???.",   // BORRADOR (ronda 31: ???)
+    "boss.name": "El meu nom? No el sabràs mai. Per a tu soc ???.",   // BORRADOR (revisión de textos)
     "boss.thanks": "No em donis les gràcies. Dona-les a l'humà.",   // BORRADOR (ronda 31: ???)
     "boss.hello": "Estalvia't les salutacions. Pregunta.",   // BORRADOR (ronda 31: ???)
     "boss.ai": "la IA del teu navegador ha parlat a través de ???",   // BORRADOR (ronda 31: ???)
