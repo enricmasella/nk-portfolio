@@ -74,6 +74,7 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 ## La portada (js/flight.js, `drawHero`)
 - `heroLay` decide dónde va cada cosa (retrato, NK, nombre y textos) según la pantalla.
 - **Retrato** (`faceGeo`, `drawFace`): sale de `assets/face.webp`, un mapa de luz de 384 px en gris y sin fondo. La foto original no está en el repositorio.
+  Se dibuja en la tarjeta gráfica (`GLS.face` en `core.js`): las celdas se suben una vez y cada fotograma solo cambia la luz. Sin WebGL2, `drawFace` hace lo mismo celda a celda.
 - **Luz:** el puntero ilumina caras, paredes, retrato y sombra de NK. Sin puntero, la luz se mueve sola.
 - **Letras vivas** (`openCells`): las caras se abren en caracteres al entrar, con la onda, al pasar el puntero y al bajar.
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
