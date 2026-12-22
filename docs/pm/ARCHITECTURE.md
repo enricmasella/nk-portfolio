@@ -82,7 +82,7 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
 
 ## Entrar en un modo con un clic (js/stage.js)
-No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad del jefe, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` (menú de modos, 404) no se enseña el selector: empieza ya con la figura en el centro (`take`).
+No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad del jefe, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` o `#chat` (404, recargar) no se enseña el selector: empieza ya con la figura en el centro (`take`). Desde dentro de la experiencia se entra con `open` (ver "De una pantalla a otra").
 
 ## El polvo: de qué se forma el anillo (js/flight.js, `grains`)
 El anillo del selector nunca aparece de la nada: unos miles de granos salen de lo que se deja, giran juntos y aterrizan en su sitio, y la roca solo se ve donde ya han llegado (`shown`). Todo depende de un solo reloj `c` (0 a 1). Esto es solo la primera vez que se forma; de una pantalla a otra, ver "De una pantalla a otra".
@@ -105,6 +105,15 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 | **trabajo** | | | | cinco cometas que se reparten | el anillo se tumba |
 | **habilidades** | | | | | gira como una galaxia y se abre |
 
+| | chat | simple |
+|---|---|---|
+| **mundos** | el anillo se cierra en los tres ??? | el anillo se desenrolla en la página |
+| **sobre mí** | la hélice se escurre girando | la hélice se corta en líneas |
+| **trabajo** | los cinco trozos caen de uno en uno | los cinco trozos se reparten como hojas |
+| **habilidades** | los ??? se tragan los grupos | se escribe línea a línea |
+| **contacto** | el anillo se cierra de golpe | el anillo se pliega |
+
+- **Chat y simple (`open`, `figure`, `toWorld` en stage.js):** el mundo construye la figura del modo, grande y en el centro, y desde ahí sigue la entrada de siempre (el ??? arde, la línea roja se lleva la página). Chat tiene su paso en el historial (`#chat`): atrás hace lo mismo al revés hasta el mundo de donde se vino, y su botón va a los modos. Al volver de simple.html la línea sube y la página se deshace en el mundo (si el navegador guarda la página; si no, se abre ese mundo). "Experiencia completa", en simple, cierra con la línea y su página se deshace en el anillo (`nk:full`, `NK.fromSimple`).
 - **Pulsar otra cosa a mitad:** si es de donde se viene, el reloj da la vuelta (`D.turn`); si es otra, la foto de salida es la transición tal como está (`D.snap`) y sigue desde ahí (`FREE`).
 - **Relojes de los objetos (`To`, `No`):** se paran durante el viaje, para que lo que construyen los granos siga vivo justo desde esa foto.
 - **Fluidez:** durante el viaje solo se dibujan las estrellas y los granos (tarjeta gráfica). La preparación se reparte en varios fotogramas (`ready`), y `ahead` dibuja una vez, con la página quieta, lo que cada pantalla estrena.

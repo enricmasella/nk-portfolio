@@ -524,7 +524,9 @@ NK.frameHTML = () => '<figure class="frame bk" data-frame role="img" data-i18n-a
 /* ───────── the dock (bottom bar): my name, the sections, the CV (round 30: no clock, no scroll %, no coordinates); the section in view is also the #hash of the address ───────── */
 NK.sections = [];
 /* where the page opens: the landing (the hero, then the mode selector), or straight into the experience when the address names one of its sections (or asks for it with ?mode=experience) */
+NK.fromSimple = !!window.__full && !FLAT;   /* (index.html: you have just left simple mode for the experience; it starts at the modes, and the ring comes out of simple's body) */
 NK.entry = (() => {
+  if (NK.fromSimple) return "land";
   const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase(), m = (location.search.match(/[?&]mode=(\w+)/) || [])[1];
   return m === "experience" || ["about", "system", "work", "project", "skills", "contact"].includes(h.split("/")[0]) ? "exp" : "land";   /* (#work/<project>: round 28) */
 })();
@@ -562,7 +564,7 @@ NK.dock = () => {
     if (now !== cur) { const first = cur < 0; cur = now; btn.forEach((b, i) => { b.classList.toggle("on", i === now); if (i === now) { b.setAttribute("aria-current", "true"); if (!first) NK.scramble(b, { duration: 480 }); } else b.removeAttribute("aria-current"); }); }
     const h = NK.sections[nowAll] ? NK.sections[nowAll].hash : "", tn = performance.now();
     /* (round 28: in the worlds the address is nav.js's, one step per place; here it only follows the landing's sections, keeping the history's step as it is) */
-    if (h !== hashNow && tn - hashAt > 500 && NK.hashReady && !(NK.nav && NK.stage && NK.stage.name !== "landing")) { hashAt = tn; hashNow = h; try { history.replaceState(history.state, "", "#" + h); } catch (e) {} }
+    if (h !== hashNow && tn - hashAt > 500 && NK.hashReady && !(NK.nav && NK.stage && (NK.stage.name !== "landing" || NK.nav.at() !== ""))) { hashAt = tn; hashNow = h; try { history.replaceState(history.state, "", "#" + h); } catch (e) {} }
   });
 };
 /* open the section named in the address, if there is one (called once the world exists) */

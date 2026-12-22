@@ -95,6 +95,7 @@ const art = (canvas, kind) => {
   };
   const self = {
     /* where the pointer is over it (-1..1 each way), and whether it is the one pointed at */
+    fit: size,
     aim(ax, ay, on) { tx = ax; ty = ay; hot = on ? 1 : 0; },
     /* it is about to come apart (stage.js): from which side (an angle; the nearest cells go first, a little at random). Its cells as they are now, 6 numbers each:
        x, y, density, red, when it goes (0..1), which body it is of (0 the ring, 1 the one in the middle, 2.. the worlds) */

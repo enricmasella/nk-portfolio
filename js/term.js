@@ -74,7 +74,7 @@
       case "github": case "linkedin": case "instagram": say(I.t("term.opening", { what: w })); window.open(D[w], "_blank", "noopener"); return;
       case "lang": { const l = (args[0] || "").slice(0, 2); if (I.LANGS.includes(l)) { I.setLang(l); say(I.t("term.lang", { lang: I.LANG_NAMES[l] })); } else say(I.t("term.h.lang"), "is-err"); return; }
       case "home": close(); if (NK.stage.name === "exp" && NK.stage.home) NK.stage.home(); return;
-      case "simple": location.href = "simple.html?lang=" + I.getLang(); return;
+      case "simple": close(); if (NK.stage.open("simple")) return; location.href = "simple.html?lang=" + I.getLang(); return;
       case "clear": out.textContent = ""; return;
       case "exit": close(); return;
       default: say(I.t("term.unknown", { cmd: w0 }), "is-err");

@@ -98,7 +98,7 @@ html:not([data-stage="exp"]) .dock{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.dock{transition:opacity .45s ease .1s,visibility 0s}html:not([data-stage="exp"]) .dock{transition:opacity .3s ease,visibility 0s .3s}}
 html[data-stage="landing"] :is(.hud-term,.hud-gh):not(:hover,:focus-visible,.term-on *){background:none;border-color:transparent}
 html[data-stage="exp"] #sel,html[data-stage="exp"] #chat,html[data-stage="exp"] .veil{display:none!important}
-html[data-stage="home"] .hint{opacity:0!important}   /* the way back is a flight, not a place to scroll: the hint comes back with the hero */
+html[data-stage="home"] .hint{opacity:0!important;transition:none}   /* the way back is a flight, not a place to scroll: the hint comes back with the hero */
 
 /* ───────── tall screens (phones, tablets upright): the modes are rows ───────── */
 html.tall #sel{padding-top:98px}
