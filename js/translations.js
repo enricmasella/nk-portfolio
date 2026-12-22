@@ -709,6 +709,9 @@ const stringsWorld = {
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "work and projects",   // BORRADOR (revisión de diseño)
+    "about.job.label": "experience",   // BORRADOR (panel de experiencia)
+    "about.job.moral": "Full-stack developer intern. Starting soon, for more than 900 hours.",   // BORRADOR (panel de experiencia)
+    "about.job.karting": "Three summers serving customers and coordinating tasks with the team.",   // BORRADOR (panel de experiencia)
     "about.me.head1": "a bit more",
     "about.me.head2": "about me",
     "about.me.label": "who I am",   // BORRADOR (revisión de textos)
@@ -767,6 +770,9 @@ const stringsWorld = {
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "trabajo y proyectos",   // BORRADOR (revisión de diseño)
+    "about.job.label": "experiencia",   // BORRADOR (panel de experiencia)
+    "about.job.moral": "Desarrollador full-stack en prácticas. Empiezo pronto, y son más de 900 horas.",   // BORRADOR (panel de experiencia)
+    "about.job.karting": "Tres veranos atendiendo a los clientes y coordinando tareas con el equipo.",   // BORRADOR (panel de experiencia)
     "about.me.head1": "un poco más",
     "about.me.head2": "sobre mí",
     "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
@@ -825,6 +831,9 @@ const stringsWorld = {
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "feina i projectes",   // BORRADOR (revisión de diseño)
+    "about.job.label": "experiència",   // BORRADOR (panel de experiencia)
+    "about.job.moral": "Desenvolupador full-stack en pràctiques. Començo aviat, i són més de 900 hores.",   // BORRADOR (panel de experiencia)
+    "about.job.karting": "Tres estius atenent els clients i coordinant tasques amb l'equip.",   // BORRADOR (panel de experiencia)
     "about.me.head1": "una mica més",
     "about.me.head2": "sobre mi",
     "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
