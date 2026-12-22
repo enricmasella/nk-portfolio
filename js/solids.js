@@ -74,7 +74,7 @@ const art = (canvas, kind) => {
   const size = () => {
     const d = Q.dpr, w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === H && A && A.d === d && tier === Q.tier)) return; W = w; tier = Q.tier; H = h; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0);
     A = NK.glyphs(Q.tier >= 2 ? 6 : H < 200 ? 4 : 5, false, true); cols = Math.max(12, Math.round(W / A.cw)); rows = Math.max(8, Math.round(H / A.ch)); cw = W / cols; ch = H / rows;
-    D = new Float32Array(cols * rows); HT = new Uint8Array(cols * rows); ZB = new Float32Array(cols * rows); U = Math.min(H, W * SC.fit); bodies = SC.make((Math.min(cw, ch) / U) * 0.74);   /* (a little under a cell apart: what comes near grows) */
+    D = new Float32Array(cols * rows); HT = new Uint8Array(cols * rows); ZB = new Float32Array(cols * rows); U = Math.min(H, W * SC.fit); bodies = SC.make((Math.min(cw, ch) / U) * 0.74); self.pts = null;   /* (a little under a cell apart: what comes near grows) */
     if (lastM >= 0) { const t = last; last = -9; self.draw(t, lastM); }   /* a new size empties the canvas: the same picture again */
   };
   const put = (b, X, Y, Z, yaw, pitch, roll, s) => {   /* one body: turned about z (roll), x (pitch), y (yaw), then the whole picture leans to the pointer */
@@ -98,7 +98,7 @@ const art = (canvas, kind) => {
       if (!W || (m === lastM && Math.abs(t - last) < 0.024 && t !== last) || (m === lastM && t === last && glow === hot)) return;   /* about 40 times a second is enough; standing still (reduced motion), once */
       const dt = clamp(t - last, 0, 0.1), k = reduced ? 1 : 1 - Math.exp(-dt * 7); last = t; lastM = m;
       px = lerp(px, tx, k); py = lerp(py, ty, k); glow = Math.abs(hot - glow) < 0.01 ? hot : lerp(glow, hot, k);
-      D.fill(0); HT.fill(0); ZB.fill(-9); curLine = SC.line ? SC.line(t) : -1; SC.pose(t, put);
+      D.fill(0); HT.fill(0); ZB.fill(-9); curLine = SC.line ? SC.line(t) : -1; SC.pose(t, put); if (!self.pts) { self.pts = []; for (let i = 0; i < D.length; i++) if (D[i] > 0.12) self.pts.push(((i % cols) + 0.5) * cw, (((i / cols) | 0) + 0.5) * ch, D[i], HT[i]); }   /* (its cells, for the characters of the hero that come to form it) */
       if (m < 1) { const tk = Math.floor(t * 8); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, q = NK.morph(m, c, r, cols, rows, 2); if (q === 0) D[i] = 0; else if (q === 2) { const hh = hash(c, r, tk); D[i] = hh > 0.35 ? 0.3 + 0.6 * hash(c, r, tk + 5) : 0; HT[i] = hh > 0.86 ? 1 : 0; } } }
       x.clearRect(0, 0, W, H); NK.stamp(x, A, D, HT, cols, rows, cw, ch);
     }

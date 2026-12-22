@@ -159,6 +159,7 @@ const renderHome = () => {
 };
 
 /* ───────── every frame: what X says, drawn ───────── */
+const form = (i, p) => (FLAT ? 1 : W(0.6 + 0.04 * i, 0.9 + 0.04 * i, p));   /* on the way down each picture forms cell by cell, as the characters of the hero reach it (drawHero) */
 const Q1 = () => NK.quality.tier > 0;
 const render = (t, now) => {
   const Sc = NK.scroll; if (!Sc) return;
@@ -181,7 +182,7 @@ const render = (t, now) => {
   put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
   let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
   if (shown && T < 0.5) {   /* the bodies take turns, so no frame pays for all three: one a frame on a fast screen or a slow phone, two at 60 Hz (each has its own limit, solids.js) */
-    const n = tt === 0 ? plates.length : now - pNow < 12 || (NK.touch && Q1()) ? 1 : 2; for (let i = 0; i < n; i++) plates[pTurn = (pTurn + 1) % plates.length].draw(tt); }
+    const n = tt === 0 ? plates.length : now - pNow < 12 || (NK.touch && Q1()) ? 1 : 2; for (let i = 0; i < n; i++) plates[pTurn = (pTurn + 1) % plates.length].draw(tt, form(pTurn, p)); }
   pNow = now;
 
   /* the camera and the stars: lent to the transition, given back at the selector */
@@ -268,5 +269,5 @@ const init = () => {
   }
 };
 
-Object.assign(NK.stage, { init, pick, back, confirm: yesPressed, chatBack, home });
+Object.assign(NK.stage, { plates: () => plates, init, pick, back, confirm: yesPressed, chatBack, home });
 })();

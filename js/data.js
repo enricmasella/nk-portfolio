@@ -3,6 +3,8 @@
 window.NK_DATA = {
   /* portrait: path of the photo for the hero frame, e.g. "assets/portrait.webp" (empty: the frame shows the NK monogram) */
   portrait: "",
+  /* face: the portrait behind NK in the hero, already turned into light and shape (384 px, grey, no background); the flight draws it in characters */
+  face: "",
   name: "Enric Masella", email: "nkdevelopmentss@gmail.com", github: "https://github.com/enricmasella", instagram: "https://www.instagram.com/enric.masella/", linkedin: "https://www.linkedin.com/in/enric-masella",
   cv: "assets/Enric-Masella-CV.pdf",
   /* shots: how many screenshots the project has (assets/shots, js/shots.js) */
