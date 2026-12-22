@@ -476,7 +476,7 @@ NK.morph = (m, c, r, cols, rows, dir = 2) => {
   return v > thr + 0.035 ? 1 : v > thr - 0.035 ? 2 : 0;
 };
 
-/* ───────── little ASCII plates, one per project (a track, a board, bars, a wheel), drawn live ───────── */
+/* ───────── little ASCII plates, one per project (a track, a board, bars, a wheel, a pet), drawn live ───────── */
 NK.art = (canvas, kind) => {
   if (NK.solids && NK.solids.kinds.includes(kind)) return NK.solids.art(canvas, kind);   /* the three modes are solid bodies (solids.js) */
   const x = canvas.getContext("2d"); let W = 0, H = 0, cw = 0, ch = 0, d = Q.dpr, cols = 46, rows = 17, A = null, D = null, HT = null;
@@ -497,7 +497,13 @@ NK.art = (canvas, kind) => {
     bars: (u, v, t) => { const n = 9, k = Math.floor(u * n), f = u * n - k; if (f < 0.18 || f > 0.9) return Z(); const h = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(t * 0.7 + k * 0.95)), top = 1 - h, inBar = v > top, hot = v > top && v < top + 0.07 ? 1 : 0, mark = Math.abs(v - 0.4) < 0.025 && ((u * 60) | 0) % 3 === 0 ? 0.8 : 0;
       return o2(inBar ? 0.35 + 0.5 * (v - top) / Math.max(h, 0.05) : mark, hot || (mark ? 1 : 0)); },
     wheel: (u, v, t, A) => { const dx = (u - 0.5) * A, dy = v - 0.5, r = hyp(dx, dy), R = 0.42, a = Math.atan2(dy, dx) - t * 0.5, ring = 1 - sm(0, 0.045, Math.abs(r - R)), sp = r < R ? (1 - sm(0, 0.07, Math.abs(((a % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4) * r))) * 0.6 : 0, hub = r < 0.06 ? 1 : 0;
-      const ba = -t * 1.7, bx = 0.74 * R * Math.cos(ba), by = 0.74 * R * Math.sin(ba), bd = hyp(dx - bx, dy - by), ball = Math.exp(-bd * bd / 0.0012); return o2(Math.max(ring, sp, hub, ball), ball > 0.3 ? 1 : 0); }
+      const ba = -t * 1.7, bx = 0.74 * R * Math.cos(ba), by = 0.74 * R * Math.sin(ba), bd = hyp(dx - bx, dy - by), ball = Math.exp(-bd * bd / 0.0012); return o2(Math.max(ring, sp, hub, ball), ball > 0.3 ? 1 : 0); },
+    /* the face of NKo's otter (the plate is small: only a face reads): round ears, eyes that blink, a red nose */
+    pet: (u, v, t, A) => { const x = Math.abs((u - 0.5) * A), y = v - 0.5 - 0.012 * Math.sin(t * 1.6), el = (cx, cy, rx, ry) => hyp((x - cx) / rx, (y - cy) / ry), face = el(0, 0.07, 0.52, 0.4);
+      if (el(0, 0.08, 0.1, 0.075) < 1) return o2(1, 1);
+      if (el(0.24, -0.05, 0.085, t % 3.7 < 0.18 ? 0.03 : 0.115) < 1) return Z();
+      if (el(0.12, 0.2, 0.2, 0.14) < 1) return o2(x < 0.025 && y > 0.16 ? 0.2 : 0.95, 0);
+      return face < 1 ? o2(face > 0.86 ? 0.8 : 0.38, 0) : el(0.4, -0.3, 0.15, 0.15) < 1 ? o2(0.75, 0) : Z(); }
   };
   const fn = fns[kind] || fns.track;
   /* m (0..1): how formed the plate is, cell by cell (the explainer builds it as it opens); 1 = all of it */

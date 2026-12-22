@@ -18,7 +18,9 @@ window.NK_DATA = {
     { id: "uni", name: "uni", live: false, shots: 2, art: "bars", stack: ["Next.js", "PostgreSQL"], strip: 5,
       fig: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"]], stats: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"], ["Next.js", "stat.framework"], ["PostgreSQL", "stat.database"]] },
     { id: "snap", name: "SnapRoulette", live: false, shots: 2, art: "wheel", stack: ["React", "TypeScript", "Node.js", "Socket.IO", "Zod", "Docker"], strip: 4, repo: "https://github.com/enricmasella/SnapRoulette",
-      fig: [[{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["Socket.IO", "stat.realtime"]], stats: [["Node.js", "stat.runtime"], ["Socket.IO", "stat.realtime"], [{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["MIT", "stat.license"]] }
+      fig: [[{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["Socket.IO", "stat.realtime"]], stats: [["Node.js", "stat.runtime"], ["Socket.IO", "stat.realtime"], [{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["MIT", "stat.license"]] },
+    { id: "nko", name: "NKo", live: false, shots: 2, art: "pet", stack: ["React", "TypeScript", "Vite", "three.js", "Electron", "Capacitor"], strip: 5, repo: "https://github.com/enricmasella/NKo",
+      fig: [[5, "stat.species"], [40, "stat.implants"]], stats: [[5, "stat.species"], [40, "stat.implants"], [18, "stat.hacks"], [3, "stat.chapters"]] }
   ],
   skills: {
     worked: [

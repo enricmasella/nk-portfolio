@@ -127,7 +127,7 @@ const NAV = [
 const strings = {
   en: {
     "meta.title": "Enric Masella, junior full-stack developer",   // BORRADOR (revisión de textos)
-    "meta.description": "I'm Enric, a web development student in Girona, looking for work and projects. I built the Protecsol Karting Cup site and I'm now on NK_Chess, uni and SnapRoulette.",   // BORRADOR (revisión de textos)
+    "meta.description": "I'm Enric, a web development student in Girona, looking for work and projects. I built the Protecsol Karting Cup site and I'm now on NK_Chess, uni, SnapRoulette and NKo.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Skip to content",
     "a11y.primaryNav": "Primary",
     "a11y.language": "Language",
@@ -146,7 +146,7 @@ const strings = {
   },
   es: {
     "meta.title": "Enric Masella, desarrollador full-stack junior",   // BORRADOR (revisión de textos)
-    "meta.description": "Soy Enric, estudio DAW en Girona y busco trabajo y proyectos. He hecho la web de la Protecsol Karting Cup y ahora estoy con NK_Chess, uni y SnapRoulette.",   // BORRADOR (revisión de textos)
+    "meta.description": "Soy Enric, estudio DAW en Girona y busco trabajo y proyectos. He hecho la web de la Protecsol Karting Cup y ahora estoy con NK_Chess, uni, SnapRoulette y NKo.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Saltar al contenido",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -165,7 +165,7 @@ const strings = {
   },
   ca: {
     "meta.title": "Enric Masella, desenvolupador full-stack júnior",   // BORRADOR (revisión de textos)
-    "meta.description": "Soc l'Enric, estudio DAW a Girona i busco feina i projectes. He fet el web de la Protecsol Karting Cup i ara estic amb NK_Chess, uni i SnapRoulette.",   // BORRADOR (revisión de textos)
+    "meta.description": "Soc l'Enric, estudio DAW a Girona i busco feina i projectes. He fet el web de la Protecsol Karting Cup i ara estic amb NK_Chess, uni, SnapRoulette i NKo.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Salta al contingut",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -257,7 +257,7 @@ const stringsSeason = {
   en: {
     "season.head1": "selected work",
     "season.head2": "so far",
-    "season.intro": "Four projects. The karting one is live and I'm still working on the other three.",   // BORRADOR (revisión de textos)
+    "season.intro": "Five projects. The karting one is live and I'm still working on the other four.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projects",
     "season.scroll": "scroll",
     "season.k.type": "type",
@@ -268,7 +268,7 @@ const stringsSeason = {
   es: {
     "season.head1": "trabajo destacado",
     "season.head2": "hasta ahora",
-    "season.intro": "Cuatro proyectos. El del karting ya está publicado y en los otros tres sigo trabajando.",   // BORRADOR (revisión de textos)
+    "season.intro": "Cinco proyectos. El del karting ya está publicado y en los otros cuatro sigo trabajando.",   // BORRADOR (revisión de textos)
     "season.index.label": "Proyectos",
     "season.scroll": "desliza",
     "season.k.type": "tipo",
@@ -279,7 +279,7 @@ const stringsSeason = {
   ca: {
     "season.head1": "treball destacat",
     "season.head2": "fins ara",
-    "season.intro": "Quatre projectes. El del karting ja està publicat i en els altres tres hi continuo treballant.",   // BORRADOR (revisión de textos)
+    "season.intro": "Cinc projectes. El del karting ja està publicat i en els altres quatre hi continuo treballant.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projectes",
     "season.scroll": "llisca",
     "season.k.type": "tipus",
@@ -290,7 +290,7 @@ const stringsSeason = {
 };
 
 
-// Los cuatro proyectos. Misma estructura para todos: área, tipo, resumen, datos y franja.
+// Los cinco proyectos. Misma estructura para todos: área, tipo, resumen, datos y franja.
 // Solo se escribe lo que está confirmado; lo que está en desarrollo lo dice su estado.
 const stringsProjects = {
   en: {
@@ -311,6 +311,9 @@ const stringsProjects = {
     "stat.realtime": "real time",
     "stat.rooms": "rooms",
     "stat.license": "license",
+    "stat.species": "species",   // BORRADOR (NKo)
+    "stat.implants": "implants",   // BORRADOR (NKo)
+    "stat.hacks": "hacks",   // BORRADOR (NKo)
 
     "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
     "proj.pkc.type": "championship website",   // BORRADOR (revisión de textos)
@@ -359,7 +362,17 @@ const stringsProjects = {
     "proj.snap.s1.name": "Private room",
     "proj.snap.s2.name": "Photo or video",
     "proj.snap.s3.name": "It disappears",
-    "proj.snap.s4.name": "Guess the sender"
+    "proj.snap.s4.name": "Guess the sender",
+
+    "proj.nko.area": "virtual pet",   // BORRADOR (NKo)
+    "proj.nko.type": "desktop game",   // BORRADOR (NKo)
+    "proj.nko.summary": "A virtual pet that lives on your desktop. You look after it, it keeps you company while you study, and you fit it with implants to fight in turn-based battles. It also has a story in three chapters. It's free and open source, and I'm working on the mobile version.",   // BORRADOR (NKo)
+    "proj.nko.strip": "Features",   // BORRADOR (NKo)
+    "proj.nko.s1.name": "Care",   // BORRADOR (NKo)
+    "proj.nko.s2.name": "Study",   // BORRADOR (NKo)
+    "proj.nko.s3.name": "Implants",   // BORRADOR (NKo)
+    "proj.nko.s4.name": "Battles",   // BORRADOR (NKo)
+    "proj.nko.s5.name": "Story"   // BORRADOR (NKo)
   },
   es: {
     "stat.gp": "grandes premios",
@@ -379,6 +392,9 @@ const stringsProjects = {
     "stat.realtime": "tiempo real",
     "stat.rooms": "salas",
     "stat.license": "licencia",
+    "stat.species": "especies",   // BORRADOR (NKo)
+    "stat.implants": "implantes",   // BORRADOR (NKo)
+    "stat.hacks": "hacks",   // BORRADOR (NKo)
 
     "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
     "proj.pkc.type": "web de un campeonato",   // BORRADOR (revisión de textos)
@@ -427,7 +443,17 @@ const stringsProjects = {
     "proj.snap.s1.name": "Sala privada",
     "proj.snap.s2.name": "Foto o vídeo",
     "proj.snap.s3.name": "Desaparece",
-    "proj.snap.s4.name": "Adivina quién fue"
+    "proj.snap.s4.name": "Adivina quién fue",
+
+    "proj.nko.area": "mascota virtual",   // BORRADOR (NKo)
+    "proj.nko.type": "juego de escritorio",   // BORRADOR (NKo)
+    "proj.nko.summary": "Una mascota virtual que vive en tu escritorio. La cuidas, te acompaña mientras estudias y le pones implantes para pelear en combates por turnos. También tiene una historia de tres capítulos. Es gratis y de código abierto, y estoy trabajando en la versión para móvil.",   // BORRADOR (NKo)
+    "proj.nko.strip": "Funciones",   // BORRADOR (NKo)
+    "proj.nko.s1.name": "Cuidado",   // BORRADOR (NKo)
+    "proj.nko.s2.name": "Estudio",   // BORRADOR (NKo)
+    "proj.nko.s3.name": "Implantes",   // BORRADOR (NKo)
+    "proj.nko.s4.name": "Combate",   // BORRADOR (NKo)
+    "proj.nko.s5.name": "Historia"   // BORRADOR (NKo)
   },
   ca: {
     "stat.gp": "grans premis",
@@ -447,6 +473,9 @@ const stringsProjects = {
     "stat.realtime": "temps real",
     "stat.rooms": "sales",
     "stat.license": "llicència",
+    "stat.species": "espècies",   // BORRADOR (NKo)
+    "stat.implants": "implants",   // BORRADOR (NKo)
+    "stat.hacks": "hacks",   // BORRADOR (NKo)
 
     "proj.pkc.area": "karting",   // BORRADOR (revisión de textos)
     "proj.pkc.type": "web d'un campionat",   // BORRADOR (revisión de textos)
@@ -495,7 +524,17 @@ const stringsProjects = {
     "proj.snap.s1.name": "Sala privada",
     "proj.snap.s2.name": "Foto o vídeo",
     "proj.snap.s3.name": "Desapareix",
-    "proj.snap.s4.name": "Endevina qui ha estat"
+    "proj.snap.s4.name": "Endevina qui ha estat",
+
+    "proj.nko.area": "mascota virtual",   // BORRADOR (NKo)
+    "proj.nko.type": "joc d'escriptori",   // BORRADOR (NKo)
+    "proj.nko.summary": "Una mascota virtual que viu al teu escriptori. La cuides, t'acompanya mentre estudies i li poses implants per lluitar en combats per torns. També té una història de tres capítols. És gratis i de codi obert, i estic treballant en la versió per a mòbil.",   // BORRADOR (NKo)
+    "proj.nko.strip": "Funcions",   // BORRADOR (NKo)
+    "proj.nko.s1.name": "Cura",   // BORRADOR (NKo)
+    "proj.nko.s2.name": "Estudi",   // BORRADOR (NKo)
+    "proj.nko.s3.name": "Implants",   // BORRADOR (NKo)
+    "proj.nko.s4.name": "Combat",   // BORRADOR (NKo)
+    "proj.nko.s5.name": "Història"   // BORRADOR (NKo)
   }
 };
 
@@ -518,9 +557,9 @@ const stringsTimeline = {
     "timeline.r4.label": "frontend",
     "timeline.r4.alt": "Sketch of interface components: a button, a toggle, a slider and a row of cards",
     "timeline.r5.label": "projects",
-    "timeline.r5.lead": "Four projects.",
-    "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students and a real-time multiplayer game. One is live; three are in development.",
-    "timeline.r5.alt": "Four small line drawings, one per project: a website, a chessboard, a calculator and a game room",
+    "timeline.r5.lead": "Five projects.",
+    "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students, a real-time multiplayer game and a virtual pet. One is live; four are in development.",
+    "timeline.r5.alt": "Five small line drawings, one per project: a website, a chessboard, a calculator, a game room and a virtual pet",
     "timeline.r6.label": "exploring",
     "timeline.r7.label": "looking for",   // BORRADOR (revisión de textos)
     "timeline.r7.lead": "What's next.",
@@ -556,9 +595,9 @@ const stringsTimeline = {
     "timeline.r4.label": "frontend",
     "timeline.r4.alt": "Boceto de componentes de interfaz: un botón, un interruptor, un deslizador y una fila de tarjetas",
     "timeline.r5.label": "proyectos",
-    "timeline.r5.lead": "Cuatro proyectos.",
-    "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes y un juego multijugador en tiempo real. Uno está publicado; tres están en desarrollo.",
-    "timeline.r5.alt": "Cuatro pequeños dibujos de líneas, uno por proyecto: una web, un tablero de ajedrez, una calculadora y una sala de juego",
+    "timeline.r5.lead": "Cinco proyectos.",
+    "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes, un juego multijugador en tiempo real y una mascota virtual. Uno está publicado; cuatro están en desarrollo.",
+    "timeline.r5.alt": "Cinco pequeños dibujos de líneas, uno por proyecto: una web, un tablero de ajedrez, una calculadora, una sala de juego y una mascota virtual",
     "timeline.r6.label": "explorando",
     "timeline.r7.label": "lo que busco",   // BORRADOR (revisión de textos)
     "timeline.r7.lead": "Lo que viene.",
@@ -594,9 +633,9 @@ const stringsTimeline = {
     "timeline.r4.label": "frontend",
     "timeline.r4.alt": "Esbós de components d'interfície: un botó, un interruptor, un lliscador i una fila de targetes",
     "timeline.r5.label": "projectes",
-    "timeline.r5.lead": "Quatre projectes.",
-    "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants i un joc multijugador en temps real. Un està publicat; tres estan en desenvolupament.",
-    "timeline.r5.alt": "Quatre petits dibuixos de línies, un per projecte: un lloc web, un tauler d'escacs, una calculadora i una sala de joc",
+    "timeline.r5.lead": "Cinc projectes.",
+    "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants, un joc multijugador en temps real i una mascota virtual. Un està publicat; quatre estan en desenvolupament.",
+    "timeline.r5.alt": "Cinc petits dibuixos de línies, un per projecte: un lloc web, un tauler d'escacs, una calculadora, una sala de joc i una mascota virtual",
     "timeline.r6.label": "explorant",
     "timeline.r7.label": "el que busco",   // BORRADOR (revisión de textos)
     "timeline.r7.lead": "El que ve.",
@@ -715,14 +754,14 @@ const stringsWorld = {
     "about.me.head1": "a bit more",
     "about.me.head2": "about me",
     "about.me.label": "who I am",   // BORRADOR (revisión de textos)
-    "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, which is live, and I have three more projects on the go.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, which is live, and I have four more projects on the go.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "I did science at school. Before I write any code, I take the problem apart.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "discipline",
     "about.me.f2": "Mixed martial arts, piano and drums. That's where I learned to stick at things.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "hobbies",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, video games and retro terminals. That's why this site looks like one.",   // BORRADOR (revisión de textos)
-    "ring.title": "four projects, one already live",   // BORRADOR (titular de trabajo)
+    "ring.title": "five projects, one already live",   // BORRADOR (titular de trabajo)
     "ring.hint": "each piece of the ring is a project. pick one and I'll show you.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projects",
     "sys.head": "worlds",
@@ -739,6 +778,7 @@ const stringsWorld = {
     "proj.chess.blurb": "Chess you learn by moving pieces. The exercises come from each course's lines and traps, and the moves are checked with Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "For anyone sitting the PAU, Spain's university entrance exams: it works out your mark with its weightings and compares it with the official cut-off marks. Free.",   // BORRADOR (revisión de textos)
     "proj.snap.blurb": "A private room, a photo or video, and a few seconds to guess who sent it. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
+    "proj.nko.blurb": "A virtual pet that lives on your desktop: you look after it, study with it and fit it with implants to fight. Free and open source.",   // BORRADOR (NKo)
     "common.copy": "copy",
     "common.cv": "download CV (PDF)",
     "common.copied": "copied",
@@ -776,14 +816,14 @@ const stringsWorld = {
     "about.me.head1": "un poco más",
     "about.me.head2": "sobre mí",
     "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
-    "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, que ya está publicada, y tengo tres proyectos más en marcha.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, que ya está publicada, y tengo cuatro proyectos más en marcha.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "Hice el bachillerato de ciencias. Antes de escribir código, desmonto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Artes marciales mixtas, piano y batería. De ahí me viene la constancia.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficiones",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojuegos y terminales retro. Por eso esta web parece una.",   // BORRADOR (revisión de textos)
-    "ring.title": "cuatro proyectos, uno ya publicado",   // BORRADOR (titular de trabajo)
+    "ring.title": "cinco proyectos, uno ya publicado",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada trozo del anillo es un proyecto. elige uno y te lo enseño.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} proyectos",
     "sys.head": "mundos",
@@ -800,6 +840,7 @@ const stringsWorld = {
     "proj.chess.blurb": "Ajedrez que se aprende moviendo piezas. Los ejercicios salen de las líneas de cada curso y de sus trampas, y las jugadas están revisadas con Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "Para quien se presenta a la PAU: calcula tu nota con las ponderaciones y la compara con las notas de corte oficiales. Gratis.",   // BORRADOR (revisión de textos)
     "proj.snap.blurb": "Una sala privada, una foto o un vídeo y pocos segundos para adivinar quién lo ha enviado. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
+    "proj.nko.blurb": "Una mascota virtual que vive en tu escritorio: la cuidas, estudias con ella y le pones implantes para pelear. Gratis y de código abierto.",   // BORRADOR (NKo)
     "common.copy": "copiar",
     "common.cv": "descargar CV (PDF)",
     "common.copied": "copiado",
@@ -837,14 +878,14 @@ const stringsWorld = {
     "about.me.head1": "una mica més",
     "about.me.head2": "sobre mi",
     "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
-    "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, que ja està publicat, i tinc tres projectes més en marxa.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, que ja està publicat, i tinc quatre projectes més en marxa.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "Vaig fer el batxillerat de ciències. Abans d'escriure codi, desmunto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
     "about.me.f2": "Arts marcials mixtes, piano i bateria. D'aquí em ve la constància.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficions",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojocs i terminals retro. Per això aquest web en sembla una.",   // BORRADOR (revisión de textos)
-    "ring.title": "quatre projectes, un ja publicat",   // BORRADOR (titular de trabajo)
+    "ring.title": "cinc projectes, un ja publicat",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada tros de l'anell és un projecte. tria'n un i te l'ensenyo.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projectes",
     "sys.head": "mons",
@@ -861,6 +902,7 @@ const stringsWorld = {
     "proj.chess.blurb": "Escacs que s'aprenen movent peces. Els exercicis surten de les línies de cada curs i de les seves trampes, i les jugades estan revisades amb Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "Per a qui es presenta a la PAU: calcula la teva nota amb les ponderacions i la compara amb les notes de tall oficials. Gratis.",   // BORRADOR (revisión de textos)
     "proj.snap.blurb": "Una sala privada, una foto o un vídeo i pocs segons per endevinar qui l'ha enviat. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
+    "proj.nko.blurb": "Una mascota virtual que viu al teu escriptori: la cuides, estudies amb ella i li poses implants per lluitar. Gratis i de codi obert.",   // BORRADOR (NKo)
     "common.copy": "copia",
     "common.cv": "descarrega el CV (PDF)",
     "common.copied": "copiat",
@@ -897,7 +939,7 @@ const stringsSimple = {
     "simple.k.langs": "languages",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Web Application Development) now, ??? next",
-    "simple.v.projects": "one live and three on the go",   // BORRADOR (revisión de textos)
+    "simple.v.projects": "one live and four on the go",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Spanish and Catalan native, English C1, Italian upper-intermediate, French intermediate",
     "simple.top": "back to top",
     "simple.nav": "Sections"
@@ -919,7 +961,7 @@ const stringsSimple = {
     "simple.k.langs": "idiomas",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Desarrollo de Aplicaciones Web) ahora, ??? después",
-    "simple.v.projects": "uno publicado y tres en marcha",   // BORRADOR (revisión de textos)
+    "simple.v.projects": "uno publicado y cuatro en marcha",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Español y catalán nativos, inglés C1, italiano intermedio-alto, francés intermedio",
     "simple.top": "volver arriba",
     "simple.nav": "Secciones"
@@ -941,7 +983,7 @@ const stringsSimple = {
     "simple.k.langs": "idiomes",
     "simple.k.mail": "email",
     "simple.v.study": "DAW (Desenvolupament d'Aplicacions Web) ara, ??? després",
-    "simple.v.projects": "un de publicat i tres en marxa",   // BORRADOR (revisión de textos)
+    "simple.v.projects": "un de publicat i quatre en marxa",   // BORRADOR (revisión de textos)
     "simple.v.langs": "Castellà i català natius, anglès C1, italià intermedi-alt, francès intermedi",
     "simple.top": "tornar a dalt",
     "simple.nav": "Seccions"
@@ -1027,7 +1069,9 @@ const stringsStage = {
     "shot.uni.1": "The home page, with the official cut-off marks",   // BORRADOR (capturas)
     "shot.uni.2": "The simulator: which degrees a mark gets you into",   // BORRADOR (capturas)
     "shot.snap.1": "A round, whose photo it was and the final ranking (test game)",   // BORRADOR (capturas)
-    "shot.snap.2": "The room, your photos and the vote (test game)"   // BORRADOR (capturas)
+    "shot.snap.2": "The room, your photos and the vote (test game)",   // BORRADOR (capturas)
+    "shot.nko.1": "The room: each object opens a part of the game",   // BORRADOR (NKo)
+    "shot.nko.2": "A battle at the market"   // BORRADOR (NKo)
   },
   es: {
     "stage.pick": "elige un modo",   // BORRADOR (revisión de títulos)
@@ -1105,7 +1149,9 @@ const stringsStage = {
     "shot.uni.1": "La portada, con las notas de corte oficiales",   // BORRADOR (capturas)
     "shot.uni.2": "El simulador: en qué carreras entras con tu nota",   // BORRADOR (capturas)
     "shot.snap.1": "Una ronda, de quién era la foto y la clasificación final (partida de prueba)",   // BORRADOR (capturas)
-    "shot.snap.2": "La sala, tus fotos y el voto (partida de prueba)"   // BORRADOR (capturas)
+    "shot.snap.2": "La sala, tus fotos y el voto (partida de prueba)",   // BORRADOR (capturas)
+    "shot.nko.1": "La habitación: cada objeto abre una parte del juego",   // BORRADOR (NKo)
+    "shot.nko.2": "Un combate en el mercado"   // BORRADOR (NKo)
   },
   ca: {
     "stage.pick": "tria un mode",   // BORRADOR (revisión de títulos)
@@ -1183,7 +1229,9 @@ const stringsStage = {
     "shot.uni.1": "La portada, amb les notes de tall oficials",   // BORRADOR (capturas)
     "shot.uni.2": "El simulador: a quines carreres entres amb la teva nota",   // BORRADOR (capturas)
     "shot.snap.1": "Una ronda, de qui era la foto i la classificació final (partida de prova)",   // BORRADOR (capturas)
-    "shot.snap.2": "La sala, les teves fotos i el vot (partida de prova)"   // BORRADOR (capturas)
+    "shot.snap.2": "La sala, les teves fotos i el vot (partida de prova)",   // BORRADOR (capturas)
+    "shot.nko.1": "L'habitació: cada objecte obre una part del joc",   // BORRADOR (NKo)
+    "shot.nko.2": "Un combat al mercat"   // BORRADOR (NKo)
   }
 };
 

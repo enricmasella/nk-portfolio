@@ -1,4 +1,4 @@
-/* The ring of the world "work": the four projects as a spinning ring of characters. Each project is a layer of words further in;
+/* The ring of the world "work": the five projects as a spinning ring of characters. Each project is a layer of words further in;
    the scroll (or a click on a zone, a label or a tab) moves the camera through them, and the ring turns the zone you are at toward its words.
    The ring is always drawn at its own size, where it lives in the work, on a canvas of its own; what is on screen is that picture placed where the world's object is
    (B.obj.work): small on the selector, growing as you fly into the work, the real thing (scale 1) in it. So the small one is the same ring, not a copy. */
@@ -84,7 +84,7 @@ NK.boot(() => {
     return bd < lim ? best : -1;
   };
 
-  /* ───────── the torus of characters (lit by a light, z-buffered), four segments ───────── */
+  /* ───────── the torus of characters (lit by a light, z-buffered), one segment per project ───────── */
   /* where the ring lives in the work (wide: on the right; tall: in the middle, shrinking upward when a project is open) */
   const home = () => { const W = NK.VW, H = NK.VH, tall = NK.tall; return { x: tall ? W * 0.5 : W * 0.7, y: tall ? lerp(H * 0.4, H * 0.215, open) : H * 0.52, r: tall ? lerp(Math.min(W * 0.42, H * 0.27), Math.min(W * 0.3, H * 0.15), open) : Math.min(W * 0.25, H * 0.36) }; };
   /* the top of the open layer, read about ten times a second, not on every drawing (each read forced a layout in the middle of the frame; round 27) */
