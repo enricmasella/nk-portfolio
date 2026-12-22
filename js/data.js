@@ -7,6 +7,8 @@ window.NK_DATA = {
   face: "assets/face.webp",
   name: "Enric Masella", email: "nkdevelopmentss@gmail.com", github: "https://github.com/enricmasella", instagram: "https://www.instagram.com/enric.masella/", linkedin: "https://www.linkedin.com/in/enric-masella",
   cv: "assets/Enric-Masella-CV.pdf",
+  /* jobs: where Enric works or has worked, as in the CV; the sentence of each is about.job.<id> in translations.js */
+  jobs: [{ id: "moral", name: "Congelats Del Moral" }, { id: "karting", name: "Karting Empuriabrava" }],
   /* shots: how many screenshots the project has (assets/shots, js/shots.js) */
   projects: [
     { id: "pkc", name: "Protecsol Karting Cup", live: true, shots: 2, art: "track", stack: ["PHP", "React", "TypeScript", "SEO"], strip: 5,

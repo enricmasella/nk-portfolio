@@ -191,6 +191,15 @@ html.flat .ctas{justify-content:flex-start}
 .tg .tag{margin-bottom:10px}
 .tg .big2{font:600 clamp(24px,2.4vw,36px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:.01em}
 /* the languages: one row each, all with the same weight */
+/* studies and experience: two columns in one item, each with its own line; one under the other on tall screens */
+.it--tg1{display:flex;align-items:flex-start;gap:clamp(24px,3vw,48px);width:max-content;padding:0}
+.it--tg1::before{display:none}
+.tgc{position:relative;padding:6px 0 6px 16px}
+.tgc::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--l2)}
+.tgc .big2{white-space:nowrap}
+.tgc--job{width:min(330px,25vw)}
+.tgc--job .big2{font-size:clamp(17px,1.5vw,22px)}
+.job+.job{margin-top:16px}
 .lgs{display:grid;gap:4px;margin-top:6px}
 .lgs li{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;gap:10px}
 .lgs .big2,.lgs .small{margin:0}
@@ -336,6 +345,11 @@ html.short .tg{width:min(222px,27vw);min-width:0;padding:11px 14px 12px}
 html.short .tg .tag{margin-bottom:6px}
 html.short .tg .big2{font-size:clamp(18px,2.6vw,22px)}
 html.short .tg .small{font-size:12px;margin-top:4px;line-height:1.45}
+html.short .it--tg1{width:max-content;padding:0;gap:18px}
+html.short .tgc{padding:4px 0 4px 14px}
+html.short .tgc--job{width:min(290px,36vw)}
+html.short .tgc--job .big2{font-size:15px}
+html.short .job+.job{margin-top:8px}
 html.short .it--me1,html.short .it--me2{width:min(360px,43vw);padding:11px 15px 12px}
 html.short .it--me1 .lead{font-size:12px;line-height:1.5;margin-top:6px}
 html.short .it--me2 .mf{display:block;font-size:12px;line-height:1.45}
@@ -391,6 +405,10 @@ html.tall .it--rows .btn{font-size:clamp(12px,2.1vw,17px);white-space:nowrap}
 html.tall .tg{width:min(262px,64vw);min-width:0;padding:14px 15px}
 html.tall .tg .big2{font-size:24px}
 html.tall .tg .small{font-size:12px}
+html.tall .it--tg1{flex-direction:column;gap:22px;width:min(300px,72vw);padding:0}
+html.tall .tgc{padding:4px 0 4px 15px}
+html.tall .tgc--job{width:100%}
+html.tall .tgc--job .big2{font-size:18px}
 html.tall .pj{width:min(88vw,560px);padding:16px 16px 18px}
 html.tall .pj__head{margin-bottom:12px}
 html.tall .pj__name{font-size:clamp(26px,8.4vw,42px);margin-bottom:14px}
@@ -440,6 +458,9 @@ html.tall.hs .tg{padding:11px 14px}
 html.tall.hs .tg .tag{margin-bottom:6px}
 html.tall.hs .tg .big2{font-size:21px}
 html.tall.hs .tg .small{font-size:12px;margin-top:4px;line-height:1.45}
+html.tall.hs .it--tg1{padding:0;gap:14px}
+html.tall.hs .tgc--job .big2{font-size:16px}
+html.tall.hs .job+.job{margin-top:10px}
 html.tall.hs .pj{padding:13px 14px 14px}
 html.tall.hs .pj__head{margin-bottom:8px}
 html.tall.hs .pj__name{margin-bottom:10px}
@@ -481,6 +502,8 @@ html.flat .pj__name{white-space:normal;width:auto}
 html.flat .pj__more{display:block}
 html.flat .pdl{width:100%!important;max-height:none;overflow:visible;padding:0}
 html.flat .tg,html.flat .it--me1,html.flat .it--me2{min-width:0}
+html.flat .it--tg1{flex-wrap:wrap;width:100%}
+html.flat .tgc--job{width:min(100%,340px)}
 html.flat .skills__lg,html.flat .skills__pick,html.flat .skills__note,html.flat .sktip{display:none}
 html.flat .skills__list{display:grid;gap:14px}
 html.flat .skills__list h4{font-size:12px;letter-spacing:.06em;color:var(--steel4);margin-bottom:6px;font-weight:400;text-transform:lowercase}
