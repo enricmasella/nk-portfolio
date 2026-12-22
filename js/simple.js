@@ -10,7 +10,14 @@ const has = (k) => k in I.dict.en;
 const val = (v) => (typeof v === "number" ? I.fmtNum(v) : v && v.k ? I.t(v.k) : v);   /* a number (formatted for the language), a literal, or { k: key } */
 
 /* ───────── the parts that are data ───────── */
-const projects = () => D.projects.map((p) => {
+const chips = (list) => '<ul class="chips">' + list.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + "</ul>";
+/* a project still in development, in short: one picture (it opens them all), what it is, what it is made with and its code */
+const brief = (p) => {
+  const k = "proj." + p.id + ".";
+  return '<article class="pb" aria-labelledby="pj-' + p.id + '">' + (p.shots ? window.NK_SHOTS.picture(p, 1) : "") + '<div><h4 class="pb__name" id="pj-' + p.id + '">' + esc(p.name) + '</h4><p class="type" data-i18n="' + k + 'type"></p>' +
+    '<p class="pj__sum" data-i18n="' + k + 'summary"></p>' + chips(p.stack) + '<p class="pb__f">' + (p.repo ? '<a data-repo href="' + p.repo + '" target="_blank" rel="noopener"><span data-i18n="proj.code"></span><span class="sr"> ' + esc(p.name) + "</span></a>" : '<span data-i18n="access.private"></span>') + "</p></div></article>";
+};
+const full = () => D.projects.filter((p) => p.live).map((p) => {
   const k = "proj." + p.id + ".";
   const flow = Array.from({ length: p.strip }, (_, i) => { const b = k + "s" + (i + 1) + "."; return '<li><b data-i18n="' + b + 'name"></b>' + (has(b + "bottom") ? '<small data-i18n="' + b + 'bottom"></small>' : "") + "</li>"; }).join("");
   const stats = p.stats.map(([v, key]) => "<div><dt>" + esc(val(v)) + '</dt><dd data-i18n="' + key + '"></dd></div>').join("");
@@ -25,13 +32,18 @@ const projects = () => D.projects.map((p) => {
     '<dl class="pj__stats">' + stats + '</dl></div><footer class="pj__f">' + foot + "</footer></article>";
 }).join("");
 
+/* the live ones first, whole; then the ones in development, in short */
+const projects = () => full() + '<h3 class="h3" data-i18n="hero.p1.dev"></h3><div class="pbs">' + D.projects.filter((p) => !p.live).map(brief).join("") + "</div>";
+const jobs = () => D.jobs.map((j) => '<div class="sk"><dt>' + esc(j.name) + '</dt><dd data-i18n="about.job.' + j.id + '"></dd></div>').join("");
+
 const skills = () => '<p class="sub"><span class="tag"><i class="dot"></i><span data-i18n="skills.worked"></span></span></p>' +
   '<dl class="skills">' + D.skills.worked.map(([k, list]) => '<div class="sk"><dt data-i18n="' + k + '"></dt><dd><ul class="chips">' + list.map((s) => '<li class="chip">' + esc(s) + "</li>").join("") + "</ul></dd></div>").join("") +
   '<div class="sk sk--x"><dt data-i18n="skills.exploring"></dt><dd><ul class="chips">' + D.skills.exploring.map((s) => '<li class="chip chip--x">' + esc(s) + "</li>").join("") + '</ul><small data-i18n="skills.exploringNote"></small></dd></div></dl>';
 
 const render = () => {
-  const pj = $("[data-projects]"), sk = $("[data-skills]");
+  const pj = $("[data-projects]"), jb = $("[data-jobs]"), sk = $("[data-skills]");
   if (pj) pj.innerHTML = projects();
+  if (jb) jb.innerHTML = jobs();
   if (sk) sk.outerHTML = '<div data-skills>' + skills() + "</div>";
   I.applyDom();
   meta();

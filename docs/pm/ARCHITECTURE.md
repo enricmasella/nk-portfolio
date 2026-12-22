@@ -123,6 +123,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 ## Botón principal y habilidades a la vista
 - `.btn--main` (system.css) es el botón rojo: uno por pantalla, para la acción principal. En la ficha de un proyecto lo pone `B.detailLink` (world.js).
 - La constelación escribe las tecnologías bajo cada categoría en pantallas anchas (`wrapTech` y `tech` en flight.js). En el móvil solo van los nombres, y el núcleo tiene su propia altura para que ninguno lo cruce.
+- Orden del modo simple: resumen, trabajo, sobre mí (con la experiencia, `jobs` de data.js), habilidades y contacto. Los proyectos publicados (`live`) salen enteros (`full` en simple.js); los que están en desarrollo, en corto (`brief`): una captura, el resumen, el stack y el código.
 - El retrato del modo simple lo dibuja `face()` (simple.js) una sola vez, con `assets/face.webp`.
 
 ## En el móvil
