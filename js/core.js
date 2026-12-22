@@ -529,6 +529,7 @@ NK.Portrait = class {
     this.onScr = true; if (window.IntersectionObserver) { this.io = new IntersectionObserver((es) => { this.onScr = es[es.length - 1].isIntersecting; }, { rootMargin: "40px" }); this.io.observe(el); }
     NK.onFrame((t) => this.frame(t));
   }
+  open() { if (this.img) return false; this.bare = true; this.el.classList.add("frame--open"); this.size(); return true; }   /* the flight draws the monogram itself, behind the frame: here only its stray characters and the pointer's */
   point(e) { const r = this.cv.getBoundingClientRect(), sx = this.w / Math.max(r.width, 1), sy = this.h / Math.max(r.height, 1); this.pos.x = (e.clientX - r.left) * sx; this.pos.y = (e.clientY - r.top) * sy; }
   size() {
     const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const d = (this.dpr = Q.dpr);
@@ -538,7 +539,7 @@ NK.Portrait = class {
     this.makePanel(); this.makeMap();
   }
   makePanel() {
-    const d = this.dpr, x = this.panel.getContext("2d"), w = this.w, h = this.h; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+    const d = this.dpr, x = this.panel.getContext("2d"), w = this.w, h = this.h; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); if (this.bare) return;
     x.fillStyle = "#050506"; x.fillRect(0, 0, w, h);
     /* (round 30: no vignette, no target circles, no dot grid, no scanlines behind the face: a flat dark field, the letters carry it) */
   }
@@ -552,6 +553,7 @@ NK.Portrait = class {
       const px = x.getImageData(0, 0, cols, rows).data; for (let i = 0; i < m.length; i++) m[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
       return;
     }
+    if (this.bare) { for (let i = 0; i < m.length; i++) m[i] = hash(i % cols, (i / cols) | 0, 9) > 0.94 ? 0.1 + 0.08 * hash(i % cols, (i / cols) | 0, 10) : 0; return; }
     /* the monogram is set in the same face as the big ASCII words (Tektur), measured into cells like they are */
     const SX = 4, SY = 8, k = SX / this.cw, off = document.createElement("canvas"); off.width = cols * SX; off.height = rows * SY;
     const ox = off.getContext("2d", { willReadFrequently: true }), FT = (px) => "700 " + px + 'px Tektur, "Arial Narrow", Impact, sans-serif';

@@ -75,6 +75,7 @@ html[data-ready] .boot{opacity:0;visibility:hidden;transition:opacity .35s ease,
 
 /* the portrait frame: the NK monogram in characters, or the photo */
 .frame{position:relative;width:100%;aspect-ratio:4/5;background:#050506;border:1px solid var(--l2);overflow:visible;touch-action:pan-y;cursor:crosshair}
+.frame--open{background:none}
 .frame>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .reticle{position:absolute;left:0;top:0;width:28px;height:28px;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s;border:1px solid rgba(255,26,26,.9)}
 .reticle::before,.reticle::after{content:"";position:absolute;background:var(--red)}
@@ -173,7 +174,7 @@ html.tall .hud-menu::before{right:auto;left:50%;margin-left:-4px}
 
 /* hero */
 .it--frame{width:max(170px,min(23vw,calc((var(--vh) - 410px)*.8)))}
-.it--frame .frame{box-shadow:0 60px 100px -40px #000}
+.it--frame .frame:not(.frame--open){box-shadow:0 60px 100px -40px #000}
 .it--rows{width:min(620px,70vw);text-align:center;display:grid;gap:14px;justify-items:center}
 .ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0}
 html.flat .ctas{justify-content:flex-start}
@@ -224,10 +225,10 @@ html.flat .ctas{justify-content:flex-start}
 .sysn{margin:0;font:400 clamp(24px,2vw,32px)/1 var(--disp);letter-spacing:.02em;text-transform:lowercase;white-space:nowrap;color:#fff;text-shadow:0 0 18px #000,0 0 6px #000}
 html.tall .sysn{font-size:24px}
 html.short .sysn{font-size:22px}
-/* round 39: the selector draws the names as solid letters (drawWords, flight.js): the words here keep the place and the size, unseen */
+/* round 39: the selector draws the names as solid letters (drawNames, flight.js): the words here keep the place and the size, unseen */
 html:not(.flat) .sysn{font-size:clamp(30px,2.9vw,46px);font-weight:700;color:transparent;text-shadow:none}
-html.tall:not(.flat) .sysn{font-size:25px}
-html.short:not(.flat) .sysn{font-size:22px}
+html.tall:not(.flat) .sysn{font-size:clamp(19px,5.8vw,42px)}
+html.short:not(.flat) .sysn{font-size:19px}
 /* the ASCII animation of a project, inside its words (no frame round it) */
 .pd__art{width:min(220px,60%);aspect-ratio:2.6;position:relative;margin:-2px 0 2px}
 .pd__art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -428,7 +429,7 @@ html.tall .it--me2 .mf+.mf{margin-top:10px}
 html.tall .it--me2 .small{font-size:12px;margin-top:3px}
 /* contact */
 html.tall .it--contact{width:min(90vw,560px);gap:18px}
-html.tall .mail__a{font-size:clamp(15px,5.4vw,26px)}
+html.tall .mail__a{font-size:clamp(15px,5.2vw,40px)}
 
 /* ───────── low phones (Safari with its bars showing, small Androids): the same stops, tighter ───────── */
 html.tall.hs .tg{padding:11px 14px}
@@ -520,15 +521,17 @@ html.flat .dock__l,html.flat .dock__r{display:none}
 html.tall .pdl .rstrip li,html.tall .pdl .rstrip li:first-child{display:grid;grid-template-columns:6.5em minmax(0,1fr);row-gap:2px;border-top:1px solid var(--l1)}
 html.tall .pdl .rstrip b+small{grid-column:2}
 
-/* round 14 · say hello stands inside the audio ring: the words in the middle, the mail and the links under the ring's front edge */
+/* say hello: the call rolls round the way to write, in letters (js/flight.js: drawCall), so its pixels stay for the flat page only; --up and --dn are the room its ring
+   needs over and under what it goes round (set by the flight). On a phone held upright the links stand under the ring */
 .it--contact{justify-items:center;text-align:center}
-.it--contact .tag{justify-content:center}
-.it--contact .pxs{width:min(60vw,880px)}
-.it--contact .mail{justify-content:center;margin-top:calc(14.6vw - 6px)}   /* (round 19: under the ring, not on it) */
-.it--contact .links{justify-content:center}
-html.short .it--contact .pxs{width:min(54vw,520px)}
-html.short .it--contact .mail{margin-top:calc(8.6vw - 4px)}
-html.tall .it--contact .mail{margin-top:106px}
+.it--contact .tag,.it--contact .mail,.it--contact .links{justify-content:center}
+html:not(.flat) .it--contact .pxs{display:none}
+html:not(.flat):not(.tall) .it--contact{padding-top:var(--up,20vh)}
+html:not(.flat):not(.tall) .it--contact .links{margin-bottom:var(--dn,30vh)}
+html.short:not(.flat) .it--contact{gap:10px}
+html.short:not(.flat) .it--contact .foot{display:none}
+html:not(.flat).tall .it--contact{padding-top:var(--up,20vh)}
+html:not(.flat).tall .it--contact .mail{margin-bottom:var(--dn,30vh)}
 /* laptops (less height): the project layer packs closer so all of it stays on screen */
 @media (max-height:920px){html:not(.tall):not(.short) .pd__art{display:none}html:not(.tall):not(.short) .pdl{gap:9px}}   /* (round 30: the steps became a list of rows; on a laptop the little drawing gives way so the code button stays on screen) */
 @media (max-height:820px){html:not(.tall):not(.short) .pdl{gap:9px}html:not(.tall):not(.short) .pd__art{width:min(160px,45%)}html:not(.tall):not(.short) .rdet__p{line-height:1.55}html:not(.tall):not(.short) .rtab{min-height:28px}html:not(.tall):not(.short) .rdet__h{font-size:clamp(26px,2.4vw,38px)}}

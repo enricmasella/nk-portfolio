@@ -30,26 +30,32 @@ B.SYS = {   /* the selector (round 18, after NK's reference): the worlds as poin
      opposite sides of it (the names stand under the points). The two orbits of a screen turn opposite ways */
   /* round 24 (NK: "haz a y b juntas"): Saturn and a carousel. The four share ONE orbit round the ring, a quarter apart (so they never meet), turning one way, in depth:
      the one in front (the low point of the orbit) big and bright, the one behind small and dim. The visitor turns it (B.car in the flight); it settles with one in front.
-     ["r", pa, pb, dir, phase]: pa / pb px beyond the ring's footprint; om: the room the orbit keeps [above, below, beside] (px), for the words */
-  w: { orb: Q4(52, 84), om: [26, 92, 200],
+     ["r", pa, pb, dir, phase]: pa / pb px between the ring's footprint and the worlds; om: px left free
+     [above, below, beside]; the room of a world with its name rolling round it is added to both (B.sysPad); wide: how much of the room left at the sides the orbit opens into */
+  w: { orb: Q4(14, 10), om: [8, 4, 24], wide: 0.42,
     at: [[-0.38, -0.12], [-0.32, 0.22], [0.3, -0.04], [0.22, 0.26]], sz: [0.95, 1.22, 0.92, 0.74], R: [0.078, 0.135], zm: -150, fl: 0, spin: 0.55, pr: [0.47, 0.235, 0.42, 0.2] },
-  t: { orb: Q4(28, 44), om: [96, 128, 22],
+  t: { orb: Q4(6, 10), om: [8, 8, 4],
     at: [[-0.4, -0.27], [-0.4, 0.2], [0.08, -0.2], [0.06, 0.3]], sz: [0.94, 1.12, 0.9, 0.78], R: [0.165, 0.08], zm: -110, fl: 0, spin: 0, pr: [0.52, 0.38, 0.5, 0.22] },
-  s: { orb: Q4(40, 25), om: [4, 50, 40],
+  s: { orb: Q4(10, 6), om: [4, 6, 8], wide: 0.4,
     at: [[-0.38, -0.27], [-0.38, 0.1], [0.22, -0.27], [0.2, 0.1]], sz: [0.95, 1.18, 0.9, 0.76], R: [0.06, 0.13], zm: -120, fl: 0, spin: 0.55, pr: [0.44, 0.2, 0.22, 0.14] }
 };
 B.WORLDS = ["about", "work", "skills", "hello"];
+/* the room a world takes with its name round it (the flight knows its size: B.nameBox): beside the ring it stands a little over its smallest size, in front at all of it, behind at 0.56.
+   Its way in stands under it; on a phone held upright over it in the back half, away from the ring, and there the orbit opens into the free height; beside it on a phone on its side */
+B.sysK0 = () => (NK.tall ? 0.68 : NK.short ? 0.66 : 0.56);   /* the size of a world at the back of its orbit, against the one in front (1): on a phone they are small already */
+B.sysPad = () => { const X = B.nameBox ? B.nameBox() : { w: 90, up: 60, dn: 60, btn: 36 }, t = NK.tall, k0 = B.sysK0();
+  return { side: X.w * (k0 + 0.38 * (1 - k0)), front: t ? X.up + clamp(NK.VH * 0.075, 20, 70) : Math.max(X.up, X.dn * k0 + X.btn), above: X.up * k0 + (t ? X.btn : 0), below: X.dn + X.btn, out: NK.short ? 84 : 0 }; };
 B.sysL = () => (NK.tall ? B.SYS.t : NK.short ? B.SYS.s : B.SYS.w);
 B.sysR = (o) => Math.min(o.R[0] * NK.VW, o.R[1] * NK.VH);
 B.ORBW = (Math.PI * 2) / 90;   /* one orbit in a minute and a half */
 /* the portal on screen (px): its centre, its half width (kept so the worlds have room above and below it on a wide screen), its lean */
 let paK = "", paR = 0;
 B.portalAt = (L = B.sysL()) => {
-  const pr = L.pr, VW = NK.VW, VH = NK.VH, y = pr[0] * VH, inc = Math.acos(pr[2]), tilt = pr[3], key = VW + "x" + VH + "x" + (B.chromeTop | 0) + "x" + (B.dockTop | 0) + (NK.tall ? "t" : NK.short ? "s" : "w");
+  const pr = L.pr, VW = NK.VW, VH = NK.VH, y = pr[0] * VH, inc = Math.acos(pr[2]), tilt = pr[3], pd = B.sysPad(), key = VW + "x" + VH + "x" + (pd.side | 0) + "x" + (pd.front | 0) + "x" + (B.chromeTop | 0) + "x" + (B.dockTop | 0) + (NK.tall ? "t" : NK.short ? "s" : "w");
   if (key !== paK) { paK = key; paR = pr[1] * VW;
     /* round 20: on a wide screen the worlds orbit the ring itself, so the ring is only as big as leaves them room above and below it (with the pointer leaning it) */
     const ro = L.orb && L.orb.filter((o) => o[0] === "r"); if (ro && ro.length) {
-      const pa = Math.max(...ro.map((o) => o[1])), pb = Math.max(...ro.map((o) => o[2])), t = tilt + 0.05, om = L.om || [0, 64, 0], room = Math.min(y - (B.barTop || 56) - om[0], (B.dockTop || VH - 48) - om[1] - y), side = VW / 2 - om[2];   /* round 24: room above, below and beside the orbit for the words */
+      const pa = Math.max(...ro.map((o) => o[1])) + pd.side, pb = Math.max(...ro.map((o) => o[2])) + pd.front, t = tilt + 0.05, om = L.om || [0, 0, 0], room = Math.min(y - (B.barTop || 56) - om[0] - pd.above, (B.dockTop || VH - 48) - om[1] - pd.below - y), side = VW / 2 - om[2] - pd.side - pd.out;   /* round 24: room above, below and beside the orbit for the words */
       for (let n = 0; n < 60; n++) { const f = B.ringFoot(paR, inc - 0.14), A = f.ax + 8 + pa, Bv = f.ay + 8 + pb; if ((Math.hypot(A * Math.sin(t), Bv * Math.cos(t)) <= room && Math.hypot(A * Math.cos(t), Bv * Math.sin(t)) <= side) || paR < VW * 0.08) break; paR *= 0.97; } } }
   return { x: VW / 2, y, rx: paR, inc, tilt };
 };
@@ -71,7 +77,7 @@ B.orbAt = (L, i, t = B.orbT || 0, still = false) => {   /* still: the orbit of t
   const VW = NK.VW, VH = NK.VH, P = B.portalAt(L), Fl = still ? null : B.orbFoot, F = Fl || (() => { const f = B.ringFoot(P.rx, P.inc - 0.05); return { x: P.x, y: P.y, tilt: P.tilt, ax: f.ax + 8, ay: f.ay + 8 }; })(), lab = B.labMax || { w: 150, h: 34 };
   const dir = o[0] === "r" ? o[3] : o[2], ph = o[0] === "r" ? o[4] : o[3], th = ph + dir * B.ORBW * t, u = Math.cos(th), v = Math.sin(th);
   let X, Y;
-  if (o[0] === "r") { const A = F.ax + o[1], Bv = F.ay + o[2], c = Math.cos(F.tilt), s = Math.sin(F.tilt), a = A * u, b = Bv * v; X = F.x + a * c - b * s; Y = F.y + a * s + b * c; }
+  if (o[0] === "r") { const pd = B.sysPad(), A0 = F.ax + o[1] + pd.side, A = A0 + (L.wide || 0) * Math.max(0, VW / 2 - L.om[2] - pd.side - pd.out - A0), Bv = F.ay + o[2] + pd.front, c = Math.cos(F.tilt), s = Math.sin(F.tilt), a = A * u, b = Bv * v; X = F.x + a * c - b * s; Y = F.y + a * s + b * c; }
   else {   /* the free room of its zone, kept clear of the ring's box and of the bars, with room for the words under the point */
     const c = Math.abs(Math.cos(F.tilt)), s = Math.abs(Math.sin(F.tilt)), hx = Math.hypot(F.ax * c, F.ay * s), hy = Math.hypot(F.ax * s, F.ay * c);
     const top = (B.chromeTop || 64) + 24, bot = (B.dockTop || VH - 48) - 10 - (16 + lab.h + 44), lw = lab.w / 2 + 6, gap = 22;
@@ -197,7 +203,7 @@ B.AT_ = class {
     const fs = Math.min((capTarget / cap100) * 100, ((s.maxW * VW) / w100) * 100);
     const cap = (cap100 * fs) / 100, cw0 = clamp(VW / (s.cwDiv * (NK.quality.tier >= 1 ? 1.3 : 1.75)), (s.cwMin || 4.6) * (NK.quality.tier >= 1 ? 0.75 : 0.58), 8), cw = Math.max(1.5, Math.min(cw0, cap / 16)),   /* (round 20: at least ~8 rows of cells to a capital, so a small title stays legible on a phone) */ ch = cw * 1.9, padX = cw * 2.5, padY = ch * 1.6;   /* dense cells (round 18): each character nearly a pixel */
     const bw = (own * fs) / 100 + 2 * padX, bh = n * cap + (n - 1) * gap * cap + 2 * padY, cols = Math.ceil(bw / cw), rows = Math.ceil(bh / ch), SX = 4, SY = 7, N = cols * rows;
-    Object.assign(this, { cols, rows, cw, ch, cap, W: cols * cw, H: rows * ch });
+    Object.assign(this, { cols, rows, cw, ch, cap, fs, W: cols * cw, H: rows * ch });
     const d = (this.dpr = NK.quality.dpr);
     this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.cv.style.width = this.W + "px"; this.cv.style.height = this.H + "px";
     this.x.setTransform(d, 0, 0, d, 0, 0); this.A = NK.glyphs(ch * 0.95);
