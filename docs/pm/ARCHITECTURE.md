@@ -54,3 +54,11 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 
 ## Reparto en pantallas rápidas
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
+
+## Letras que giran (js/flight.js)
+Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en tres sitios:
+- **Selector de mundos** (`drawNames`): el nombre de cada mundo, alrededor de su miniatura. `B.nameBox` da el hueco que ocupa y `B.sysPad` (world.js) se lo reserva en la órbita.
+- **Contacto** (`drawCall`): la llamada, alrededor del correo. `hello3` da sus medidas; `--up` y `--dn` son el hueco que deja la página.
+- **Portada** (`drawHero`): ENRIC y MASELLA a los lados del marco, y el NK de dentro mientras no haya foto.
+
+La página plana (movimiento reducido) no las usa: conserva las letras del HTML y el "escríbeme" de píxeles.
