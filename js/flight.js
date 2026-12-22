@@ -516,7 +516,7 @@ NK.boot(async () => {
       for (let j = 0; j <= nl; j++) { const f = (j / nl) * 2 - 1; if (Math.abs(f) < 0.07) continue; for (let q = 0; q <= nr; q++) { const e = (q / nr) * 2 - 1, z = Math.sqrt(1 - e * e); put(w * ca * f, y + rb * e, w * sa * f + rb * z, light(0, e, z, sa * f) * (f < 0 ? 0.62 : 0.88), hot); } }
     }
     const bar = (B.chromeTop || 44) + 8;   /* (dimmer behind the buttons at the top) */
-    glBegin(A); for (let q = 0; q < n; q++) if (Z[q] > -1e8) cell(A, al * Math.min(1, V[q]) * (0.3 + 0.7 * smooth(bar, bar + 70, Y0 + ((q / cols) | 0) * ch)) * (NK.tall ? 0.85 : 1), H[q], X0 + ((q % cols) + 0.5) * cw, Y0 + (((q / cols) | 0) + 0.5) * ch); glFlush();
+    glBegin(A); for (let q = 0; q < n; q++) if (Z[q] > -1e8) gl(A, al * Math.min(1, V[q]) * (0.3 + 0.7 * smooth(bar, bar + 70, Y0 + ((q / cols) | 0) * ch)) * (NK.tall ? 0.85 : 1), H[q], X0 + ((q % cols) + 0.5) * cw, Y0 + (((q / cols) | 0) + 0.5) * ch); glFlush();
   };
   /* skills: the real constellation (its points, lines and names, turning as it turns in its world), only smaller. o.r is the half width it has on the screen;
      in its world it is the real one at its full size (r = R0), so flying in it simply grows into the live one. am: how much of it, as the live one takes over */
@@ -535,10 +535,9 @@ NK.boot(async () => {
   B.constPic = { names: 0 };
   /* say hello: the wave of the contact closed into a ring, seen a little from above; each point of it is a bar of a level meter, standing out from the ring.
      The same ring is small on the selector and big round SAY HELLO in its world (the characters grow with it); the front half is brighter than the back */
-  const drawAudioRing = (T, o, lit, react) => {
-    const rx = o.r, ry = o.r * (o.t || 0.34), fs = Q.tier >= 2 ? 8 : clamp(o.r / 44, 5, 9), A = NK.glyphs(fs), step = A.ch * 0.9, N = clamp(Math.round((Math.PI * (rx + ry) * 1.6) / step), 90, Q.tier >= 2 ? 300 : 620), al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3, kk = 72 / N, m = NK.mouse;
+  const drawAudioRing = (T, o, lit, react, A = NK.glyphs(Q.tier >= 2 ? 8 : clamp(o.r / 44, 5, 9))) => {   /* (inside glBegin / glFlush, with A its characters) */
+    const rx = o.r, ry = o.r * (o.t || 0.34), step = A.ch * 0.9, N = clamp(Math.round((Math.PI * (rx + ry) * 1.6) / step), 90, Q.tier >= 2 ? 300 : 620), al = o.a * (o.lum || 1) * (lit ? 1 : 0.9), beat = 0.55 + 0.45 * Math.sin(T * 2.6), tk = ((T * 5) | 0) & 3, kk = 72 / N, m = NK.mouse;
     const big = clamp((o.r - 120) / 380), Lm = 1 + Math.round(11 * big);   /* how tall a bar can get: a few characters on the selector, up to twelve (dense ones) round the words */
-    glBegin(A);
     for (let i = 0; i < N; i++) {
       const th = (i / N) * 6.2832 + T * 0.12, c = Math.cos(th), sn = Math.sin(th), x0 = o.x + c * rx, y0 = o.y + sn * ry;
       const near = big > 0 ? Math.exp(-Math.pow(Math.hypot(x0 - m.sx, y0 - m.sy) / 240, 2)) : 0;
@@ -549,7 +548,6 @@ NK.boot(async () => {
         gl(A, Math.min(1, a * (j ? 1 : 0.7 + 0.3 * lvl)), (!j && (sp > 0.28 || (lit && front > 0.8))) || (j === n - 1 && n > 2 && sp > 0.4), o.x + c * rx * rr, o.y + sn * ry * rr);
       }
     }
-    glFlush();
   };
   /* ───────── the selector's scene (round 18, after NK's reference): a portal ring of characters, tilted, in the middle; a thin red beam through it and a sight at its
      centre; the edge of a planet low on the left; the worlds as red points round it. Drawn in characters on the sky, behind everything; it goes as you leave the selector ───────── */
@@ -912,7 +910,7 @@ NK.boot(async () => {
   };
   /* o: x, y its middle on the screen; K its scale; R, E its radius and how deep the letters are; ph how far it has rolled; pt, ro how it leans toward you and sideways;
      wf the eye's distance; disc the radius (px on the screen) of what it goes round, which hides what passes behind; on (0..1) how lit it is (red); a how present;
-     wall (0..1) how present its walls are; ptr whether the letters lean out to the pointer */
+     wall (0..1) how present its walls are; ptr whether the letters lean out to the pointer; bare: nothing stands behind it, so its cells need no black under them */
   const ringCells = (A, G, o, dt) => {
     const cw = A.cw, ch = A.ch, m = NK.mouse, K = o.K, WF = o.wf, E = o.E, on = o.on, cp = Math.cos(o.pt), sp = Math.sin(o.pt), cr = Math.cos(o.ro), sr = Math.sin(o.ro), disc = o.disc * o.disc, walls = o.wall > 0.02, reach = G.px * G.px * 0.75;
     /* its cells: a small screen of its own, with a depth for each */
@@ -942,7 +940,7 @@ NK.boot(async () => {
           const C = Math.floor((ox + X) / cw), r = Math.floor((oy + Y) / ch); if (C < 0 || r < 0 || C >= cols || r >= rows) continue; const k = r * cols + C; if (qz + 1 <= Z[k]) continue; Z[k] = qz + 1; V[k] = v; H[k] = hot; }
       }
     }
-    const a = o.a * o.wall; for (let k = 0; k < n; k++) if (Z[k] > -1e8) cell(A, V[k] * a, H[k], x0 + ((k % cols) + 0.5) * cw, y0 + (((k / cols) | 0) + 0.5) * ch);
+    const a = o.a * o.wall, put = o.bare ? gl : cell; for (let k = 0; k < n; k++) if (Z[k] > -1e8) put(A, V[k] * a, H[k], x0 + ((k % cols) + 0.5) * cw, y0 + (((k / cols) | 0) + 0.5) * ch);
   };
   const ringFaces = (G, o) => {   /* each in its own plane */
     g.save(); g.globalAlpha = o.a; g.font = G.font; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; g.strokeStyle = "#000"; g.lineWidth = Math.max(1.2, G.px * 0.036);
@@ -1000,12 +998,13 @@ NK.boot(async () => {
      bring the word to the front. Its letters are drawn at one size and scaled as you come (o.r), so nothing is made again on the way */
   const CS = { ph: 0.5, v: 0, on: 0, held: false }; let cA = null;
   { const a = singles[0] && $(".mail", singles[0].el); if (a) { const set = (v) => () => { CS.held = v; }; a.addEventListener("pointerenter", set(true)); a.addEventListener("pointerleave", set(false)); a.addEventListener("focusin", set(true)); a.addEventListener("focusout", set(false)); } }
-  const drawCall = (o, dt, vel) => {
-    const H = hw || hello3(), K = o.r / (H.R * HF), fl = B.fly, al = o.a * smooth(0.12, 0.3, K) * (fl && !fl.end && fl.from === "hub" && fl.key === "hello" ? smooth(0.3, 0.6, fl.k) : 1); if (al < 0.01) return;   /* (from the selector, once its small ring has opened) */
+  const drawCall = (o, dt, vel, rim) => {   /* rim: draws the ring of the wave under the letters, in the same go (each trip to the GPU's canvas costs a copy) */
+    const H = hw || hello3(), K = o.r / (H.R * HF), fl = B.fly, al = o.a * smooth(0.12, 0.3, K) * (fl && !fl.end && fl.from === "hub" && fl.key === "hello" ? smooth(0.3, 0.6, fl.k) : 1), A = NK.glyphs(al < 0.01 ? clamp(o.r / 44, 5, 9) : NK.tall || NK.short ? 4.5 : 7.5, false, al >= 0.01);   /* (from the selector, once its small ring has opened) */
+    if (al < 0.01) { glBegin(A); rim(A); glFlush(); return; }
     const m = NK.mouse, G = ringGeo(I.t("footer.cta").toLowerCase(), H.px, H.R, NK.tall || NK.short ? 2 : 3, NK.tall || NK.short ? 4 : 6, NK.tall ? 2.6 : 2.1, 0.8), ptr = m.moved && !m.touch && !NK.touch && B.at === "hello" && !B.fly;
     CS.on += ((CS.held && !B.fly ? 1 : 0) - CS.on) * (1 - Math.exp(-dt * 7)); ringRoll(CS, G.n, CS.held && !B.fly, 0.42, clamp(-vel / 900, -5, 5), dt);
-    const q = { x: o.x, y: o.y - H.ro * H.R * K, K, R: H.R, E: H.px * 0.42 * (1 + 0.12 * CS.on), ph: CS.ph, pt: Math.asin(H.t) - m.ny * 0.05, ro: -0.05 + m.nx * 0.03, wf: H.R * HW, disc: 0, on: CS.on, a: al, wall: 1 - smooth(1.6, 2.4, K), ptr };
-    const A = NK.glyphs(NK.tall || NK.short ? 4.5 : 7.5, false, true); g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A); ringCells(A, G, q, dt); glFlush(); g.restore(); ringFaces(G, q);
+    const q = { x: o.x, y: o.y - H.ro * H.R * K, K, R: H.R, E: H.px * 0.42 * (1 + 0.12 * CS.on), ph: CS.ph, pt: Math.asin(H.t) - m.ny * 0.05, ro: -0.05 + m.nx * 0.03, wf: H.R * HW, disc: 0, on: CS.on, a: al, wall: 1 - smooth(1.6, 2.4, K), ptr, bare: true };
+    g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A); rim(A); ringCells(A, G, q, dt); glFlush(); g.restore(); ringFaces(G, q);
   };
 
   /* the hero: the same letters bent round the frame, ENRIC and MASELLA mirrored about it (NK, round 25: "simétrico y estructurado"). They come rolling from both sides, the
@@ -1025,7 +1024,7 @@ NK.boot(async () => {
       it.on = (it.on || 0) + ((over ? 1 : 0) - (it.on || 0)) * (1 - Math.exp(-dt * 8));
       const sway = reduced ? 0 : Math.sin(T * 0.55) * 0.012 * sd, pt = (mono ? 0.12 : tall ? 0.34 * sd : 0.06) - m.ny * (mono ? 0.16 : tall ? 0.05 : 0.1), c = Math.cos(ph), u = HWF / (HWF - c * Math.cos(pt));
       if (mono) ph = (reduced ? 0 : Math.sin(T * 0.4) * 0.06) + m.nx * 0.2;   /* (it turns nearly in place) */
-      const o = (it.o = { x: mono ? it.hx - R * Math.sin(ph) * u * K * 0.8 : VW / 2, y: it.hy - R * c * Math.sin(pt) * u * K, K, R, E: px * (mono ? 0.42 : 0.55), ph: ph + sway, pt, ro: 0, wf, disc: 0, on: it.on, a: it.hop, wall: 1 - smooth(1.7, 2.6, it.sc / sN), ptr });
+      const o = (it.o = { x: mono ? it.hx - R * Math.sin(ph) * u * K * 0.8 : VW / 2, y: it.hy - R * c * Math.sin(pt) * u * K, K, R, E: px * (mono ? 0.42 : 0.55), ph: ph + sway, pt, ro: 0, wf, disc: 0, on: it.on, a: it.hop, wall: 1 - smooth(1.7, 2.6, it.sc / sN), ptr, bare: true });
       it.G = G; ringCells(A, G, o, dt);
     }
     glFlush(); g.restore();
@@ -1273,7 +1272,7 @@ NK.boot(async () => {
       const O = B.obj, ab = B.at === "about" && !B.fly, os = O.skills, sk = SPC.skills;
       drawConst(t, ck, dt, { ax: os.x + (cx - VW / 2) * ck, ay: os.y + (cy - VH / 2) * ck, base: os.zc, cam: cS, al: os.a * os.lum, lit: lit("skills"), rs: B.constScale, r: os.r });
       if (O.about.a > 0.01) drawHelix(T, O.about, lit("about"), B.hph, ab ? S.p : -1);
-      if (O.hello.a > 0.01) { drawAudioRing(T, O.hello, lit("hello"), clamp(Math.abs(S.vel) / 2500)); drawCall(O.hello, dtc, S.vel || 0); }
+      if (O.hello.a > 0.01) drawCall(O.hello, dtc, S.vel || 0, (A) => drawAudioRing(T, O.hello, lit("hello"), clamp(Math.abs(S.vel) / 2500), A));
     }
     for (const fn of late) fn(); late.length = 0;   /* the words of the sky, over the objects */
     drawSysFrame(T);
