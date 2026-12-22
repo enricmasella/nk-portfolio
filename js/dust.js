@@ -58,7 +58,7 @@ const FREE = { ua: "ang", ub: "ang", sw: (u) => (u * 5) % 1, fl: 0.56, ms: 1350,
 D.wayOf = (a, b) => (a === "sel" && (a = "hero"), b === "sel" && (b = "hero"), WAYS[a + " " + b] ? [WAYS[a + " " + b], false] : WAYS[b + " " + a] ? [WAYS[b + " " + a], true] : [FREE, false]);
 
 /* ───────── the graphics card ───────── */
-let cv = null, gl = null, ok = null, PP, PG, PS, U = {}, va, vb, gb, texs, fbo, small, cols = 0, rows = 0, A = null, M = 0, TR = 3;
+let cv = null, gl = null, ok = null, PP, PG, PS, U = {}, va, vb, gb, texs, fbo, small, pbo, job = null, cols = 0, rows = 0, A = null, M = 0, TR = 3;
 const HEAD = "#version 300 es\nprecision highp float;";
 const FULL = HEAD + "layout(location=0) in vec2 q;out vec2 uv;void main(){uv=vec2(q.x,1.-q.y);gl_Position=vec4(q*2.-1.,0.,1.);}";
 /* the pictures: a cell of a shows until its grain leaves (th.r), one of b from when its grain lands (th.g); as they do, they flash */
@@ -91,7 +91,7 @@ const init = () => {
     va = gl.createVertexArray(); gl.bindVertexArray(va); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     vb = gl.createVertexArray(); gl.bindVertexArray(vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, gb); for (let i = 1; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, (i - 1) * 16); }
-    texs = [0, 1, 2, 3].map(() => gl.createTexture()); fbo = gl.createFramebuffer(); small = gl.createTexture();   /* a, b, the times, the characters */
+    texs = [0, 1, 2, 3].map(() => gl.createTexture()); fbo = gl.createFramebuffer(); small = gl.createTexture(); pbo = [gl.createBuffer(), gl.createBuffer()];   /* a, b, the times, the characters */
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); ok = false; });
     const r = document.getElementById("ring"); r.parentNode.insertBefore(cv, r.nextSibling); return true;
@@ -103,10 +103,12 @@ const bind = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TE
 const wrap = (min, mag) => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
 /* a picture goes to the card: k 0 = a, 1 = b */
 D.photo = (k, canvas) => { bind(k, texs[k]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); wrap(gl.LINEAR_MIPMAP_NEAREST, gl.NEAREST); };
-const cells = (k) => {   /* its cells, read back: [r, g, b, a] each */
+const cells = (k) => {   /* its cells: [r, g, b, a] each. Asked for here, read when the card has them (D.step): waiting for them would stop the page */
   bind(k, texs[k]); gl.generateMipmap(gl.TEXTURE_2D); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); bind(2, small); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); wrap(gl.NEAREST, gl.NEAREST);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, small, 0); gl.viewport(0, 0, cols, rows); gl.disable(gl.BLEND); gl.useProgram(PS); gl.bindVertexArray(va); gl.uniform1i(U.s.a, k); gl.uniform2f(U.s.px, 1 / cols, 1 / rows); gl.uniform1f(U.s.lod, Math.max(0, Math.log2(A.cw * D.dpr)));
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); const out = new Uint8Array(cols * rows * 4); gl.readPixels(0, 0, cols, rows, gl.RGBA, gl.UNSIGNED_BYTE, out); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return out;
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo[k]); gl.bufferData(gl.PIXEL_PACK_BUFFER, cols * rows * 4, gl.STREAM_READ); gl.readPixels(0, 0, cols, rows, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+};
+const taken = (k) => { const out = new Uint8Array(cols * rows * 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo[k]); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, out); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return out;
 };
 
 /* ───────── the grains of a transition ───────── */
@@ -124,8 +126,8 @@ const order = (px, how, C, m, keep) => {
   return { ids, n, u, px };
 };
 const light = (px, i) => { const r = px[i * 4], v = Math.max(r, px[i * 4 + 1], px[i * 4 + 2]); return Math.min(0.99, 0.22 + v / 150) + (r > 40 && px[i * 4 + 1] < r * 0.55 ? 2 : 0); };   /* (+2: red) */
-const weave = (W, C) => {
-  const Pa = order(cells(0), W.ua, C, C.a, C.a.keep), Pb = order(cells(1), W.ub, C, C.b, C.b.keep), N = cols * rows, T = new Uint8Array(N * 4), cw = A.cw, ch = A.ch;
+const weave = (W, C, Pa, Pb) => {
+  const N = cols * rows, T = new Uint8Array(N * 4), cw = A.cw, ch = A.ch;
   M = Pa.n && Pb.n ? (Q.tier >= 2 ? 1500 : Q.tier >= 1 ? 3000 : 9000) : 0; TR = Q.tier >= 1 ? 2 : 3;
   const SP = 0.96 - 0.02 - 0.07 - 0.06 - W.fl, dp = (u, h) => 0.02 + SP * clamp(W.sw(u)) + 0.07 * h, ta = new Float32Array(N), tb = new Float32Array(N), F = new Float32Array(M * 12), g0 = [0, 0], g1 = [0, 0], gs = [0, 0], k3 = [1 / 3, 2 / 3];
   for (let q = 0; q < M; q++) {
@@ -149,7 +151,8 @@ const weave = (W, C) => {
 const draw = () => {
   const d = D.dpr; gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.BLEND);
   for (let k = 0; k < 4; k++) bind(k, texs[k]);
-  gl.useProgram(PP); gl.bindVertexArray(va); gl.uniform1i(U.p.a, 0); gl.uniform1i(U.p.b, 1); gl.uniform1i(U.p.th, 2); gl.uniform2f(U.p.res, cv.width, cv.height); gl.uniform2f(U.p.cell, A.cw * d, A.ch * d); gl.uniform1f(U.p.c, D.phase < 2 ? 0 : D.c); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.useProgram(PP); gl.bindVertexArray(va); gl.uniform1i(U.p.a, 0); gl.uniform1i(U.p.b, 1); gl.uniform1i(U.p.th, 2); gl.uniform2f(U.p.res, cv.width, cv.height); gl.uniform2f(U.p.cell, A.cw * d, A.ch * d); gl.uniform1f(U.p.c, D.phase < 2 ? -1 : D.c);   /* (-1: only what you leave) */
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   if (D.phase < 2 || !M || D.c <= 0 || D.c >= 1) return;
   gl.enable(gl.BLEND); gl.useProgram(PG); gl.bindVertexArray(vb); gl.uniform1i(U.g.t, 3); gl.uniform2f(U.g.res, cv.width / d, cv.height / d); gl.uniform2f(U.g.gsz, A.gw / A.d, A.gh / A.d); gl.uniform2f(U.g.tsz, A.c.width, A.c.height); gl.uniform2f(U.g.gpx, A.gw, A.gh);
   gl.uniform1f(U.g.c, D.c); gl.uniform1f(U.g.n, A.n); gl.uniform1f(U.g.dir, D.dir); gl.uniform1f(U.g.kick, D.way === FREE ? 1 : 0); gl.uniform1i(U.g.tr, TR); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, M * TR);
@@ -166,14 +169,23 @@ D.start = (from, canvas) => {
 /* C: { W, H, from: {x, y, r, keep}, to: {...} }. The clock runs the way its pair is written, or backwards */
 D.aim = (to, canvas, C) => {
   const [way, rev] = D.wayOf(D.from, to); D.way = way; D.to = to; D.pure = D.from !== "";
-  D.photo(1, canvas); if (rev) { const t = texs[0]; texs[0] = texs[1]; texs[1] = t; }
-  weave(way, { W: C.W, H: C.H, a: rev ? C.to : C.from, b: rev ? C.from : C.to });
-  D.dir = rev ? -1 : 1; D.c = rev ? 1 : 0; D.phase = 2; D.tl = 0; D.ways++;
+  D.photo(1, canvas); cells(0); cells(1); job = { rev, n: 0, C: { W: C.W, H: C.H, a: rev ? C.to : C.from, b: rev ? C.from : C.to }, sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) }; gl.flush();
+  D.dir = rev ? -1 : 1; D.c = rev ? 1 : 0; D.phase = 1; D.tl = 0; D.ways++;
 };
+/* getting ready, a part in each frame so that none is long: the cells of both pictures, their orders, the grains */
+const ready = () => {
+  const J = job, W = D.way, ia = J.rev ? 1 : 0;
+  if (!J.px) { if (gl.getSyncParameter(J.sync, gl.SYNC_STATUS) !== gl.SIGNALED && ++J.n < 12) return; gl.deleteSync(J.sync); J.px = [taken(ia), taken(1 - ia)]; return; }
+  if (!J.b) { J.a = order(J.px[0], W.ua, J.C, J.C.a, J.C.a.keep); J.b = order(J.px[1], W.ub, J.C, J.C.b, J.C.b.keep); return; }
+  if (J.rev) { const t = texs[0]; texs[0] = texs[1]; texs[1] = t; } weave(W, J.C, J.a, J.b); job = null; D.phase = 2; D.tl = 0;
+};
+/* the programs are compiled before anyone needs them */
+D.warm = () => { if (D.on || !D.ok()) return; try { gl.useProgram(PP); gl.useProgram(PS); gl.useProgram(PG); } catch (e) {} };
 D.snap = (x) => { draw(); x.drawImage(cv, 0, 0); };   /* the transition as it is now, as a picture: what the next one starts from */
 D.turn = () => { const t = D.from; D.from = D.to; D.to = t; D.dir = -D.dir; D.k = 1 - D.k; };   /* back the way it came */
 D.step = (now) => {
   if (!D.on) return; if (!ok) { D.k = 1; D.done = true; return; }
+  if (D.phase === 1) ready();
   if (D.phase >= 2 && !D.done) { const span = D.tl ? Math.min(100, now - D.tl) : 0; D.tl = now; D.c = clamp(D.c + (D.dir * span) / D.way.ms); D.k = D.dir > 0 ? D.c : 1 - D.c; if (D.k >= 1) D.done = true; }
   draw();
 };

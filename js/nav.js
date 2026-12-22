@@ -11,7 +11,7 @@
     const S = NK.stage; if (!S) return null;
     if (S.name === "landing") return "";
     if (S.name !== "exp") return null;
-    const w = B.fly ? B.fly.key : B.at; if (!w || !HASH[w]) return null;
+    const w = B.fly ? B.fly.next || B.fly.key : B.at; if (!w || !HASH[w]) return null;
     if (w === "work" && !B.fly && B.ringCur >= 0 && D.projects[B.ringCur]) return "work/" + D.projects[B.ringCur].id;
     return HASH[w];
   };
@@ -56,7 +56,8 @@
       const p = place(); if (p === null || p === cur) return;
       if (popTo !== null) {   /* on the way to where back (or forward) asked: nothing new goes in the history */
         if (p === popTo || performance.now() - popT > 8000) { popTo = null; try { history.replaceState(st(p, history.state && history.state.prev), "", url(p)); } catch (e) {} }
-        cur = p; return;
+        if (p === null || popTo === null || p.split("/")[0] === popTo.split("/")[0]) { cur = p; return; }
+        cur = popTo; popTo = null; if (p === cur) return;   /* (another button on the way: you go there from where back had taken you) */
       }
       write(p); cur = p;
     });

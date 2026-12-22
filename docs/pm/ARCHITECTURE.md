@@ -84,14 +84,31 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad del jefe, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` (menú de modos, 404) no se enseña el selector: empieza ya con la figura en el centro (`take`).
 
 ## El polvo: de qué se forma el anillo (js/flight.js, `grains`)
-El anillo del selector nunca aparece de la nada: unos miles de granos salen de lo que se deja, giran juntos y aterrizan en su sitio, y la roca solo se ve donde ya han llegado (`shown`). Todo depende de un solo reloj `c` (0 a 1), así que se puede ver al revés.
+El anillo del selector nunca aparece de la nada: unos miles de granos salen de lo que se deja, giran juntos y aterrizan en su sitio, y la roca solo se ve donde ya han llegado (`shown`). Todo depende de un solo reloj `c` (0 a 1). Esto es solo la primera vez que se forma; de una pantalla a otra, ver "De una pantalla a otra".
 - **Entrar en experience (`cells`):** los trozos son las celdas de la figura (`loosen` en solids.js), que empieza a deshacerse por donde se ha pulsado. El anillo pequeño forma el grande, sus cuatro bolas son los cuatro mundos y la del centro, el rayo. El reloj lo lleva stage.js (`B.cross`), y al llegar ya está todo hecho: no se añade tiempo a la entrada.
-- **Volver de un mundo (`world`):** se deshace lo que se deja (`SHAPES`), desde que empieza el viaje.
-- **Volver al inicio (`home`):** lo mismo al revés, desde el anillo o desde un mundo (`out`). El polvo se queda hasta que lo recoge el de la portada (`swarm`).
 - **Llegar directo (`space`):** los granos salen de todo el cielo.
 - `B.warm` prepara el anillo y el planeta mientras se miran los modos, para que no haya un tirón al pulsar.
 
 En el trabajo, el rojo toma el trozo del proyecto celda a celda (`HEAT` en ring.js), y el texto de antes se va antes de que entre el nuevo (`pdGo`).
+
+## De una pantalla a otra (js/dust.js)
+La pantalla que se deja se deshace en granos y esos mismos granos construyen la siguiente. Vale para la portada, los mundos y sus cuatro destinos, se llegue por botón, tecla, terminal o atrás y adelante del navegador.
+- **Dos fotos:** `photo(clave)` (flight.js) dibuja cada pantalla en reposo, una sola vez, con el mismo `frame` de siempre (`still` dice cuál). dust.js las lee como celdas: cada grano sale de una y aterriza en otra. Las palabras de la página (DOM) entran y salen con `wv`.
+- **Un reloj, `c`:** 0 es toda la primera pantalla y 1 toda la segunda. La vuelta es la misma transición con el reloj hacia atrás, así que cada pareja se escribe una vez, en `WAYS`:
+
+| | mundos | sobre mí | trabajo | habilidades | contacto |
+|---|---|---|---|---|---|
+| **portada** | se desenrosca y se enrolla en el anillo | gira sobre sí y es la hélice | se abre en abanico en cinco trozos | cae a un punto y estalla en grupos | el nombre cae, se voltea y rodea el correo |
+| **mundos** | | el anillo se corta y se retuerce | se parte en cinco | estalla y cada piedra busca su grupo | se voltea como una moneda |
+| **sobre mí** | | | la hélice se enrolla como una rueda | las barras cruzan a su altura | se derrama y sube como anillo |
+| **trabajo** | | | | cinco cometas que se reparten | el anillo se tumba |
+| **habilidades** | | | | | gira como una galaxia y se abre |
+
+- **Pulsar otra cosa a mitad:** si es de donde se viene, el reloj da la vuelta (`D.turn`); si es otra, la foto de salida es la transición tal como está (`D.snap`) y sigue desde ahí (`FREE`).
+- **Relojes de los objetos (`To`, `No`):** se paran durante el viaje, para que lo que construyen los granos siga vivo justo desde esa foto.
+- **Fluidez:** durante el viaje solo se dibujan las estrellas y los granos (tarjeta gráfica). La preparación se reparte en varios fotogramas (`ready`), y `ahead` dibuja una vez, con la página quieta, lo que cada pantalla estrena.
+- **Quién manda:** `B.trip` (flight.js) hace el viaje; `NK.stage.home`, `into` y `settle` (stage.js) cambian entre portada y experiencia. Sin WebGL2 se usan los vuelos de cámara de antes (`stepFly`, `renderHome`); con movimiento reducido o `?flat` no hay viaje.
+- Una pantalla nueva necesita su `photo`, su centro en `middle` y una línea en `WAYS` por cada pantalla a la que lleva.
 
 ## Botón principal y habilidades a la vista
 - `.btn--main` (system.css) es el botón rojo: uno por pantalla, para la acción principal. En la ficha de un proyecto lo pone `B.detailLink` (world.js).
