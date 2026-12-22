@@ -188,7 +188,7 @@ const strings = {
 const stringsHero = {
   en: {
     "hero.logoLabel": "Enric Masella, back to top",
-    "hero.rowRole": "Aspiring Full-Stack Developer",
+    "hero.rowRole": "Aspiring Full-\u2060Stack Developer",
     "hero.p1.eyebrow": "projects",
     "hero.p1.live": "live",
     "hero.p1.dev": "in development",
@@ -205,7 +205,7 @@ const stringsHero = {
   },
   es: {
     "hero.logoLabel": "Enric Masella, volver arriba",
-    "hero.rowRole": "Desarrollador Full-Stack en formación",
+    "hero.rowRole": "Desarrollador Full-\u2060Stack en formación",
     "hero.p1.eyebrow": "proyectos",
     "hero.p1.live": "publicado",
     "hero.p1.dev": "en desarrollo",
@@ -222,7 +222,7 @@ const stringsHero = {
   },
   ca: {
     "hero.logoLabel": "Enric Masella, torna a dalt",
-    "hero.rowRole": "Desenvolupador Full-Stack en formació",
+    "hero.rowRole": "Desenvolupador Full-\u2060Stack en formació",
     "hero.p1.eyebrow": "projectes",
     "hero.p1.live": "publicat",
     "hero.p1.dev": "en desenvolupament",

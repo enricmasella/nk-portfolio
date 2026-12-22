@@ -177,13 +177,13 @@ html:not(.flat) .it--frame{pointer-events:none!important}
 html:not(.flat) .frame{height:100%;aspect-ratio:auto;border:0;background:none}   /* (the flight draws the portrait and NK on the sky: here is only their place, for whoever reads the page by ear) */
 .it--rows{width:calc(var(--vw) - var(--pad) - var(--padr) - 56px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
 .who{display:grid;gap:12px}
-.role{margin:0;max-width:13ch;font:600 clamp(22px,2.35vw,46px)/1.02 var(--disp);letter-spacing:.005em;text-transform:uppercase;color:#fff}
-.btn--open{background:var(--red);border-color:var(--red);color:#000;font-weight:700;text-shadow:none}
+.role{margin:0;max-width:14ch;font:600 clamp(20px,2.15vw,44px)/1.02 var(--disp);letter-spacing:.005em;text-transform:uppercase;color:#fff}
+.it--rows .btn--open{background:var(--red);border-color:var(--red);color:#000;font-weight:700;text-shadow:none}
 .it--rows .btn{font-size:clamp(13px,1vw,19px)}
 html:not(.tall):not(.short):not(.flat) .it--rows .ctas{flex-direction:column;align-items:stretch}
 html:not(.tall):not(.short):not(.flat) .it--rows .btn{justify-content:center}
 @media (max-width:1180px){html:not(.tall):not(.flat) .it--rows .tag{display:none}}
-.btn--open:hover,.btn--open:focus-visible{background:#fff;border-color:#fff;color:#000}
+.it--rows .btn--open:hover,.it--rows .btn--open:focus-visible{background:#fff;border-color:#fff;color:#000}
 .ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0}
 html.flat .ctas{justify-content:flex-start}
 
