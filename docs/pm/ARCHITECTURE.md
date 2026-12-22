@@ -17,7 +17,8 @@ Sin framework ni build. Scripts clásicos con `defer`, en este orden (`index.htm
 | `js/nav.js`, `js/term.js` | Atrás del navegador; terminal con `/` |
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
 | `js/boss.js`, `js/eye.js`, `js/sound.js` | Entrada del boss, ídolo, ojo y sonido |
-| `js/chat.js`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
+| `js/chat.js`, `chat.css`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
+| `system.css` | Botones, flechas, corchetes y textos pequeños, iguales en las dos páginas; se carga la última |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
 | `404.html` + `js/notfound.js` | Página 404 con ???; todas sus rutas empiezan por `/` porque responde a cualquier profundidad |
 | `js/main.js` | Arranque: construye cuando están la foto y las fuentes, y abre el stage |
@@ -55,9 +56,16 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 ## Reparto en pantallas rápidas
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
 
+## El chat como combate (js/chat.js)
+- **Secretos:** `SECRETS` son las 10 cosas que se pueden descubrir (proyectos, cada proyecto, stack, prácticas, sobre Enric, contacto y CV). La barra de vida tiene un trozo por secreto y cada respuesta nueva quita uno (`NK.boss.hit`). Sin secretos sale "dar el golpe final" (`NK.boss.fall`). Nada está bloqueado: cualquier pregunta se responde siempre.
+- **Opciones:** `choices()` propone hasta cuatro, primero lo que falta por descubrir. Se eligen con clic, flechas o las teclas 1 a 4 con la caja vacía.
+- **Pruebas:** cada respuesta enseña su `VIEW` (capturas, cifras, tablas o el correo), hecha solo con los datos de la web.
+- **Escena:** el ídolo sale en el centro y se aparta a la izquierda al despertar (`S.side` en `boss.js`). En un móvil va arriba y las palabras debajo.
+
 ## Letras que giran (js/flight.js)
-Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en tres sitios:
-- **Selector de mundos** (`drawNames`): el nombre de cada mundo, alrededor de su miniatura. `B.nameBox` da el hueco que ocupa y `B.sysPad` (world.js) se lo reserva en la órbita.
+Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en cuatro sitios:
+- **Selector de mundos** (`drawNames`): el nombre de cada mundo, alrededor de su miniatura. El nombre está siempre entero de frente y solo gira al arrastrar. `B.nameBox` da el hueco que ocupa y `B.sysPad` (world.js) se lo reserva en la órbita.
+- **Sobre mí** (`drawTitles`): los dos titulares, en dos líneas un poco curvadas.
 - **Contacto** (`drawCall`): la llamada, alrededor del correo. `hello3` da sus medidas; `--up` y `--dn` son el hueco que deja la página.
 - **Portada** (`drawHero`): ENRIC y MASELLA a los lados del marco, y el NK de dentro mientras no haya foto.
 

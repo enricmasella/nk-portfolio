@@ -21,9 +21,6 @@ html.tall .shotb,html.short .shotb,html.flat .shotb{display:none}
 .shots::backdrop{background:transparent}
 .shots figure{--w:min(100%,1400px,calc((100vh - 190px)*1.6));--w:min(100%,1400px,calc((100dvh - 190px)*1.6));width:var(--w);margin:0}
 .shots__p{position:relative}
-.shots__p::before,.shots__p::after{content:"";position:absolute;width:22px;height:22px;pointer-events:none}
-.shots__p::before{left:-1px;top:-1px;border-left:1px solid #fff;border-top:1px solid #fff}
-.shots__p::after{right:-1px;bottom:-1px;border-right:1px solid #fff;border-bottom:1px solid #fff}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:16/10;background:#050506 center/cover;border:1px solid var(--l2)}
 .shots figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:14px;font:400 13px/1.5 var(--mono);color:var(--steel4)}
 .shots figcaption b{font:600 18px/1.2 var(--disp);text-transform:uppercase;letter-spacing:.01em;color:#fff}

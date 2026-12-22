@@ -717,8 +717,7 @@ const stringsWorld = {
     "about.me.f2": "Martial arts and music gave me focus and routine.",
     "about.me.f3.label": "off the keyboard",
     "about.me.f3": "F1, karting, games and retro terminals, which is why this site looks like one.",
-    "ring.title": "click a zone",
-    "ring.titleTap": "tap a zone",
+    "ring.title": "four projects, one already live",   // BORRADOR (titular de trabajo)
     "ring.hint": "each segment of the ring is one project. pick one to see what it is and how it is made.",
     "ring.core": "{n} projects",
     "sys.head": "worlds",
@@ -777,8 +776,7 @@ const stringsWorld = {
     "about.me.f2": "Las artes marciales y la música me han dado foco y constancia.",
     "about.me.f3.label": "fuera del teclado",
     "about.me.f3": "F1, karting, videojuegos y terminales retro; por eso esta web parece una.",
-    "ring.title": "haz clic en una zona",
-    "ring.titleTap": "toca una zona",
+    "ring.title": "cuatro proyectos, uno ya publicado",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada segmento del anillo es un proyecto. elige uno para ver qué es y cómo está hecho.",
     "ring.core": "{n} proyectos",
     "sys.head": "mundos",
@@ -837,8 +835,7 @@ const stringsWorld = {
     "about.me.f2": "Les arts marcials i la música m'han donat focus i constància.",
     "about.me.f3.label": "fora del teclat",
     "about.me.f3": "F1, karting, videojocs i terminals retro; per això aquesta web sembla una.",
-    "ring.title": "fes clic en una zona",
-    "ring.titleTap": "toca una zona",
+    "ring.title": "quatre projectes, un ja publicat",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada segment de l'anell és un projecte. tria'n un per veure què és i com està fet.",
     "ring.core": "{n} projectes",
     "sys.head": "mons",
@@ -992,7 +989,7 @@ const stringsStage = {
     "chat.r.exploring": "What he is still learning to tame",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "You want to summon him? These are his seals. Email is the fastest:",   // BORRADOR (ronda 31: ???)
     "chat.r.cv": "His scroll. Read all of it, or do not come back:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "The human is looking for an internship: {what}. If you want him, come for him before the others do.",   // BORRADOR (ronda 31: ???)
+    "chat.r.avail": "The human is looking for an internship. If you want him, come for him before the others do.",   // BORRADOR (ronda 31: ???)
     "chat.r.langs": "The tongues the human speaks:",   // BORRADOR (ronda 31: ???)
     "chat.r.none": "That does not matter to ???. Ask about the human: his projects, his stack, his CV or how to reach him.",   // BORRADOR (ronda 31: ???)
     "chat.ai": "Answered by your browser's on-device AI from this site's data. It can be wrong.",
@@ -1012,6 +1009,16 @@ const stringsStage = {
     "chat.sound": "sound",   // BORRADOR (ronda 34)
     "boss.warn": "something approaches",   // BORRADOR (ronda 37)
     "boss.title": "guardian of the portfolio",   // BORRADOR (ronda 37)
+    "chat.about": "tell me about {name}",   // BORRADOR (chat nuevo)
+    "chat.s5": "is he looking for an internship?",   // BORRADOR (chat nuevo)
+    "chat.s6": "who is Enric?",   // BORRADOR (chat nuevo)
+    "chat.how": "Every answer costs it life. Tear out its {n} secrets and the human is yours.",   // BORRADOR (chat nuevo)
+    "chat.left": "{n} secrets left",   // BORRADOR (chat nuevo)
+    "chat.left1": "1 secret left",   // BORRADOR (chat nuevo)
+    "chat.left0": "defenceless",   // BORRADOR (chat nuevo)
+    "chat.final": "land the final blow",   // BORRADOR (chat nuevo)
+    "boss.fall": "Enough. You know everything. The human is yours: write to him.",   // BORRADOR (chat nuevo)
+    "boss.beaten": "defeated",   // BORRADOR (chat nuevo)
     "nf.h": "page not found",   // BORRADOR (404)
     "nf.say": "There is nothing here, mortal. ??? has already eaten this page.",   // BORRADOR (404)
     "nf.pick": "go back while you can",   // BORRADOR (404)
@@ -1076,7 +1083,7 @@ const stringsStage = {
     "chat.r.exploring": "Lo que aún aprende a domar",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "¿Quieres invocarlo? Estos son sus sellos. El correo es lo más rápido:",   // BORRADOR (ronda 31: ???)
     "chat.r.cv": "Su pergamino. Léelo entero o no vuelvas:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "El humano busca prácticas: {what}. Si lo quieres, ven a por él antes que los demás.",   // BORRADOR (ronda 31: ???)
+    "chat.r.avail": "El humano busca prácticas. Si lo quieres, ven a por él antes que los demás.",   // BORRADOR (ronda 31: ???)
     "chat.r.langs": "Las lenguas que habla el humano:",   // BORRADOR (ronda 31: ???)
     "chat.r.none": "Eso a ??? no le importa. Pregunta por el humano: sus proyectos, su stack, su CV o cómo contactarlo.",   // BORRADOR (ronda 31: ???)
     "chat.ai": "Respondido por la IA local de tu navegador con los datos de esta web. Puede equivocarse.",
@@ -1096,6 +1103,16 @@ const stringsStage = {
     "chat.sound": "sonido",   // BORRADOR (ronda 34)
     "boss.warn": "algo se acerca",   // BORRADOR (ronda 37)
     "boss.title": "guardián del portafolio",   // BORRADOR (ronda 37)
+    "chat.about": "háblame de {name}",   // BORRADOR (chat nuevo)
+    "chat.s5": "¿busca prácticas?",   // BORRADOR (chat nuevo)
+    "chat.s6": "¿quién es Enric?",   // BORRADOR (chat nuevo)
+    "chat.how": "Cada respuesta le quita vida. Arráncale sus {n} secretos y el humano es tuyo.",   // BORRADOR (chat nuevo)
+    "chat.left": "le quedan {n} secretos",   // BORRADOR (chat nuevo)
+    "chat.left1": "le queda 1 secreto",   // BORRADOR (chat nuevo)
+    "chat.left0": "indefenso",   // BORRADOR (chat nuevo)
+    "chat.final": "dar el golpe final",   // BORRADOR (chat nuevo)
+    "boss.fall": "Basta. Ya lo sabes todo. El humano es tuyo: escríbele.",   // BORRADOR (chat nuevo)
+    "boss.beaten": "vencido",   // BORRADOR (chat nuevo)
     "nf.h": "página no encontrada",   // BORRADOR (404)
     "nf.say": "Aquí no hay nada, mortal. ??? ya se ha comido esta página.",   // BORRADOR (404)
     "nf.pick": "vuelve mientras puedas",   // BORRADOR (404)
@@ -1160,7 +1177,7 @@ const stringsStage = {
     "chat.r.exploring": "El que encara aprèn a domar",   // BORRADOR (ronda 31: ???)
     "chat.r.contact": "Vols invocar-lo? Aquests són els seus segells. El correu és el més ràpid:",   // BORRADOR (ronda 31: ???)
     "chat.r.cv": "El seu pergamí. Llegeix-lo sencer o no tornis:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "L'humà busca pràctiques: {what}. Si el vols, vine a buscar-lo abans que els altres.",   // BORRADOR (ronda 31: ???)
+    "chat.r.avail": "L'humà busca pràctiques. Si el vols, vine a buscar-lo abans que els altres.",   // BORRADOR (ronda 31: ???)
     "chat.r.langs": "Les llengües que parla l'humà:",   // BORRADOR (ronda 31: ???)
     "chat.r.none": "Això a ??? no li importa. Pregunta per l'humà: els seus projectes, el seu stack, el seu CV o com contactar-lo.",   // BORRADOR (ronda 31: ???)
     "chat.ai": "Respost per la IA local del teu navegador amb les dades d'aquesta web. Es pot equivocar.",
@@ -1180,6 +1197,16 @@ const stringsStage = {
     "chat.sound": "so",   // BORRADOR (ronda 34)
     "boss.warn": "alguna cosa s'acosta",   // BORRADOR (ronda 37)
     "boss.title": "guardià del portafoli",   // BORRADOR (ronda 37)
+    "chat.about": "parla'm de {name}",   // BORRADOR (chat nuevo)
+    "chat.s5": "busca pràctiques?",   // BORRADOR (chat nuevo)
+    "chat.s6": "qui és l'Enric?",   // BORRADOR (chat nuevo)
+    "chat.how": "Cada resposta li treu vida. Arrenca-li els seus {n} secrets i l'humà és teu.",   // BORRADOR (chat nuevo)
+    "chat.left": "li queden {n} secrets",   // BORRADOR (chat nuevo)
+    "chat.left1": "li queda 1 secret",   // BORRADOR (chat nuevo)
+    "chat.left0": "indefens",   // BORRADOR (chat nuevo)
+    "chat.final": "donar el cop final",   // BORRADOR (chat nuevo)
+    "boss.fall": "Prou. Ja ho saps tot. L'humà és teu: escriu-li.",   // BORRADOR (chat nuevo)
+    "boss.beaten": "vençut",   // BORRADOR (chat nuevo)
     "nf.h": "pàgina no trobada",   // BORRADOR (404)
     "nf.say": "Aquí no hi ha res, mortal. ??? ja s'ha menjat aquesta pàgina.",   // BORRADOR (404)
     "nf.pick": "torna mentre puguis",   // BORRADOR (404)

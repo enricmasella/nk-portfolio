@@ -121,7 +121,7 @@ const arrive = () => {
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = "simple.html?lang=" + I.getLang();
-  } else { if (bossWait) return; setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || $('[data-act="chat-back"]', chat); if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would cover the eye: the way back takes the focus, the box waits for a tap) */   /* into the question box */
+  } else { if (bossWait) return; setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would cover the words: the dialogue itself takes the focus, the question box waits for a tap) */   /* into the question box */
 };
 
 /* ───────── the way back: the experience → the hero ─────────

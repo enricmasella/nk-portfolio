@@ -84,7 +84,7 @@ html.boss-intro .boss{pointer-events:auto;cursor:pointer}   /* (a click skips th
 .boss[data-title="1"] .boss__title{opacity:1}
 .boss__tn{margin:0;font:700 clamp(64px,9vw,128px)/.9 var(--disp);color:#fff;letter-spacing:.1em;text-shadow:0 0 26px rgba(255,26,26,.7),0 0 2px #000}
 .boss__tn::after{content:"";display:block;width:min(560px,74vw);height:3px;margin:12px auto 0;background:var(--red)}
-.boss__ts{margin:12px 0 0;font:400 clamp(13px,1.4vw,18px)/1 var(--mono);color:var(--red);letter-spacing:.34em}
+.boss__ts{margin:12px 0 0;font:400 clamp(13px,1.4vw,18px)/1 var(--mono);color:#fff;text-shadow:0 0 8px #000,0 0 3px #000;letter-spacing:.34em}
 @media (prefers-reduced-motion:no-preference){
   .boss[data-title="1"] .boss__tn{animation:boss-slam .42s cubic-bezier(.2,1.4,.4,1) both}
   .boss[data-title="1"] .boss__tn::after{animation:boss-wipe .5s .12s cubic-bezier(.7,0,.3,1) both}
@@ -93,14 +93,6 @@ html.boss-intro .boss{pointer-events:auto;cursor:pointer}   /* (a click skips th
 @keyframes boss-slam{0%{transform:scale(2.4);letter-spacing:.5em;opacity:0}60%{opacity:1}100%{transform:none;letter-spacing:.1em}}
 @keyframes boss-wipe{0%{transform:scaleX(0)}100%{transform:none}}
 @keyframes boss-sub{0%{opacity:0;letter-spacing:.8em}100%{opacity:1}}
-.boss__hp{position:absolute;left:50%;top:max(22px,env(safe-area-inset-top,0px));width:min(560px,56vw);transform:translateX(-50%);opacity:0;transition:opacity .45s;z-index:3;pointer-events:none}
-html.tall .boss__hp{top:max(66px,env(safe-area-inset-top,0px));width:80vw}
-.boss[data-hp="1"] .boss__hp{opacity:1}
-.boss__hpn{margin:0 0 6px;display:flex;align-items:baseline;gap:.8em;font:700 13px/1 var(--disp);color:#fff;letter-spacing:.08em}
-.boss__hpn span+span{font:400 11px/1 var(--mono);color:var(--steel4);letter-spacing:.12em}
-.boss__hpb{display:block;height:9px;padding:1px;border:1px solid #fff;background:#000}
-.boss__hpb b{display:block;height:100%;width:0;background:var(--red);transition:width 1.1s cubic-bezier(.2,.8,.2,1) .2s}
-.boss[data-hp="1"] .boss__hpb b{width:100%}
 .boss__flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
 /* round 34: how to skip the entrance, small, at the bottom; a touch screen says tap */
 .boss__skip{position:absolute;right:max(var(--padr),20px);bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--steel4);opacity:0;transition:opacity .4s;pointer-events:none}
@@ -114,74 +106,6 @@ html.boss-on .dock,html.boss-on .hud-top .back-w,html.boss-on .hint{visibility:h
 .logo--drop{animation-timing-function:cubic-bezier(.3,1.2,.5,1)}
 html.boss-on #chat{z-index:11}
 html.boss-on:not(.boss-intro) .hud-top{z-index:12}   /* (2026-12-21: once the entrance is over, the top bar (terminal, language, github) sits above the fire, legible) */
-#chat{padding:0 max(var(--padr),20px) max(16px,env(safe-area-inset-bottom,0px)) max(var(--pad),20px);grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:end center}
-html.boss-on #chat{place-items:start center;padding-top:calc(var(--boss-eyeb,60vh) + 26px)}   /* (round 32: the bubble hangs just under the eye) */
-#chat.is-live{pointer-events:auto}
-.chatx__box>*{flex-shrink:0}
-/* (2026-12-21) a long answer makes the dialogue scroll, and the question box stays pinned at the bottom of the screen */
-.chatx__box{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--l3) transparent}
-.chatx__ctl{position:sticky;bottom:0;z-index:1}
-.chatx__box{width:min(720px,100%);max-height:100%;min-height:0;padding:16px 20px 14px;display:flex;flex-direction:column;align-items:stretch;gap:10px;opacity:0;transition:opacity .4s}   /* (no panel, round 13: the words float on a dark halo; the fire parts round them, boss.js) */
-/* round 32 (NK: "los mensajes salen en una viñeta de mensaje, como un boss, más estilo juego arcade"): a black speech bubble with a thick white frame,
-   its name on a red tab, a pixel tail up to the eye, and a ▼ that blinks when it has finished talking */
-.chatx__bubble{position:relative;margin-top:22px;background:#000;border:3px solid #fff;padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px}
-.chatx__bubble::after{content:"";position:absolute;left:50%;top:-21px;width:24px;height:18px;margin-left:-12px;background:#fff;
-  clip-path:polygon(0 100%,25% 100%,25% 66%,37.5% 66%,37.5% 33%,50% 33%,50% 0,62.5% 0,62.5% 33%,75% 33%,75% 66%,87.5% 66%,87.5% 100%,100% 100%)}   /* (a stepped, pixel tail up to the eye) */
-.chatx__name{position:absolute;left:14px;top:-15px;margin:0;padding:4px 10px 3px;background:var(--red);color:#000;font:700 13px/1 var(--disp);letter-spacing:.06em}
-.chatx__more{position:absolute;right:10px;bottom:6px;color:var(--red);font-size:11px;font-style:normal;visibility:hidden}
-.chatx__bubble.is-done .chatx__more{visibility:visible}
-.chatx__ctl{display:flex;flex-direction:column;gap:8px;background:#000;border:1px solid var(--l2);padding:10px 14px 8px}   /* (the command menu under the bubble: the fire keeps burning round it, not through it) */
-html.boss-on.short .chatx__ctl,html.boss-on.hs .chatx__ctl{padding:8px 10px 6px;gap:6px}
-.chatx__bubble.is-done .chatx__cur{visibility:hidden}
-@media (prefers-reduced-motion:no-preference){.chatx__more{animation:blink 1s steps(2,end) infinite}}
-.chatx__say{margin:0;font:400 clamp(15px,1.4vw,18px)/1.5 var(--mono);color:#fff;min-height:3em;overflow-wrap:anywhere}
-.chatx__cur{display:inline-block;width:.55em;height:1em;margin-left:.1em;vertical-align:-.12em;background:var(--red)}
-@media (prefers-reduced-motion:no-preference){.chatx__cur{animation:blink 1s steps(2,end) infinite}}
-.chatx__cards{display:flex;flex-wrap:wrap;gap:6px 18px}
-.chatx__cards:empty{display:none}
-.chatx__card{display:inline-flex;align-items:baseline;gap:.6em;color:#fff;text-decoration:none;font-size:13px;padding:.35em 0;border-bottom:1px solid var(--l3)}
-.chatx__card small{font-size:11px;color:var(--steel4)}
-.chatx__card:hover,.chatx__card:focus-visible{border-bottom-color:#fff}
-.chatx__log{list-style:none;margin:0;padding:0 4px 0 0;display:none;max-height:min(30vh,260px);overflow-y:auto;gap:10px;align-content:start;border-top:1px solid var(--l1);padding-top:10px;scrollbar-width:thin;scrollbar-color:var(--l3) transparent}
-.chatx__box.is-hist .chatx__log{display:grid}
-.chatx__m{display:grid;grid-template-columns:3.2em 1fr;gap:10px;font-size:12.5px;line-height:1.55;color:#c9cad0}
-.chatx__who{font-size:11px;letter-spacing:.04em;color:var(--steel4);padding-top:.2em}
-.chatx__m--me .chatx__who{color:var(--red)}
-.chatx__m--you .chatx__t{color:#fff}
-.chatx__t{min-width:0;overflow-wrap:anywhere}
-.chatx__t p{margin:0 0 .4em}
-.chatx__t ul{margin:.2em 0 .5em;padding:0 0 0 1.1em}
-.chatx__t li{margin:0 0 .25em}
-.chatx__links{display:flex;flex-wrap:wrap;gap:6px 14px}
-.chatx__links a{color:#fff;text-decoration:underline;text-decoration-color:var(--l3);text-underline-offset:3px;padding:.2em 0}
-.chatx__note{font-size:11px;color:var(--steel4)}
-/* round 34: the questions are choices in ???'s bubble, as in an RPG: a ▶ on the one you are on, arrows to move; they light up once it has finished talking */
-.chatx__sug{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;border-top:1px dashed var(--l2);padding-top:8px;transition:opacity .25s}
-.chatx__bubble:not(.is-done) .chatx__sug{opacity:.45}
-.chatx__sug .chip{display:flex;align-items:center;gap:.6em;text-align:left;font:inherit;font-size:12.5px;white-space:nowrap;padding:.35em 0;border:0;color:var(--steel4);background:none;cursor:pointer;line-height:1.25;min-height:30px}
-.chatx__sug .chip::before{content:"\25B6";color:var(--red);font-size:9px;visibility:hidden}
-.chatx__sug .chip:hover,.chatx__sug .chip:focus-visible{color:#fff;outline:none}
-.chatx__sug .chip:hover::before,.chatx__sug .chip:focus-visible::before{visibility:visible}
-.chatx__sug .chip:focus-visible{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
-html.tall .chatx__sug,html.short .chatx__sug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-html.tall .chatx__sug .chip{font-size:11.5px;letter-spacing:0;white-space:nowrap;min-height:28px;padding:.25em 0;gap:.45em}
-.chatx__snd{font:inherit;font-size:12px;color:var(--steel4);background:none;border:0;padding:.5em 0;cursor:pointer;min-height:32px}
-.chatx__snd::before{content:"[off] ";color:var(--steel5)}
-.chatx__snd[aria-pressed="true"]::before{content:"[on] ";color:var(--red)}
-.chatx__snd:hover,.chatx__snd:focus-visible{color:#fff}
-.chatx__form{flex:none;display:flex;align-items:center;gap:10px}
-.chatx__form .gt{color:var(--red);font-size:15px}
-.chatx__form input{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid var(--l3);color:#fff;font:inherit;font-size:15px;padding:.5em 0;outline:none}
-.chatx__form input:focus-visible{border-bottom-color:#fff}
-.chatx__form input::placeholder{color:var(--steel5)}
-.chatx__form.is-busy button{opacity:.5}
-.chatx__form .btn{flex:none}
-.chatx__bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.chatx__hist{font:inherit;font-size:12px;color:var(--steel4);background:none;border:0;padding:.5em 0;cursor:pointer;min-height:32px}
-.chatx__hist::before{content:"[+] ";color:var(--red)}
-.chatx__hist[aria-expanded="true"]::before{content:"[-] "}
-.chatx__hist:hover,.chatx__hist:focus-visible{color:#fff}
-.chatx__p{flex:1;min-width:12em;margin:0;color:var(--steel5);font-size:11px;line-height:1.5}
 @keyframes blink{50%{opacity:0}}
 
 /* ───────── the scan line that closes the landing when simple mode is chosen (simple.css opens the page with the same line) ───────── */
@@ -206,7 +130,7 @@ html[data-stage="exp"] #sel,html[data-stage="exp"] #xp,html[data-stage="exp"] #c
 html[data-stage="home"] .hint{opacity:0!important}   /* the way back is a flight, not a place to scroll: the hint comes back with the hero */
 
 /* ───────── tall screens (phones, tablets upright): the modes are rows ───────── */
-html.tall #sel,html.tall #xp,html.tall #chat{padding-top:98px}
+html.tall #sel,html.tall #xp{padding-top:98px}
 html.tall .sel__in{gap:16px}
 html.tall .sel__row{grid-template-columns:minmax(0,1fr);gap:10px}
 html.tall .sel__card{grid-template-columns:clamp(120px,37vw,230px) minmax(0,1fr);grid-template-areas:"art ." "art name" "art d" "art go" "art .";grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:4px 14px;padding:10px;align-items:start;height:auto}
@@ -226,12 +150,9 @@ html.tall.hs .xp__in{gap:9px;padding:14px 16px 16px}
 html.tall.hs .xp__art{aspect-ratio:3.4}
 html.tall.hs .xp__d{font-size:12px;line-height:1.5}
 html.tall.hxs .xp__art{display:none}
-html.tall .chatx__box{max-height:62%;padding:12px 14px 10px;gap:8px}
-html.tall .chatx__say{font-size:15px;min-height:3em}
-html.tall .chatx__p{display:none}
 
 /* ───────── short landscape (a phone on its side) ───────── */
-html.short #sel,html.short #xp,html.short #chat{padding:58px max(56px,var(--padr)) calc(var(--dock) + 8px) max(56px,var(--pad))}
+html.short #sel,html.short #xp{padding:58px max(56px,var(--padr)) calc(var(--dock) + 8px) max(56px,var(--pad))}
 html.short .sel__in{gap:12px}
 html.short .sel__row{gap:12px}
 html.short .sel__card{padding:10px 10px 12px;gap:6px}
@@ -247,27 +168,15 @@ html.short .xp__d{font-size:12px;line-height:1.5}
 html.short .xp__t .chip{font-size:12px;padding:.25em .55em}
 html.short .xp__ask{gap:8px}
 html.short .xp__btns .btn{min-height:40px;padding:.7em 1em}
-html.short .chatx__box{max-height:62%;padding:10px 14px 8px;gap:6px}
-html.short .chatx__say{font-size:14px;min-height:1.5em}
-html.short .chatx__p,html.short .chatx__sug{display:none}
 
 /* ───────── flat page (reduced motion, or ?flat): the selector closes the landing page in the flow; the explainer is a plain overlay ───────── */
 html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity:1;min-height:var(--vh);padding-top:96px}
 html.flat:not([data-stage="exp"]) .it:not(.it--h){display:none}
 html.flat[data-stage="exp"] .it--h{display:none}
-html.flat #xp,html.flat #chat{z-index:6}
-html.boss-on #chat,html.boss-on.tall #chat{place-items:start center;padding-top:calc(var(--boss-eyeb,60vh) + 26px)}
-html.boss-on.short #chat{place-items:start center;padding:calc(var(--boss-eyeb,60vh) + 20px) max(40px,var(--padr)) 8px max(40px,var(--pad))}   /* (round 32: under the eye on every screen) */
-html.boss-on.hs .chatx__sug{display:none}
-html.boss-on.hs .chatx__bubble,html.boss-on.short .chatx__bubble{margin-top:16px;padding:12px 14px 10px;gap:6px}
-html.boss-on.hs .chatx__bubble::after,html.boss-on.short .chatx__bubble::after{top:-15px;height:12px;width:18px;margin-left:-9px}
-html.boss-on.hs .chatx__say{font-size:14px;min-height:3em}
-html.boss-on.short .chatx__box{gap:6px}
-html.boss-on.tall .chatx__box{max-height:100%}   /* (2026-12-21: under the eye the dialogue may reach the bottom of the screen; the question box is pinned there) */
+html.flat #xp,html.flat:not(.boss-on) #chat{z-index:6}
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}
-  .chatx__cur{animation:none}
   .xp__yes.is-go,.xp__yes.is-go::after,.xp__yes.is-go::before{animation:none}
 }
 /* no panels (round 13): the explanation and the place of chat have no box of their own; the words float, held up by a dark halo */
@@ -290,6 +199,3 @@ html.boss-on.tall .chatx__box{max-height:100%}   /* (2026-12-21: under the eye t
 @media (prefers-reduced-motion:reduce){.sel__card>*{transition:none}}
 .boss__skip{z-index:5}
 html.boss-title #chat .chatx__box{opacity:0!important;transition:none}
-/* round 38: a phone on its side: the idol on the left, the words on the right */
-html.boss-on.short #chat{place-items:center end;padding:8px max(16px,var(--padr)) 8px 50vw}
-html.boss-on.short .chatx__bubble::after{display:none}

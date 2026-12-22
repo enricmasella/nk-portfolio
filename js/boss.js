@@ -18,7 +18,7 @@ const S = { on: false, phase: "off", tl: TL.full, t0: 0, t: 0, len: 0, leaving: 
 let flash, el, dim, cv, g, ecv, eye, fireA = null, dots = null, parts = [], zoomE = 1;
 let ECY = 0, VW = 0, VH = 0, EW = 0, EX = 0, EY = 0, fcw = 9, fch = 15, fcols = 0, frows = 0;
 
-const FIRE = ["rgba(115,8,8,.55)", "rgba(205,18,18,.75)", "rgba(255,48,28,.86)", "rgba(255,128,62,.92)"];
+const FIRE = ["rgba(115,8,8,.55)", "rgba(205,18,18,.75)", "rgba(255,48,28,.86)", "rgba(255,112,96,.92)"];
 const rnd = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), a = rnd(xi, yi), b = rnd(xi + 1, yi), c = rnd(xi, yi + 1), d = rnd(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 const fbm = (x, y) => 0.65 * vn(x, y) + 0.35 * vn(x * 2.1 + 7.3, y * 2.1 + 3.1);
@@ -27,20 +27,20 @@ const fbm = (x, y) => 0.65 * vn(x, y) + 0.35 * vn(x * 2.1 + 7.3, y * 2.1 + 3.1);
 const layout = () => {
   VW = NK.VW; VH = NK.VH; const d = Q.dpr;
   cv.width = Math.round(VW * d); cv.height = Math.round(VH * d); cv.style.width = VW + "px"; cv.style.height = VH + "px";
-  /* round 38: the idol whole, under the health bar, above the words (their height, `stack`, measured: the box is laid out, hidden, before it shows); the eye
-     in its socket, centred; a phone on its side has no room: the idol on top, the words over its point */
-  const bx = $("#chat .chatx__box"), sh = bx ? bx.scrollHeight : 0, d0 = Q.dpr;
-  const low = NK.tall && VH < 720, top = NK.tall ? 96 : Math.max(58, VH * 0.065), stack = sh > 40 ? 26 + sh + 18 : NK.tall ? (low ? 300 : 420) : 370;
-  const ecx = NK.short ? VW * 0.25 : VW / 2;   /* (a phone on its side: the idol on the left half, the words on the right) */
-  if (NK.short) { IH = Math.min(VH * 0.9, VW * 0.42); IY = (VH - IH) / 2; }
-  else { IH = Math.max(160, Math.min(VH - top - stack + 44, VW * 0.92, VH * 0.6)); IY = top; }
-  IX = Math.round(ecx - IDOL.eye[0] * IH); IY = Math.round(IY);
+  /* the scene of the dialogue: a wide screen has the idol whole and large on the left and the words on the right; a phone, the idol on top and the words
+     under it; a phone on its side is the wide one, small. It rises in the middle, and once awake it moves aside (S.side, frame) to leave room for the words */
+  const d0 = Q.dpr, wide = !NK.tall, ecx = wide ? VW * (NK.short ? 0.25 : 0.27) : VW / 2;
+  if (NK.short) { IH = Math.min(VH * 0.86, VW * 0.42); IY = VH - IH - 4; }
+  else if (wide) { const top = Math.max(76, VH * 0.1); IH = Math.max(160, Math.min(VH - top - 24, VW * 0.5)); IY = top + (VH - top - 24 - IH) / 2; }
+  else { IH = Math.min(VW * 0.92, VH * (VH < 720 ? 0.21 : 0.29)); IY = 100; }
+  IX0 = Math.round(ecx - IDOL.eye[0] * IH); IX = IX0; IY = Math.round(IY); OX = Math.round(VW / 2 - ecx); WX = wide ? Math.round(VW * 0.5) : 0;
   ECY = IY + IDOL.eye[1] * IH; EW = Math.round(IDOL.ew * IH);
   iFs = clamp(Math.round((IH / 92 / 0.98) * 2) / 2, 4.5, 7);
   const fsE = clamp(Math.round((EW / 118) * 2) / 2, 4.5, 7.5) + (Q.tier >= 2 ? 1 : 0); eye.size(EW, fsE);
-  EX = Math.round((ecx - EW / 2) / eye.cw) * eye.cw; EY = Math.round((ECY - eye.eh / 2) / eye.ch) * eye.ch; EX = Math.round(EX * d0) / d0; EY = Math.round(EY * d0) / d0;   /* (on whole device pixels: round 34) */
+  EX0 = EX = Math.round((ecx - EW / 2) / eye.cw) * eye.cw; EY = Math.round((ECY - eye.eh / 2) / eye.ch) * eye.ch; EX = EX0 = Math.round(EX * d0) / d0; EY = Math.round(EY * d0) / d0;   /* (on whole device pixels: round 34) */
   ecv.style.left = EX + "px"; ecv.style.top = EY + "px";
-  root.style.setProperty("--boss-eyeb", Math.round(NK.short ? EY + eye.eh : IY + IH - 44) + "px");   /* (the words hang just under the idol's point) */
+  root.style.setProperty("--boss-eyeb", Math.round(Math.min(IY + IH - 44, VH - 230)) + "px");   /* (its name slams in here) */
+  root.style.setProperty("--boss-low", Math.round(IY + IH * 0.97) + "px"); root.style.setProperty("--boss-cx", Math.round(ecx) + "px");   /* (a phone: the words start here; the life bar goes with the idol) */
   iKey = "";
   fcw = NK.tall ? 8 : 8.5; fch = Math.round(fcw * 1.6); if (Q.tier) { fcw *= 1.3; fch *= 1.3; }
   fcols = Math.ceil(VW / fcw); frows = Math.ceil(VH / fch); fireA = null; dots = null; iA = null;
@@ -52,6 +52,8 @@ const layout = () => {
    stones orbit it) and now and then something happens (a glitch, a surge in its cracks, it crumbles, its circle flares, it blinks). ───────── */
 const IDOL = { src: "assets/boss-idol.webp", ok: false, w: 0, h: 0, L: null, G: null, M: null, eye: [0.485, 0.7675], body: 0.4625, bodyX: 0.514, ew: 0.36 };
 let IX = 0, IY = 0, IH = 0, iFs = 5.5;
+let IX0 = 0, EX0 = 0, OX = 0, WX = 0;   /* where it ends up, how far that is from the middle, and where the words begin (wide screens) */
+const overWords = (x) => WX && S.side > 0.4 && x > WX - 20;
 const loadIdol = () => {
   if (IDOL.img) return; const im = new Image(); IDOL.img = im; im.decoding = "async";
   im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
@@ -71,7 +73,7 @@ const bakeIdol = (rev) => {
   for (let r = 0; r < irows; r++) { const v = ((r + 0.5) * ch) / IH, fr = 1 - r / irows;
     for (let c = 0; c < icols; c++) { const u = ((c + 0.5) * cw) / IH, i = r * icols + c, m = samp(IDOL.M, u, v);
       if (m < 0.08 || fr > front) { iD[i] = 0; iHot[i] = 0; gD[i] = 0; iB[i] = 0; continue; }
-      const L = samp(IDOL.L, u, v), G = samp(IDOL.G, u, v) * m; let o = m * (0.1 + 0.95 * W(0.04, 0.78, L)) * (0.9 + 0.2 * rnd(c, r)), h = 0;   /* (contrast: its cracks dark, its faces bright) */
+      const L = samp(IDOL.L, u, v), G = samp(IDOL.G, u, v) * m; let o = m * (0.1 + 0.95 * W(0.03, 0.62, L)) * (0.9 + 0.2 * rnd(c, r)), h = 0;   /* (contrast: its cracks dark, its faces bright) */
       if (G > 0.62 && L < 0.75) { h = 1; o = Math.max(o, 0.3 + 0.6 * G); hot++; }   /* (only the true cracks red: the red light on its edges stays stone) */
       if (fr > front - scr) { o = 0.35 + 0.6 * Math.random(); h = Math.random() < 0.3 ? 1 : 0; sc++; }   /* (the decoding front: random characters) */
       iD[i] = Math.min(0.95, o); iHot[i] = h; iB[i] = m > 0.35 ? 1 : 0; gD[i] = G > 0.5 ? Math.min(0.95, (G - 0.5) * 2) : 0; cells++; } }
@@ -108,24 +110,24 @@ const drawIdol = (now, k, dy, rev) => {
 const drawCircle = (now, K) => {
   if (K <= 0.01) { S.circle = 0; S.beam = 0; return; }
   if (!fireA || !fireA.ok) fireA = NK.charAtlas("700", +(fch * 0.9).toFixed(1), NK.RAMP, FIRE);
-  const cx = (IX + IDOL.eye[0] * IH), cy = IY + IH * 0.5, R1 = Math.min(VW * 0.34, IH * 1.05), R2 = R1 * 0.7, f = S.circleK || 0, step = 9, buf = NK.glyphBuf(4000 * 4); let m = 0;
-  const put = (x, y, v) => { if (m >= 16000 || x < 0 || y < 0 || x > VW || y > VH) return; buf[m++] = x - fcw / 2; buf[m++] = y - fch / 2; buf[m++] = 1 + Math.min(8, (v * 9) | 0); buf[m++] = Math.min(3, (v * 4) | 0); };
+  const cx = (IX + IDOL.eye[0] * IH), cy = IY + IH * 0.5, R1 = Math.min(VW * (WX ? 0.24 : 0.34), IH * 1.05), R2 = R1 * 0.7, f = S.circleK || 0, step = 9, buf = NK.glyphBuf(4000 * 4); let m = 0;
+  const put = (x, y, v) => { if (m >= 16000 || x < 0 || y < 0 || x > VW || y > VH || overWords(x)) return; buf[m++] = x - fcw / 2; buf[m++] = y - fch / 2; buf[m++] = 1 + Math.min(8, (v * 9) | 0); buf[m++] = Math.min(3, (v * 4) | 0); };
   for (const [R, sp, sq, ph] of [[R1 * (1 + 0.05 * f), 0.05, 0.62, 0], [R2, -0.08, 0.7, 2]]) {
     const n = Math.round((2 * Math.PI * R) / step);
     for (let q = 0; q < n; q++) { const a = (q / n) * Math.PI * 2 + now * sp * (reduced ? 0 : 1), dash = 0.5 + 0.5 * Math.sin(q * 0.9 + now * 3 * (reduced ? 0 : 1) + ph); if (dash < 0.35) continue;
       put(cx + Math.cos(a) * R, cy + Math.sin(a) * R * sq, K * (0.3 + 0.45 * dash + 0.5 * f)); } }
   for (let x = cx - R1 * 1.25; x < cx + R1 * 1.25; x += step) { const dx = Math.abs(x - cx) / R1; if (dx < 0.72 || (dx > 0.95 && dx < 1.05)) continue; put(x, cy + IH * 0.03, K * (0.25 + 0.3 * (1 - Math.min(1, dx - 0.7)) + 0.4 * f)); }
   S.circle = m / 4; const mb = m;
-  const bp = 0.55 + 0.25 * Math.sin(now * 2.1) + 0.3 * f; for (let y = 0; y < VH; y += fch * 0.9) put(cx, y, K * bp * (0.5 + 0.5 * Math.abs(Math.sin(y * 0.02 - now * 3))));
+  const bp = 0.55 + 0.25 * Math.sin(now * 2.1) + 0.3 * f; const by = S.side > 0.4 && !WX ? IY + IH * 0.9 : VH; for (let y = 0; y < by; y += fch * 0.9) put(cx, y, K * bp * (0.5 + 0.5 * Math.abs(Math.sin(y * 0.02 - now * 3))));
   S.beam = (m - mb) / 4;
   if (!NK.glyphQuads(g, fireA, buf, m, fcw, fch, VW, VH)) for (let q = 0; q < m; q += 4) fireA.put(g, buf[q + 2], buf[q + 3], buf[q] + fcw / 2, buf[q + 1] + fch / 2);
-  g.save(); g.globalAlpha = K * bp * 0.5; g.fillStyle = "rgba(255,26,26,.5)"; g.fillRect(cx - 1, 0, 2, VH); g.restore();
+  g.save(); g.globalAlpha = K * bp * 0.5; g.fillStyle = "rgba(255,26,26,.5)"; g.fillRect(cx - 1, 0, 2, by); g.restore();
 };
 /* stones that orbit it (behind it on the far side), and dust when it crumbles */
 const drawOrbit = (now, front) => {
   if (!IDOL.ok) return; if (!dustA || !dustA.ok) dustA = NK.charAtlas("700", 12, " ▒▓█#%@*+", ["rgba(120,110,110,.7)", "rgba(170,160,160,.85)", "rgba(215,205,205,.95)", "rgba(255,60,40,.9)"]);
   const cx = (IX + IDOL.eye[0] * IH), cy = IY + IH * 0.55 + (S.bob || 0), rx = IH * 0.62, ry = IH * 0.13; let n = 0;
-  for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + now * (reduced ? 0 : 0.32), s = Math.sin(a); if ((s >= 0) !== front) continue;
+  for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + now * (reduced ? 0 : 0.32), s = Math.sin(a); if ((s >= 0) !== front || overWords(cx + Math.cos(a) * rx)) continue;
     dustA.put(g, (i % 8) + 1, s >= 0 ? 2 : 0, cx + Math.cos(a) * rx, cy + s * ry + Math.sin(now * 1.7 + i) * 4); n++; }
   if (front) S.orbit = (S.orbitB || 0) + n; else S.orbitB = n;
 };
@@ -168,7 +170,7 @@ const drawFire = (t, H, q, side = 0) => {
       const f = fh[i]; if (h >= f) continue;
       const r = h / f, nz = fbm(i * 0.21 + 0.7 * Math.sin(j * 0.09 + t * 1.2), (j + t * 9) * 0.1);
       let v = (1 - r * r) * (0.3 + 0.95 * nz); if (r < 0.22) v = Math.max(v, 0.34 + 0.4 * (1 - r / 0.22));   /* (the bed always burns: no gaps at the bottom) */
-      if (q) { const x = (i + 0.5) * fcw, dx = Math.max(q.left - x, 0, x - q.right), dy = Math.max(q.top - y, 0, y - q.bottom); v *= 0.12 + 0.88 * W(0, 70, Math.hypot(dx, dy)); }   /* (the fire parts round the words) */
+      if (q) { const x = (i + 0.5) * fcw, dx = Math.max(q.left - x, 0, x - q.right), dy = Math.max(q.top - y, 0, y - q.bottom); v *= 1 - q.k * (1 - 0.9 * W(0, q.fade, Math.hypot(dx, dy))); }   /* (the fire parts round the words) */
       if (v < 0.16) continue; v = Math.min(1, v);
       if (j === frows - 1) base++;
       buf[m++] = i * fcw; buf[m++] = j * fch; buf[m++] = 1 + Math.min(8, (v * 8.99) | 0); buf[m++] = Math.max(0, Math.min(3, Math.round((1 - r) * 3 * (0.55 + 0.45 * v))));
@@ -184,7 +186,7 @@ const drawRays = (t, K, dy) => {
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2 + t * 0.06, w = fbm(i * 1.7, t * 0.35), lit = K * (0.35 + 0.65 * w) * (i % 2 ? 0.6 : 1); if (lit < 0.12) continue;
     const ca = Math.cos(a), sa = Math.sin(a) * 0.88;
-    for (let r = EW * 0.62; r < R; r += step) { const x = cx + ca * r, y = cy + sa * r; if (x < -fcw || y < -fch || x > VW || y > VH) continue;
+    for (let r = EW * 0.62; r < R; r += step) { const x = cx + ca * r, y = cy + sa * r; if (x < -fcw || y < -fch || x > VW || y > VH || overWords(x)) continue;
       const v = lit * (1 - r / R) * (0.75 + 0.25 * Math.sin(r * 0.05 - t * 6 + i)); if (v < 0.08) continue;
       buf[m++] = x - fcw / 2; buf[m++] = y - fch / 2; buf[m++] = 1 + Math.min(8, (v * 12) | 0); buf[m++] = Math.min(3, (v * 4.4) | 0); }
   }
@@ -203,7 +205,7 @@ const spark = (x, y, vx, vy, life) => { if (parts.length < cap() && (Q.tier < 1 
 const drawSparks = (dt) => {
   if (!parts.length) return;
   if (!fireA || !fireA.ok) fireA = NK.charAtlas("700", +(fch * 0.9).toFixed(1), NK.RAMP, FIRE);
-  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; const k = p.life / p.max; if (k > 0) fireA.put(g, 1 + Math.min(8, (k * 9) | 0), Math.min(3, (k * 4) | 0), p.x, p.y); }
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; const k = p.life / p.max; if (k > 0 && !(S.side > 0.4 && (WX ? p.x > WX - 20 : p.y > IY + IH))) fireA.put(g, 1 + Math.min(8, (k * 9) | 0), Math.min(3, (k * 4) | 0), p.x, p.y); }
   parts = parts.filter((p) => p.life > 0);
 };
 
@@ -216,6 +218,8 @@ const frame = (tt) => {
   if (!S.on) return; const fs0 = performance.now();
   const now = performance.now() / 1000, dt = S.last ? clamp(now - S.last, 0, 0.1) : 0.016; S.last = now;
   const t = (S.t = now - S.t0);
+  if (S.woke) S.side = Math.min(1, S.side + (reduced || S.skipped ? 1 : dt / 1.1));   /* awake: it steps aside for the words */
+  const ox = OX * (1 - W(0, 1, S.side)); IX = IX0 + ox; EX = EX0 + ox; if (S.sideOn !== !!S.woke) { S.sideOn = !!S.woke; root.classList.toggle("boss-side", S.sideOn); }
   let [ph, k] = S.leaving ? ["leave", clamp((now - S.l0) / 1.1)] : where(t);
   if (ph !== S.phase) { S.phase = ph; el.dataset.phase = ph; onPhase(ph); }
   NK.covered = ph === "wake" || ph === "live";   /* (the page behind is hidden: flight.js and logo.js skip drawing it) */
@@ -249,7 +253,7 @@ const frame = (tt) => {
     else { const e = (k - a) / (b - a); eye.lock = k < b ? Math.min(1.16, 1.16 * Math.sin(Math.min(1, e) * Math.PI / 2)) : 1 + 0.16 * Math.max(0, 1 - (k - b) / 0.2); if (!S.snapped) { S.snapped = 1; S.flare = 1; S.shake = 1; S.waveT = performance.now() / 1000; S.flashT = S.waveT; S.burst = 1; S.surge = 1; sfx("roar"); sfx("slam"); } }
     eye.fx.dil = k < a ? 0.34 : 0.34 * (1 - W(b, 0.9, k)); eye.fx.glow = k < a ? 0 : 1.1 * (1 - W(a, 0.95, k)); eye.openTo = 1;
   }
-  else if (ph === "live") { fireH = 0.34; hornK = 1; zoomE = 1; eye.openTo = 1; if (eye.lock != null) { eye.lock = null; eye.open = 1; } eye.fx.seam = eye.fx.glow = eye.fx.dil = 0; }
+  else if (ph === "live") { S.beatK = clamp((S.beatK || 0) + (S.beat ? dt / 1.6 : -dt)); fireH = lerp(0.34, 0.05, S.beatK); hornK = 1; zoomE = 1; eye.openTo = 1 - 0.62 * S.beatK; if (eye.lock != null) { eye.lock = null; eye.open = 1; } eye.fx.seam = eye.fx.glow = eye.fx.dil = 0; }
   else if (ph === "leave") {   /* the way out */
     eye.openTo = 0; eye.lock = null; hornK = 1 - W(0.2, 0.7, k); hornY = W(0.2, 0.75, k) * VH * 0.5; fireH = lerp(0.3, 0, W(0.35, 0.85, k)); dimK = 1 - W(0.55, 1, k);
     if (k > 0.55 && !S.dropped) { S.dropped = 1; dropLogo(); }
@@ -265,18 +269,19 @@ const frame = (tt) => {
   const fl = S.flashT && !reduced ? Math.max(0, 1 - (now - S.flashT) / 0.38) : 0; flash.style.opacity = (0.92 * fl * fl).toFixed(3);
   const ca = S.flashT && !reduced && now - S.flashT < 0.45; if (ca !== S.ca) { S.ca = ca; cv.style.filter = ca ? "drop-shadow(5px 0 rgba(255,0,40,.8)) drop-shadow(-5px 0 rgba(0,220,255,.5))" : ""; }
   S.burst = Math.max(0, (S.burst || 0) - dt * 0.9);
-  const raysK = reduced ? 0 : ph === "pop" ? 0.55 * W(0.35, 0.9, k) : ph === "wake" ? 0.55 + 0.45 * S.burst : ph === "live" ? 0.3 : ph === "leave" ? 0.3 * (1 - W(0, 0.5, k)) : 0;
+  const raysK = reduced ? 0 : ph === "pop" ? 0.55 * W(0.35, 0.9, k) : ph === "wake" ? 0.55 + 0.45 * S.burst : ph === "live" ? 0.3 * (1 - (S.beatK || 0)) : ph === "leave" ? 0.3 * (1 - W(0, 0.5, k)) : 0;
   const still = S.tl === TL.still, rev = ph === "pop" && !still ? W(0.12, 0.8, k) : 1;   /* (round 38: it decodes as it rises) */
   S.rev = ph === "pop" ? rev : hornK > 0 ? 1 : 0;
   S.surge = Math.max(0, (S.surge || 0) - dt * 0.8); S.circleK = Math.max(0, (S.circleK || 0) - dt * 1.2);
   S.glow = ph === "pop" ? 0.15 : ph === "wake" ? (S.snapped ? 1 + 0.9 * S.surge : 0.2 + 0.3 * W(0, snapK, k)) : ph === "live" ? (reduced ? 1 : 0.75 + 0.25 * Math.sin(now * 2.2) + 0.9 * S.surge) : ph === "leave" ? 0.9 * (1 - k) : 0;
-  const circleK = reduced ? (ph === "live" ? 0.5 : 0) : ph === "pop" ? 0.6 * W(0.5, 1, k) : ph === "wake" ? 0.7 + 0.3 * S.burst : ph === "live" ? 0.7 : ph === "leave" ? 0.7 * (1 - k) : 0;
-  if (ph === "live" && !reduced) { if (!S.evNext) S.evNext = now + 3.5 + Math.random() * 4.5; if (now > S.evNext) fx(EV[(Math.random() * EV.length) | 0], now); }   /* (round 38: now and then, something) */
+  const circleK = reduced ? (ph === "live" ? 0.5 : 0) : ph === "pop" ? 0.6 * W(0.5, 1, k) : ph === "wake" ? 0.7 + 0.3 * S.burst : ph === "live" ? 0.7 * (1 - 0.8 * (S.beatK || 0)) : ph === "leave" ? 0.7 * (1 - k) : 0;
+  if (ph === "live" && !reduced && !S.beat) { if (!S.evNext) S.evNext = now + 3.5 + Math.random() * 4.5; if (now > S.evNext) fx(EV[(Math.random() * EV.length) | 0], now); }   /* (round 38: now and then, something) */
   if (ph === "live" || ph === "wake") { S.flare = Math.max(0, S.flare - dt * 0.45); fireH += 0.48 * S.flare * (0.85 + 0.15 * Math.sin(now * 13)); }
+  if (S.beatK > 0) S.glow *= 1 - 0.85 * S.beatK;
   S.fireH = fireH; S.horn = hornK; S.hornY = hornY; if (NK.sfx) NK.sfx.fire(reduced ? 0 : Math.min(1, fireH / 1.2) * (ph === "leave" ? 1 - k : 1));
   if (reduced) S.shake = 0;
   S.shake = Math.max(0, S.shake - dt * 2.2); const sh = S.shake * S.shake * 14 + (eye.m.anger > 0.9 && !reduced ? eye.m.shake * 3 : 0);
-  dim.style.opacity = (0.86 * dimK).toFixed(3);
+  dim.style.opacity = ((NK.covered ? 1 : 0.86) * dimK).toFixed(3);
 
   /* draw */
   g.setTransform(Q.dpr, 0, 0, Q.dpr, 0, 0); g.clearRect(0, 0, VW, VH);
@@ -290,7 +295,8 @@ const frame = (tt) => {
      snap, shockwave and embers) */
   const sideK = ph === "live" || ph === "wake" ? 1 : ph === "leave" ? 1 - k : 0;
   const behind = hornK > 0.001 && (ph === "live" || ph === "wake" || ph === "leave"); if (behind) g.globalCompositeOperation = "destination-over";   /* (round 35: once it is up, the fire burns behind the cornicello, not over its body) */
-  drawFire(reduced ? 3.1 : now, fireH, null, sideK);   /* (round 32: the bubble has its own black; the fire no longer parts, it burns all the time) */
+  const words = S.side > 0.01 ? (WX ? { left: WX, right: VW, top: 0, bottom: VH, fade: VW * 0.3, k: S.side } : { left: 0, right: VW, top: IY + IH, bottom: VH, fade: VH * 0.2, k: S.side * 0.85 }) : null;
+  drawFire(reduced ? 3.1 : now, fireH, words, sideK);   /* (the words have no box: the fire dies down where they are, and burns under the idol) */
   if (behind) g.globalCompositeOperation = "source-over";
   const wt = S.waveT ? (now - S.waveT) / 0.75 : 1; S.wave = wt > 0 && wt < 1 ? 1 - wt : 0; drawWave(wt);
   if ((ph === "live" || ph === "wake") && !reduced) for (let q = 0; q < 1; q++) { if (Math.random() < (ph === "wake" ? 0.6 : 0.18)) {   /* (round 38: fewer embers round the eye once it talks: they hid it) */ const a = Math.random() * Math.PI * 2; spark((IX + IDOL.eye[0] * IH) + Math.cos(a) * EW * (0.5 + Math.random() * 0.25), ECY + Math.sin(a) * eye.eh * (0.6 + Math.random() * 0.3), (Math.random() - 0.5) * 20, -26 - Math.random() * 46, 0.9 + Math.random() * 0.9); } }   /* embers round the eye */
@@ -299,7 +305,7 @@ const frame = (tt) => {
   if ((ph === "live" || ph === "wake" || ph === "pop") && !reduced && Math.random() < 0.35) spark(rect.left + rect.width * (0.2 + Math.random() * 0.6), rect.top + rect.height * 0.9, (Math.random() - 0.5) * 14, -30 - Math.random() * 40, 0.7 + Math.random() * 0.6);   /* embers where the symbol was */
   g.restore();
   /* the eye */
-  const eb = ph === "live" || ph === "wake" || ph === "leave" ? S.bob || 0 : 0; ecv.style.transform = sh || eb ? "translate(" + ((Math.random() - 0.5) * sh).toFixed(1) + "px," + ((Math.random() - 0.5) * sh + eb).toFixed(1) + "px)" : "";   /* (it floats with the idol) */
+  const eb = ph === "live" || ph === "wake" || ph === "leave" ? S.bob || 0 : 0; ecv.style.transform = sh || eb || ox ? "translate(" + (ox + (Math.random() - 0.5) * sh).toFixed(1) + "px," + ((Math.random() - 0.5) * sh + eb).toFixed(1) + "px)" : "";   /* (it floats with the idol) */
   const eyeOn = ph === "wake" || ph === "live" || ph === "leave", eo = ph === "leave" ? 1 - W(0.25, 0.55, k) : ph === "wake" ? W(0, 0.25, k) : 1;
   ecv.style.visibility = eyeOn ? "" : "hidden"; ecv.style.opacity = eo.toFixed(3);   /* (the eye shows once the cornicello is there: before, it is a closed seam) */
   if (eyeOn) {
@@ -322,7 +328,7 @@ const dropLogo = () => {
 };
 const stop = () => {
   ["bars", "title", "hp"].forEach((f) => { el.dataset[f] = ""; }); cv.style.filter = ""; S.ca = false; flash.style.opacity = "0";
-  S.on = false; S.phase = "off"; el.dataset.phase = "off"; NK.covered = false; root.classList.remove("boss-on", "boss-intro", "boss-gone", "boss-title"); parts = [];
+  S.on = false; S.phase = "off"; el.dataset.phase = "off"; NK.covered = false; root.classList.remove("boss-on", "boss-intro", "boss-gone", "boss-title", "boss-side"); S.sideOn = false; parts = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); dim.style.opacity = "0";
   if (NK.sfx) NK.sfx.fire(0); const f = S.gone; S.gone = null; if (f) f();
 };
@@ -333,7 +339,7 @@ const play = (onReady) => {
   if (!el) return onReady && onReady();
   let seen = false; try { seen = sessionStorage.getItem("nk:boss") === "1"; } catch (e) {}
   S.tl = reduced ? TL.still : seen ? TL.again : TL.full;
-  layout(); Object.assign(S, { on: true, leaving: false, t0: performance.now() / 1000, last: 0, fireH: 0, horn: 0, flare: 0, shake: 0, hit: 0, dropped: 0, landed: 0, snapped: 0, waveT: 0, flashT: 0, burst: 0, surge: 0, circleK: 0, glitchT: 0, evNext: 0, evT: 0, ev: null, evs: 0, bob: 0, sway: 0, rev: 0, skipped: 0, woke: false, ready: onReady || null, typing: false, look: null, hornDraws: 0, tail: 0 });
+  layout(); Object.assign(S, { on: true, leaving: false, t0: performance.now() / 1000, last: 0, fireH: 0, horn: 0, flare: 0, shake: 0, hit: 0, dropped: 0, landed: 0, snapped: 0, waveT: 0, flashT: 0, burst: 0, surge: 0, circleK: 0, glitchT: 0, evNext: 0, evT: 0, ev: null, evs: 0, bob: 0, sway: 0, rev: 0, skipped: 0, woke: false, side: 0, sideOn: false, beat: false, beatK: 0, ready: onReady || null, typing: false, look: null, hornDraws: 0, tail: 0 });
   eye.open = 0; eye.openTo = 0; eye.mood("calm"); eye.drops = []; parts = []; dust = []; zoomE = S.tl === TL.still ? 1 : 0; eye.lock = null; eye.fx.seam = eye.fx.glow = eye.fx.dil = 0;
   root.classList.add("boss-on", "boss-intro"); S.phase = ""; frame();
 };
@@ -361,6 +367,9 @@ const init = () => {
   NK.boss = {
     play, skip, leave, eye, onWake: (f) => S.wakeFns.push(f),
     flare: () => { S.flare = 1; },
+    /* a secret torn out of it: it cracks, shakes and glares; the final blow: it breaks, the fire goes out and the eye half closes */
+    hit: () => { if (reduced || !S.on) return; const now = performance.now() / 1000; S.glitchT = now + 0.26; S.surge = 1; S.shake = Math.max(S.shake, 0.75); S.flare = Math.max(S.flare, 0.35); crumble(); eye.glitch = Math.max(eye.glitch || 0, 5); eye.twitch(); sfx("thud"); S.evNext = now + 5; },
+    fall: () => { if (!S.on) return; S.beat = true; if (reduced) { S.beatK = 1; return; } const now = performance.now() / 1000; S.glitchT = now + 0.7; S.surge = 1; S.shake = 1; S.waveT = now; S.flashT = now; crumble(); crumble(); crumble(); sfx("roar"); sfx("slam"); },
     lookAt: (x, y) => { S.look = x == null ? null : { x, y }; },
     seek: (t) => { if (S.on && !S.leaving) S.t0 = performance.now() / 1000 - t; },   /* (for looking at one moment of the entrance: tests and screenshots) */ typing: (on) => { S.typing = !!on; eye.squint(!!on); if (on) eye.lookAt(null); },
     fx: (ev) => fx(ev),

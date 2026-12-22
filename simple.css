@@ -75,7 +75,7 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 .full:hover{background:#fff;color:#000}
 /* the way back to the start leads the navigation: the site first, then this page's sections */
 .home{position:relative;flex:none;margin-right:8px}
-.home::before{content:"←";margin-right:.55em}
+.home::before{content:"<";color:var(--red);margin-right:.55em}
 .home::after{content:"";position:absolute;top:30%;bottom:30%;right:-5px;width:1px;background:var(--l2);pointer-events:none}
 
 /* ───────── intro ───────── */
@@ -109,11 +109,7 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 /* ───────── projects ───────── */
 .pj{position:relative;border:1px solid var(--l2);padding:28px 28px 24px;margin-bottom:22px}
 .pj:focus-within{border-color:var(--l3);background-color:rgba(255,255,255,.018)}
-.pj:focus-within::before,.pj:focus-within::after{width:28px;height:28px}
-@media (hover:hover){.pj:hover{border-color:var(--l3);background-color:rgba(255,255,255,.018)}.pj:hover::before,.pj:hover::after{width:28px;height:28px}}
-.pj::before,.pj::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
-.pj::before{left:-1px;top:-1px;border-left:1px solid #fff;border-top:1px solid #fff}
-.pj::after{right:-1px;bottom:-1px;border-right:1px solid #fff;border-bottom:1px solid #fff}
+@media (hover:hover){.pj:hover{border-color:var(--l3);background-color:rgba(255,255,255,.018)}}
 .pj__tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:12px}
 .st{display:inline-flex;align-items:center;gap:.7em;color:#fff;font-size:12px;letter-spacing:.06em;text-transform:lowercase}
 .type{font-size:12px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
@@ -212,7 +208,6 @@ dt{font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--stee
 @media (prefers-reduced-motion:no-preference){
   .jump__ink.glide{transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
   .pj{transition:border-color .25s ease,background-color .25s ease}
-  .pj::before,.pj::after{transition:width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
   .sec__h.is-here::after{transform-origin:0 50%;animation:rule-draw 1s cubic-bezier(.2,.7,.2,1) both}
   .sec__h.is-here h2::before{animation:mark-pop .7s cubic-bezier(.2,.8,.2,1) both}
   main.swap{animation:swap .38s ease both}

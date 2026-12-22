@@ -15,7 +15,7 @@ Decisiones aprobadas por NK. Cambiarlas requiere su aprobación. Detalle por ron
   - Nombre "???", que se niega a decir su nombre.
   - Personalidad: demonio teatral que guarda el portafolio. Habla de Enric en tercera persona ("el humano") y llama al visitante "mortal". Amenaza y se burla, pero siempre responde.
   - Cerebro: IA del navegador (Prompt API) + reglas. No hay IA en catalán: ni la Prompt API ni la Translator API lo soportan.
-  - Diálogo como subtítulos de videojuego. Viñeta arcade con las opciones dentro, estilo RPG.
+  - Diálogo como subtítulos de videojuego, sin viñeta (rediseño pedido por NK el 2026-12-22): ídolo a un lado, palabras al otro y opciones estilo RPG al pie.
 - **Entrada del boss:**
   - El símbolo siempre sale volando de la esquina.
   - Escena de boss (ronda 37): WARNING, bandas, destello único, título, barra de vida.
