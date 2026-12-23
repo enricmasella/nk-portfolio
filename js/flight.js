@@ -996,7 +996,7 @@ NK.boot(async () => {
   };
   /* o: x, y its middle on the screen; K its scale; R, E its radius and how deep the letters are; ph how far it has rolled; pt, ro how it leans toward you and sideways;
      wf the eye's distance; disc the radius (px on the screen) of what it goes round, which hides what passes behind; on (0..1) how lit it is (red); a how present;
-     wall (0..1) how present its walls are; ptr whether the letters lean out to the pointer; light: where it comes from; lamp: the same light on the faces [x, y, reach]; half: only what is in front (1) or behind (-1); bare: nothing stands behind it, so its cells need no black under them */
+     wall (0..1) how present its walls are; ptr whether the letters lean out to the pointer; light: where it comes from; lamp: the same light on the faces [x, y, reach]; half: only what is in front (1) or behind (-1); gone (0..1): how much of its body has already left, cell by cell, with its faces (burst: how far the cells fly); bare: nothing stands behind it, so its cells need no black under them */
   const ringCells = (A, G, o, dt) => {
     const cw = A.cw, ch = A.ch, m = NK.mouse, K = o.K, WF = o.wf, E = o.E, on = o.on, cp = Math.cos(o.pt), sp = Math.sin(o.pt), cr = Math.cos(o.ro), sr = Math.sin(o.ro), disc = o.disc * o.disc, [lx, ly, lz] = o.light || LIGHT, walls = o.wall > 0.02, reach = G.px * G.px * 0.75;
     /* its cells: a small screen of its own, with a depth for each */
@@ -1026,20 +1026,22 @@ NK.boot(async () => {
           const C = Math.floor((ox + X) / cw), r = Math.floor((oy + Y) / ch); if (C < 0 || r < 0 || C >= cols || r >= rows) continue; const k = r * cols + C; if (qz + 1 <= Z[k]) continue; Z[k] = qz + 1; V[k] = v; H[k] = hot; }
       }
     }
-    const a = o.a * o.wall, put = o.bare ? gl : cell; for (let k = 0; k < n; k++) if (Z[k] > -1e8) put(A, V[k] * a, H[k], x0 + ((k % cols) + 0.5) * cw, y0 + (((k / cols) | 0) + 0.5) * ch);
+    const a = o.a * o.wall, put = o.bare ? gl : cell, out = o.gone || 0, fly = out && o.burst; for (let k = 0; k < n; k++) if (Z[k] > -1e8) { const C = k % cols, r = (k / cols) | 0, h = out ? hash(C, r, 23) : 1; if (h < out) continue; const x = x0 + (C + 0.5) * cw, y = y0 + (r + 0.5) * ch;
+      put(A, V[k] * a, H[k], fly ? x + (x - o.x) * fly * (0.3 + h) : x, fly ? y + (hash(r, C, 5) - 0.5) * fly * G.px * 1.6 : y); }
   };
   const lampOn = (l, [x, y, r]) => {   /* the light of the pointer on one face, in the letter's own plane: white by it, stone far from it */
     const det = l.a * l.e - l.b * l.d || 1e-3, X = x - l.x, Y = y - l.y, u = (X * l.e - Y * l.d) / det, v = (Y * l.a - X * l.b) / det, q = r / Math.sqrt(Math.abs(det)), f = g.createRadialGradient(u, v, 0, u, v, q), k = 0.5 + 0.5 * clamp((l.c0 - 0.05) / 0.6);
     for (const [at, c] of [[0, 255], [0.35, 250], [0.7, 205], [1, 158]]) { const w = Math.round(c * k); f.addColorStop(at, "rgb(" + w + "," + w + "," + w + ")"); } return f;
   };
   const ringFaces = (G, o) => {   /* each in its own plane */
+    if (o.gone >= 1) return; const left = 1 - (o.gone || 0);
     g.save(); g.globalAlpha = o.a; g.font = G.font; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; g.strokeStyle = "#000"; g.lineWidth = Math.max(1.2, G.px * 0.036);
     const deep = o.wall < 0.98 ? 7 : 0;   /* (too big for characters, going through it: its walls are a few layers of itself) */
     if (deep) for (let q = 0; q < deep; q++) { g.fillStyle = "rgb(" + (o.on > 0.35 ? (40 + 22 * q) + ",4,4" : [0, 0, 0].fill(24 + 12 * q).join(",")) + ")"; g.globalAlpha = o.a * (1 - o.wall);
       for (const l of G.L) { if (!l.face || l.g.bead) continue; const e = o.E * (1 - q / deep), w = o.wf - l.bz, k = 1 - (e * l.nz) / (w + e * l.nz); g.setTransform(l.a * k * dpr, l.b * k * dpr, l.d * k * dpr, l.e * k * dpr, (o.x + (l.x - o.x - l.ex * e) * k) * dpr, (o.y + (l.y - o.y - l.ey * e) * k) * dpr); g.fillText(l.g.ch, 0, G.base); } }
-    g.globalAlpha = o.a;
+    g.globalAlpha = o.a * clamp(left * 3);   /* (the hairlines between open cells go too) */
     for (const l of G.L) { if (!l.face || l.x < -G.px * o.K * 2 || l.x > VW + G.px * o.K * 2) continue; g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, l.x * dpr, l.y * dpr);
-      if (l.g.bead) { g.fillStyle = "#ff1a1a"; g.fillRect(-l.g.bw / 2, l.g.by, l.g.bw, l.g.bw); continue; }
+      if (l.g.bead) { g.fillStyle = "#ff1a1a"; const w = l.g.bw * left; g.fillRect(-w / 2, l.g.by + (l.g.bw - w) / 2, w, w); continue; }
       g.strokeText(l.g.ch, 0, G.base); g.fillStyle = o.lamp ? lampOn(l, o.lamp) : GREY[Math.round(16 * clamp((l.c0 - 0.05) / 0.75))]; g.fillText(l.g.ch, 0, G.base); }
     g.restore();
   };
@@ -1235,15 +1237,15 @@ NK.boot(async () => {
     if (ptr && now - m.at < 120) { const q = HT[HT.length - 1]; if (!q || Math.hypot(q.x - m.x, q.y - m.y) > 14) HT.push({ x: m.x, y: m.y, a: 1 }); else q.a = 1; if (HT.length > 22) HT.shift(); }
     for (let i = HT.length - 1; i >= 0; i--) { HT[i].a -= dt * 1.1; if (HT[i].a <= 0) HT.splice(i, 1); }
     const raw = Math.max(1 - smooth(900, 2300, el), out), a = 1 - gone, burst = smooth(0.08, 0.3, p) * 0.4;
-    /* NK */
+    /* NK. (Its walls stay in characters to the end and leave with the faces: as smooth layers they stood alone, like grey blocks, once the faces had gone) */
     const RN = Math.round(Y.px * 1.9), GN = ringGeo("NK", Y.px, RN, 2, 3, 2, 0); GN.L.forEach((l, i) => { const q = clamp((el - 120 * i) / 1500); l.late = 2.6 * Math.pow(1 - q, 4) * (i ? 1 : -1); });
     const KN = ((HWF - 1) / HWF) * zoom, phN = Math.sin(T * 0.4) * 0.05 + m.nx * 0.16, ptN = 0.06 - m.ny * 0.12, uN = HWF / (HWF - Math.cos(phN) * Math.cos(ptN));
-    const on = { x: Y.cx - RN * Math.sin(phN) * uN * KN * 0.8, y: ny - RN * Math.cos(phN) * Math.sin(ptN) * uN * KN, K: KN, R: RN, E: Y.px * 0.5, ph: phN, pt: ptN, ro: 0, wf: RN * HWF, disc: 0, on: 0, a, wall: 1 - smooth(1.15, 1.6, zoom), ptr: false, bare: true, light, lamp, wx, T, y0: Y.ny, burst, raw };
+    const on = { x: Y.cx - RN * Math.sin(phN) * uN * KN * 0.8, y: ny - RN * Math.cos(phN) * Math.sin(ptN) * uN * KN, K: KN, R: RN, E: Y.px * 0.5, ph: phN, pt: ptN, ro: 0, wf: RN * HWF, disc: 0, on: 0, a, wall: out < 1 ? 1 : 0, gone: out, ptr: false, bare: true, light, lamp, wx, T, y0: Y.ny, burst, raw };
     /* the name */
     const GR = ringGeo(D.name.toUpperCase(), Y.npx, Y.R, 2, small ? 3 : 4, tall ? 1.05 : 1.5, 1.1); let over = false; if (ptr && !p) for (const l of GR.L) if (l.face && Math.abs(m.x - l.x) < Y.npx * 0.6 && Math.abs(m.y - l.y) < Y.npx * 0.8) { over = true; break; }
     HS.on += ((over ? 1 : 0) - HS.on) * (1 - Math.exp(-dt * 8)); const inn = 1 - Math.pow(1 - clamp(el / 2000), 3); ringRoll(HS, GR.n, over || el < 2600, 0.34, clamp(-NK.scroll.vel / 900, -5, 5), dt); for (const l of GR.L) l.late = (1 - inn) * 2.2;
     const zr = 1 / (1 - 0.72 * e), KR = ((HWF - 1) / HWF) * zr, pt = Math.asin(clamp((Y.fy - Y.ny) / Y.R, 0, 0.6)) - m.ny * 0.05;
-    const or = { x: Y.cx, y: ny, K: KR, R: Y.R * (1.5 - 0.5 * inn), E: Y.npx * 0.5, ph: HS.ph, pt, ro: -0.03 + m.nx * 0.03, wf: Y.R * HWF, disc: 0, on: HS.on, a: a * inn, wall: 1 - smooth(1.3, 1.9, zr), ptr, bare: true, light, lamp, wx, T, y0: Y.fy, burst, raw };
+    const or = { x: Y.cx, y: ny, K: KR, R: Y.R * (1.5 - 0.5 * inn), E: Y.npx * 0.5, ph: HS.ph, pt, ro: -0.03 + m.nx * 0.03, wf: Y.R * HWF, disc: 0, on: HS.on, a: a * inn, wall: out < 1 ? 1 : 0, gone: out, ptr, bare: true, light, lamp, wx, T, y0: Y.fy, burst, raw };
     const A = NK.glyphs(small ? 4 : 5, false, true), AF = NK.glyphs(small ? 4 : clamp(Y.S / 170, 3.5, 7), false, true), AB = NK.glyphs(clamp(Y.S / 58, 6, 16), false, true), A2 = NK.glyphs(small ? 5 : clamp(VW / 190, 6, 10), false, true);
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (gone < 1) {
