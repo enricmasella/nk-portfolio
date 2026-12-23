@@ -288,9 +288,11 @@ root.querySelector("[data-view]").addEventListener("click", () => { shut(); orb.
 try { flat = localStorage.getItem("nk-duel") === "2"; } catch (e) {} fl = flat ? 1 : 0; show3();
 
 let was = false, chk = 0, spin = 0, moved = false, layoutAt = null, slow = 0;   /* slow: what a drawing costs, in ms; on a slow machine the camera keeps still */
+/* on the way to it, its pieces are traced one in each frame: all in the first one, it stopped the scroll that brings it */
+let early = 0; const ahead = (t) => { if (!A) { if (t - chk > 0.4) { chk = t; size(); } return; } const m = men()[early++]; if (m) { const [x, z] = spot(m.square); sprite(m.type, m.color, elev(x, z), cam.turn - lean.x * (1 - fl), 0); } };
 NK.onFrame((t, dt) => {
   if (spin > 0.001) { const d = spin * (1 - Math.exp(-dt * 2.4)); spin -= d; B.hph += d; }
-  const it = root.closest(".it"); if (!NK.play.at(root) && !(B.at === "about" && it.style.visibility !== "hidden")) { was = false; return; }
+  const it = root.closest(".it"); if (!NK.play.at(root) && !(B.at === "about" && it.style.visibility !== "hidden")) { was = false; if (early < 32 && NK.turn(4, 1) && it && B.at === "about" && !B.fly) ahead(t); return; }
   if (!was || t - chk > 0.6) { chk = t; size(); if (!was) bringRules().catch(() => {}); was = true; } if (!A) return;
   if (intro < 1) { intro = Math.min(1, intro + dt / 1.1); dirty = true; }
   /* the camera: round to the other side when the visitor changes colour, and a little after the mouse */

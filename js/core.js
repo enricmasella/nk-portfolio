@@ -92,7 +92,7 @@ const tick = (now) => {
     /* frames are counted over each second, from 3s after the page is up (the load itself stutters): three seconds in a row under 24 fps step the quality down (seconds, not frames, so a slow device is helped soon) */
     if (!qn) qn = now + 3000;
     else if (now - lastQ > 400) { qn = Math.max(qn, now); ema = 0; }   /* a gap (hidden, a long stall at a load): start the second again */
-    if (now >= qn) { ema++; if (now - qn >= 1000) { bad = ema * 1000 / (now - qn) < 24 ? bad + 1 : 0; qn = now; ema = 0; if (bad >= 3 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } } }
+    if (now >= qn) { ema++; if (now - qn >= 1000) { bad = ema * 1000 / (now - qn) < (touch ? 29 : 24) ? bad + 1 : 0;   /* (a phone at 25 to 28 looks stuck, and was left there; 30 is what some give when they save battery) */ qn = now; ema = 0; if (bad >= 3 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } } }
     lastQ = now;
   }
   requestAnimationFrame(tick);
