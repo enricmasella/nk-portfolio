@@ -188,7 +188,6 @@ NK.boot(() => {
   const cv = (st.cv = a.querySelector("canvas")); if (!cv) return; st.g = cv.getContext("2d");
   layout(); NK.onResize(layout); NK.onQuality(layout);
   NK.onFrame((t) => {
-    if (NK.covered) return;   /* (in the chat the symbol has left its corner) */
     if (reduced) { if (st.still) { draw(2.6, 1); st.still = false; } return; }   /* one still frame */
     if (!NK.started) { if (st.still) { draw(0, 0); st.still = false; } return; }   /* the emblem alone until the page has come in */
     if (!st.t0) st.t0 = t;

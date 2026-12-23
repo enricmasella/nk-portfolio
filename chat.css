@@ -1,28 +1,43 @@
-/* Chat mode: the dialogue with ??? (js/chat.js). It hangs in the middle (js/horn.js); its words and your question are on its left, what it shows you is on its right.
-   No boxes. A phone: it is on top, and the words and what it shows are under it, one after the other. */
-#chat{padding:84px max(var(--padr),4vw) max(18px,env(safe-area-inset-bottom,0px)) max(var(--pad),4vw);place-items:stretch;grid-template:minmax(0,1fr)/minmax(0,1fr);touch-action:none}
+/* Chat mode: one column. A line to write on, and the answers over it (js/chat.js). No boxes, nobody: the sky of the site is behind.
+   Empty, the line is in the middle; with the first question it goes down to the foot. */
+#chat{padding:84px max(var(--padr),24px) 0 max(var(--pad),24px);grid-template:minmax(0,1fr) auto/minmax(0,1fr);place-items:stretch;justify-items:center}
 #chat.is-live{pointer-events:auto}
-#chat.can-grab{cursor:grab}
-#chat.is-held,#chat.is-held *{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.chatx__box{display:grid;grid-template:"now . ev" minmax(0,1fr) "ctl . ev" auto/minmax(0,1fr) var(--horn-w,30vw) minmax(0,1fr);gap:22px 0;width:100%;min-height:0;opacity:0;transition:opacity .5s;outline:none;text-shadow:0 0 14px #000,0 0 3px #000}
-.chatx__talk{display:contents}
-.chatx__now,.chatx__ev,.chatx__log{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--l3) transparent;padding-right:8px}
-.chatx__now{grid-area:now;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;align-self:end;max-height:100%}   /* (the words stand on the question line, and grow upwards) */
-.chatx :is(.chatx__now,.chatx__ev,.chatx__talk).is-over{-webkit-mask:linear-gradient(#000 calc(100% - 44px),transparent);mask:linear-gradient(#000 calc(100% - 44px),transparent)}
+.chatx__fall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chatx__box{display:flex;flex-direction:column;width:min(680px,100%);min-height:0;opacity:0;outline:none}
+.chatx__box.is-empty{justify-content:center;padding-bottom:6vh}
 
-/* ───────── what you asked, what it says ───────── */
-.chatx__you{font-size:14px;line-height:1.4;color:var(--steel4);overflow-wrap:anywhere}
+/* ───────── the line ───────── */
+.chatx__ctl{flex:none}
+.chatx__hi{display:none;margin-bottom:26px;font:600 clamp(24px,2.4vw,34px)/1.15 var(--disp);color:#fff}
+.is-empty .chatx__hi{display:block}
+.chatx__form{position:relative;display:flex;align-items:center;gap:12px;padding-bottom:10px}
+.chatx__form input{flex:1;min-width:0;height:52px;background:none;border:0;color:#fff;caret-color:var(--red);font:500 18px/1 var(--disp);outline:none}
+.chatx__form input::placeholder{color:var(--steel5);opacity:1}
+.chatx__form button{flex:none;min-height:44px;padding:0 2px 0 14px;font-size:14px;color:var(--steel4)}
+.chatx__form button:is(:hover,:focus-visible),.chatx__form input:not(:placeholder-shown)+button{color:#fff}
+.chatx__form.is-busy button{opacity:.4}
+.chatx__str{position:absolute;left:0;bottom:-14px;width:100%;height:44px;pointer-events:none}
+.chatx__sug{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:10px}
+.chatx__sug button{min-height:44px;font-size:14px;color:var(--steel4);transition:color .2s}
+.chatx__sug button:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
+
+.chatx__p{display:none;margin-top:14px;font-size:12px;line-height:1.5;color:var(--steel4)}
+.is-empty .chatx__p{display:block}
+
+/* ───────── the conversation ───────── */
+.chatx__log{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;outline-offset:-1px;--a:0px;--b:0px;-webkit-mask:linear-gradient(transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent);mask:linear-gradient(transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)}
+.chatx__log.is-over{--a:28px}
+.chatx__log.is-under{--b:56px}
+.is-empty .chatx__log{display:none}
+.chatx__turn{padding:12px 0 44px}
+.chatx__you{margin-bottom:16px;font-size:14px;line-height:1.5;color:var(--steel4);overflow-wrap:anywhere}
 .chatx__you::before{content:"> ";color:var(--red)}
-.chatx__you:empty{display:none}
-.chatx__say{font:600 clamp(24px,2.35vw,40px)/1.16 var(--disp);letter-spacing:-.005em;color:#fff;overflow-wrap:anywhere;text-wrap:pretty}
-.is-long .chatx__say{font-size:clamp(19px,1.6vw,26px);line-height:1.25}
+.chatx__say{font:600 clamp(21px,1.9vw,27px)/1.25 var(--disp);color:#fff;overflow-wrap:anywhere;text-wrap:pretty}
+.is-long .chatx__say{font-size:clamp(17px,1.4vw,20px);line-height:1.45;font-weight:500}
 .chatx__rest{visibility:hidden}
+.chatx__more{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
 
-/* ───────── the proof ───────── */
-.chatx__more{display:grid;gap:12px}
-.chatx__more:empty{display:none}
-.chatx__ev{grid-area:ev;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;align-self:center;max-height:100%}
-.chatx__ev:empty{display:none}
+/* ───────── what an answer shows ───────── */
 .chatx__b{font-size:14px;line-height:1.65;color:#d3d4d9;max-width:66ch}
 .chatx__rows>div{display:grid;grid-template-columns:11em minmax(0,1fr);gap:16px;padding:9px 0;border-top:1px solid var(--l2);font-size:14px;line-height:1.5}
 .chatx__rows dt{color:var(--steel4)}
@@ -32,8 +47,8 @@
 .chatx__rows--n>div{display:flex;flex-direction:column-reverse;gap:3px;padding:0;border:0}
 .chatx__rows--n dt{font-size:12px}
 .chatx__rows--n dd{font:600 21px/1.1 var(--disp);font-variant-numeric:tabular-nums}
-.chatx__shots{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-.chatx__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.chatx__shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.chatx__end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
 .chatx__stack{font-size:13px;color:var(--steel4)}
 .chatx__links{display:flex;flex-wrap:wrap;gap:10px}
 .chatx__links .btn,.chatx__mail .btn{min-height:40px}
@@ -53,77 +68,23 @@
 .chatx__pj button:is(:hover,:focus-visible) img{filter:none}
 .chatx__pj button:is(:hover,:focus-visible) b{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:.22em}
 
-/* ───────── the foot: your question, the ones you have not asked, the rest ───────── */
-.chatx__ctl{grid-area:ctl;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.chatx__form{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--l3);transition:border-color .2s}
-.chatx__form:focus-within{border-bottom-color:var(--red)}
-.chatx__form input{flex:1;min-width:0;height:54px;background:none;border:0;color:#fff;caret-color:var(--red);font:500 clamp(17px,1.35vw,21px)/1 var(--disp);outline:none}
-.chatx__form input::placeholder{color:var(--steel5);opacity:1}
-.chatx__form .btn{flex:none}
-.chatx__form.is-busy .btn{opacity:.5}
-.chatx__sug{display:flex;flex-wrap:wrap;gap:0 22px}
-.chatx__sug button{min-height:36px;font-size:14px;line-height:1.25;text-align:left;color:#fff;text-decoration:underline;text-decoration-color:var(--l3);text-underline-offset:5px;transition:opacity .2s}
-.chatx__sug button:is(:hover,:focus-visible){text-decoration-color:var(--red);text-decoration-thickness:2px}
-.is-busy+.chatx__sug button{opacity:.45}
-.chatx__bar{display:flex;align-items:center;flex-wrap:wrap;gap:0 22px}
-.chatx__k{min-height:36px;font-size:13px;color:var(--steel4)}
+/* ───────── the foot of the page ───────── */
+.chatx__bar{justify-self:stretch;display:flex;justify-content:space-between;gap:20px;padding:6px 0 max(8px,env(safe-area-inset-bottom,0px))}
+.chatx__k{min-height:44px;font-size:13px;color:var(--steel4)}
 .chatx__k:is(:hover,:focus-visible){color:#fff}
-.chatx__k[data-act="chat-back"]{margin-right:auto}
 .chatx__k[data-act="chat-back"]::before{content:"< ";color:var(--red)}
-.chatx__hist::before{content:"[+] ";color:var(--red)}
-.chatx__hist[aria-expanded="true"]::before{content:"[-] "}
 .chatx__snd::before{content:"[off] ";color:var(--steel5)}
 .chatx__snd[aria-pressed="true"]::before{content:"[on] ";color:var(--red)}
-.chatx__p{font-size:12px;line-height:1.5;color:var(--steel5)}
 
-/* ───────── the history takes the place of the words ───────── */
-.chatx__log{grid-area:now;display:none;align-content:start;gap:14px}
-.is-hist .chatx__log{display:grid}
-.is-hist .chatx__now{display:none}
-.chatx__m{display:grid;grid-template-columns:3em minmax(0,1fr);gap:12px;font-size:14px;line-height:1.55;color:#d3d4d9}
-.chatx__who{color:var(--steel4)}
-.chatx__m--me .chatx__who{color:var(--red)}
-.chatx__m--you .chatx__t{color:#fff}
-.chatx__t{min-width:0;overflow-wrap:anywhere}
-.chatx__t p{margin:0 0 .4em}
-.chatx__t ul{margin:.2em 0 .5em;padding:0}
-.chatx__t li{margin:0 0 .25em}
-.chatx__ln{display:flex;flex-wrap:wrap;gap:4px 16px}
-.chatx__ln a{color:#fff;text-decoration:underline;text-decoration-color:var(--l3);text-underline-offset:4px}
-
-/* ───────── motion: what was said goes out while it swallows the question; what it shows is uncovered from its side outwards ───────── */
-.is-eaten :is(.chatx__now,.chatx__ev){opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  .chatx__now,.chatx__ev{transition:opacity .3s}
-  .is-in .chatx__more>*{animation:chat-in .6s .5s cubic-bezier(.16,1,.3,1) both}
-  .is-in .chatx__ev>*{animation:chat-side .8s .35s cubic-bezier(.16,1,.3,1) both}
-  .is-in .chatx__ev>:nth-child(2){animation-delay:.47s}
-  .is-in .chatx__ev>:nth-child(3){animation-delay:.59s}
-  .is-in .chatx__ev>:nth-child(n+4){animation-delay:.7s}
-  @keyframes chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  @keyframes chat-side{from{clip-path:inset(0 100% 0 0);transform:translateX(-46px)}to{clip-path:inset(-4px -4px -8px -4px);transform:none}}
+  .chatx__more{transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1)}
+  .is-typing .chatx__more{opacity:0;transform:translateY(10px)}
 }
 
-/* ───────── a small window ───────── */
-@media (max-width:1180px){html:not(.tall) .chatx__bar{gap:0 14px}html:not(.tall) .chatx__k{font-size:12px}}
-@media (max-height:680px){.chatx__p{display:none}}
-
-/* ───────── a phone upright: it is on top, the words under it, and what it shows under the words ───────── */
-html.tall #chat{padding:var(--horn-low,44vh) max(var(--padr),18px) max(10px,env(safe-area-inset-bottom,0px)) max(var(--pad),18px)}
-html.tall .chatx__box{display:flex;flex-direction:column;gap:10px}
-html.tall .chatx__talk{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
-html.tall :is(.chatx__now,.chatx__ev){flex:none;align-self:stretch;max-height:none;overflow:visible;padding-right:0;-webkit-mask:none;mask:none}
-html.tall .chatx__log{flex:1}
-html.tall .is-hist .chatx__talk{display:none}
-html.tall .chatx__shots{grid-template-columns:repeat(2,minmax(0,1fr))}
-html.tall .chatx__say{font-size:clamp(21px,5.8vw,34px)}
-html.tall .is-long .chatx__say{font-size:clamp(18px,4.7vw,26px)}
-html.tall .chatx__ctl{gap:4px}
-html.tall .chatx__sug{flex-wrap:nowrap;gap:0 20px;margin-right:calc(-1*max(var(--padr),18px));padding-right:40px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}   /* (one line, to be pushed aside: the words need the height) */
-html.tall .chatx__sug button{flex:none;min-height:44px;font-size:13.5px}
-html.tall .chatx__k{min-height:44px}
-html.tall .chatx__bar{gap:0 16px}
-html.tall .chatx__p{display:none}
+/* ───────── a phone upright ───────── */
+html.tall #chat{padding:76px max(var(--padr),18px) 0 max(var(--pad),18px)}
+html.tall .chatx__sug{flex-wrap:nowrap;gap:0 22px;margin-right:calc(-1*max(var(--padr),18px));padding-right:40px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}   /* (one line, to be pushed aside) */
+html.tall .chatx__sug button{flex:none}
 html.tall .chatx__rows>div{grid-template-columns:7.5em minmax(0,1fr);gap:12px}
 html.tall .chatx__rows--n>div{gap:3px}
 html.tall .chatx__pj button{grid-template-columns:88px minmax(0,1fr);gap:4px 14px}
@@ -131,25 +92,19 @@ html.tall .chatx__pj img{grid-row:1/3;width:88px;height:60px}
 html.tall .chatx__pj span{align-self:end}
 html.tall .chatx__pj i{align-self:start}
 
-@media (max-width:400px){
-  html.tall .chatx__bar{flex-wrap:nowrap;gap:0 12px;justify-content:space-between}
-  html.tall .chatx__k{font-size:12px;white-space:nowrap}
-}
+@media (max-width:359px){html.tall .chatx__form input{font-size:15px}}
 
-/* ───────── a phone on its side: the same three columns, small ───────── */
-html.short #chat{padding:50px max(16px,var(--padr)) 6px max(16px,var(--pad))}
-html.short .chatx__box{gap:6px 0}
-html.short .chatx__now{gap:8px}
-html.short .chatx__say{font-size:18px}
-html.short .is-long .chatx__say{font-size:15px}
-html.short .chatx__ctl{gap:0}
-html.short .chatx__sug{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
-html.short .chatx__sug button{flex:none;min-height:40px;font-size:13px}
-html.short .chatx__form input{height:40px}
-html.short .chatx__k{min-height:32px;font-size:12px}
-html.short .chatx__p{display:none}
+/* ───────── a phone on its side ───────── */
+html.short #chat{padding:50px max(16px,var(--padr)) 0 max(16px,var(--pad))}
+html.short .chatx__box.is-empty{padding-bottom:0}
+html.short .chatx__hi{margin-bottom:6px;font-size:20px}
+html.short .chatx__form input{height:42px}
+html.short .chatx__sug{margin-top:4px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+html.short .chatx__sug button{flex:none}
+html.short .chatx__bar{padding:0}
 
-/* ───────── a phone's keyboard is open (js/chat.js, keyboard): the words and the question line fill what it leaves in sight ───────── */
-html:is(.tall,.short) #chat.is-kbd{bottom:auto;padding:12px max(var(--padr),18px) 8px max(var(--pad),18px);background:#000}
+/* ───────── a phone's keyboard is open (js/chat.js, keyboard): the chat fills what it leaves in sight ───────── */
+html:is(.tall,.short) #chat.is-kbd{bottom:auto;padding-top:12px;padding-bottom:8px;background:#000}
 .is-kbd :is(.chatx__sug,.chatx__bar){display:none}
+html.short .is-kbd .chatx__p{display:none}
 html.kbd .hud-top{visibility:hidden}

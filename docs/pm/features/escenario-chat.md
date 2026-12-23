@@ -1,5 +1,7 @@
 # FEATURE — escenario ASCII del chat
 
+> **Descartada el 2026-12-23:** NK quiere el chat minimalista, solo una barra.
+
 - **Objetivo:** el entorno del modo chat de la imagen de referencia de NK: monolitos con runas que brillan, humo, rocas flotando, suelo con brillo y parallax con el ratón o el giroscopio. Todo en ASCII.
 
 ## Alcance

@@ -774,7 +774,7 @@ const stringsWorld = {
     "mode.simple": "simple",
     "mode.simple.s": "all on one page",   // BORRADOR (revisión de textos)
     "mode.chat": "chat",
-    "mode.chat.s": "ask ???",   // BORRADOR (revisión de textos)
+    "mode.chat.s": "ask me",   // BORRADOR (chat minimalista)
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "work and projects",   // BORRADOR (revisión de diseño)
@@ -877,7 +877,7 @@ const stringsWorld = {
     "mode.simple": "simple",
     "mode.simple.s": "todo en una página",   // BORRADOR (revisión de textos)
     "mode.chat": "chat",
-    "mode.chat.s": "pregúntale a ???",   // BORRADOR (revisión de textos)
+    "mode.chat.s": "pregúntame",   // BORRADOR (chat minimalista)
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "trabajo y proyectos",   // BORRADOR (revisión de diseño)
@@ -980,7 +980,7 @@ const stringsWorld = {
     "mode.simple": "simple",
     "mode.simple.s": "tot en una pàgina",   // BORRADOR (revisión de textos)
     "mode.chat": "xat",
-    "mode.chat.s": "pregunta a ???",   // BORRADOR (revisión de textos)
+    "mode.chat.s": "pregunta'm",   // BORRADOR (chat minimalista)
     "world.portfolio": "portfolio / 2026",
     "frame.place": "girona, cat",
     "about.seek": "feina i projectes",   // BORRADOR (revisión de diseño)
@@ -1149,53 +1149,40 @@ const stringsStage = {
     "stage.exp.name": "experience mode",
     "stage.exp.hint": "You fly through my projects in 3D.",   // BORRADOR (revisión de textos)
     "stage.chat.name": "chat mode",
-    "stage.chat.hint": "Ask the guardian. It answers, but it bites.",   // BORRADOR (revisión de textos)
+    "stage.chat.hint": "Type a question and I answer.",   // BORRADOR (chat minimalista)
     "stage.soon": "soon",
     "stage.chat.soon": "This mode is not ready yet. For now, pick another one.",
     "stage.chat.back": "back to the modes",
     "stage.home": "start",
     "stage.home.aria": "Back to the start, to pick another mode",   // BORRADOR (revisión de textos)
-    "chat.h": "???",   // BORRADOR (ronda 31: ???)
     "chat.logLabel": "conversation",
     "chat.sugLabel": "questions to try",
     "chat.label": "your question",
-    "chat.ph": "ask it something, if you dare",   // BORRADOR (ronda 31: ???)
+    "chat.ph": "type your question",   // BORRADOR (chat minimalista)
     "chat.send": "ask",
     "chat.privacy": "Answers come from this site's data. What you type stays in your browser.",
-    "chat.me": "???",   // BORRADOR (ronda 31: ???)
     "chat.you": "you",
-    "chat.hi": "So you woke ???. If you came for the human, ask. Be quick, mortal.",   // BORRADOR (revisión de textos)
-    "chat.s1": "what has he built?",   // BORRADOR (revisión de textos)
-    "chat.s2": "what's his stack?",   // BORRADOR (revisión de textos)
-    "chat.s3": "how do I reach him?",   // BORRADOR (revisión de textos)
-    "chat.s4": "can I see his CV?",   // BORRADOR (revisión de textos)
-    "chat.r.projects": "The human has made {n} creatures. {live} are already loose:",   // BORRADOR (revisión de textos)
-    "chat.r.skills": "His arsenal. He has already fought with these:",   // BORRADOR (revisión de textos)
-    "chat.r.exploring": "What he is still learning to tame",   // BORRADOR (ronda 31: ???)
-    "chat.r.contact": "You want to summon him? An email will do:",   // BORRADOR (revisión de textos)
-    "chat.r.cv": "His scroll. Read all of it, or do not come back:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "The human is looking for work and projects. If you want him, come for him before the others do.",   // BORRADOR (revisión de diseño)
-    "chat.r.langs": "The tongues the human speaks:",   // BORRADOR (ronda 31: ???)
-    "chat.r.none": "??? does not care. Ask about the human: what he has built, what he uses or how to reach him.",   // BORRADOR (revisión de textos)
+    "chat.hi": "What do you want to know?",   // BORRADOR (chat minimalista)
+    "chat.s1": "what have you built?",   // BORRADOR (chat minimalista)
+    "chat.s2": "what's your stack?",   // BORRADOR (chat minimalista)
+    "chat.s3": "how do I contact you?",   // BORRADOR (chat minimalista)
+    "chat.s4": "can I see your CV?",   // BORRADOR (chat minimalista)
+    "chat.r.projects": "I have made {n} projects. {live} are already online:",   // BORRADOR (chat minimalista)
+    "chat.r.skills": "I have worked with this:",   // BORRADOR (chat minimalista)
+    "chat.r.contact": "The quickest way is an email:",   // BORRADOR (chat minimalista)
+    "chat.r.cv": "Here it is:",   // BORRADOR (chat minimalista)
+    "chat.r.avail": "Yes. I am {what}.",   // BORRADOR (chat minimalista)
+    "chat.r.langs": "I speak these languages:",   // BORRADOR (chat minimalista)
+    "chat.r.none": "I don't have an answer for that. Ask me about my projects, my stack, my CV or how to contact me.",   // BORRADOR (chat minimalista)
+    "chat.r.hi": "Hi. What do you want to know?",   // BORRADOR (chat minimalista)
+    "chat.r.thanks": "You're welcome.",   // BORRADOR (chat minimalista)
     "chat.ai": "Answered by your browser's on-device AI from this site's data. It can be wrong.",
-    "chat.history": "history",   // BORRADOR (ronda 31: ???)
-    "boss.hi2": "You again. Ask, and do not waste my eternity.",   // BORRADOR (ronda 31: ???)
-    "boss.project": "{name}. A work of the human. Look, do not touch.",   // BORRADOR (ronda 31: ???)
-    "boss.about": "The human is called Enric. I guard what he makes. You are only visiting.",   // BORRADOR (revisión de textos)
-    "boss.rude1": "Watch your tongue, mortal, or you lose it. Now ask something worth my time.",   // BORRADOR (revisión de textos)
-    "boss.rude2": "ENOUGH. Ask properly or burn with the rest.",   // BORRADOR (ronda 31: ???)
-    "boss.laugh": "HA. HA. HA. Having fun? So am I, watching you stuck in here.",   // BORRADOR (ronda 31: ???)
-    "boss.name": "My name? You will never know it. To you I am ???.",   // BORRADOR (ronda 31: ???)
-    "boss.thanks": "Do not thank me. Thank the human.",   // BORRADOR (ronda 31: ???)
-    "boss.hello": "Spare me the greetings. Ask.",   // BORRADOR (ronda 31: ???)
-    "boss.ai": "the browser's AI spoke through ???",   // BORRADOR (ronda 31: ???)
-    "boss.skip": "[esc] skip",   // BORRADOR (ronda 34)
-    "boss.skipT": "tap to skip",   // BORRADOR (ronda 34)
+    "chat.privacy.ai": "An AI answers with what is on this site, and it can be wrong. What you type is sent to its provider: leave personal details out.",   // BORRADOR (chat con IA)
+    "chat.ai.web": "An AI answered with what is on this site. It can be wrong.",   // BORRADOR (chat con IA)
     "chat.sound": "sound",   // BORRADOR (ronda 34)
     "chat.about": "tell me about {name}",   // BORRADOR (chat nuevo)
-    "chat.s5": "is he looking for work?",   // BORRADOR (revisión de diseño)
-    "chat.s6": "who is Enric?",   // BORRADOR (chat nuevo)
-    "chat.how": "I feed on questions. Whatever you ask me stays written in my skin.",   // BORRADOR (chat 3D)
+    "chat.s5": "are you looking for work?",   // BORRADOR (chat minimalista)
+    "chat.s6": "who are you?",   // BORRADOR (chat minimalista)
     "nf.h": "page not found",   // BORRADOR (404)
     "nf.say": "There is nothing here, mortal. ??? has already eaten this page.",   // BORRADOR (404)
     "nf.pick": "go back while you can",   // BORRADOR (404)
@@ -1221,53 +1208,40 @@ const stringsStage = {
     "stage.exp.name": "modo experiencia",   // BORRADOR (revisión de textos)
     "stage.exp.hint": "Vuelas por mis proyectos en 3D.",   // BORRADOR (revisión de textos)
     "stage.chat.name": "modo chat",
-    "stage.chat.hint": "Pregúntale al guardián. Contesta, pero muerde.",   // BORRADOR (revisión de textos)
+    "stage.chat.hint": "Escribe una pregunta y te respondo.",   // BORRADOR (chat minimalista)
     "stage.soon": "pronto",
     "stage.chat.soon": "Este modo todavía no está listo. Por ahora, elige otro.",
     "stage.chat.back": "volver a los modos",
     "stage.home": "inicio",
     "stage.home.aria": "Volver al inicio y elegir otro modo",   // BORRADOR (revisión de textos)
-    "chat.h": "???",   // BORRADOR (ronda 31: ???)
     "chat.logLabel": "conversación",
     "chat.sugLabel": "preguntas para probar",
     "chat.label": "tu pregunta",
-    "chat.ph": "pregúntale algo, si te atreves",   // BORRADOR (ronda 31: ???)
+    "chat.ph": "escribe tu pregunta",   // BORRADOR (chat minimalista)
     "chat.send": "preguntar",
     "chat.privacy": "Las respuestas salen de los datos de esta web. Lo que escribes se queda en tu navegador.",
-    "chat.me": "???",   // BORRADOR (ronda 31: ???)
     "chat.you": "tú",
-    "chat.hi": "Así que has despertado a ???. Si vienes por el humano, pregunta. Rápido, mortal.",   // BORRADOR (revisión de textos)
-    "chat.s1": "¿qué ha hecho?",   // BORRADOR (revisión de textos)
-    "chat.s2": "¿qué stack usa?",   // BORRADOR (revisión de textos)
-    "chat.s3": "¿cómo doy con él?",   // BORRADOR (revisión de textos)
-    "chat.s4": "¿puedo ver su CV?",   // BORRADOR (revisión de textos)
-    "chat.r.projects": "El humano ha creado {n} criaturas. {live} ya andan sueltas:",   // BORRADOR (revisión de textos)
-    "chat.r.skills": "Su arsenal. Con esto ya ha peleado:",   // BORRADOR (revisión de textos)
-    "chat.r.exploring": "Lo que aún aprende a domar",   // BORRADOR (ronda 31: ???)
-    "chat.r.contact": "¿Quieres invocarlo? Con un correo basta:",   // BORRADOR (revisión de textos)
-    "chat.r.cv": "Su pergamino. Léelo entero o no vuelvas:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "El humano busca trabajo y proyectos. Si lo quieres, ven a por él antes que los demás.",   // BORRADOR (revisión de diseño)
-    "chat.r.langs": "Las lenguas que habla el humano:",   // BORRADOR (ronda 31: ???)
-    "chat.r.none": "Eso a ??? le da igual. Pregunta por el humano: qué ha hecho, qué usa o cómo dar con él.",   // BORRADOR (revisión de textos)
+    "chat.hi": "¿Qué quieres saber?",   // BORRADOR (chat minimalista)
+    "chat.s1": "¿qué has hecho?",   // BORRADOR (chat minimalista)
+    "chat.s2": "¿qué stack usas?",   // BORRADOR (chat minimalista)
+    "chat.s3": "¿cómo te contacto?",   // BORRADOR (chat minimalista)
+    "chat.s4": "¿puedo ver tu CV?",   // BORRADOR (chat minimalista)
+    "chat.r.projects": "He hecho {n} proyectos. {live} ya están publicados:",   // BORRADOR (chat minimalista)
+    "chat.r.skills": "He trabajado con esto:",   // BORRADOR (chat minimalista)
+    "chat.r.contact": "Lo más rápido es un correo:",   // BORRADOR (chat minimalista)
+    "chat.r.cv": "Aquí lo tienes:",   // BORRADOR (chat minimalista)
+    "chat.r.avail": "Sí. Estoy {what}.",   // BORRADOR (chat minimalista)
+    "chat.r.langs": "Hablo estos idiomas:",   // BORRADOR (chat minimalista)
+    "chat.r.none": "Para eso no tengo respuesta. Pregúntame por mis proyectos, mi stack, mi CV o cómo contactarme.",   // BORRADOR (chat minimalista)
+    "chat.r.hi": "Hola. ¿Qué quieres saber?",   // BORRADOR (chat minimalista)
+    "chat.r.thanks": "A ti.",   // BORRADOR (chat minimalista)
     "chat.ai": "Respondido por la IA local de tu navegador con los datos de esta web. Puede equivocarse.",
-    "chat.history": "historial",   // BORRADOR (ronda 31: ???)
-    "boss.hi2": "Otra vez tú. Pregunta, y no me hagas perder la eternidad.",   // BORRADOR (ronda 31: ???)
-    "boss.project": "{name}. Obra del humano. Mira, pero no toques.",   // BORRADOR (ronda 31: ???)
-    "boss.about": "El humano se llama Enric. Yo guardo lo que hace. Tú estás de visita.",   // BORRADOR (revisión de textos)
-    "boss.rude1": "Cuida esa lengua, mortal, o te quedas sin ella. Y ahora pregunta algo que valga la pena.",   // BORRADOR (revisión de textos)
-    "boss.rude2": "BASTA. Pregunta como es debido o arde con los demás.",   // BORRADOR (ronda 31: ???)
-    "boss.laugh": "JA. JA. JA. ¿Te diviertes? Yo también, viéndote aquí atrapado.",   // BORRADOR (ronda 31: ???)
-    "boss.name": "¿Mi nombre? Nunca lo sabrás. Para ti soy ???.",   // BORRADOR (ronda 31: ???)
-    "boss.thanks": "No me des las gracias. Dáselas al humano.",   // BORRADOR (ronda 31: ???)
-    "boss.hello": "Ahórrate los saludos. Pregunta.",   // BORRADOR (ronda 31: ???)
-    "boss.ai": "la IA de tu navegador habló a través de ???",   // BORRADOR (ronda 31: ???)
-    "boss.skip": "[esc] saltar",   // BORRADOR (ronda 34)
-    "boss.skipT": "toca para saltar",   // BORRADOR (ronda 34)
+    "chat.privacy.ai": "Responde una IA con lo que hay en esta web, y puede equivocarse. Lo que escribes se envía a su proveedor: no pongas datos personales.",   // BORRADOR (chat con IA)
+    "chat.ai.web": "Ha respondido una IA con lo que hay en esta web. Puede equivocarse.",   // BORRADOR (chat con IA)
     "chat.sound": "sonido",   // BORRADOR (ronda 34)
     "chat.about": "háblame de {name}",   // BORRADOR (chat nuevo)
-    "chat.s5": "¿busca trabajo?",   // BORRADOR (revisión de diseño)
-    "chat.s6": "¿quién es Enric?",   // BORRADOR (chat nuevo)
-    "chat.how": "Me alimento de preguntas. Lo que me preguntes se me queda escrito en la piel.",   // BORRADOR (chat 3D)
+    "chat.s5": "¿buscas trabajo?",   // BORRADOR (chat minimalista)
+    "chat.s6": "¿quién eres?",   // BORRADOR (chat minimalista)
     "nf.h": "página no encontrada",   // BORRADOR (404)
     "nf.say": "Aquí no hay nada, mortal. ??? ya se ha comido esta página.",   // BORRADOR (404)
     "nf.pick": "vuelve mientras puedas",   // BORRADOR (404)
@@ -1293,53 +1267,40 @@ const stringsStage = {
     "stage.exp.name": "mode experiència",   // BORRADOR (revisión de textos)
     "stage.exp.hint": "Voles pels meus projectes en 3D.",   // BORRADOR (revisión de textos)
     "stage.chat.name": "mode xat",
-    "stage.chat.hint": "Pregunta al guardià. Contesta, però mossega.",   // BORRADOR (revisión de textos)
+    "stage.chat.hint": "Escriu una pregunta i et responc.",   // BORRADOR (chat minimalista)
     "stage.soon": "aviat",
     "stage.chat.soon": "Aquest mode encara no està llest. De moment, tria'n un altre.",
     "stage.chat.back": "tornar als modes",
     "stage.home": "inici",
     "stage.home.aria": "Tornar a l'inici i triar un altre mode",   // BORRADOR (revisión de textos)
-    "chat.h": "???",   // BORRADOR (ronda 31: ???)
     "chat.logLabel": "conversa",
     "chat.sugLabel": "preguntes per provar",
     "chat.label": "la teva pregunta",
-    "chat.ph": "pregunta-li alguna cosa, si t'atreveixes",   // BORRADOR (ronda 31: ???)
+    "chat.ph": "escriu la teva pregunta",   // BORRADOR (chat minimalista)
     "chat.send": "preguntar",
     "chat.privacy": "Les respostes surten de les dades d'aquesta web. El que escrius es queda al teu navegador.",
-    "chat.me": "???",   // BORRADOR (ronda 31: ???)
     "chat.you": "tu",
-    "chat.hi": "Així que has despertat ???. Si véns per l'humà, pregunta. Ràpid, mortal.",   // BORRADOR (revisión de textos)
-    "chat.s1": "què ha fet?",   // BORRADOR (revisión de textos)
-    "chat.s2": "quin stack fa servir?",   // BORRADOR (revisión de textos)
-    "chat.s3": "com el trobo?",   // BORRADOR (revisión de textos)
-    "chat.s4": "puc veure el seu CV?",   // BORRADOR (revisión de textos)
-    "chat.r.projects": "L'humà ha creat {n} criatures. {live} ja corren soltes:",   // BORRADOR (revisión de textos)
-    "chat.r.skills": "El seu arsenal. Amb això ja ha lluitat:",   // BORRADOR (revisión de textos)
-    "chat.r.exploring": "El que encara aprèn a domar",   // BORRADOR (ronda 31: ???)
-    "chat.r.contact": "Vols invocar-lo? Amb un correu n'hi ha prou:",   // BORRADOR (revisión de textos)
-    "chat.r.cv": "El seu pergamí. Llegeix-lo sencer o no tornis:",   // BORRADOR (ronda 31: ???)
-    "chat.r.avail": "L'humà busca feina i projectes. Si el vols, vine a buscar-lo abans que els altres.",   // BORRADOR (revisión de diseño)
-    "chat.r.langs": "Les llengües que parla l'humà:",   // BORRADOR (ronda 31: ???)
-    "chat.r.none": "Això a ??? li és igual. Pregunta per l'humà: què ha fet, què fa servir o com trobar-lo.",   // BORRADOR (revisión de textos)
+    "chat.hi": "Què vols saber?",   // BORRADOR (chat minimalista)
+    "chat.s1": "què has fet?",   // BORRADOR (chat minimalista)
+    "chat.s2": "quin stack fas servir?",   // BORRADOR (chat minimalista)
+    "chat.s3": "com et contacto?",   // BORRADOR (chat minimalista)
+    "chat.s4": "puc veure el teu CV?",   // BORRADOR (chat minimalista)
+    "chat.r.projects": "He fet {n} projectes. {live} ja estan publicats:",   // BORRADOR (chat minimalista)
+    "chat.r.skills": "He treballat amb això:",   // BORRADOR (chat minimalista)
+    "chat.r.contact": "El més ràpid és un correu:",   // BORRADOR (chat minimalista)
+    "chat.r.cv": "Aquí el tens:",   // BORRADOR (chat minimalista)
+    "chat.r.avail": "Sí. Estic {what}.",   // BORRADOR (chat minimalista)
+    "chat.r.langs": "Parlo aquests idiomes:",   // BORRADOR (chat minimalista)
+    "chat.r.none": "Per a això no tinc resposta. Pregunta'm pels meus projectes, el meu stack, el meu CV o com contactar-me.",   // BORRADOR (chat minimalista)
+    "chat.r.hi": "Hola. Què vols saber?",   // BORRADOR (chat minimalista)
+    "chat.r.thanks": "A tu.",   // BORRADOR (chat minimalista)
     "chat.ai": "Respost per la IA local del teu navegador amb les dades d'aquesta web. Es pot equivocar.",
-    "chat.history": "historial",   // BORRADOR (ronda 31: ???)
-    "boss.hi2": "Tu, una altra vegada. Pregunta, i no em facis perdre l'eternitat.",   // BORRADOR (ronda 31: ???)
-    "boss.project": "{name}. Obra de l'humà. Mira, però no toquis.",   // BORRADOR (ronda 31: ???)
-    "boss.about": "L'humà es diu Enric. Jo guardo el que fa. Tu estàs de visita.",   // BORRADOR (revisión de textos)
-    "boss.rude1": "Vigila aquesta llengua, mortal, o te'n quedaràs sense. I ara pregunta alguna cosa que valgui la pena.",   // BORRADOR (revisión de textos)
-    "boss.rude2": "PROU. Pregunta com cal o crema amb els altres.",   // BORRADOR (ronda 31: ???)
-    "boss.laugh": "JA. JA. JA. T'ho passes bé? Jo també, veient-te aquí atrapat.",   // BORRADOR (ronda 31: ???)
-    "boss.name": "El meu nom? No el sabràs mai. Per a tu soc ???.",   // BORRADOR (revisión de textos)
-    "boss.thanks": "No em donis les gràcies. Dona-les a l'humà.",   // BORRADOR (ronda 31: ???)
-    "boss.hello": "Estalvia't les salutacions. Pregunta.",   // BORRADOR (ronda 31: ???)
-    "boss.ai": "la IA del teu navegador ha parlat a través de ???",   // BORRADOR (ronda 31: ???)
-    "boss.skip": "[esc] saltar",   // BORRADOR (ronda 34)
-    "boss.skipT": "toca per saltar",   // BORRADOR (ronda 34)
+    "chat.privacy.ai": "Respon una IA amb el que hi ha en aquesta web, i es pot equivocar. El que escrius s'envia al seu proveïdor: no hi posis dades personals.",   // BORRADOR (chat con IA)
+    "chat.ai.web": "Ha respost una IA amb el que hi ha en aquesta web. Es pot equivocar.",   // BORRADOR (chat con IA)
     "chat.sound": "so",   // BORRADOR (ronda 34)
     "chat.about": "parla'm de {name}",   // BORRADOR (chat nuevo)
-    "chat.s5": "busca feina?",   // BORRADOR (revisión de diseño)
-    "chat.s6": "qui és l'Enric?",   // BORRADOR (chat nuevo)
-    "chat.how": "M'alimento de preguntes. El que em preguntis em queda escrit a la pell.",   // BORRADOR (chat 3D)
+    "chat.s5": "busques feina?",   // BORRADOR (chat minimalista)
+    "chat.s6": "qui ets?",   // BORRADOR (chat minimalista)
     "nf.h": "pàgina no trobada",   // BORRADOR (404)
     "nf.say": "Aquí no hi ha res, mortal. ??? ja s'ha menjat aquesta pàgina.",   // BORRADOR (404)
     "nf.pick": "torna mentre puguis",   // BORRADOR (404)

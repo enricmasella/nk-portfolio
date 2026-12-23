@@ -104,14 +104,14 @@ const art = (canvas, kind) => {
       for (let i = 0; i < D.length; i++) if (D[i] > 0.05) out.push(((i % cols) + 0.5) * cw, (((i / cols) | 0) + 0.5) * ch, D[i], HT[i], LO[i], IB[i]);
       return Float32Array.from(out);
     },
-    /* t: seconds; m (0..1): how formed the picture is, cell by cell; gone (0..1): how much of it has come loose (burn: each cell goes red first) */
-    draw(t, m = 1, gone = 0, burn = false) {
+    /* t: seconds; m (0..1): how formed the picture is, cell by cell; gone (0..1): how much of it has come loose */
+    draw(t, m = 1, gone = 0) {
       if (!W || (m === lastM && gone === lastL && Math.abs(t - last) < 0.024 && t !== last) || (m === lastM && gone === lastL && t === last && glow === hot)) return;   /* about 40 times a second is enough; standing still (reduced motion), once */
       const dt = clamp(t - last, 0, 0.1), k = reduced ? 1 : 1 - Math.exp(-dt * 7); last = t; lastM = m; lastL = gone;
       px = lerp(px, tx, k); py = lerp(py, ty, k); glow = Math.abs(hot - glow) < 0.01 ? hot : lerp(glow, hot, k);
       D.fill(0); HT.fill(0); ZB.fill(-9); curLine = SC.line ? SC.line(t) : -1; inst = 0; SC.pose(t, put); if (!self.pts) { self.pts = []; for (let i = 0; i < D.length; i++) if (D[i] > 0.12) self.pts.push(((i % cols) + 0.5) * cw, (((i / cols) | 0) + 0.5) * ch, D[i], HT[i]); }   /* (its cells, for the characters of the hero that come to form it) */
       if (m < 1) { const tk = Math.floor(t * 8); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, q = NK.morph(m, c, r, cols, rows, 2); if (q === 0) D[i] = 0; else if (q === 2) { const hh = hash(c, r, tk); D[i] = hh > 0.35 ? 0.3 + 0.6 * hash(c, r, tk + 5) : 0; HT[i] = hh > 0.86 ? 1 : 0; } } }
-      const tkB = Math.floor(t * 14); if (gone > 0 && !LO) order(); if (gone > 0) for (let i = 0; i < D.length; i++) { if (LO[i] <= gone) D[i] = 0; else if (burn && D[i] > 0 && LO[i] < gone + 0.14) { HT[i] = 1; D[i] = 0.35 + 0.6 * hash(i, tkB, 7); } }
+      if (gone > 0 && !LO) order(); if (gone > 0) for (let i = 0; i < D.length; i++) if (LO[i] <= gone) D[i] = 0;
       x.clearRect(0, 0, W, H); NK.stamp(x, A, D, HT, cols, rows, cw, ch);
     }
   };

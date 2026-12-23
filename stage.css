@@ -22,25 +22,6 @@ html.stage-lock{overflow:hidden}
 .sel__card:hover .sel__go::after,.sel__card:focus-visible .sel__go::after{width:42px;background:var(--red)}
 
 
-/* ───────── chat mode: #horn draws the cornicello over everything (js/horn.js); #chat is the dialogue on its two sides (chat.css) ───────── */
-.horn{position:fixed;inset:0;z-index:10;visibility:hidden;pointer-events:none;overflow:hidden}
-html.horn-on .horn{visibility:visible}
-html.horn-intro .horn{pointer-events:auto;cursor:pointer}   /* (a click skips the entrance) */
-.horn__dim{position:absolute;inset:0;background:#000;opacity:0}
-.horn__cv{position:absolute;left:0;top:0}
-.horn__skip{position:absolute;right:max(var(--padr),20px);bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font:400 12px/1 var(--mono);color:var(--steel4);opacity:0;transition:opacity .4s;pointer-events:none}
-.horn__skip span+span,html.touch .horn__skip span:first-child{display:none}
-html.touch .horn__skip span+span{display:inline}
-html.horn-intro .horn:is([data-phase="up"],[data-phase="drop"]) .horn__skip{opacity:1}
-html.horn-on .dock,html.horn-on .hud-top .back-w,html.horn-on .hint{visibility:hidden}
-/* the mark of the corner takes a breath and goes up: it is what comes down in the middle; on the way out it drops back */
-html.horn-up .logo{transform:translateY(-190px);visibility:hidden}
-@media (prefers-reduced-motion:no-preference){html.horn-up .logo{transition:transform .5s cubic-bezier(.6,-.45,.8,.3),visibility 0s .5s}}
-@keyframes logo-drop{0%{transform:translateY(-170px)}62%{transform:translateY(6px)}80%{transform:translateY(-3px)}100%{transform:none}}
-.logo--drop{animation:logo-drop .7s cubic-bezier(.5,0,.75,0) both}
-.logo--drop{animation-timing-function:cubic-bezier(.3,1.2,.5,1)}
-html.horn-on #chat{z-index:11}
-html.horn-on .hud-top{z-index:12}   /* (the top bar: terminal, language, github) */
 @keyframes blink{50%{opacity:0}}
 
 /* ───────── the scan line that closes the landing when simple mode is chosen (simple.css opens the page with the same line) ───────── */
@@ -96,7 +77,7 @@ html.short .sel__go{margin-top:0}
 html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity:1;min-height:var(--vh);padding-top:96px}
 html.flat:not([data-stage="exp"]) .it:not(.it--h){display:none}
 html.flat[data-stage="exp"] .it--h{display:none}
-html.flat:not(.horn-on) #chat{z-index:6}
+html.flat #chat{z-index:6}
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}

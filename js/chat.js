@@ -1,16 +1,14 @@
-/* Chat mode: you talk to ???, the cornicello with an eye that hangs in the middle (horn.js): a theatrical demon who guards Enric's portfolio. It mocks you and
-   threatens you, and always answers. The answers come from the site's own tools (tools.js), picked by the words of the question (Spanish, Catalan,
-   English); rudeness, laughter, thanks and asking its name have their own replies and moods. If no words fit and the browser has on-device AI (the
-   Prompt API, Spanish or English), that model answers in its voice from the tools' data, as JSON: its mood moves the eye, and the cards it asks for
-   are made here, from the data, so no link is ever made up. What is typed is only ever shown as text.
-   A question is swallowed (its letters fly into the pupil and stay written in the skin) and the answer comes out of the same pupil, letter by letter, to its place on
-   the left. On the right, what it shows you (`view`): the screenshots, the numbers, the address. The questions offered are the ones you have not asked yet. */
+/* Chat mode: a line to write on and the answers over it, nothing else. The answers come from the site's own tools (tools.js), picked by the words of the question
+   (Spanish, Catalan, English). What you type goes first to a real AI (api/chat.js, on the server), which knows those same tools' data and nothing else. If it is off or fails, the words
+   decide; and if no words fit and the browser has on-device AI (the Prompt API, Spanish or English), that one answers. An AI only gives its words and the name of what to show:
+   what is shown is made here, from the data, so no link is ever made up. What is typed is only ever shown as text.
+   The line is a string made of characters (`Line`): it moves where you type, a red pulse runs along it while the answer comes, and it is what ??? falls into on the way in (`fall`, js/stage.js). */
 (() => {
 "use strict";
 const I = window.NK_I18N, NK = window.NK, D = window.NK_DATA;
 if (!I || !NK || !D || !NK.tool) return;
 const t = (k, v) => I.t(k, v);
-const $ = (s, r = document) => r.querySelector(s), clamp = NK.clamp;
+const $ = (s, r = document) => r.querySelector(s), { clamp, lerp, smooth, reduced } = NK;
 
 /* ───────── which tool a question asks for ───────── */
 const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9_@.+\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -33,49 +31,34 @@ const intent = (q) => {
   return null;
 };
 
-/* ───────── what else a message can be: rude, a laugh, thanks, its name ───────── */
-const RUDE = new Set(W("tonto tonta idiota inutil imbecil gilipollas mierda puta joder cabron estupido estupida basura subnormal capullo pringado payaso feo fea merda collons burro ruc estupid fava idiot stupid dumb useless shit fuck fucking trash moron sucks loser ugly clown"));
+/* ───────── what else a message can be: a laugh, thanks, its name ───────── */
 const special = (q) => {
-  const f = fold(q), tok = f.split(" ");
-  if (tok.some((w) => RUDE.has(w)) || /hijo de puta|fill de puta|que te jodan|shut up|callate|calla ja/.test(f)) return "rude";
-  if (/(^|\s)(como|com) (te llamas|et dius)|tu nombre|el teu nom|your name|who are you|what are you|quien eres|qui ets|que eres|que ets/.test(f)) return "name";
-  if (/(^|\s)(j[aeij]){2,}|(^|\s)(ha){2,}|(^|\s)(he){2,}|\blol\b|\bxd+\b|\blmao\b/.test(f)) return "laugh";
+  const f = fold(q);
+  if (/(^|\s)(como|com) (te llamas|et dius)|tu nombre|el teu nom|your name|who are you|what are you|quien eres|qui ets|que eres|que ets/.test(f)) return "about";
+  if (/(^|\s)(j[aeij]){2,}|(^|\s)(ha){2,}|(^|\s)(he){2,}|\blol\b|\bxd+\b|\blmao\b/.test(f)) return "hi";
   if (/\b(gracias|gracies|thanks|thank you|thx|merci)\b/.test(f)) return "thanks";
   return null;
 };
 
-/* ───────── the answers: what ??? says, what it shows (cards made of data), its mood ───────── */
+/* ───────── the answers: what it says (p) and what it shows (view: made of data; cards: its links) ───────── */
 const a = (label, href, dl, meta) => ({ label, href, dl: !!dl, meta: meta || "" });
 const projCard = (p) => (p.site || p.repo ? a(p.name, p.site || p.repo, false, p.status) : { label: p.name, meta: p.status });
 const answer = (it) => {
   switch (it.kind) {
-    case "projects": { const L = NK.tool("list_projects");
-      return { p: [t("chat.r.projects", { n: L.length, live: D.projects.filter((q) => q.live).length })], list: L.map((p) => p.name + " (" + p.status + "): " + p.summary), cards: L.map(projCard), view: "projects", mood: "amused" }; }
-    case "project": { const p = NK.tool("get_project", { id: it.id });
-      return { p: [t("boss.project", { name: p.name }), p.summary], list: p.stats.map((s) => s.value + " " + s.label).concat([p.stack.join(", ")]), cards: [projCard(p)], view: "project", id: it.id, mood: "calm" }; }
-    case "skills": { const s = NK.tool("get_skills");
-      return { p: [t("chat.r.skills")], list: s.worked.map((c) => c.category + ": " + c.items.join(", ")).concat([t("chat.r.exploring") + ": " + s.exploring.join(", ")]), cards: s.worked.map((c) => ({ label: c.category, meta: c.items.slice(0, 4).join(", ") })), view: "skills", mood: "amused" }; }
-    case "contact": { const c = NK.tool("get_contact");
-      return { p: [t("chat.r.contact")], cards: [a(c.email, "mailto:" + c.email), a("linkedin", c.linkedin), a("github", c.github), a("instagram", c.instagram), a(t("common.cv"), c.cv, true)], view: "contact", mood: "calm" }; }
-    case "cv": { const c = NK.tool("get_contact"); return { p: [t("chat.r.cv")], cards: [a(t("common.cv"), c.cv, true)], view: "cv", mood: "amused" }; }
-    case "avail": { const p = NK.tool("get_profile"), c = NK.tool("get_contact");
-      return { p: [t("chat.r.avail", { what: p.availability })], cards: [a(c.email, "mailto:" + c.email), a(t("common.cv"), c.cv, true)], view: "avail", mood: "calm" }; }
-    case "langs": { const p = NK.tool("get_profile"); return { p: [t("chat.r.langs")], list: p.languages, cards: p.languages.map((l) => ({ label: l })), view: "langs", mood: "calm" }; }
-    case "about": { const p = NK.tool("get_profile"); return { p: [t("boss.about"), p.about], view: "about", mood: "amused" }; }
-    case "hi": return { p: [t("boss.hello")], sug: true, mood: "amused" };
-    default: return { p: [t("chat.r.none")], sug: true, mood: "angry" };
+    case "projects": return { p: [t("chat.r.projects", { n: D.projects.length, live: D.projects.filter((q) => q.live).length })], cards: NK.tool("list_projects").map(projCard), view: "projects" };
+    case "project": { const p = NK.tool("get_project", { id: it.id }); return { p: [p.name, p.summary], cards: [projCard(p)], view: "project", id: it.id }; }
+    case "skills": return { p: [t("chat.r.skills")], view: "skills" };
+    case "contact": { const c = NK.tool("get_contact"); return { p: [t("chat.r.contact")], cards: [a(c.email, "mailto:" + c.email), a("linkedin", c.linkedin), a("github", c.github)], view: "contact" }; }
+    case "cv": return { p: [t("chat.r.cv")], cards: [a(t("common.cv"), NK.tool("get_contact").cv, true)], view: "cv" };
+    case "avail": return { p: [t("chat.r.avail", { what: NK.tool("get_profile").availability })], view: "avail" };
+    case "langs": return { p: [t("chat.r.langs")], view: "langs" };
+    case "about": return { p: [NK.tool("get_profile").about], view: "about" };
+    case "hi": return { p: [t("chat.r.hi")] };
+    case "thanks": return { p: [t("chat.r.thanks")] };
+    default: return { p: [t("chat.r.none")] };
   }
 };
-const MOOD_MS = { calm: 0, amused: 2600, laugh: 2000, angry: 2600, rage: 4200, summon: 4200 };
-let rude = 0;
-const reply = (q) => {
-  const sp = special(q), it = intent(q);
-  if (sp === "rude") { rude++; const r = it ? Object.assign(answer(it), { it }) : { sug: true }; r.p = [t(rude > 1 ? "boss.rude2" : "boss.rude1")].concat(it ? r.p : []); r.mood = rude > 1 ? "summon" : "rage"; return r; }
-  if (sp === "name") return { p: [t("boss.name")], mood: "angry" };
-  if (sp === "laugh") return { p: [t("boss.laugh")], mood: "laugh" };
-  if (sp === "thanks") return { p: [t("boss.thanks")], mood: "laugh" };
-  return it ? Object.assign(answer(it), { it }) : null;
-};
+const reply = (q) => { const it = intent(q), k = special(q); return it && !(k === "about" && it.kind === "about") ? it : k ? { kind: k } : null; };
 
 /* ───────── the topics: which ones you have asked about, and the questions offered next ───────── */
 const TOPICS = ["projects"].concat(D.projects.map((p) => p.id), ["skills", "avail", "about", "contact", "cv"]);
@@ -85,16 +68,38 @@ const isProj = (s) => D.projects.some((p) => p.id === s);
 const LABEL = { projects: "chat.s1", skills: "chat.s2", contact: "chat.s3", cv: "chat.s4", avail: "chat.s5", about: "chat.s6" };
 const labelOf = (s) => (isProj(s) ? t("chat.about", { name: D.projects.find((p) => p.id === s).name }) : t(LABEL[s]));
 const itOf = (s) => (isProj(s) ? { kind: "project", id: s } : { kind: s });
-/* up to four: after the projects, the projects themselves; then what is left; and when all is asked, the ones worth reading again */
+/* up to three: after the projects, the projects themselves; then what is left; and when all is asked, the ones worth reading again */
 const choices = () => {
   const left = TOPICS.filter((s) => !asked.has(s)), projs = left.filter(isProj), rest = left.filter((s) => !isProj(s));
   const order = lastTopic === "projects" || isProj(lastTopic) ? projs.concat(rest) : asked.has("projects") || !rest.length ? rest.concat(projs) : rest;
-  return order.concat(["contact", "cv", "projects", "skills"].filter((s) => asked.has(s) && s !== lastTopic)).slice(0, 4);
+  return order.concat(["contact", "cv", "projects", "skills"].filter((s) => asked.has(s) && s !== lastTopic)).slice(0, 3);
 };
 
-/* ───────── on-device AI (Prompt API), only for what the words did not match: ??? in its voice, from nothing but the tools' data ───────── */
+/* ───────── the AI on the server (api/chat.js): it is asked once whether it is on, when the chat opens; without it the chat works the same, by rules ───────── */
+const API = "/api/chat"; let isOn = null;
+const timed = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+const serverOn = () => (isOn ||= !/^http/.test(location.protocol) ? Promise.resolve(false) : fetch(API, { signal: timed(6000) }).then((r) => (r.ok ? r.json() : null)).then((o) => !!(o && o.on)).catch(() => false).then((on) => { if (on) notice(); return on; }));
+const notice = () => { const p = $("#chat-p"); if (!p) return; p.dataset.i18n = "chat.privacy.ai"; p.className = "chatx__p"; I.applyDom(p.parentNode); };   /* (what you type leaves the browser: it says so, in sight) */
+const serverAnswer = async (q) => {
+  if (!(await serverOn())) return null;
+  try {
+    const past = turns.slice(0, -1).filter((n) => n.a).slice(-6).map((n) => ({ q: n.q, a: n.a.type.text }));
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: I.getLang(), turns: past }), signal: timed(14000) });
+    return r.ok ? said(await r.json(), "chat.ai.web") : null;
+  } catch (e) { return null; }
+};
+/* an AI's answer: its words, and under them the same view a question from the list would show, or up to four links */
+const said = (o, note) => {
+  if (!o || typeof o.say !== "string" || !o.say.trim()) return null;
+  const ids = (Array.isArray(o.show) ? o.show : []).filter((x) => typeof x === "string"), r = { p: [o.say.trim().slice(0, 400)], note }, m = ids.length === 1 && ids[0].match(/^(?:project:)?(\w+)$/);
+  if (m && isProj(m[1])) return Object.assign(r, { view: "project", id: m[1], s: m[1] });
+  if (m && Object.hasOwn(VIEW, m[1]) && m[1] !== "project") return Object.assign(r, { view: m[1], s: topicOf({ kind: m[1] }) });
+  return Object.assign(r, { cards: cardsFor(ids) });
+};
+
+/* ───────── on-device AI (Prompt API), only for what the words did not match, from nothing but the tools' data ───────── */
 const SHOW = ["project:pkc", "project:chess", "project:uni", "project:snap", "project:nko", "projects", "skills", "contact", "cv"];
-const SCHEMA = { type: "object", properties: { mood: { type: "string", enum: ["calm", "amused", "laugh", "angry", "rage", "summon"] }, say: { type: "string", maxLength: 320 }, show: { type: "array", maxItems: 3, items: { type: "string", enum: SHOW } } }, required: ["mood", "say", "show"] };
+const SCHEMA = { type: "object", properties: { say: { type: "string", maxLength: 320 }, show: { type: "array", maxItems: 3, items: { type: "string", enum: SHOW } } }, required: ["say", "show"] };
 const cardsFor = (ids) => {
   const out = [];
   (Array.isArray(ids) ? ids : []).forEach((id) => {
@@ -113,17 +118,14 @@ const aiAnswer = async (q) => {
       const io = { expectedInputs: [{ type: "text", languages: ["en", l] }], expectedOutputs: [{ type: "text", languages: [l] }] };
       if (typeof LM.availability === "function" && (await LM.availability(io)) !== "available") return null;   /* (never starts a model download from here) */
       const facts = JSON.stringify({ profile: NK.tool("get_profile", { lang: l }), projects: NK.tool("list_projects", { lang: l }), skills: NK.tool("get_skills", { lang: l }), contact: NK.tool("get_contact") });
-      const sys = "You are ???, a theatrical demon who guards the portfolio of Enric Masella (NK), a developer from Girona. You never tell your name: you are ???. " +
-        "You speak of Enric in the third person, as 'the human' or as Enric, and you defend him. You mock the visitor, call them mortal, and threaten them in a dark, theatrical way, " +
-        "but you never use slurs or swear words, and you always answer the question truthfully from the facts below and nothing else. If the facts do not answer it, say so in character and " +
-        "tell them to ask about his projects, his stack, his CV or how to reach him. Answer in " + ({ es: "Spanish", en: "English" }[l]) + ", in at most two short sentences, as JSON: " +
-        "mood (calm, amused, laugh, angry, rage or summon; rage or summon only when the visitor is rude), say (your words), show (up to three of: " + SHOW.join(", ") + ", the cards that back your words; none if none fit). Facts: " + facts;
+      const sys = "You answer questions on the portfolio of Enric Masella (NK), a developer from Girona. You write as the site does: in the first person, as Enric, plainly and to the point, without jokes or selling. " +
+        "You answer truthfully from the facts below and nothing else. If the facts do not answer the question, say so and suggest asking about the projects, the stack, the CV or how to get in touch. " +
+        "Answer in " + ({ es: "Spanish", en: "English" }[l]) + ", in at most two short sentences, as JSON: say (your words), show (up to three of: " + SHOW.join(", ") + ", the links that back your words; none if none fit). Facts: " + facts;
       lm = await LM.create(Object.assign({ initialPrompts: [{ role: "system", content: sys }] }, io)); lmLang = l;
     }
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
     const txt = await lm.prompt(String(q).slice(0, 300), { signal: ctl.signal, responseConstraint: SCHEMA }); clearTimeout(to);
-    const o = JSON.parse(txt); if (!o || typeof o.say !== "string" || !o.say.trim()) return null;
-    return { p: [o.say.trim().slice(0, 400)], mood: SCHEMA.properties.mood.enum.includes(o.mood) ? o.mood : "calm", cards: cardsFor(o.show), note: t("boss.ai") };
+    return said(JSON.parse(txt), "chat.ai");
   } catch (e) { lm = null; return null; }
 };
 
@@ -145,7 +147,7 @@ const VIEW = {
   project: (r) => { const p = NK.tool("get_project", { id: r.id }), d = D.projects.find((q) => q.id === r.id), out = [];
     if (d.shots) { const f = el("div", "chatx__shots"); for (let n = 1; n <= d.shots; n++) f.insertAdjacentHTML("beforeend", window.NK_SHOTS.picture(d, n)); I.applyDom(f); out.push(f); }
     out.push(rows("chatx__rows--n", p.stats.map((s) => [s.label, s.value])));
-    const foot = el("div", "chatx__foot"); foot.appendChild(el("p", "chatx__stack", p.stack.join(" / ")));
+    const foot = el("div", "chatx__end"); foot.appendChild(el("p", "chatx__stack", p.stack.join(" / ")));
     if (p.site) foot.appendChild(links([a(p.site.replace(/^https:\/\//, ""), p.site)].concat(p.repo ? [a(t("proj.code"), p.repo)] : []))); else if (p.repo) foot.appendChild(links([a(t("proj.code"), p.repo)])); else foot.appendChild(el("p", "chatx__stack", p.access));
     if (d.case) { const c = foot.querySelector(".chatx__links") || foot; c.insertAdjacentHTML("afterbegin", window.NK_CASE.button(d)); I.applyDom(c); }
     out.push(foot); return out; },
@@ -157,84 +159,104 @@ const VIEW = {
   langs: () => [rows("", [[t("simple.k.langs"), t("simple.v.langs")]])]
 };
 
-/* ───────── the dialogue: the log (history), the subtitles (typed in, the whole line read out at once), the proof ───────── */
-let box, log, form, input, sug, typeEl, restEl, sayEl, youEl, evEl, moreEl, scrolls = [], busy = false, typing = 0, greeted = false, last = null;
-const say = (who, r) => {
-  const li = el("li", "chatx__m chatx__m--" + who); li.appendChild(el("span", "chatx__who", t(who === "me" ? "chat.me" : "chat.you")));
-  const body = el("div", "chatx__t");
-  if (typeof r === "string") body.appendChild(el("p", "", r));
-  else {
-    (r.p || []).forEach((s) => body.appendChild(el("p", "", s)));
-    if (r.list && r.list.length) { const ul = el("ul"); r.list.forEach((s) => ul.appendChild(el("li", "", s))); body.appendChild(ul); }
-    const L = (r.cards || []).filter((c) => c.href);
-    if (L.length) { const p = el("p", "chatx__ln"); L.forEach((x) => p.appendChild(linkOf(x))); body.appendChild(p); }
-    if (r.note) body.appendChild(el("p", "chatx__note", r.note));
+/* ───────── the line you write on: a string of characters, held at its ends ─────────
+   hit(x, v): a push at x (px from its left end); pulse: the red that runs along it while it thinks. It only draws while something moves */
+const Line = (() => {
+  const CW = 7.5, H = 44, FS = 13, CH = "-/\\|~", ST = ["rgba(255,255,255,.42)", "rgba(255,255,255,.95)", "rgba(255,26,26,1)"];
+  let cv = null, g = null, n = 0, W = 0, y, v, hot, raf = 0, last = 0, at = -1, pulse = false, lit = 0;
+  const draw = () => {
+    if (!g || !n) return; const d = NK.quality.dpr, A = NK.charAtlas("400", FS, CH, ST); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    for (let i = 0; i < n; i++) {
+      const b = pulse || at >= 0 ? Math.exp(-(((i - at) / 3.2) ** 2)) : 0, s = (y[Math.min(n - 1, i + 1)] - y[Math.max(0, i - 1)]) / 2, k = s > 5 ? 3 : s < -5 ? 3 : s > 1.1 ? 2 : s < -1.1 ? 1 : Math.abs(v[i]) > 0.5 ? 4 : 0;
+      A.put(g, k, Math.max(b, hot[i]) > 0.3 ? 2 : lit > 0.5 || Math.abs(y[i]) > 1.5 ? 1 : 0, (i + 0.5) * (W / n), H / 2 + clamp(y[i] - b * 5, -H / 2 + 6, H / 2 - 6));
+    }
+  };
+  const step = (now) => {
+    const dt = Math.min(0.034, (now - last) / 1000) || 0.016; last = now; let e = 0;
+    for (let q = Math.max(1, Math.round(dt / 0.004)); q > 0; q--) { for (let i = 1; i < n - 1; i++) v[i] = (v[i] + (y[i - 1] + y[i + 1] - 2 * y[i]) * 0.24 - y[i] * 0.0012) * 0.988; for (let i = 1; i < n - 1; i++) y[i] += v[i]; }
+    for (let i = 0; i < n; i++) { hot[i] *= Math.exp(-dt * 3.2); e = Math.max(e, Math.abs(y[i]), Math.abs(v[i]) * 4, hot[i]); }
+    if (pulse || at >= 0) { at += dt * n * 1.5; if (at > n + 8) at = pulse ? -8 : -1; }
+    draw(); if (e > 0.12 || pulse || at >= 0) raf = requestAnimationFrame(step); else { y.fill(0); v.fill(0); hot.fill(0); raf = 0; draw(); }
+  };
+  const wake = () => { if (!raf && n && !reduced) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const fit = () => { const w = cv.clientWidth; if (!w) return; const d = NK.quality.dpr; W = w; n = Math.max(8, Math.floor(w / CW)); y = new Float32Array(n); v = new Float32Array(n); hot = new Float32Array(n); cv.width = Math.round(w * d); cv.height = Math.round(H * d); draw(); };
+  return {
+    init(c) { cv = c; g = cv.getContext("2d"); fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(cv); NK.onQuality(fit); if (document.fonts) document.fonts.ready.then(draw); },
+    hit(x, a, red) { if (reduced || !n) return; const c = clamp((x / W) * n, 2, n - 3); for (let i = Math.max(1, (c - 5) | 0); i < Math.min(n - 1, c + 6); i++) { const k = Math.exp(-(((i - c) / 1.9) ** 2)); v[i] += a * k; if (red) hot[i] = Math.max(hot[i], k); } wake(); },
+    think(on) { pulse = on && !reduced; if (pulse && at < 0) at = -4; wake(); },
+    light(on) { lit = on ? 1 : 0; if (!raf) draw(); },
+    get box() { return cv.getBoundingClientRect(); }, get w() { return W; }
+  };
+})();
+
+/* ───────── the way in: the cells of ??? fall and are the line (js/stage.js draws what is left of the figure) ─────────
+   A pure function of k (0..1), so the way out is the same, upwards. cells: 6 numbers each (js/solids.js, loosen); span: when the last one comes loose; from: the figure's canvas */
+let fallCv = null, fallG = null, sorted = null, wasK = 0, clean = true;
+const FLY = 0.36, MAX = 1500;
+const fall = (cells, k, span, from) => {
+  if (!fallG) return; const d = NK.quality.dpr, w = innerWidth, h = innerHeight;
+  if (!cells || !cells.length) { if (!clean) { fallG.setTransform(1, 0, 0, 1, 0, 0); fallG.clearRect(0, 0, fallCv.width, fallCv.height); clean = true; } wasK = k; return; }
+  if (fallCv.width !== Math.round(w * d) || fallCv.height !== Math.round(h * d)) { fallCv.width = Math.round(w * d); fallCv.height = Math.round(h * d); }
+  if (!sorted || sorted.of !== cells) {   /* which ones fly (a sample, if they are many) and the place of each one in the line: the same order, from left to right */
+    const m = cells.length / 6, st = Math.max(1, m / MAX), L = []; for (let i = 0; i < m; i += st) L.push(Math.floor(i) * 6); L.sort((p, q) => cells[p] - cells[q]); sorted = { of: cells, L };
   }
-  li.appendChild(body); log.appendChild(li); log.scrollTop = log.scrollHeight;
+  const L = sorted.L, r = from.getBoundingClientRect(), z = r.width / (from.clientWidth || 1), b = Line.box, yl = b.top + b.height / 2;
+  const A = NK.charAtlas("400", 11, "-=+*#%@", ["rgba(255,255,255,.5)", "rgba(255,255,255,.9)", "rgba(255,26,26,1)"]);
+  fallG.setTransform(d, 0, 0, d, 0, 0); fallG.clearRect(0, 0, w, h); clean = false;
+  for (let i = 0; i < L.length; i++) {
+    const c = L[i], t0 = cells[c + 4] * span, u = (k - t0) / FLY; if (u <= 0) continue; const e = clamp(u), x1 = b.left + ((i + 0.5) / L.length) * b.width, D = cells[c + 2];
+    const x = lerp(r.left + cells[c] * z, x1, smooth(0, 1, e)), y = lerp(r.top + cells[c + 1] * z, yl, e * e);
+    const al = u < 1 ? 1 : i % 12 ? 1 - clamp((u - 1) * 5) : 1 - smooth(0.86, 1, k); if (al <= 0.01) continue;
+    fallG.globalAlpha = al; A.put(fallG, u >= 1 ? 0 : Math.min(6, (D * 7) | 0), cells[c + 3] ? 2 : D > 0.45 ? 1 : 0, x, y);
+    if (u >= 1 && (wasK - t0) / FLY < 1 && k > wasK && i % 9 === 0) Line.hit(x1 - b.left, 0.5);   /* (it feels each one land) */
+  }
+  fallG.globalAlpha = 1; wasK = k;
 };
-/* where each letter of the line goes on the page (px, its middle) and its size: the whole line is laid out from the start, still invisible */
-const places = (text) => {
-  const node = restEl.firstChild, size = parseFloat(getComputedStyle(restEl).fontSize) || 24, r = document.createRange(), out = []; if (!node) return out;
-  for (let i = 0; i < text.length; i++) { if (text[i] === " ") { out.push(null); continue; } r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); out.push([b.left + b.width / 2, b.top + b.height / 2, size]); }
-  return out;
+
+/* ───────── the conversation ───────── */
+let root, box, log, ctl, form, input, sug, busy = false, typing = 0, turns = [], visit = 0;
+const make = (r) => {   /* an answer: its first words big, the rest and what it shows under them. The words are typed in; a screen reader gets them whole */
+  const e = el("div", "chatx__a"), say = el("p", "chatx__say"), on = el("span"), off = el("span", "chatx__rest"), more = el("div", "chatx__more"), text = r.p[0] || ""; on.textContent = text; say.setAttribute("aria-hidden", "true"); say.append(on, off);
+  if (text.length > 90) e.classList.add("is-long"); r.p.slice(1).forEach((x) => more.appendChild(el("p", "chatx__b", x)));
+  if (r.view) VIEW[r.view](r).forEach((x) => more.appendChild(x)); else { const L = (r.cards || []).filter((c) => c.href); if (L.length) more.appendChild(links(L)); }
+  if (r.note) more.appendChild(el("p", "chatx__note", t(r.note)));
+  e.append(el("p", "sr", text), say); if (more.firstChild) e.appendChild(more); e.type = { on, off, text }; return e;
 };
-const typeOut = (text, still) => {
-  cancelAnimationFrame(typing); const put = (n) => { typeEl.textContent = text.slice(0, n); restEl.textContent = text.slice(n); }, H = NK.horn;
-  box.classList.toggle("is-long", text.length > 110); put(0);
-  if (NK.reduced || still) return put(text.length);
-  const cps = Math.max(52, text.length / 2.4), wait = H && H.speak(text, places(text), cps) ? H.FLY : 0, t0 = performance.now(); let was = 0;   /* (each letter is uncovered when the one that flies gets there) */
-  const f = () => { const n = clamp(Math.floor(((performance.now() - t0) / 1000 - wait) * cps) + 1, 0, text.length); if (n !== was) put(n);
-    if (NK.sfx && n - was >= 2 && /\S/.test(text[n - 1])) NK.sfx.play("blip");   /* (its words blip, when the sound is on) */
-    was = n; if (n < text.length) typing = requestAnimationFrame(f); };
+const typeOut = (e) => new Promise((done) => {
+  const { on, off, text } = e.type; if (reduced) return done(); const cps = Math.max(48, text.length / 2), t0 = performance.now(), my = visit; let was = 0; on.textContent = ""; off.textContent = text; e.classList.add("is-typing");
+  const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1);
+    if (n !== was) { on.textContent = text.slice(0, n); off.textContent = text.slice(n); if (n - was && /\s/.test(text[n - 1])) Line.hit((n / text.length) * Line.w, 0.7); if (NK.sfx && n - was >= 2) NK.sfx.play("blip"); was = n; }
+    if (n < text.length && my === visit) typing = requestAnimationFrame(f); else { e.classList.remove("is-typing"); done(); } };
   typing = requestAnimationFrame(f);
-};
-const over = () => scrolls.forEach((e) => e.classList.toggle("is-over", e.scrollHeight - e.scrollTop - e.clientHeight > 8));   /* (more below: its edge fades) */
-const history = (on) => { box.classList.toggle("is-hist", on); $('[data-act="chat-history"]', box).setAttribute("aria-expanded", on ? "true" : "false"); if (on) log.scrollTop = log.scrollHeight; };
-/* what it is thinking of, seen in its pupil: the first screenshot of the project */
-let showing = 0;
-const think = (r) => {
-  const H = NK.horn, id = r.view === "project" ? r.id : null, my = ++showing; if (!H) return; const d = id && D.projects.find((q) => q.id === id); if (!d || !d.shots) return H.show(null);
-  const im = new Image(); im.onload = () => { if (my === showing) H.show(im); }; im.src = window.NK_SHOTS.src(id, 1, true);
-};
-/* `again`: the same answer in another language: nothing flies, and nothing is asked or logged twice */
-const show = (r, again) => {
-  last = r; const s = topicOf(r.it), H = NK.horn;
-  if (s && !again) { asked.add(s); lastTopic = s; }
-  if (!again) { say("me", r); history(false); }
-  drawSug(); moreEl.textContent = evEl.textContent = ""; r.p.slice(1).forEach((x) => moreEl.appendChild(el("p", "chatx__b", x)));
-  if (r.view) VIEW[r.view](r).forEach((e) => evEl.appendChild(e));
-  else { const L = (r.cards || []).filter((c) => c.href); if (L.length) evEl.appendChild(links(L)); }
-  if (r.note) moreEl.appendChild(el("p", "chatx__note", r.note));
-  box.classList.remove("is-eaten"); box.classList.toggle("has-ev", !!evEl.firstChild); if (!again) { box.classList.remove("is-in"); void box.offsetWidth; box.classList.add("is-in"); }
-  if (H) H.small(!!evEl.firstChild); scrolls.forEach((e) => { e.scrollTop = 0; }); typeOut(r.p[0] || "", again); sayEl.textContent = r.p.join(" "); over();
-  if (H && !again) { H.mood(r.mood || "calm", MOOD_MS[r.mood] || 0); think(r); if (evEl.firstChild && !NK.tall) { const b = evEl.getBoundingClientRect(); setTimeout(() => { if (last === r) H.lookAt(b.left + b.width * 0.4, b.top + b.height * 0.4, 1.3); }, 900); } }   /* (a glance at what it shows you) */
-};
+});
+const over = () => { log.classList.toggle("is-over", log.scrollTop > 4); log.classList.toggle("is-under", log.scrollHeight - log.scrollTop - log.clientHeight > 8); };
 const drawSug = () => {
   const had = sug.contains(document.activeElement); sug.textContent = "";
   choices().forEach((s) => { const b = el("button", "", labelOf(s)); b.type = "button"; b.dataset.s = s; sug.appendChild(b); });
   if (had && sug.firstChild) sug.firstChild.focus({ preventScroll: true });   /* (the question you took is gone: the keyboard stays with them) */
 };
-/* the question goes in through the eye: what was on the page goes out meanwhile. from: the box its letters leave */
-const ask = async (q, from) => {
-  busy = true; say("you", q); cancelAnimationFrame(typing); box.classList.add("is-eaten"); form.classList.add("is-busy"); showing++;
-  if (NK.horn) await NK.horn.swallow(q, from);
-  youEl.textContent = q;
+/* the first question: the line leaves the middle and goes down to the foot, and stays there */
+const dock = () => {
+  if (!box.classList.contains("is-empty")) return; const y = form.getBoundingClientRect().top; box.classList.remove("is-empty"); const d = y - form.getBoundingClientRect().top;
+  if (!reduced && ctl.animate) ctl.animate([{ transform: "translateY(" + d + "px)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.16,1,.3,1)" });
 };
-const done = () => { busy = false; form.classList.remove("is-busy"); };
-const askQ = async (q, from) => {
-  q = String(q || "").trim().slice(0, 300); if (!q || busy) return;
-  await ask(q, from || input.getBoundingClientRect());
-  show(reply(q) || (await aiAnswer(q)) || answer({ kind: "none" })); done();
+const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+/* it: what it is about, when it is known (a question picked from the list); q: the question as text */
+const ask = async (q, it) => {
+  q = String(q || "").trim().slice(0, 300); if (!q || busy) return; const my = visit; busy = true; form.classList.add("is-busy"); dock();
+  const turn = { q, s: it ? topicOf(it) : null, el: el("div", "chatx__turn") }, head = el("p", "chatx__you"); head.append(el("span", "sr", t("chat.you") + ": "), turn.q$ = el("span", "", q)); turn.el.appendChild(head); log.appendChild(turn.el); turns.push(turn);
+  turn.el.style.minHeight = log.clientHeight + "px"; if (turns.length > 1) turns[turns.length - 2].el.style.minHeight = "";   /* (the last question always gets to the top, with its answer under it) */
+  log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); if (NK.sfx) NK.sfx.play("pluck"); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
+  const [ai] = await Promise.all([it ? null : serverAnswer(q).then((r) => r || (reply(q) ? null : aiAnswer(q))), wait(520)]); if (my !== visit) return;
+  turn.it = ai ? null : it || reply(q) || { kind: "none" }; turn.r = ai; const s = ai ? ai.s : topicOf(turn.it); if (s) { asked.add(s); lastTopic = s; }
+  const e = (turn.a = make(ai || answer(turn.it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
+  busy = false; form.classList.remove("is-busy"); over();
 };
-const pick = async (s, from) => { if (busy) return; const it = itOf(s); await ask(labelOf(s), from); show(Object.assign(answer(it), { it })); done(); };
-const hello = (key) => ({ p: [t(key), t("chat.how")], mood: "amused", hello: key });
-const greet = () => {
-  if (NK.stage) NK.stage.talk = true;
-  let seen = greeted; try { seen = seen || sessionStorage.getItem("nk:horn") === "1"; } catch (e) {}
-  lastTopic = ""; youEl.textContent = ""; done(); show(hello(seen ? "boss.hi2" : "chat.hi")); greeted = true; rude = 0;
-};
-/* a phone's keyboard covers the page without making it smaller: while you type, the dialogue takes the part that is left in sight (chat.css, .is-kbd) */
-const keyboard = (root) => {
+const pick = (s) => ask(labelOf(s), itOf(s));
+/* a new visit: nothing on the page but the line */
+const enter = () => { visit++; cancelAnimationFrame(typing); turns = []; log.textContent = ""; input.value = ""; busy = false; lastTopic = ""; asked.clear(); form.classList.remove("is-busy"); box.classList.add("is-empty"); Line.think(false); drawSug(); serverOn(); };
+/* a phone's keyboard covers the page without making it smaller: while you type, the chat takes the part that is left in sight (chat.css, .is-kbd) */
+const keyboard = () => {
   const V = window.visualViewport; if (!V || !NK.touch) return;
   const fit = () => {
     const on = document.activeElement === input && V.scale < 1.05 && V.height < NK.VH - 120;
@@ -244,36 +266,25 @@ const keyboard = (root) => {
   V.addEventListener("resize", fit); V.addEventListener("scroll", fit); input.addEventListener("focus", fit); input.addEventListener("blur", fit);
 };
 const init = () => {
-  box = $("#chat .chatx__box"); if (!box) return; const root = $("#chat");
-  const at = (k) => $("[data-chat-" + k + "]", root);
-  log = at("log"); form = at("form"); sug = at("sug"); typeEl = at("type"); restEl = at("rest"); sayEl = at("say"); youEl = at("you"); evEl = at("ev"); moreEl = at("more"); scrolls = [at("talk"), at("now"), evEl];
-  if (![log, form, sug, typeEl, restEl, sayEl, youEl, evEl, moreEl, ...scrolls].every(Boolean)) return;
-  input = form.elements.q; drawSug();
-  if (NK.horn) NK.horn.onWake(greet); else greet();
-  form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; if (busy || !q.trim()) return; const from = input.getBoundingClientRect(); input.value = ""; if (root.classList.contains("is-kbd")) input.blur(); askQ(q, from); });
-  keyboard(root);
-  root.addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (b) pick(b.dataset.s, b.getBoundingClientRect()); });
-  scrolls.forEach((e) => { e.addEventListener("scroll", over, { passive: true }); if (window.ResizeObserver) new ResizeObserver(over).observe(e); });
-  evEl.addEventListener("load", over, true);
-  /* the arrows move between the questions (round and round), and up or down from the empty box goes to them; it looks at the one you are on */
+  root = $("#chat"); box = root && $(".chatx__box", root); if (!box) return; const at = (k) => $("[data-chat-" + k + "]", root);
+  log = at("log"); ctl = at("ctl"); form = at("form"); sug = at("sug"); fallCv = at("fall"); if (![log, ctl, form, sug, fallCv, at("str")].every(Boolean)) return;
+  input = form.elements.q; fallG = fallCv.getContext("2d"); Line.init(at("str")); drawSug(); keyboard();
+  form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; if (busy || !q.trim()) return; input.value = ""; if (root.classList.contains("is-kbd")) input.blur(); ask(q); });
+  root.addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (b) pick(b.dataset.s); });
+  log.addEventListener("scroll", over, { passive: true }); log.addEventListener("load", over, true); if (window.ResizeObserver) new ResizeObserver(() => { const l = turns[turns.length - 1]; if (l) l.el.style.minHeight = log.clientHeight + "px"; over(); }).observe(log);
+  /* the line moves under the letter you type, and when the pointer goes across it */
+  const ink = document.createElement("canvas").getContext("2d"), put = $("input", form);
+  input.addEventListener("input", () => { ink.font = getComputedStyle(put).font; Line.hit(ink.measureText(input.value.slice(0, input.selectionStart || 0)).width, 2.4); });
+  input.addEventListener("focus", () => Line.light(true)); input.addEventListener("blur", () => Line.light(false));
+  let py = null; form.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const b = Line.box, m = b.top + b.height / 2; if (py !== null && (py - m) * (e.clientY - m) < 0) Line.hit(e.clientX - b.left, clamp((e.clientY - py) * 0.4, -5, 5)); py = e.clientY; }); form.addEventListener("pointerleave", () => { py = null; });
+  /* the arrows move between the questions (round and round), and down from the empty line goes to them */
   const chips = () => [...sug.querySelectorAll("button")];
   sug.addEventListener("keydown", (e) => { const L = chips(), i = L.indexOf(document.activeElement); if (i < 0) return;
-    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!step) return;
-    e.preventDefault(); L[(i + step + L.length) % L.length].focus(); });
-  input.addEventListener("keydown", (e) => { if (input.value || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return; const L = chips();
-    if (L.length && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); L[e.key === "ArrowUp" ? L.length - 1 : 0].focus(); } });
-  const lookAt = (b) => { const H = NK.horn; if (!H) return; if (!b) return H.lookAt(null); const r = b.getBoundingClientRect(); H.lookAt(r.left + r.width / 2, r.top + r.height / 2); };
-  sug.addEventListener("pointerover", (e) => { const b = e.target.closest("button"); if (b) lookAt(b); });
-  sug.addEventListener("pointerleave", () => lookAt(null));
-  sug.addEventListener("focusin", (e) => { const b = e.target.closest("button"); if (b) lookAt(b); });
-  sug.addEventListener("focusout", (e) => { if (!sug.contains(e.relatedTarget)) lookAt(null); });
-  /* the eye reads what you type while you type it (not just because the box has the focus), and looks up again a moment after */
-  let idle = 0; const stopT = () => { clearTimeout(idle); if (NK.horn) NK.horn.typing(false); };
-  input.addEventListener("input", () => { if (!NK.horn) return; NK.horn.typing(true); clearTimeout(idle); idle = setTimeout(stopT, 1400); });
-  input.addEventListener("blur", stopT); form.addEventListener("submit", stopT);
-  $('[data-act="chat-history"]', box).addEventListener("click", () => history(!box.classList.contains("is-hist")));
-  I.onLang(() => { drawSug(); if (last && (last.it || last.hello)) show(last.it ? Object.assign(answer(last.it), { it: last.it }) : hello(last.hello), true); });
-  NK.chat = { ask: askQ, pick, intent, special, state: () => ({ asked: [...asked], choices: choices(), busy }), focus: () => input && input.focus({ preventScroll: true }) };
+    const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); L[(i + d + L.length) % L.length].focus(); });
+  input.addEventListener("keydown", (e) => { if (input.value || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key !== "ArrowDown") return; const L = chips(); if (L.length) { e.preventDefault(); L[0].focus(); } });
+  /* another language: the same conversation, said again (what you typed stays as you typed it) */
+  I.onLang(() => { drawSug(); turns.forEach((n) => { if (n.s) n.q$.textContent = labelOf(n.s); if (!n.a) return; const e = make(n.r || answer(n.it)); n.a.replaceWith(e); n.a = e; }); });
 };
+NK.chat = { ask, pick, intent, special, enter, fall, state: () => ({ asked: [...asked], choices: choices(), busy }), focus: () => input && input.focus({ preventScroll: true }) };
 document.readyState === "loading" ? addEventListener("DOMContentLoaded", init) : init();
 })();

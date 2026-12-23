@@ -1,7 +1,7 @@
 # ARCHITECTURE — portfolio_NK
 
 Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` minifica (ver Deploy). Scripts clásicos con `defer`, en este orden (`index.html`):
-`translations → data → core → tools → world → flight → ring → contact → logo → sound → horn → stage → chat → nav → term → compass → main`.
+`translations → data → core → tools → world → flight → ring → contact → logo → sound → stage → chat → nav → term → compass → main`.
 
 ## Capas
 | Archivo | Papel |
@@ -21,8 +21,8 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/secrets.js` + `secrets.css` | Secretos: la lista, el contador, el aviso y los que se encuentran mirando la web |
 | `js/eggs.js`, `js/wreck.js` | Comandos escondidos del terminal; la página hecha pedazos (`rm -rf /`, `corona`) |
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
-| `js/horn.js`, `js/sound.js` | ??? en 3D (el cornicello del chat) y sonido |
-| `js/chat.js`, `chat.css`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
+| `js/sound.js` | Sonido (solo en el chat) |
+| `js/chat.js`, `chat.css`, `api/`, `js/tools.js` | Chat (IA en el servidor, reglas y Prompt API) y herramientas WebMCP (`document.modelContext`) |
 | `system.css` | Botones, flechas, corchetes y textos pequeños, iguales en las dos páginas; se carga la última |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
 | `404.html` + `js/notfound.js` | Página 404 con ???; todas sus rutas empiezan por `/` porque responde a cualquier profundidad |
@@ -35,8 +35,8 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 
 ## Deploy
 - **Dónde:** Vercel, proyecto `nk_portfolio`, dominio `nk-dev.site`. Push a `main` = producción.
-- **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`.
-- **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
+- **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`. Los archivos de `api/` los convierte Vercel en funciones.
+- **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, `api/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
 - **Para verlo como en producción:** `npm install` una vez y `npm run preview`. `npm run dev` sirve el repo sin minificar.
 - **Fuentes:** se guardan un año en el navegador; si una cambia, tiene que cambiar de nombre.
 - **Analítica:** `@vercel/analytics` en `package.json`.
@@ -60,18 +60,17 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 ## Reparto en pantallas rápidas
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
 
-## El chat (js/horn.js, js/chat.js)
-??? es el cornicello del logo, en 3D, colgado de un cordón en el centro. Sus palabras van a su izquierda y lo que enseña, a su derecha; en un móvil cuelga arriba y todo va debajo.
-- **El cuerpo (`body`):** mallas hechas con curvas al arrancar, sin archivos ni librerías. `horn` es el cuerno; los párpados son su misma piel, empujada por la bola del ojo, y la abertura se recorta en el shader (`LID`). Por eso el ojo está dentro y no encima.
-- **La piel (`Skin`):** una sola línea de texto enrollada, con los textos de la web en el idioma activo (`write`). Lo que se le pregunta se queda escrito en rojo (`scar`).
-- **La pregunta y la respuesta:** `swallow` lleva las letras de la pregunta a la pupila; `speak` saca las de la respuesta y cada una aterriza en su sitio de la página (`places` en chat.js, que destapa la letra real cuando llega). Al hablar de un proyecto, su captura se ve en la pupila (`show`).
-- **El cordón (`sub`):** cadena de puntos con un peso (Verlet, 120 pasos por segundo). Se puede agarrar y lanzar. El giro (`yaw`) mira hacia donde mira el ojo; si le insultan, da la espalda (`B0.back`).
-- **Humor (`mood`):** calm, amused, laugh, angry, rage y summon mueven párpados, balanceo y cola.
-- **Entrada:** la marca sube desde su esquina, el cornicello cae (`UP`, `T`), el cordón lo frena y se abre el ojo. La segunda vez en la misma visita va más rápida. Un clic, Esc, Enter o Espacio la saltan.
-- **Preguntas (`choices`):** hasta cuatro, primero lo que aún no se ha preguntado. Nada está bloqueado.
-- **Pruebas:** cada respuesta enseña su `VIEW` (capturas, cifras, tablas o el correo), hecha solo con los datos de la web.
-- **En un móvil** se encoge y sube cuando hay algo que enseñar (`small`), y la cola se pierde en negro sobre las palabras (`fade`).
-- **Sin WebGL2** el chat funciona igual, sin nadie en el centro. Con movimiento reducido cuelga quieto y nada vuela.
+## El chat (js/chat.js, api/chat.js)
+Una barra para escribir y las respuestas encima, en una columna. Sin personaje. Vacío, la barra está en el centro; con la primera pregunta baja al pie (`dock`).
+- **La línea (`Line`):** el subrayado de la barra es una cuerda de caracteres. Se mueve donde escribes, un pulso rojo la recorre mientras llega la respuesta y solo se dibuja si algo se mueve.
+- **Entrada (`fall`):** los trozos del ??? del selector caen y forman esa línea. Es una función pura del avance, así que al salir hace lo mismo al revés.
+- **Quién contesta:** los botones, siempre los datos de la web. Lo que se escribe va primero a la IA del servidor; si está apagada o falla, a las reglas (`reply`), y si nada encaja, a la IA del navegador (Prompt API, solo es/en).
+- **La IA del servidor (`api/chat.js`):** una función de Vercel, sin servidor aparte. Recibe la pregunta, el idioma y las seis últimas, y devuelve `{ say, show }`: sus palabras y el nombre de lo que hay que enseñar. Lo que se enseña lo hace la página con sus datos (`VIEW`), así que la IA no puede inventar enlaces.
+- **Lo que sabe (`api/_facts.js`):** los datos y frases de la web, leídos con las mismas herramientas que ofrece WebMCP (`tools.js`). No hay una segunda copia que mantener.
+- **Variables en Vercel:** `AI_MODEL` (sin ella, la IA está apagada), `AI_API_KEY` y `AI_BASE_URL` (cualquier proveedor con la API de OpenAI). Sin las dos últimas usa AI Gateway de Vercel con el token del proyecto. Las claves nunca van en el repo.
+- **Límites:** solo contesta a la propia web, 10 preguntas por minuto y visitante (cada copia de la función cuenta por su lado), 300 letras por pregunta y 11 segundos de espera. El tope real de gasto es el crédito del proveedor.
+- **Aviso:** con la IA encendida se dice que responde una IA y que lo escrito sale del navegador (`chat.privacy.ai`, `chat.ai.web`).
+- **Probarlo en local:** `npm run dev` no ejecuta `api/`, así que el chat va por reglas.
 
 ## Letras que giran (js/flight.js)
 Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en cuatro sitios:
@@ -98,7 +97,7 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
 
 ## Entrar en un modo con un clic (js/stage.js)
-No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` o `#chat` (404, recargar) no se enseña el selector: empieza ya con la figura en el centro (`take`). Desde dentro de la experiencia se entra con `open` (ver "De una pantalla a otra").
+No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se suelta celda a celda (`plates[i].loosen`) y cae en la línea del chat, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` o `#chat` (404, recargar) no se enseña el selector: empieza ya con la figura en el centro (`take`). Desde dentro de la experiencia se entra con `open` (ver "De una pantalla a otra").
 
 ## El polvo: de qué se forma el anillo (js/flight.js, `grains`)
 El anillo del selector nunca aparece de la nada: unos miles de granos salen de lo que se deja, giran juntos y aterrizan en su sitio, y la roca solo se ve donde ya han llegado (`shown`). Todo depende de un solo reloj `c` (0 a 1). Esto es solo la primera vez que se forma; de una pantalla a otra, ver "De una pantalla a otra".
@@ -129,7 +128,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 | **habilidades** | los ??? se tragan los grupos | se escribe línea a línea |
 | **contacto** | el anillo se cierra de golpe | el anillo se pliega |
 
-- **Chat y simple (`open`, `figure`, `toWorld` en stage.js):** el mundo construye la figura del modo, grande y en el centro, y desde ahí sigue la entrada de siempre (el ??? arde, la línea roja se lleva la página). Chat tiene su paso en el historial (`#chat`): atrás hace lo mismo al revés hasta el mundo de donde se vino, y su botón va a los modos. Al volver de simple.html la línea sube y la página se deshace en el mundo (si el navegador guarda la página; si no, se abre ese mundo). "Experiencia completa", en simple, cierra con la línea y su página se deshace en el anillo (`nk:full`, `NK.fromSimple`).
+- **Chat y simple (`open`, `figure`, `toWorld` en stage.js):** el mundo construye la figura del modo, grande y en el centro, y desde ahí sigue la entrada de siempre (el ??? cae en la línea del chat, la línea roja se lleva la página). Chat tiene su paso en el historial (`#chat`): atrás hace lo mismo al revés hasta el mundo de donde se vino, y su botón va a los modos. Al volver de simple.html la línea sube y la página se deshace en el mundo (si el navegador guarda la página; si no, se abre ese mundo). "Experiencia completa", en simple, cierra con la línea y su página se deshace en el anillo (`nk:full`, `NK.fromSimple`).
 - **Pulsar otra cosa a mitad:** si es de donde se viene, el reloj da la vuelta (`D.turn`); si es otra, la foto de salida es la transición tal como está (`D.snap`) y sigue desde ahí (`FREE`).
 - **Relojes de los objetos (`To`, `No`):** se paran durante el viaje, para que lo que construyen los granos siga vivo justo desde esa foto.
 - **Fluidez:** durante el viaje solo se dibujan las estrellas y los granos (tarjeta gráfica). La preparación se reparte en varios fotogramas (`ready`), y `ahead` dibuja una vez, con la página quieta, lo que cada pantalla estrena.

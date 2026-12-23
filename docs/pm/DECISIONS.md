@@ -12,10 +12,7 @@ Decisiones aprobadas por NK. Cambiarlas requiere su aprobación. Detalle por ron
 - **Estilo:** ASCII dark art; negro / blanco / rojo `#ff1a1a`; Tektur + Share Tech Mono; sin paneles ni tarjetas.
 - **Nav inferior:** estilo "C · selector con corchetes" (ronda 30c).
 - **Modo chat:**
-  - Nombre "???", que se niega a decir su nombre.
-  - Personalidad: demonio teatral que guarda el portafolio. Habla de Enric en tercera persona ("el humano") y llama al visitante "mortal". Amenaza y se burla, pero siempre responde.
-  - Cerebro: IA del navegador (Prompt API) + reglas. No hay IA en catalán: ni la Prompt API ni la Translator API lo soportan.
-  - Sin estilo de combate (NK, 2026-12-23): fuera el aviso WARNING, la barra de vida, los golpes y el fuego. Quien habla es el cornicello con el ojo, en 3D y en el centro.
-- **Entrada del chat:** el símbolo siempre sale de la esquina. Se puede saltar; la 2.ª vez en la sesión va más rápida.
-- **Cornicello:** el del logo (corona con cruz y cuerno), con el ojo dentro del cuerno y la piel hecha de texto. Sustituye al ídolo de piedra de la ronda 38.
+  - Muy minimalista (NK, 2026-12-23): una barra con la que hablas y te responde. Sin personaje, sin cornicello y sin combate. Se descartaron el cornicello en 3D y cuatro pantallas en ASCII.
+  - Habla en primera persona, como el resto de la web.
+  - Cerebro: una IA real que solo sabe lo que hay en la web (NK, 2026-12-23), en una función de Vercel. El proveedor se cambia con variables de entorno. Si falla, reglas.
 - **Sonido:** apagado por defecto y la elección se recuerda. NK quiere sonido en toda la web "después".

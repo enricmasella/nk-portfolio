@@ -59,7 +59,6 @@
 <script defer src="js/contact.js"></script>
 <script defer src="js/logo.js"></script>
 <script defer src="js/sound.js"></script>
-<script defer src="js/horn.js"></script>
 <script defer src="js/stage.js"></script>
 <script defer src="js/chat.js"></script>
 <script defer src="js/nav.js"></script>
@@ -110,7 +109,7 @@
       <li><button type="button" class="sel__card glass bk" data-mode="chat" aria-describedby="sel-d-chat">
         <span class="sel__art"><canvas data-kind="chat" aria-hidden="true"></canvas></span>
         <span class="sel__name" data-i18n="stage.chat.name">chat mode</span>
-        <span class="sel__d" id="sel-d-chat" data-i18n="stage.chat.hint">Ask the guardian. It answers, but it bites.</span>
+        <span class="sel__d" id="sel-d-chat" data-i18n="stage.chat.hint">Type a question and I answer.</span>
         <span class="sel__go tag"><i class="dot"></i><span data-i18n="stage.enter">enter</span></span>
       </button></li>
     </ul>
@@ -118,35 +117,27 @@
 </section>
 
 <!-- chat mode: questions answered from the site's own data (js/tools.js, js/chat.js) -->
-<!-- ??? is the cornicello of the logo, in 3D, hanging in the middle (js/horn.js): its words on its left, what it shows you on its right -->
-<div class="horn" id="horn" aria-hidden="true" data-phase="off"><i class="horn__dim"></i><canvas class="horn__cv"></canvas><p class="horn__skip"><span data-i18n="boss.skip">[esc] skip</span><span data-i18n="boss.skipT">tap to skip</span></p></div>
+<!-- chat: a line to write on, and the answers over it (js/chat.js) -->
 <section class="chatx" id="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h" aria-hidden="true">
-  <div class="chatx__box" tabindex="-1">
-    <h2 class="sr" id="chat-h" data-i18n="chat.h">???</h2>
-    <div class="chatx__talk" data-chat-talk>
-      <div class="chatx__now" data-chat-now>
-        <p class="chatx__you" data-chat-you></p>
-        <p class="chatx__say" aria-hidden="true"><span data-chat-type></span><span class="chatx__rest" data-chat-rest></span></p>
-        <p class="sr" data-chat-say aria-live="polite"></p>
-        <div class="chatx__more" data-chat-more></div>
-      </div>
-      <div class="chatx__ev" data-chat-ev></div>
-    </div>
-    <ol class="chatx__log" data-chat-log role="log" aria-live="off" id="chat-log" tabindex="0" data-i18n-attr="aria-label:chat.logLabel"></ol>
-    <div class="chatx__ctl">
+  <canvas class="chatx__fall" data-chat-fall aria-hidden="true"></canvas>
+  <div class="chatx__box is-empty" tabindex="-1">
+    <h2 class="sr" id="chat-h" data-i18n="stage.chat.name">chat mode</h2>
+    <div class="chatx__log" data-chat-log role="log" tabindex="0" data-i18n-attr="aria-label:chat.logLabel"></div>
+    <div class="chatx__ctl" data-chat-ctl>
+      <p class="chatx__hi" data-i18n="chat.hi">What do you want to know?</p>
       <form class="chatx__form" data-chat-form autocomplete="off">
         <label class="sr" for="chat-q" data-i18n="chat.label">your question</label>
-        <input id="chat-q" name="q" type="text" maxlength="300" enterkeyhint="send" data-i18n-attr="placeholder:chat.ph">
-        <button type="submit" class="btn" data-i18n="chat.send">ask</button>
+        <input id="chat-q" name="q" type="text" maxlength="300" enterkeyhint="send" aria-describedby="chat-p" data-i18n-attr="placeholder:chat.ph">
+        <button type="submit" data-i18n="chat.send">ask</button>
+        <canvas class="chatx__str" data-chat-str aria-hidden="true"></canvas>
       </form>
       <div class="chatx__sug" data-chat-sug role="group" data-i18n-attr="aria-label:chat.sugLabel"></div>
-      <div class="chatx__bar">
-        <button type="button" class="chatx__k" data-act="chat-back"><span data-i18n="stage.chat.back">back to the modes</span></button>
-        <button type="button" class="chatx__k chatx__hist" data-act="chat-history" aria-expanded="false" aria-controls="chat-log" data-i18n="chat.history">history</button>
-        <button type="button" class="chatx__k chatx__snd" data-act="sound" aria-pressed="false"><span data-i18n="chat.sound">sound</span></button>
-      </div>
-      <p class="chatx__p" data-i18n="chat.privacy">Answers come from this site's data. What you type stays in your browser.</p>
+      <p class="sr" id="chat-p" data-i18n="chat.privacy">Answers come from this site's data. What you type stays in your browser.</p>
     </div>
+  </div>
+  <div class="chatx__bar">
+    <button type="button" class="chatx__k" data-act="chat-back" data-i18n="stage.chat.back">back to the modes</button>
+    <button type="button" class="chatx__k chatx__snd" data-act="sound" aria-pressed="false" data-i18n="chat.sound">sound</button>
   </div>
 </section>
 
