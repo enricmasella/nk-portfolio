@@ -240,7 +240,7 @@ const ask = async (q, topic) => {
   busy = false; form.classList.remove("is-busy"); over();
 };
 const pick = (s) => ask(labelOf(s), s);
-/* ───────── the loader: the model comes before the chat opens (about 100 MB, once). The string fills as it comes ─────────
+/* ───────── the loader: the model comes before the chat opens (54 MB, once). The string fills as it comes ─────────
    Nobody is kept here: after a moment there is a way in without it, and if it does not come the chat opens anyway. Then the words answer (reply), until it is there */
 const SKIP = 2500; let gate = "", came = [0, 0], skipAt = 0;   /* gate: "" open, "wait" closed, "late" in without it and it is still coming, "off" it did not come */
 const mb = (x) => Math.round(x / 1e6);

@@ -2,7 +2,7 @@ model-2.1.bin to model-2.5.bin: the model, in five parts, that tells what a ques
 
 - paraphrase-multilingual-mpnet-base-v2, by sentence-transformers (https://huggingface.co/sentence-transformers/paraphrase-multilingual-mpnet-base-v2),
   under the Apache License 2.0, below. Changed here: only the pieces of words used in Spanish, Catalan and English are kept, it is trained
-  further to tell this site's topics apart, and its weights are stored in 8 bits.
+  further to tell this site's topics apart, and its weights are stored in 4 bits.
 - MASSIVE 1.1, by Amazon (https://github.com/alexa/massive), under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
   Changed here: 1500 of its sentences in each of the three languages are used as examples of questions about something else.
 

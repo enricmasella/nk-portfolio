@@ -1,7 +1,7 @@
 """Makes assets/chat/model-2.*.bin, the model that tells what a question to the chat is about (js/ask-model.js runs it).
 
 It is paraphrase-multilingual-mpnet-base-v2 (1.1 GB, Apache 2.0), with only the pieces of words that Spanish, Catalan and English use,
-trained a bit more with questions.txt, and every number of its weights stored in 8 bits. The questions about anything else also come from
+trained a bit more with questions.txt, and every number of its weights stored in 4 bits. The questions about anything else also come from
 MASSIVE (CC BY 4.0), so that it learns to say "that is not here".
 
     pip install numpy torch tokenizers safetensors wordfreq
@@ -24,7 +24,7 @@ HERE = Path(__file__).parent
 MODEL, MASSIVE = Path(sys.argv[1]), Path(sys.argv[2])
 C = json.loads((MODEL / "config.json").read_text())
 LAYERS, D, HEADS, EPS, FIRST = C["num_hidden_layers"], C["hidden_size"], C["num_attention_heads"], C["layer_norm_eps"], C["pad_token_id"] + 1
-LONG, PARTS = 48, 5     # (pieces of a question that it reads, the rest is cut; how many files)
+LONG, GROUP, PARTS = 48, 32, 5     # (pieces of a question that it reads, the rest is cut; numbers that share a size; how many files)
 COMMON, EACH, OTHERS, ROUNDS, BATCH, RATE, LESS = 20000, 8, 1500, 4, 32, 4e-5, 0.9     # (LESS: each layer learns a bit slower than the one above)
 rng = random.Random(0)
 torch.manual_seed(0)
@@ -99,10 +99,14 @@ def pieces(X):
 
 
 def pack(W):
-    """8 bits a number, from -127 to 127, and one size for each row"""
-    size = W.abs().max(1, keepdim=True).values.clamp_min(1e-9) / 127
-    cells = torch.round(W / size)
-    return cells * size, size.flatten(), cells.to(torch.int8)
+    """4 bits a number, from -7 to 7, and one byte for each GROUP of them: how big they are"""
+    r = W.reshape(-1, GROUP)
+    top = r.abs().max(1, keepdim=True).values.clamp_min(1e-9)
+    most = top.max()
+    size = torch.round(-16 * torch.log2(top / most)).clamp(0, 255)
+    step = most * 2 ** (-size / 16) / 7
+    cells = torch.round(r / step).clamp(-7, 7)
+    return (cells * step).reshape(W.shape), float(most / 7), size.byte().flatten(), (cells + 8).byte().flatten()
 
 
 class Layer(nn.Module):
@@ -181,22 +185,24 @@ for r in range(ROUNDS):
             print(f"  {j // BATCH + 1} of {len(X) // BATCH}: {loss / (j // BATCH + 1):.3f}, {time.time() - start:.0f} s", flush=True)
     print(f"round {r + 1}: {loss / (len(X) // BATCH):.3f}, {time.time() - start:.0f} s", flush=True)
 
-# the file: how long the header is (4 bytes), the header, the numbers kept whole and the 8-bit ones; cut in parts, that arrive at the same time
+# the file: how long the header is (4 bytes), the header, the few numbers kept whole, the sizes and the 4-bit numbers (two in a byte); cut in parts
 model.eval()
-torch.save(model.state_dict(), "/tmp/m/big.pt")
-whole, cells = [packed[0]], [packed[1]]
+steps4, whole, sizes, cells = [packed[0]], [], [packed[1]], [packed[2]]
 for l in model.layers:
     for m in (l.q, l.k, l.v, l.o, l.up, l.down):
-        m.weight.data, size, cell = pack(m.weight.data)
-        whole += [size, m.bias]
+        m.weight.data, step, size, cell = pack(m.weight.data)
+        steps4.append(step)
+        whole.append(m.bias)
+        sizes.append(size)
         cells.append(cell)
     whole += [l.n1.weight, l.n1.bias, l.n2.weight, l.n2.bias]
 whole += [model.place, model.n0.weight, model.n0.bias, model.head.weight, model.head.bias]
-header = json.dumps({"layers": LAYERS, "wide": D, "heads": HEADS, "tiny": EPS, "long": LONG, "topics": topics, "pieces": [p for p, _ in vocab],
-                     "scores": [round(s, 3) for _, s in vocab]}, ensure_ascii=False, separators=(",", ":")).encode()
-header += b" " * (-(len(header) + 4) % 16)
+header = json.dumps({"layers": LAYERS, "wide": D, "heads": HEADS, "tiny": EPS, "long": LONG, "topics": topics, "steps": steps4,
+                     "pieces": [p for p, _ in vocab], "scores": [round(s, 3) for _, s in vocab]}, ensure_ascii=False, separators=(",", ":")).encode()
+header += b" " * (-(len(header) + 4) % 4)
+c = torch.cat(cells).numpy()
 raw = len(header).to_bytes(4, "little") + header + torch.cat([w.detach().flatten() for w in whole]).numpy().astype("<f4").tobytes()
-raw += torch.cat([c.flatten() for c in cells]).numpy().tobytes()
+raw += torch.cat(sizes).numpy().tobytes() + (c[::2] | c[1::2] << 4).tobytes()
 out = HERE.parent / "assets/chat"
 for old in out.glob("model-*"):
     old.unlink()
