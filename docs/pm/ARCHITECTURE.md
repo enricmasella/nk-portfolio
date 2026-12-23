@@ -78,6 +78,11 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
   Se dibuja en la tarjeta gráfica (`GLS.face` en `core.js`): las celdas se suben una vez y cada fotograma solo cambia la luz. Sin WebGL2, `drawFace` hace lo mismo celda a celda.
 - **Altura de los ojos:** `eyed()` en `js/flight.js` los dibuja un poco más altos que en `assets/face.webp` (mismo ancho, gafas en su sitio; el mapa no se toca). Se ajusta con `TALLER`.
 - **Glitch de los ojos** (`tears`, `drawShards`): cada pocos segundos, durante medio segundo, las franjas a la altura de los ojos saltan de lado con trozos en rojo y vuelven a su sitio.
+- **La cara del visitante** (`js/mirror.js`, `mirror.css`): el botón junto al retrato pide la cámara y, si el navegador la da, la cara de quien mira ocupa el sitio de la de NK, en vivo y con los mismos caracteres.
+  - `cells` devuelve sus celdas en el mismo formato que `faceGeo` y las dibuja el mismo `drawFace`. `step` lleva el cambio de una cara a otra.
+  - Un detector de caras pequeño (pico, MIT, `assets/face/`, 240 KB que solo se descargan al pulsar) la centra para que los ojos caigan donde los de NK.
+  - Todo pasa en la página: no se graba, guarda ni envía nada. La cámara se apaga con el botón, con Escape, al salir de la portada y al ocultar la pestaña.
+  - No está en la página plana (movimiento reducido) ni en navegadores sin cámara. Textos: claves `mirror.*`.
 - **Luz:** el puntero ilumina caras, paredes, retrato y sombra de NK. Sin puntero, la luz se mueve sola.
 - **Letras vivas** (`openCells`): las caras se abren en caracteres al entrar, con la onda, al pasar el puntero y al bajar.
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
