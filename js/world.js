@@ -13,8 +13,8 @@ const up = (k) => T(k).toUpperCase();
 {
   const hub = -3000, about = -4700, me = about - 1100, ring = 7800, scap = -12400;
   B.PD = 700;   /* the depth between two project layers in the work */
-  /* about reads in four stops: the path (title + studies), the internship and the languages, "a bit more about me" (title + lead), the three facts */
-  B.Z = { hub, about, about1: about - 550, me, me1: me - 550, ring, scap, const: scap - 250, contact: -14000 };
+  /* about reads in six stops: the path (title + studies), the internship and the languages, "a bit more about me" (title + lead), the three facts, the instruments, the chess board */
+  B.Z = { hub, about, about1: about - 550, me, me1: me - 550, band: me - 1100, duel: me - 1650, ring, scap, const: scap - 250, contact: -14000 };
 }
 /* the selector of worlds: the four structures in a line-up, left to right in the order of the dock (about = a helix of characters, work = the ring itself, small,
    skills = the constellation, small, hello = the ring of the audio wave), each floating gently in its place; the names and ways in stand under them.
@@ -141,6 +141,9 @@ B.build = () => {
   asc("me", "it--me", B.Z.me, "-0.43,-0.15,0,0", "-0.44,-0.2,0,0", AW(B.Z.me) + ' data-ps="-0.44,-0.2,0,0"');
   glass('<p class="tag"><i class="dot live"></i><span data-i18n="about.me.label"></span></p><p class="small lead" data-dc data-i18n="about.me.lead"></p>', B.Z.me - 40, "-0.42,0.17,0,0", "-0.44,0,0,0", "it--me1", AW(B.Z.me - 40) + ' data-ps="-0.43,0.18,0,0"');
   glass([1, 2, 3].map((n) => '<div class="mf"><p class="tag" data-i18n="about.me.f' + n + '.label"></p><p class="small" data-i18n="about.me.f' + n + '"></p></div>').join(""), B.Z.me1, "-0.42,0,0,0", "-0.44,0,0,0", "it--me2", AW(B.Z.me1) + ' data-ps="-0.43,0,0,0"');
+  /* and two to play with (js/play.js): the drum kit and the piano, and a game of chess */
+  glass(NK.play.band, B.Z.band, "-0.44,-0.02,0,0", "-0.44,0,0,0", "it--play it--band", AW(B.Z.band) + ' data-lean="0.35" data-ps="-0.4,0,0,0"');
+  glass(NK.play.duel, B.Z.duel, "-0.44,-0.02,0,0", "-0.44,0,0,0", "it--play it--duel", AW(B.Z.duel) + ' data-lean="0.35" data-ps="-0.4,0,0,0"');
   /* the selector of worlds: the structures are drawn on the sky and the ring canvas; here are their names and their ways in (the flight hangs them on their structure) */
   parts.push('<h2 class="sr" data-head="hub" tabindex="-1" data-i18n="sys.head"></h2>');
   [["about", "nav.about"], ["work", "nav.work"], ["skills", "nav.skills"], ["hello", "nav.contact"]].forEach(([k, lbl]) => {

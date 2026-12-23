@@ -13,12 +13,12 @@ NK.boot(async () => {
      land: the hero, then the mode selector (the scroll ends there). Then the experience: hub = the selector of worlds (nothing to scroll), and the four worlds,
      each a short flight of its own. ZSEL is where the camera rests at the mode selector; PUSH is how far a chosen mode pushes it (its picture comes to the middle);
      confirming the experience carries it on, through space, to the hub. */
-  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZM = -Z.me, ZM1 = -Z.me1, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
+  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZM = -Z.me, ZM1 = -Z.me1, ZB = -Z.band, ZD = -Z.duel, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
   const mkPlan = (name, legs) => { const cum = []; let a = 0; for (const l of legs) { cum.push(a); a += l[2]; } return { name, legs, cum, sum: a }; };
   const workLegs = [[ZR, ZR, 0.45]]; for (let k = 0; k < NP; k++) workLegs.push([ZR + k * PD, ZR + (k + 1) * PD, 0.6], [ZR + (k + 1) * PD, ZR + (k + 1) * PD, 0.45]);
   const PLANS = {
     land: mkPlan("land", [[0, ZSEL, 1.0], [ZSEL, ZSEL, 0.3]]), hub: mkPlan("hub", [[ZH, ZH, 0.2]]),
-    about: mkPlan("about", [[ZA, ZA, 0.4], [ZA, ZA1, 0.8], [ZA1, ZA1, 0.4], [ZA1, ZM, 0.8], [ZM, ZM, 0.4], [ZM, ZM1, 0.8], [ZM1, ZM1, 0.5]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
+    about: mkPlan("about", [[ZA, ZA, 0.4], [ZA, ZA1, 0.8], [ZA1, ZA1, 0.4], [ZA1, ZM, 0.8], [ZM, ZM, 0.4], [ZM, ZM1, 0.8], [ZM1, ZM1, 0.4], [ZM1, ZB, 0.8], [ZB, ZB, 0.5], [ZB, ZD, 0.8], [ZD, ZD, 0.5]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
   };
   const START = { hub: ZH, about: ZA, work: ZR, skills: ZP, hello: ZE }, HASHW = { system: "hub", about: "about", work: "work", project: "work", skills: "skills", contact: "hello" };
   const h0 = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
@@ -35,7 +35,7 @@ NK.boot(async () => {
   const items = $$(".it", world).map((el, i) => {
     const d = el.dataset, pos = (s) => (s || "0,0,-0.5,0").split(",").map(Number), hero = el.matches(".it--nameL,.it--nameR,.it--frame,.it--rows");
     el.classList.toggle("it--h", hero);   /* the hero belongs to the landing (the flat page hides by this class) */
-    return { el, i, w: d.w || null, sys: d.sys ? B.WORLDS.indexOf(d.sys) : -1, btn: el.classList.contains("it--sysb"), blur: "", z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, hero, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null, hov: 0, g: 1, gT: 1, pdl: el.classList.contains("pdl") };
+    return { el, i, w: d.w || null, sys: d.sys ? B.WORLDS.indexOf(d.sys) : -1, btn: el.classList.contains("it--sysb"), blur: "", z: +d.z, pw: pos(d.pw), pt: pos(d.pt || d.pw), fi: +d.fi || 1350, fo: +d.fo || 120, zt: d.zt === undefined ? null : +d.zt, zs: d.zs === undefined ? null : +d.zs, ps: d.ps ? pos(d.ps) : null, k: 1, vis: true, lean: +d.lean || 0, hero, frame: el.classList.contains("it--frame"), word: el.classList.contains("word"), dc: !!el.querySelector("[data-dc]"), art: null, at: null, hov: 0, g: 1, gT: 1, pdl: el.classList.contains("pdl") };
   });
   $$("[data-art]").forEach((cv) => { const it = items.find((q) => q.el.contains(cv)); if (it) it.art = NK.art(cv, cv.dataset.art); });
   B.items = items;
@@ -66,15 +66,16 @@ NK.boot(async () => {
   /* ───────── the flight ───────── */
   for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); if (it.at.key === "about" || it.at.key === "me") { it.title = true; it.at.cv.style.visibility = "hidden"; } await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
   /* on a phone the stops that hold several pieces are stacked by their real heights (so no language or font size makes two of them overlap) */
-  const stacks = [[".it--about", ".it--tg1"], [".it--tg2", ".it--tg3"], [".it--me", ".it--me1"], [".it--me2"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
+  const stacks = [[".it--about", ".it--tg1"], [".it--tg2", ".it--tg3"], [".it--me", ".it--me1"], [".it--me2"], [".it--band"], [".it--duel"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
   const singles = items.filter((it) => it.el.matches(".it--contact"));
   B.stack = () => {
     items.forEach((it) => { it.k = 1; });
     if (!NK.tall) { if (B.measureC) B.measureC(); return; }
     const VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = 66, bot = VH - dock - 14, gap = VH < 720 ? 10 : 16, avail = bot - top;
     stacks.forEach((its) => {
-      const hs = its.map((it) => it.el.offsetHeight), sum = hs.reduce((a, b) => a + b, 0) || 1, k = clamp((avail - gap * (its.length - 1)) / sum, 0.72, 1), total = sum * k + gap * (its.length - 1);
-      let y = Math.max(top, (top + bot - total) / 2);
+      const foot = its.length && its[0].el.matches(".it--play") ? 52 : 0;   /* (what is played with stays over the two buttons at the bottom) */
+      const hs = its.map((it) => it.el.offsetHeight), sum = hs.reduce((a, b) => a + b, 0) || 1, k = clamp((avail - foot - gap * (its.length - 1)) / sum, 0.72, 1), total = sum * k + gap * (its.length - 1);
+      let y = Math.max(top, (top + bot - foot - total) / 2);
       its.forEach((it, i) => { const h = hs[i] * k; it.k = k; it.pt[1] = (y + h / 2 - VH / 2) / VH; y += h + gap; });
     });
     singles.forEach((it) => { const h = it.el.offsetHeight; if (h > 0) it.k = clamp(2 * Math.min(VH / 2 - top, bot - VH / 2) / h, 0.72, 1); });
@@ -1590,7 +1591,7 @@ NK.boot(async () => {
       const vis = op > 0.01 && zc > -5200 && zc < 700;
       if (live && vis !== it.vis) { it.vis = vis; it.el.style.visibility = vis ? "visible" : "hidden"; }
       if (!vis) continue; const shw = onTrip ? (it.hero ? heroG : it.w ? wv(it.w) : 1) : 1;
-      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), lean = it.hero ? 0.2 : tall ? 0.6 : 1, X = ps[0] * VW + wo.wx - cm.x, Y = ps[1] * VH + Math.sin(To * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) + wo.wy - cm.y;
+      const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, w = 1 - Math.min(1, Math.abs(zc) / 900), lean = it.lean || (it.hero ? 0.2 : tall ? 0.6 : 1), X = ps[0] * VW + wo.wx - cm.x, Y = ps[1] * VH + Math.sin(To * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) + wo.wy - cm.y;
       if (live) it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * lean).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * lean).toFixed(2) + "deg)" + (it.k !== 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
       if (live) { it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 && !onTrip ? "auto" : "none"; }
       if (dof && live) { const bl = clamp((Math.abs(zc) - 300) / 260) * 4.5, f = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : ""; if (f !== it.blur) { it.blur = f; it.el.style.filter = f; } }
