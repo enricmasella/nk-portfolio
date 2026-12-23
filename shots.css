@@ -15,6 +15,7 @@
 html.tall .shots{background:#000}
 html.tall .pd__shots,html.short .pd__shots,html.flat .pd__shots{display:grid}
 html.tall .shotb,html.short .shotb,html.flat .shotb{display:none}
+html[data-stage=landing]:not(.flat) .pd__shots{display:none}   /* (the landing does not ask for pictures that are only seen in the work) */
 /* the viewer: the picture on black, with its words and three buttons under it */
 .shots{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fff;background:rgba(0,0,0,.95);overflow:hidden;
   padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
