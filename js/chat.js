@@ -1,7 +1,6 @@
-/* Chat mode: a line to write on and the answers over it, nothing else. The answers come from the site's own tools (tools.js), picked by the words of the question
-   (Spanish, Catalan, English). What you type goes first to a real AI (api/chat.js, on the server), which knows those same tools' data and nothing else. If it is off or fails, the words
-   decide; and if no words fit and the browser has on-device AI (the Prompt API, Spanish or English), that one answers. An AI only gives its words and the name of what to show:
-   what is shown is made here, from the data, so no link is ever made up. What is typed is only ever shown as text.
+/* Chat mode: a line to write on and the answers over it, nothing else. Every answer is the site's own words and data (tools.js, translations.js): nothing is made up.
+   What you type is understood by a small model that runs in your browser (js/ask.js): it says which answer fits, and when it is not sure, it offers up to three.
+   Until it has loaded, or where it cannot, the words of the question decide (Spanish, Catalan, English). What is typed never leaves the page and is only ever shown as text.
    The line is a string made of characters (`Line`): it moves where you type, a red pulse runs along it while the answer comes, and it is what ??? falls into on the way in (`fall`, js/stage.js). */
 (() => {
 "use strict";
@@ -43,6 +42,12 @@ const special = (q) => {
 /* ───────── the answers: what it says (p) and what it shows (view: made of data; cards: its links) ───────── */
 const a = (label, href, dl, meta) => ({ label, href, dl: !!dl, meta: meta || "" });
 const projCard = (p) => (p.site || p.repo ? a(p.name, p.site || p.repo, false, p.status) : { label: p.name, meta: p.status });
+/* what is already written on the site, for the questions that only the model tells apart */
+const TELL = {
+  study: ["timeline.r1.body"], next: ["timeline.r7.body"], hobbies: ["about.me.f2", "about.me.f3"], place: ["common.location"],
+  "pkc.why": ["case.pkc.problem"], "pkc.points": ["case.pkc.did1", "case.pkc.did2"], "pkc.minors": ["case.pkc.did4"], "pkc.hard": ["case.pkc.hard"],
+  "chess.why": ["case.chess.problem"], "chess.how": ["case.chess.did1"], "chess.check": ["case.chess.did2"], "chess.fail": ["case.chess.did3"], "chess.games": ["case.chess.did4"], "chess.size": ["case.chess.result"]
+};
 const answer = (it) => {
   switch (it.kind) {
     case "projects": return { p: [t("chat.r.projects", { n: D.projects.length, live: D.projects.filter((q) => q.live).length })], cards: NK.tool("list_projects").map(projCard), view: "projects" };
@@ -55,6 +60,12 @@ const answer = (it) => {
     case "about": return { p: [NK.tool("get_profile").about], view: "about" };
     case "hi": return { p: [t("chat.r.hi")] };
     case "thanks": return { p: [t("chat.r.thanks")] };
+    case "bot": return { p: [t("chat.r.bot")] };
+    case "private": return { p: [t("chat.r.private")], view: "mail" };
+    case "job": return { p: [t("chat.r.job")], view: "job" };
+    case "stack": { const p = NK.tool("get_project", { id: it.id }); return { p: [t("chat.r.stack", { name: p.name }), p.stack.join(", ")], cards: [projCard(p)] }; }
+    case "tell": { const id = it.id.split(".")[0]; return { p: TELL[it.id].map((k) => t(k)), cards: isProj(id) ? [projCard(NK.tool("get_project", { id }))] : [] }; }
+    case "maybe": return { p: [t("chat.r.maybe")], view: "maybe", of: it.of };
     default: return { p: [t("chat.r.none")] };
   }
 };
@@ -66,8 +77,9 @@ const asked = new Set(); let lastTopic = "";
 const topicOf = (it) => (!it ? null : it.kind === "project" ? it.id : it.kind === "langs" ? "about" : TOPICS.includes(it.kind) ? it.kind : null);
 const isProj = (s) => D.projects.some((p) => p.id === s);
 const LABEL = { projects: "chat.s1", skills: "chat.s2", contact: "chat.s3", cv: "chat.s4", avail: "chat.s5", about: "chat.s6" };
-const labelOf = (s) => (isProj(s) ? t("chat.about", { name: D.projects.find((p) => p.id === s).name }) : t(LABEL[s]));
-const itOf = (s) => (isProj(s) ? { kind: "project", id: s } : { kind: s });
+const nameOf = (id) => D.projects.find((p) => p.id === id).name, stackOf = (s) => (/^stack:/.test(s) ? s.slice(6) : null);
+const labelOf = (s) => (isProj(s) ? t("chat.about", { name: nameOf(s) }) : stackOf(s) ? t("chat.q.stack", { name: nameOf(stackOf(s)) }) : t(LABEL[s] || "chat.q." + s));
+const itOf = (s) => (isProj(s) ? { kind: "project", id: s } : stackOf(s) ? { kind: "stack", id: stackOf(s) } : Object.hasOwn(TELL, s) ? { kind: "tell", id: s } : { kind: s });
 /* up to three: after the projects, the projects themselves; then what is left; and when all is asked, the ones worth reading again */
 const choices = () => {
   const left = TOPICS.filter((s) => !asked.has(s)), projs = left.filter(isProj), rest = left.filter((s) => !isProj(s));
@@ -75,60 +87,14 @@ const choices = () => {
   return order.concat(["contact", "cv", "projects", "skills"].filter((s) => asked.has(s) && s !== lastTopic)).slice(0, 3);
 };
 
-/* ───────── the AI on the server (api/chat.js): it is asked once whether it is on, when the chat opens; without it the chat works the same, by rules ───────── */
-const API = "/api/chat"; let isOn = null;
-const timed = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-const serverOn = () => (isOn ||= !/^http/.test(location.protocol) ? Promise.resolve(false) : fetch(API, { signal: timed(6000) }).then((r) => (r.ok ? r.json() : null)).then((o) => !!(o && o.on) && guard()).catch(() => false).then((on) => { if (on) notice(); return on; }));
-const guard = () => new Promise((ok) => { const s = document.createElement("script"); s.src = "js/botid.js"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.append(s); });   /* (BotID, made by build.mjs: it signs what is sent to API, and unsigned questions are turned away) */
-const notice = () => { const p = $("#chat-p"); if (!p) return; p.dataset.i18n = "chat.privacy.ai"; p.className = "chatx__p"; I.applyDom(p.parentNode); };   /* (what you type leaves the browser: it says so, in sight) */
-const serverAnswer = async (q) => {
-  if (!(await serverOn())) return null;
+/* ───────── what you typed: the model, if it is there; if not, the words ───────── */
+const PATIENCE = 6000; let opened = 0;   /* (ms from when the chat opens: a question asked before that waits for the model to load, a later one does not) */
+const understand = async (q) => {
   try {
-    const past = turns.slice(0, -1).filter((n) => n.a).slice(-6).map((n) => ({ q: n.q, a: n.a.type.text }));
-    const late = timed(14000), stop = new Promise((ok, no) => late.addEventListener("abort", no));   /* (BotID may wait before the request even leaves, and there the signal does nothing) */
-    const r = await Promise.race([fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: I.getLang(), turns: past }), signal: late }), stop]);
-    return r.ok ? said(await r.json(), "chat.ai.web") : null;
-  } catch (e) { return null; }
-};
-/* an AI's answer: its words, and under them the same view a question from the list would show, or up to four links */
-const said = (o, note) => {
-  if (!o || typeof o.say !== "string" || !o.say.trim()) return null;
-  const ids = (Array.isArray(o.show) ? o.show : []).filter((x) => typeof x === "string"), r = { p: [o.say.trim().slice(0, 400)], note }, m = ids.length === 1 && ids[0].match(/^(?:project:)?(\w+)$/);
-  if (m && isProj(m[1])) return Object.assign(r, { view: "project", id: m[1], s: m[1] });
-  if (m && Object.hasOwn(VIEW, m[1]) && m[1] !== "project") return Object.assign(r, { view: m[1], s: topicOf({ kind: m[1] }) });
-  return Object.assign(r, { cards: cardsFor(ids) });
-};
-
-/* ───────── on-device AI (Prompt API), only for what the words did not match, from nothing but the tools' data ───────── */
-const SHOW = ["project:pkc", "project:chess", "project:uni", "project:snap", "project:nko", "projects", "skills", "contact", "cv"];
-const SCHEMA = { type: "object", properties: { say: { type: "string", maxLength: 320 }, show: { type: "array", maxItems: 3, items: { type: "string", enum: SHOW } } }, required: ["say", "show"] };
-const cardsFor = (ids) => {
-  const out = [];
-  (Array.isArray(ids) ? ids : []).forEach((id) => {
-    if (typeof id !== "string") return; const m = id.match(/^project:(\w+)$/);
-    if (m) { if (D.projects.some((p) => p.id === m[1])) out.push(projCard(NK.tool("get_project", { id: m[1] }))); return; }
-    if (id === "projects") NK.tool("list_projects").forEach((p) => out.push(projCard(p)));
-    else if (id === "cv" || id === "contact" || id === "skills") (answer({ kind: id }).cards || []).forEach((c) => out.push(c));
-  });
-  const seen = new Set(); return out.filter((c) => { const k = c.label + "|" + (c.href || ""); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
-};
-let lm = null, lmLang = null;
-const aiAnswer = async (q) => {
-  const LM = window.LanguageModel, l = I.getLang(); if (!LM || typeof LM.create !== "function" || (l !== "es" && l !== "en")) return null;   /* (the model does not speak Catalan) */
-  try {
-    if (!lm || lmLang !== l) {
-      const io = { expectedInputs: [{ type: "text", languages: ["en", l] }], expectedOutputs: [{ type: "text", languages: [l] }] };
-      if (typeof LM.availability === "function" && (await LM.availability(io)) !== "available") return null;   /* (never starts a model download from here) */
-      const facts = JSON.stringify({ profile: NK.tool("get_profile", { lang: l }), projects: NK.tool("list_projects", { lang: l }), skills: NK.tool("get_skills", { lang: l }), contact: NK.tool("get_contact") });
-      const sys = "You answer questions on the portfolio of Enric Masella (NK), a developer from Girona. You write as the site does: in the first person, as Enric, plainly and to the point, without jokes or selling. " +
-        "You answer truthfully from the facts below and nothing else. If the facts do not answer the question, say so and suggest asking about the projects, the stack, the CV or how to get in touch. " +
-        "Answer in " + ({ es: "Spanish", en: "English" }[l]) + ", in at most two short sentences, as JSON: say (your words), show (up to three of: " + SHOW.join(", ") + ", the links that back your words; none if none fit). Facts: " + facts;
-      lm = await LM.create(Object.assign({ initialPrompts: [{ role: "system", content: sys }] }, io)); lmLang = l;
-    }
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
-    const txt = await lm.prompt(String(q).slice(0, 300), { signal: ctl.signal, responseConstraint: SCHEMA }); clearTimeout(to);
-    return said(JSON.parse(txt), "chat.ai");
-  } catch (e) { lm = null; return null; }
+    const ready = NK.ask && (await Promise.race([NK.ask.load(), new Promise((r) => setTimeout(r, Math.max(0, opened + PATIENCE - performance.now()), false))]));
+    if (ready) { const c = NK.ask.choose(await NK.ask.about(q)), id = (s) => s.replace(/^project:/, ""); return c.offer ? { kind: "maybe", of: c.offer.map(id) } : itOf(id(c.topic)); }
+  } catch (e) { /* (the words, then) */ }
+  return reply(q) || { kind: "none" };
 };
 
 /* ───────── the proof of an answer: made of the site's data, never of what was typed ───────── */
@@ -158,7 +124,10 @@ const VIEW = {
   cv: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")], [t("simple.k.langs"), t("simple.v.langs")]]), links([a(t("common.cv"), c.cv, true)])]; },
   avail: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.base"), t("common.location")], [t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")]]), mail(), links([a(t("common.cv"), c.cv, true)])]; },
   about: () => [rows("", ["f1", "f2", "f3"].map((k) => [t("about.me." + k + ".label"), t("about.me." + k)]).concat([[t("simple.k.study"), t("simple.v.study")]]))],
-  langs: () => [rows("", [[t("simple.k.langs"), t("simple.v.langs")]])]
+  langs: () => [rows("", [[t("simple.k.langs"), t("simple.v.langs")]])],
+  mail: () => [mail()],
+  job: () => [rows("", D.jobs.map((j) => [j.name, t("about.job." + j.id)]))],
+  maybe: (r) => { const d = el("div", "chatx__maybe"); r.of.forEach((s) => { const b = el("button", "", labelOf(s)); b.type = "button"; b.dataset.s = s; d.appendChild(b); }); return [d]; }
 };
 
 /* ───────── the line you write on: a string of characters, held at its ends ─────────
@@ -221,7 +190,6 @@ const make = (r) => {   /* an answer: its first words big, the rest and what it 
   const e = el("div", "chatx__a"), say = el("p", "chatx__say"), on = el("span"), off = el("span", "chatx__rest"), more = el("div", "chatx__more"), text = r.p[0] || ""; on.textContent = text; say.setAttribute("aria-hidden", "true"); say.append(on, off);
   if (text.length > 90) e.classList.add("is-long"); r.p.slice(1).forEach((x) => more.appendChild(el("p", "chatx__b", x)));
   if (r.view) VIEW[r.view](r).forEach((x) => more.appendChild(x)); else { const L = (r.cards || []).filter((c) => c.href); if (L.length) more.appendChild(links(L)); }
-  if (r.note) more.appendChild(el("p", "chatx__note", t(r.note)));
   e.append(el("p", "sr", text), say); if (more.firstChild) e.appendChild(more); e.type = { on, off, text }; return e;
 };
 const typeOut = (e) => new Promise((done) => {
@@ -243,20 +211,20 @@ const dock = () => {
   if (!reduced && ctl.animate) ctl.animate([{ transform: "translateY(" + d + "px)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.16,1,.3,1)" });
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
-/* it: what it is about, when it is known (a question picked from the list); q: the question as text */
-const ask = async (q, it) => {
+/* topic: what it is about, when it is known (a question picked from a list); q: the question as text */
+const ask = async (q, topic) => {
   q = String(q || "").trim().slice(0, 300); if (!q || busy) return; const my = visit; busy = true; form.classList.add("is-busy"); dock();
-  const turn = { q, s: it ? topicOf(it) : null, el: el("div", "chatx__turn") }, head = el("p", "chatx__you"); head.append(el("span", "sr", t("chat.you") + ": "), turn.q$ = el("span", "", q)); turn.el.appendChild(head); log.appendChild(turn.el); turns.push(turn);
+  const turn = { q, s: topic || null, el: el("div", "chatx__turn") }, head = el("p", "chatx__you"); head.append(el("span", "sr", t("chat.you") + ": "), turn.q$ = el("span", "", q)); turn.el.appendChild(head); log.appendChild(turn.el); turns.push(turn);
   turn.el.style.minHeight = log.clientHeight + "px"; if (turns.length > 1) turns[turns.length - 2].el.style.minHeight = "";   /* (the last question always gets to the top, with its answer under it) */
   log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); if (NK.sfx) NK.sfx.play("pluck"); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
-  const [ai] = await Promise.all([it ? null : serverAnswer(q).then((r) => r || (reply(q) ? null : aiAnswer(q))), wait(520)]); if (my !== visit) return;
-  turn.it = ai ? null : it || reply(q) || { kind: "none" }; turn.r = ai; const s = ai ? ai.s : topicOf(turn.it); if (s) { asked.add(s); lastTopic = s; }
-  const e = (turn.a = make(ai || answer(turn.it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
+  const [it] = await Promise.all([topic ? itOf(topic) : understand(q), wait(520)]); if (my !== visit) return;
+  turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; }
+  const e = (turn.a = make(answer(it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
   busy = false; form.classList.remove("is-busy"); over();
 };
-const pick = (s) => ask(labelOf(s), itOf(s));
+const pick = (s) => ask(labelOf(s), s);
 /* a new visit: nothing on the page but the line */
-const enter = () => { visit++; cancelAnimationFrame(typing); turns = []; log.textContent = ""; input.value = ""; busy = false; lastTopic = ""; asked.clear(); form.classList.remove("is-busy"); box.classList.add("is-empty"); Line.think(false); drawSug(); serverOn(); };
+const enter = () => { visit++; cancelAnimationFrame(typing); turns = []; log.textContent = ""; input.value = ""; busy = false; lastTopic = ""; asked.clear(); form.classList.remove("is-busy"); box.classList.add("is-empty"); Line.think(false); drawSug(); opened = performance.now(); if (NK.ask) NK.ask.load(); };
 /* a phone's keyboard covers the page without making it smaller: while you type, the chat takes the part that is left in sight (chat.css, .is-kbd) */
 const keyboard = () => {
   const V = window.visualViewport; if (!V || !NK.touch) return;
@@ -285,7 +253,7 @@ const init = () => {
     const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); L[(i + d + L.length) % L.length].focus(); });
   input.addEventListener("keydown", (e) => { if (input.value || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key !== "ArrowDown") return; const L = chips(); if (L.length) { e.preventDefault(); L[0].focus(); } });
   /* another language: the same conversation, said again (what you typed stays as you typed it) */
-  I.onLang(() => { drawSug(); turns.forEach((n) => { if (n.s) n.q$.textContent = labelOf(n.s); if (!n.a) return; const e = make(n.r || answer(n.it)); n.a.replaceWith(e); n.a = e; }); });
+  I.onLang(() => { drawSug(); turns.forEach((n) => { if (n.s) n.q$.textContent = labelOf(n.s); if (!n.a) return; const e = make(answer(n.it)); n.a.replaceWith(e); n.a = e; }); });
 };
 NK.chat = { ask, pick, intent, special, enter, fall, state: () => ({ asked: [...asked], choices: choices(), busy }), focus: () => input && input.focus({ preventScroll: true }) };
 document.readyState === "loading" ? addEventListener("DOMContentLoaded", init) : init();

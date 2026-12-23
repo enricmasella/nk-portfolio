@@ -1,7 +1,7 @@
 # ARCHITECTURE — portfolio_NK
 
 Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` minifica (ver Deploy). Scripts clásicos con `defer`, en este orden (`index.html`):
-`translations → data → core → tools → world → flight → ring → contact → logo → sound → stage → chat → nav → term → compass → main`.
+`translations → data → core → tools → world → flight → ring → contact → logo → sound → stage → ask → chat → nav → term → compass → main`.
 
 ## Capas
 | Archivo | Papel |
@@ -22,7 +22,8 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/eggs.js`, `js/wreck.js` | Comandos escondidos del terminal; la página hecha pedazos (`rm -rf /`, `corona`) |
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
 | `js/sound.js` | Sonido (solo en el chat) |
-| `js/chat.js`, `chat.css`, `api/`, `js/tools.js` | Chat (IA en el servidor, reglas y Prompt API) y herramientas WebMCP (`document.modelContext`) |
+| `js/chat.js`, `chat.css`, `js/tools.js` | Chat y herramientas WebMCP (`document.modelContext`) |
+| `js/ask.js`, `js/ask-model.js`, `assets/chat/`, `chat-model/` | El modelo del chat: lo que lo ejecuta en el navegador, sus pesos (con licencias) y cómo se entrena. `chat-model/` no se publica |
 | `system.css` | Botones, flechas, corchetes y textos pequeños, iguales en las dos páginas; se carga la última |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
 | `404.html` + `js/notfound.js` | Página 404 con ???; todas sus rutas empiezan por `/` porque responde a cualquier profundidad |
@@ -60,25 +61,16 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 ## Reparto en pantallas rápidas
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
 
-## El chat (js/chat.js, api/chat.js)
+## El chat (js/chat.js, js/ask.js)
 Una barra para escribir y las respuestas encima, en una columna. Sin personaje. Vacío, la barra está en el centro; con la primera pregunta baja al pie (`dock`).
 - **La línea (`Line`):** el subrayado de la barra es una cuerda de caracteres. Se mueve donde escribes, un pulso rojo la recorre mientras llega la respuesta y solo se dibuja si algo se mueve.
 - **Entrada (`fall`):** los trozos del ??? del selector caen y forman esa línea. Es una función pura del avance, así que al salir hace lo mismo al revés.
-- **Quién contesta:** los botones, siempre los datos de la web. Lo que se escribe va primero a la IA del servidor; si está apagada o falla, a las reglas (`reply`), y si nada encaja, a la IA del navegador (Prompt API, solo es/en).
-- **La IA del servidor (`api/chat.js`):** una función de Vercel, sin servidor aparte. Recibe la pregunta, el idioma y las seis últimas, y devuelve `{ say, show }`: sus palabras y el nombre de lo que hay que enseñar. Lo que se enseña lo hace la página con sus datos (`VIEW`), así que la IA no puede inventar enlaces.
-- **Lo que sabe (`api/_facts.js`):** los datos y frases de la web, leídos con las mismas herramientas que ofrece WebMCP (`tools.js`). No hay una segunda copia que mantener.
-- **Variables en Vercel:** `AI_MODEL`, `AI_API_KEY` y `AI_BASE_URL` (cualquier proveedor con la API de OpenAI). Si falta una, la IA está apagada. Las claves nunca van en el repo.
-- **Proveedor elegido:** Cloudflare Workers AI, modelo `@cf/google/gemma-4-26b-a4b-it`, dirección `https://api.cloudflare.com/client/v4/accounts/<cuenta>/ai/v1`. Plan gratis: 10.000 neuronas al día, unas 250 preguntas; al acabarse da error y no cobra. No usa lo escrito para entrenar.
-- **Contra abusos**, de fuera adentro. Si algo de esto corta el paso, el chat contesta por reglas:
-  - Vercel para solo los ataques DDoS, también en el plan gratis.
-  - En el cortafuegos de Vercel va una regla que pone NK en el panel: `POST /api/chat`, 20 por minuto y por IP.
-  - La función rechaza lo que no viene de la propia web, lo que no es JSON, más de 8000 letras en total y más de 10 preguntas por minuto o 40 al día y visitante (60 por minuto entre todos). Cada copia de la función cuenta por su lado.
-  - BotID (`botid`, nivel básico, gratis) comprueba que pregunta un navegador de verdad. `build.mjs` crea `js/botid.js`, que solo se carga con la IA encendida. Si no se puede comprobar, no se pregunta a la IA.
-  - Pregunta de 300 letras, respuesta de 300 tokens y 400 letras, 9 segundos de espera.
-  - Lo hablado antes llega del navegador y se puede falsear: va a la IA como texto para leer, nunca como palabras suyas.
-  - El cupo gratis del proveedor es el tope de verdad: sin tarjeta no hay gasto posible.
-- **Aviso:** con la IA encendida se dice que responde una IA y que lo escrito sale del navegador (`chat.privacy.ai`, `chat.ai.web`).
-- **Probarlo en local:** `npm run dev` no ejecuta `api/`, así que el chat va por reglas.
+- **Quién contesta:** siempre la web, con sus textos y sus datos (`answer`, `VIEW`, `TELL`). Un modelo pequeño solo decide qué respuesta toca, así que no puede inventar nada. No hay servidor: lo que se escribe no sale del navegador.
+- **El modelo (`js/ask.js`):** corre en un worker (`js/ask-model.js`), para que la página no se pare mientras piensa. `load` lo baja al abrir el chat (`assets/chat/model-1.bin.gz`, 7,2 MB), `about` da a cada tema una probabilidad y `choose` decide: un tema si está seguro, hasta tres para elegir si duda, o "no tengo respuesta".
+- **Sin modelo:** si aún no ha bajado 6 segundos después de abrir el chat (`PATIENCE`), si el visitante ahorra datos o si el navegador no puede, deciden las palabras de la pregunta (`reply`), como antes.
+- **De dónde sale:** las 4 primeras capas de paraphrase-multilingual-MiniLM-L12-v2 (Apache 2.0), con las piezas de palabras que usan el español, el catalán y el inglés, afinadas con `chat-model/questions.txt` y guardadas en 4 bits. `ask-model.js` hace las cuentas en JavaScript, sin librerías.
+- **Añadir una respuesta o un tema:** preguntas en `chat-model/questions.txt`, la respuesta en `answer` o `TELL` y su pregunta corta en `chat.q.<tema>` (3 idiomas). Después, `train.py` (unos minutos sin tarjeta gráfica) y `exam.mjs`. Si cambian los pesos, cambia el nombre del archivo en los dos sitios: se guarda en caché un año.
+- **El examen (`chat-model/exam.txt`):** preguntas que el modelo no ha visto. Nunca se copian a `questions.txt`. Si se usan para corregirlo, pasan a ser de entrenamiento y hay que escribir otras.
 
 ## Letras que giran (js/flight.js)
 Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en cuatro sitios:

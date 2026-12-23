@@ -18,11 +18,8 @@
 .chatx__form.is-busy button{opacity:.4}
 .chatx__str{position:absolute;left:0;bottom:-14px;width:100%;height:44px;pointer-events:none}
 .chatx__sug{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:10px}
-.chatx__sug button{min-height:44px;font-size:14px;color:var(--steel4);transition:color .2s}
-.chatx__sug button:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
-
-.chatx__p{display:none;margin-top:14px;font-size:12px;line-height:1.5;color:var(--steel4)}
-.is-empty .chatx__p{display:block}
+.chatx__sug button,.chatx__maybe button{min-height:44px;font-size:14px;color:var(--steel4);transition:color .2s}
+:is(.chatx__sug,.chatx__maybe) button:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
 
 /* ───────── the conversation ───────── */
 .chatx__log{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;outline-offset:-1px;--a:0px;--b:0px;-webkit-mask:linear-gradient(transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent);mask:linear-gradient(transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)}
@@ -54,7 +51,9 @@
 .chatx__links .btn,.chatx__mail .btn{min-height:40px}
 .chatx__mail{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .chatx__mail a{font:600 clamp(17px,1.9vw,31px)/1.2 var(--disp);color:#fff;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:.24em}
-.chatx__note{font-size:12px;color:var(--steel4)}
+/* not sure what was asked: up to three questions to choose from, one under the other */
+.chatx__maybe{display:grid;justify-items:start}
+.chatx__maybe button{font-size:16px;color:#d3d4d9;text-align:left}
 /* the projects: each row asks about its own */
 .chatx__pj button{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:18px;width:100%;padding:9px 0;border-top:1px solid var(--l2)}
 .chatx__pj img{display:block;width:112px;height:70px;object-fit:cover;object-position:top;background:#050506;filter:grayscale(1) brightness(.86);transition:filter .3s}
@@ -106,5 +105,4 @@ html.short .chatx__bar{padding:0}
 /* ───────── a phone's keyboard is open (js/chat.js, keyboard): the chat fills what it leaves in sight ───────── */
 html:is(.tall,.short) #chat.is-kbd{bottom:auto;padding-top:12px;padding-bottom:8px;background:#000}
 .is-kbd :is(.chatx__sug,.chatx__bar){display:none}
-html.short .is-kbd .chatx__p{display:none}
 html.kbd .hud-top{visibility:hidden}

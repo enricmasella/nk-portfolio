@@ -10,7 +10,7 @@
 - **Dependencias:** ninguna. Se puede hacer en paralelo a las demás.
 - **Estado:** aprobada, pendiente de NK.
 
-Los textos del chat cambiaron el 2026-12-23: están marcados `BORRADOR (chat minimalista)` y `BORRADOR (chat con IA)` en `translations.js`.
+Los textos del chat cambiaron el 2026-12-23: están marcados `BORRADOR (chat minimalista)` y `BORRADOR (chat con modelo)` en `translations.js`.
 
 Lista (texto ES; CA y EN en la misma clave de `translations.js`):
 

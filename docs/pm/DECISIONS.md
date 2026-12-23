@@ -14,5 +14,5 @@ Decisiones aprobadas por NK. Cambiarlas requiere su aprobación. Detalle por ron
 - **Modo chat:**
   - Muy minimalista (NK, 2026-12-23): una barra con la que hablas y te responde. Sin personaje, sin cornicello y sin combate. Se descartaron el cornicello en 3D y cuatro pantallas en ASCII.
   - Habla en primera persona, como el resto de la web.
-  - Cerebro: una IA real que solo sabe lo que hay en la web (NK, 2026-12-23), en una función de Vercel. El proveedor se cambia con variables de entorno. Si falla, reglas.
+  - Cerebro: un modelo pequeño que corre en el navegador del visitante, entiende la pregunta y elige entre las respuestas de la web (NK, 2026-12-23: "prueba con la 2"). No escribe, así que no inventa. Sin servidor, sin proveedor y sin tarjeta: NK descartó las tres cosas.
 - **Sonido:** apagado por defecto y la elección se recuerda. NK quiere sonido en toda la web "después".

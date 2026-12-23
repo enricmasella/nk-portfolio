@@ -17,7 +17,7 @@ Actualizado: 2026-12-15 (PM). Fuente: el código y `git log` del repo. [V] verif
   - terminal con `/` (`term.js`);
   - atrás del navegador (`nav.js`).
 - **Modo simple:** el portfolio como página normal (`simple.html`).
-- **Modo chat:** una barra y las respuestas (`chat.js`). IA real en `api/chat.js` si está puesta `AI_MODEL` en Vercel; si no, reglas y la IA del navegador. Datos expuestos por WebMCP (`tools.js`).
+- **Modo chat:** una barra y las respuestas (`chat.js`). Un modelo pequeño en el navegador (`ask.js`) entiende la pregunta y elige entre las respuestas escritas; mientras carga, reglas. Datos expuestos por WebMCP (`tools.js`).
 - **Sonido opcional** (Web Audio, apagado por defecto). Por ahora solo en el chat (`sound.js`).
 
 ## Calidad
