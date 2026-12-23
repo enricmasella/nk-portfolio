@@ -22,56 +22,25 @@ html.stage-lock{overflow:hidden}
 .sel__card:hover .sel__go::after,.sel__card:focus-visible .sel__go::after{width:42px;background:var(--red)}
 
 
-/* ───────── chat mode (round 31): the boss. #boss draws the fire, the cornicello and the eye over everything; #chat is the dialogue under the eye,
-   like a game's subtitles: the name plate, the words typed in, cards made of the site's data, the question line, and the history on demand ───────── */
-.boss{position:fixed;inset:0;z-index:10;visibility:hidden;pointer-events:none;overflow:hidden}
-html.boss-on .boss{visibility:visible}
-html.boss-intro .boss{pointer-events:auto;cursor:pointer}   /* (a click skips the entrance) */
-.boss__dim{position:absolute;inset:0;background:#000;opacity:0}
-.boss__cv{position:absolute;left:0;top:0}
-.boss__eye{position:absolute;left:0;top:0}
-/* round 37 (NK: "los efectos son penosos, nada espectacular: recrea una escena de aparición de boss"): the scene round it. Cinema bars close in and open
-   as the eye does; a WARNING (slow blink, once a second); its name slams in; a health bar stays at the top; one white flash */
-.boss__vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(255,26,26,.38) 100%);opacity:0;transition:opacity .4s;pointer-events:none}
-.boss[data-phase="warn"] .boss__vig{opacity:1}
-.boss__bar{position:absolute;left:0;right:0;height:11vh;background:#000;transform:scaleY(0);transition:transform .55s cubic-bezier(.7,0,.3,1);z-index:2;pointer-events:none}
-.boss__bar--t{top:0;transform-origin:top;border-bottom:1px solid rgba(255,26,26,.35)}
-.boss__bar--b{bottom:0;transform-origin:bottom;border-top:1px solid rgba(255,26,26,.35)}
-.boss[data-bars="1"] .boss__bar{transform:none}
-.boss__warn{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:14px 0;background:rgba(0,0,0,.78);text-align:center;opacity:0;z-index:3;pointer-events:none;overflow:hidden}
-.boss__warn::before,.boss__warn::after{content:attr(data-stripe);display:block;white-space:nowrap;overflow:hidden;color:var(--red);font:700 15px/1 var(--mono);letter-spacing:.1em}
-.boss__warn::before{margin-bottom:12px}
-.boss__warn::after{margin-top:12px;direction:rtl}
-.boss__wt{margin:0;font:700 clamp(52px,11vw,150px)/1 var(--disp);color:var(--red);letter-spacing:.14em;text-shadow:0 0 30px rgba(255,26,26,.55)}
-.boss__ws{margin:10px 0 0;font:400 clamp(12px,1.3vw,16px)/1 var(--mono);color:#fff;letter-spacing:.32em}
-.boss[data-phase="warn"] .boss__warn{opacity:1;animation:boss-warn 1s steps(1,end) infinite}
-@keyframes boss-warn{0%{opacity:1}72%{opacity:.18}}
-.boss__title{position:absolute;left:0;right:0;top:calc(var(--boss-eyeb,60vh) + 34px);text-align:center;opacity:0;transition:opacity .35s;z-index:3;pointer-events:none}
-.boss[data-title="1"] .boss__title{opacity:1}
-.boss__tn{margin:0;font:700 clamp(64px,9vw,128px)/.9 var(--disp);color:#fff;letter-spacing:.1em;text-shadow:0 0 26px rgba(255,26,26,.7),0 0 2px #000}
-.boss__tn::after{content:"";display:block;width:min(560px,74vw);height:3px;margin:12px auto 0;background:var(--red)}
-.boss__ts{margin:12px 0 0;font:400 clamp(13px,1.4vw,18px)/1 var(--mono);color:#fff;text-shadow:0 0 8px #000,0 0 3px #000;letter-spacing:.34em}
-@media (prefers-reduced-motion:no-preference){
-  .boss[data-title="1"] .boss__tn{animation:boss-slam .42s cubic-bezier(.2,1.4,.4,1) both}
-  .boss[data-title="1"] .boss__tn::after{animation:boss-wipe .5s .12s cubic-bezier(.7,0,.3,1) both}
-  .boss[data-title="1"] .boss__ts{animation:boss-sub .5s .25s both}
-}
-@keyframes boss-slam{0%{transform:scale(2.4);letter-spacing:.5em;opacity:0}60%{opacity:1}100%{transform:none;letter-spacing:.1em}}
-@keyframes boss-wipe{0%{transform:scaleX(0)}100%{transform:none}}
-@keyframes boss-sub{0%{opacity:0;letter-spacing:.8em}100%{opacity:1}}
-.boss__flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
-/* round 34: how to skip the entrance, small, at the bottom; a touch screen says tap */
-.boss__skip{position:absolute;right:max(var(--padr),20px);bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--steel4);opacity:0;transition:opacity .4s;pointer-events:none}
-.boss__skip span+span,html.touch .boss__skip span:first-child{display:none}
-html.touch .boss__skip span+span{display:inline}
-html.boss-intro .boss[data-phase="thrust"] .boss__skip,html.boss-intro .boss[data-phase="dive"] .boss__skip,html.boss-intro .boss[data-phase="blaze"] .boss__skip,html.boss-intro .boss[data-phase="pop"] .boss__skip,html.boss-intro .boss[data-phase="dim"] .boss__skip,html.boss-intro .boss[data-phase="warn"] .boss__skip{opacity:.8}
-html.boss-gone .logo{visibility:hidden}
-html.boss-on .dock,html.boss-on .hud-top .back-w,html.boss-on .hint{visibility:hidden}
+/* ───────── chat mode: #horn draws the cornicello over everything (js/horn.js); #chat is the dialogue on its two sides (chat.css) ───────── */
+.horn{position:fixed;inset:0;z-index:10;visibility:hidden;pointer-events:none;overflow:hidden}
+html.horn-on .horn{visibility:visible}
+html.horn-intro .horn{pointer-events:auto;cursor:pointer}   /* (a click skips the entrance) */
+.horn__dim{position:absolute;inset:0;background:#000;opacity:0}
+.horn__cv{position:absolute;left:0;top:0}
+.horn__skip{position:absolute;right:max(var(--padr),20px);bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font:400 12px/1 var(--mono);color:var(--steel4);opacity:0;transition:opacity .4s;pointer-events:none}
+.horn__skip span+span,html.touch .horn__skip span:first-child{display:none}
+html.touch .horn__skip span+span{display:inline}
+html.horn-intro .horn:is([data-phase="up"],[data-phase="drop"]) .horn__skip{opacity:1}
+html.horn-on .dock,html.horn-on .hud-top .back-w,html.horn-on .hint{visibility:hidden}
+/* the mark of the corner takes a breath and goes up: it is what comes down in the middle; on the way out it drops back */
+html.horn-up .logo{transform:translateY(-190px);visibility:hidden}
+@media (prefers-reduced-motion:no-preference){html.horn-up .logo{transition:transform .5s cubic-bezier(.6,-.45,.8,.3),visibility 0s .5s}}
 @keyframes logo-drop{0%{transform:translateY(-170px)}62%{transform:translateY(6px)}80%{transform:translateY(-3px)}100%{transform:none}}
 .logo--drop{animation:logo-drop .7s cubic-bezier(.5,0,.75,0) both}
 .logo--drop{animation-timing-function:cubic-bezier(.3,1.2,.5,1)}
-html.boss-on #chat{z-index:11}
-html.boss-on:not(.boss-intro) .hud-top{z-index:12}   /* (2026-12-21: once the entrance is over, the top bar (terminal, language, github) sits above the fire, legible) */
+html.horn-on #chat{z-index:11}
+html.horn-on .hud-top{z-index:12}   /* (the top bar: terminal, language, github) */
 @keyframes blink{50%{opacity:0}}
 
 /* ───────── the scan line that closes the landing when simple mode is chosen (simple.css opens the page with the same line) ───────── */
@@ -127,15 +96,11 @@ html.short .sel__go{margin-top:0}
 html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity:1;min-height:var(--vh);padding-top:96px}
 html.flat:not([data-stage="exp"]) .it:not(.it--h){display:none}
 html.flat[data-stage="exp"] .it--h{display:none}
-html.flat:not(.boss-on) #chat{z-index:6}
+html.flat:not(.horn-on) #chat{z-index:6}
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}
 }
-/* no panels (round 13): the place of chat has no box of its own; the words float, held up by a dark halo */
-.chatx__box{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.chatx__box.bk::before{display:none}
-.chatx__box{text-shadow:0 0 22px rgba(0,0,0,.95),0 0 3px #000}
 
 /* round 13 · the selector floats in the space: no card, no box, no corners; the drawing is what you choose.
    Pointing at one mode dims the other two (the box never moves); the dash only changes ink. */
@@ -148,5 +113,3 @@ html.flat:not(.boss-on) #chat{z-index:6}
 .sel__go::after{width:28px;transition:background .2s}
 .sel__card:hover .sel__go::after,.sel__card:focus-visible .sel__go::after{width:28px}
 @media (prefers-reduced-motion:reduce){.sel__card>*{transition:none}}
-.boss__skip{z-index:5}
-html.boss-title #chat .chatx__box{opacity:0!important;transition:none}

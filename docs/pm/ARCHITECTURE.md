@@ -1,7 +1,7 @@
 # ARCHITECTURE — portfolio_NK
 
 Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` minifica (ver Deploy). Scripts clásicos con `defer`, en este orden (`index.html`):
-`translations → data → core → tools → world → flight → ring → contact → logo → sound → eye → boss → stage → chat → nav → term → compass → main`.
+`translations → data → core → tools → world → flight → ring → contact → logo → sound → horn → stage → chat → nav → term → compass → main`.
 
 ## Capas
 | Archivo | Papel |
@@ -17,7 +17,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/stage.js` | Del landing a un modo (simple / experience / chat) |
 | `js/nav.js`, `js/term.js` | Atrás del navegador; terminal con `/` |
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
-| `js/boss.js`, `js/eye.js`, `js/sound.js` | Entrada del boss, ídolo, ojo y sonido |
+| `js/horn.js`, `js/sound.js` | ??? en 3D (el cornicello del chat) y sonido |
 | `js/chat.js`, `chat.css`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
 | `system.css` | Botones, flechas, corchetes y textos pequeños, iguales en las dos páginas; se carga la última |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
@@ -28,7 +28,6 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 - **Visual:** paleta negro / blanco / rojo `#ff1a1a`; fuentes Tektur (`--disp`) y Share Tech Mono (`--mono`).
 - **Movimiento reducido:** `NK.reduced` en JS y `prefers-reduced-motion` en CSS.
 - **Calidad:** tier ≥ 1 (los móviles empiezan ahí) significa menos partículas, menos rayos y re-bake más lento.
-- **Assets:** `assets/boss-idol.webp`. Canales: R = luz, G = grietas, A = forma.
 
 ## Deploy
 - **Dónde:** Vercel, proyecto `nk_portfolio`, dominio `nk-dev.site`. Push a `main` = producción.
@@ -57,11 +56,18 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 ## Reparto en pantallas rápidas
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
 
-## El chat como combate (js/chat.js)
-- **Secretos:** `SECRETS` son las 11 cosas que se pueden descubrir (proyectos, cada proyecto, stack, si busca trabajo, sobre Enric, contacto y CV). La barra de vida tiene un trozo por secreto y cada respuesta nueva quita uno (`NK.boss.hit`). Sin secretos sale "dar el golpe final" (`NK.boss.fall`). Nada está bloqueado: cualquier pregunta se responde siempre.
-- **Opciones:** `choices()` propone hasta cuatro, primero lo que falta por descubrir. Se eligen con clic, flechas o las teclas 1 a 4 con la caja vacía.
+## El chat (js/horn.js, js/chat.js)
+??? es el cornicello del logo, en 3D, colgado de un cordón en el centro. Sus palabras van a su izquierda y lo que enseña, a su derecha; en un móvil cuelga arriba y todo va debajo.
+- **El cuerpo (`body`):** mallas hechas con curvas al arrancar, sin archivos ni librerías. `horn` es el cuerno; los párpados son su misma piel, empujada por la bola del ojo, y la abertura se recorta en el shader (`LID`). Por eso el ojo está dentro y no encima.
+- **La piel (`Skin`):** una sola línea de texto enrollada, con los textos de la web en el idioma activo (`write`). Lo que se le pregunta se queda escrito en rojo (`scar`).
+- **La pregunta y la respuesta:** `swallow` lleva las letras de la pregunta a la pupila; `speak` saca las de la respuesta y cada una aterriza en su sitio de la página (`places` en chat.js, que destapa la letra real cuando llega). Al hablar de un proyecto, su captura se ve en la pupila (`show`).
+- **El cordón (`sub`):** cadena de puntos con un peso (Verlet, 120 pasos por segundo). Se puede agarrar y lanzar. El giro (`yaw`) mira hacia donde mira el ojo; si le insultan, da la espalda (`B0.back`).
+- **Humor (`mood`):** calm, amused, laugh, angry, rage y summon mueven párpados, balanceo y cola.
+- **Entrada:** la marca sube desde su esquina, el cornicello cae (`UP`, `T`), el cordón lo frena y se abre el ojo. La segunda vez en la misma visita va más rápida. Un clic, Esc, Enter o Espacio la saltan.
+- **Preguntas (`choices`):** hasta cuatro, primero lo que aún no se ha preguntado. Nada está bloqueado.
 - **Pruebas:** cada respuesta enseña su `VIEW` (capturas, cifras, tablas o el correo), hecha solo con los datos de la web.
-- **Escena:** el ídolo sale en el centro y se aparta a la izquierda al despertar (`S.side` en `boss.js`). En un móvil va arriba y las palabras debajo.
+- **En un móvil** se encoge y sube cuando hay algo que enseñar (`small`), y la cola se pierde en negro sobre las palabras (`fade`).
+- **Sin WebGL2** el chat funciona igual, sin nadie en el centro. Con movimiento reducido cuelga quieto y nada vuela.
 
 ## Letras que giran (js/flight.js)
 Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en cuatro sitios:
@@ -83,7 +89,7 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
 
 ## Entrar en un modo con un clic (js/stage.js)
-No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad del jefe, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` o `#chat` (404, recargar) no se enseña el selector: empieza ya con la figura en el centro (`take`). Desde dentro de la experiencia se entra con `open` (ver "De una pantalla a otra").
+No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` o `#chat` (404, recargar) no se enseña el selector: empieza ya con la figura en el centro (`take`). Desde dentro de la experiencia se entra con `open` (ver "De una pantalla a otra").
 
 ## El polvo: de qué se forma el anillo (js/flight.js, `grains`)
 El anillo del selector nunca aparece de la nada: unos miles de granos salen de lo que se deja, giran juntos y aterrizan en su sitio, y la roca solo se ve donde ya han llegado (`shown`). Todo depende de un solo reloj `c` (0 a 1). Esto es solo la primera vez que se forma; de una pantalla a otra, ver "De una pantalla a otra".

@@ -1,7 +1,7 @@
 /* Stage: the way from the landing into a mode.
    landing  the hero, then (scrolling) the selector of three modes: the end of the page
    pick     a mode was chosen: the other two step aside and its words go out. Experience's body falls to pieces where it stands; the others come to the middle (Escape turns back)
-   commit   without a stop: into the mode. Experience's pieces build the ring of the selector of worlds, chat's ??? burns away as its boss comes, the scan line takes simple's page
+   commit   without a stop: into the mode. Experience's pieces build the ring of the selector of worlds, chat's ??? burns away as the cornicello comes down, the scan line takes simple's page
    exp      the experience: the selector of worlds and its four worlds (flight.js), chat: its place, simple: the page simple.html (opened with the scan line)
    home     between the landing and a screen of the experience, either way: what you leave comes apart and builds the other one (B.trip, js/flight.js; js/dust.js)
    Every transition is a pure function of ONE progress, X (0 → 1 = pick, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
@@ -77,7 +77,7 @@ const pick = (mode, card) => {
   take(mode, card, B.cam || 0);
   go(1, RATE.pick, commit);
 };
-let bossWait = false;
+let hornWait = false;
 const back = () => {
   if (S.name !== "pick" || !(X > 0)) return;
   go(0, RATE.back, leave);
@@ -85,13 +85,13 @@ const back = () => {
 const commit = () => {
   if (S.name !== "pick" || X < 1 || tw) return;
   setName("commit");
-  /* round 31: chat mode is a boss: its entrance (boss.js) plays over the commit, and the chat begins when it is over */
-  const boss = S.mode === "chat" && NK.boss; if (boss) { bossWait = true; NK.boss.play(() => { bossWait = false; if (S.name === "commit" && S.mode === "chat" && !tw) arrive(); }); }
-  go(2, S.mode === "experience" ? RATE.enter : boss ? 700 : RATE.commit, arrive);
+  /* chat: ??? comes down (horn.js) over the commit, and the chat begins when it is awake */
+  const horn = S.mode === "chat" && NK.horn; if (horn) { hornWait = true; NK.horn.play(() => { hornWait = false; if (S.name === "commit" && S.mode === "chat" && !tw) arrive(); }); }
+  go(2, S.mode === "experience" ? RATE.enter : horn ? 700 : RATE.commit, arrive);
 };
 /* to: a world, if it is the browser's back that asks (the button goes to the modes, as it says) */
 const chatBack = (to) => {
-  if (S.name !== "chat") return; if (NK.boss) NK.boss.leave(); setName("commit"); const w = to && NK.dust.ok() ? to : null;
+  if (S.name !== "chat") return; if (NK.horn) NK.horn.leave(); setName("commit"); const w = to && NK.dust.ok() ? to : null;
   if (w) go(1, 1100, () => toWorld(w, "chat")); else go(0, RATE.rewind, leave);
 };
 /* ───────── a mode, from inside the experience ─────────
@@ -115,7 +115,7 @@ const toWorld = (key, mode) => {
 };
 /* back at the selector: everything as it was */
 const leave = () => {
-  X = 0; tw = null; S.T = S.C = 0; S.mode = null; S.talk = false; bossWait = false;
+  X = 0; tw = null; S.T = S.C = 0; S.mode = null; S.talk = false; hornWait = false;
   B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0; B.cross = cells = null;
   rest();
   setName("landing");
@@ -136,7 +136,7 @@ const arrive = () => {
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = S.href || "simple.html?lang=" + I.getLang();
-  } else { if (bossWait) return; setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would cover the words: the dialogue itself takes the focus, the question box waits for a tap) */   /* into the question box */
+  } else { if (hornWait) return; setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would cover the words: the dialogue itself takes the focus, the question box waits for a tap) */   /* into the question box */
 };
 
 /* ───────── the experience ↔ the hero ─────────
@@ -198,7 +198,7 @@ const render = (t, now) => {
   const Sc = NK.scroll; if (!Sc) return;
   if (S.name === "home") { if (B.fly && B.fly.dust) put(sel, opx(B.wv("sel"))); else renderHome(); return; }
   if (S.name === "exp") return;
-  const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, boss = mode === "chat" && !!NK.boss, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
+  const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, horn = mode === "chat" && !!NK.horn, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
   S.T = T; S.C = C;
 
   /* the selector: it comes in with the end of the scroll, and goes out around the chosen body */
@@ -214,7 +214,7 @@ const render = (t, now) => {
   });
   put(selH, op((FLAT ? 1 : W(0.42, 0.72, p)) * (1 - W(0, 0.3, T))));
   let shown = landK > 0.02; if (FLAT) { const r = sel.getBoundingClientRect(); shown = r.bottom > 0 && r.top < innerHeight; }
-  if (!warm && !FLAT && idle && landK > 0.9) { warm = 1; setTimeout(B.warm, 300); }
+  if (!warm && !FLAT && idle && landK > 0.9) { warm = 1; setTimeout(B.warm, 300); if (NK.horn) setTimeout(NK.horn.warm, 900); }
   if (shown && X === 0) {   /* the bodies take turns, so no frame pays for all three: one a frame on a fast screen or a slow phone, two at 60 Hz (each has its own limit, solids.js) */
     const n = tt === 0 ? plates.length : now - pNow < 12 || (NK.touch && Q1()) ? 1 : 2; for (let i = 0; i < n; i++) plates[pTurn = (pTurn + 1) % plates.length].draw(tt && tt - held[pTurn], form(pTurn, p)); }
   pNow = now;
@@ -224,7 +224,7 @@ const render = (t, now) => {
     if (gone < 1 || !cells.off) { cells.off = gone >= 1; plates[ci].draw(tt && tt - held[ci], 1, gone); }
   } else if (X > 0 && chosen) {
     /* chat's ??? burns away, cell by cell, as it gets there and the dark falls on it (and comes back the same way); simple's page only comes a little nearer: the scan line takes it */
-    const fire = boss && !FLAT, gone = fire ? clamp((X - burn0) / burnD) : 0, out = fire ? (gone < 1 ? 1 : 0) : boss ? 1 - W(0, 0.35, C) : mode === "simple" ? 1 : 1 - W(0.3, 0.72, C), m = W(0, 1, T), z = lerp(1, s1, m) * (1 + (mode === "simple" ? 0.35 * C * C : 0));
+    const fire = horn && !FLAT, gone = fire ? clamp((X - burn0) / burnD) : 0, out = fire ? (gone < 1 ? 1 : 0) : horn ? 1 - W(0, 0.35, C) : mode === "simple" ? 1 : 1 - W(0.3, 0.72, C), m = W(0, 1, T), z = lerp(1, s1, m) * (1 + (mode === "simple" ? 0.35 * C * C : 0));
     chosenKids.forEach((e) => { if (e.classList.contains("sel__art")) put(e, opx(out), FLAT ? "" : "translate3d(" + (dx * m).toFixed(1) + "px," + (dy * m).toFixed(1) + "px,0) scale(" + z.toFixed(3) + ")"); else put(e, opx(1 - W(0, 0.45, T))); });
     if (out > 0.01) { plates[ci].draw(tt && tt - held[ci], 1, gone, fire); }
   }
@@ -245,7 +245,7 @@ const render = (t, now) => {
 
   /* the place of chat */
   vis(chat, mode === "chat" && C > 0.55); cls(chat, "is-live", S.name === "chat");
-  { const k = mode === "chat" ? (NK.boss ? (S.name === "chat" || NK.stage.talk ? 1 : 0) : W(0.6, 0.9, C)) : 0; put(chatBox, opx(k), rise(k, 12)); }   /* (round 31: the dialogue comes in when the eye wakes) */
+  { const k = mode === "chat" ? (NK.horn ? (S.name === "chat" || NK.stage.talk ? 1 : 0) : W(0.6, 0.9, C)) : 0; put(chatBox, opx(k), rise(k, 12)); }   /* (the dialogue comes in when the eye opens) */
 
   /* the scan line that closes the landing on its way to simple mode */
   const v = mode === "simple" ? W(0.02, 0.96, C) : 0; vis(veil, v > 0.001);

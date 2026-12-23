@@ -43,8 +43,6 @@ Lista (texto ES; CA y EN en la misma clave de `translations.js`):
 | 34 | `boss.skip` | [esc] saltar |
 | 34 | `boss.skipT` | toca para saltar |
 | 34 | `chat.sound` | sonido |
-| 37 | `boss.warn` | algo se acerca |
-| 37 | `boss.title` | guardián del portafolio |
 | 28 | `term.open` | abrir la terminal |
 | 28 | `term.title` | terminal |
 | 28 | `term.hello` | escribe help para ver qué puedes hacer aquí. Esc cierra. |

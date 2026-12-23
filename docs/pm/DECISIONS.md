@@ -15,13 +15,7 @@ Decisiones aprobadas por NK. Cambiarlas requiere su aprobación. Detalle por ron
   - Nombre "???", que se niega a decir su nombre.
   - Personalidad: demonio teatral que guarda el portafolio. Habla de Enric en tercera persona ("el humano") y llama al visitante "mortal". Amenaza y se burla, pero siempre responde.
   - Cerebro: IA del navegador (Prompt API) + reglas. No hay IA en catalán: ni la Prompt API ni la Translator API lo soportan.
-  - Diálogo como subtítulos de videojuego, sin viñeta (rediseño pedido por NK el 2026-12-22): ídolo a un lado, palabras al otro y opciones estilo RPG al pie.
-- **Entrada del boss:**
-  - El símbolo siempre sale volando de la esquina.
-  - Escena de boss (ronda 37): WARNING, bandas, destello único, título, barra de vida.
-  - Se puede saltar; la 2.ª vez en la sesión va ×1.5.
-- **Cornicello:**
-  - Ídolo de piedra en ASCII denso, sacado de la imagen de referencia de NK (ronda 38).
-  - Animaciones de entrada, continuas y esporádicas.
-  - Sin grietas rojas por encima del cuerpo (ronda 35).
+  - Sin estilo de combate (NK, 2026-12-23): fuera el aviso WARNING, la barra de vida, los golpes y el fuego. Quien habla es el cornicello con el ojo, en 3D y en el centro.
+- **Entrada del chat:** el símbolo siempre sale de la esquina. Se puede saltar; la 2.ª vez en la sesión va más rápida.
+- **Cornicello:** el del logo (corona con cruz y cuerno), con el ojo dentro del cuerno y la piel hecha de texto. Sustituye al ídolo de piedra de la ronda 38.
 - **Sonido:** apagado por defecto y la elección se recuerda. NK quiere sonido en toda la web "después".

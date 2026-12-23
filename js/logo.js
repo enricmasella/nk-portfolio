@@ -105,7 +105,6 @@ const SRC = new Float32Array(GC * GR); ROWS.forEach((row, y) => { for (let x = 0
 /* the same symbol coarser: f x f cells become one dot */
 const pool = (f, gain) => { const c = GC / f, r = GR / f, d = new Float32Array(c * r); for (let y = 0; y < GR; y++) for (let x = 0; x < GC; x++) d[((y / f) | 0) * c + ((x / f) | 0)] += SRC[y * GC + x]; for (let i = 0; i < d.length; i++) d[i] = Math.pow(clamp((d[i] / (f * f)) * gain), 0.9); return { c, r, d }; };
 const DOTS = pool(4, 1.9);   /* 16 x 23 dots */
-/* (round 31: the boss of the chat mode draws this same symbol, flying and large: it reads the grid from here) */
 NK.logoMark = { SRC, GC, GR, DOTS, rect: () => { const a = $(".logo"); return a ? a.getBoundingClientRect() : null; } };
 
 /* ───────── fire: noise, and the shape the symbol gives it ───────── */
@@ -189,7 +188,7 @@ NK.boot(() => {
   const cv = (st.cv = a.querySelector("canvas")); if (!cv) return; st.g = cv.getContext("2d");
   layout(); NK.onResize(layout); NK.onQuality(layout);
   NK.onFrame((t) => {
-    if (NK.covered) return;   /* (round 31: the symbol has flown off: the boss has its corner) */
+    if (NK.covered) return;   /* (in the chat the symbol has left its corner) */
     if (reduced) { if (st.still) { draw(2.6, 1); st.still = false; } return; }   /* one still frame */
     if (!NK.started) { if (st.still) { draw(0, 0); st.still = false; } return; }   /* the emblem alone until the page has come in */
     if (!st.t0) st.t0 = t;

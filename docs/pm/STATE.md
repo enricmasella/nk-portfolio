@@ -17,12 +17,7 @@ Actualizado: 2026-12-15 (PM). Fuente: el código y `git log` del repo. [V] verif
   - terminal con `/` (`term.js`);
   - atrás del navegador (`nav.js`).
 - **Modo simple:** el portfolio como página normal (`simple.html`).
-- **Modo chat ("???"):**
-  - entrada de boss: WARNING, bandas de cine, vuelo del símbolo, fuego;
-  - ídolo de piedra en ASCII denso (`assets/boss-idol.webp`), ojo procedural (`eye.js`);
-  - título y barra de vida;
-  - animaciones continuas y esporádicas;
-  - respuestas por reglas + Prompt API del navegador (solo es/en); datos expuestos por WebMCP (`tools.js`).
+- **Modo chat ("???"):** el cornicello del logo en 3D, colgado en el centro (`horn.js`); respuestas por reglas + Prompt API del navegador (solo es/en); datos expuestos por WebMCP (`tools.js`).
 - **Sonido opcional** (Web Audio, apagado por defecto). Por ahora solo en el chat (`sound.js`).
 
 ## Calidad
