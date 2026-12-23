@@ -203,7 +203,17 @@ const stringsHero = {
     "hero.mail": "open to work and projects",   // BORRADOR (revisión de diseño)
     "hero.cta": "view projects",
     "hero.photoAlt": "Portrait of Enric Masella.",
-    "hero.monoAlt": "Portrait frame with the initials NK drawn in characters."
+    "hero.monoAlt": "Portrait frame with the initials NK drawn in characters.",
+    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
+    "mirror.on": "take my place",
+    "mirror.off": "turn camera off",
+    "mirror.s.off": "With your camera. Nothing is saved or sent.",
+    "mirror.s.ask": "Your browser is asking you for permission.",
+    "mirror.s.on": "Only you see it. Nothing is saved or sent.",
+    "mirror.s.lost": "I can't see your face. Look at the camera.",
+    "mirror.s.no": "The camera is blocked. Allow it in your browser and try again.",
+    "mirror.s.none": "I can't find a camera on this device.",
+    "mirror.s.busy": "The camera won't start. Another app may be using it."
   },
   es: {
     "hero.logoLabel": "Enric Masella, volver arriba",
@@ -222,7 +232,17 @@ const stringsHero = {
     "hero.mail": "abierto a trabajo y proyectos",   // BORRADOR (revisión de diseño)
     "hero.cta": "ver proyectos",
     "hero.photoAlt": "Retrato de Enric Masella.",
-    "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres."
+    "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres.",
+    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
+    "mirror.on": "ponte en mi sitio",
+    "mirror.off": "apagar la cámara",
+    "mirror.s.off": "Con tu cámara. No se guarda ni se envía nada.",
+    "mirror.s.ask": "Tu navegador te está pidiendo permiso.",
+    "mirror.s.on": "Solo lo ves tú. No se guarda ni se envía.",
+    "mirror.s.lost": "No te veo la cara. Mira a la cámara.",
+    "mirror.s.no": "La cámara está bloqueada. Permítela en el navegador y prueba otra vez.",
+    "mirror.s.none": "No encuentro ninguna cámara en este dispositivo.",
+    "mirror.s.busy": "La cámara no arranca. Puede que la esté usando otra aplicación."
   },
   ca: {
     "hero.logoLabel": "Enric Masella, torna a dalt",
@@ -241,7 +261,17 @@ const stringsHero = {
     "hero.mail": "obert a feina i projectes",   // BORRADOR (revisión de diseño)
     "hero.cta": "veure projectes",
     "hero.photoAlt": "Retrat d'Enric Masella.",
-    "hero.monoAlt": "Marc de retrat amb les inicials NK dibuixades amb caràcters."
+    "hero.monoAlt": "Marc de retrat amb les inicials NK dibuixades amb caràcters.",
+    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
+    "mirror.on": "posa't al meu lloc",
+    "mirror.off": "apagar la càmera",
+    "mirror.s.off": "Amb la teva càmera. No es desa ni s'envia res.",
+    "mirror.s.ask": "El navegador et demana permís.",
+    "mirror.s.on": "Només ho veus tu. No es desa ni s'envia.",
+    "mirror.s.lost": "No et veig la cara. Mira a la càmera.",
+    "mirror.s.no": "La càmera està bloquejada. Permet-la al navegador i torna-ho a provar.",
+    "mirror.s.none": "No trobo cap càmera en aquest dispositiu.",
+    "mirror.s.busy": "La càmera no arrenca. Potser la fa servir una altra aplicació."
   }
 };
 
