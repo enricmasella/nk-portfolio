@@ -1561,6 +1561,7 @@ const stringsCase = {
 const stringsSecrets = {
   en: {
     "sec.count": "secrets {n}/{total}",   // BORRADOR (secretos)
+    "sec.sign": "{total} secrets hidden here",   // BORRADOR (secretos)
     "sec.found": "secret found, {n}/{total}: {name}",   // BORRADOR (secretos)
     "sec.head": "{n} of {total} secrets found:",   // BORRADOR (secretos)
     "sec.help": "what is hidden in this site: {n}/{total}",   // BORRADOR (secretos)
@@ -1615,6 +1616,7 @@ const stringsSecrets = {
   },
   es: {
     "sec.count": "secretos {n}/{total}",   // BORRADOR (secretos)
+    "sec.sign": "hay {total} secretos escondidos",   // BORRADOR (secretos)
     "sec.found": "secreto encontrado, {n}/{total}: {name}",   // BORRADOR (secretos)
     "sec.head": "{n} de {total} secretos encontrados:",   // BORRADOR (secretos)
     "sec.help": "lo que hay escondido en esta web: {n}/{total}",   // BORRADOR (secretos)
@@ -1669,6 +1671,7 @@ const stringsSecrets = {
   },
   ca: {
     "sec.count": "secrets {n}/{total}",   // BORRADOR (secretos)
+    "sec.sign": "hi ha {total} secrets amagats",   // BORRADOR (secretos)
     "sec.found": "secret trobat, {n}/{total}: {name}",   // BORRADOR (secretos)
     "sec.head": "{n} de {total} secrets trobats:",   // BORRADOR (secretos)
     "sec.help": "el que hi ha amagat en aquest web: {n}/{total}",   // BORRADOR (secretos)
