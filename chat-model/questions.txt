@@ -1846,3 +1846,135 @@ tengo [varios candidatos/diez perfiles parecidos/otra persona con más experienc
 [dónde/en qué sitio] [se ve/puedo mirar/está] [el código/el código fuente/tu github] | [tu código/lo que haces] es [público/abierto/open source] | me gustaría [revisar/leer/mirar] [tu código/cómo programas/algún repositorio tuyo]
 # none
 [qué/cuál] [es la mejor pizza de/es el río más largo de/hora es en/moneda usan en] [italia/japón/argentina/europa] | [recomiéndame/búscame/dime] [una serie/un libro/un hotel barato/un restaurante cerca] | [cómo se hace/cómo preparo/cuánto tarda] [una tortilla/un arroz/el pollo al horno] | [quién ganó/cómo quedó] [el partido/el mundial/la carrera de ayer] | [cuéntame/dime] [un chiste/una adivinanza/algo gracioso] | [cuánto es/calcula/súmame] [doce por siete/la raíz de nueve/tres más cinco] | [tradúceme/escríbeme/resúmeme] [este texto/una carta/un artículo/una redacción] | [ponme/reserva/pide] [una alarma/música/un taxi/una mesa] | [me duele/tengo] [la cabeza/la barriga/fiebre], qué tomo | quién [inventó el teléfono/pintó las meninas/es el presidente de francia] | va a [llover/nevar/hacer calor] mañana | cómo se dice gracias en japonés
+# about
+Preséntate en un par de líneas, por favor | Fes-me una mica de presentació, qui hi ha a l'altra banda? | No idea whose portfolio this is, fill me in
+# projects
+Quiero cotillear lo que has programado, ¿qué me enseñas? | Quines aplicacions has desenvolupat pel teu compte? | Can you walk me through things you've shipped?
+# stack:chess
+Si abro el proyecto de ajedrez por dentro, ¿qué herramientas me encuentro?
+# avail
+En mi empresa buscamos un programador junior, ¿te encajaría? | Necessito renovar la pàgina del meu hotel, m'hi pots donar un cop de mà? | We have an opening for a junior developer, would you consider it?
+# strong
+¿Cómo reaccionas cuando un cliente cambia de idea a última hora? | Tinc vint currículums sobre la taula, per què m'hauria de quedar amb el teu?
+# private
+¿Tienes carnet de conducir y coche propio? | How much would you charge us per month?
+# langs
+Tenemos clientes en París, ¿te manejarías con ellos en su idioma?
+# pkc.points
+¿De qué manera se decide quién va primero en el campeonato?
+# site
+¿Con qué has montado este portfolio?
+# none
+Necesito un remedio para el dolor de espalda | Em recomanes un bon restaurant per sopar avui? | Translate this paragraph into German for me
+# skills
+Et defenses amb bases de dades com MySQL?
+# study
+Quina formació tens com a informàtic? | Are you still in school or have you graduated?
+# job
+En quins llocs has treballat abans d'ara? | Tell me about any professional experience you've had
+# contact
+Vull fer-te arribar una oferta, per on te l'envio?
+# snap.cheat
+Hi ha manera de fer trampa quan jugues a SnapRoulette?
+# next
+What sort of role would make you happy a few years from now?
+# chess.check
+How can I be sure the chess lines you teach are correct?
+# hobbies
+Got any passions that have nothing to do with computers?
+# about
+Acabo de llegar a tu web, ponme en contexto sobre ti | No et conec de res, em situes una mica? | So, who built all this and what's your story?
+# projects
+Dime alguna web tuya que pueda abrir ahora mismo | De tot el que has programat, què està ja en marxa? | Show me something you made that I can actually try
+# skills
+¿Te manejas tanto con la parte visual como con la del servidor? | Has tocat mai Docker o això encara no? | How comfortable are you writing SQL by hand?
+# avail
+Mi hermana abre una pastelería y le vendría bien una página, ¿la harías tú? | Som una associació petita i busquem algú que ens refaci el web, hi estaries interessat? | Our bakery needs a new website, is that something you'd take on?
+# strong
+Convénceme de que eres mejor opción que alguien con más años de experiencia | Quan un projecte s'embolica, com te'n surts? | Why should I pick you over a more senior developer?
+# job
+¿En qué sitios te han pagado ya por programar?
+# snap.photos
+Si subo una imagen mía a SnapRoulette, ¿quién más la acaba viendo?
+# ai
+¿El código lo escribes tú o te lo escribe ChatGPT?
+# private
+¿Cuál es tu número de la seguridad social? | Quin sou demanaries per començar amb nosaltres?
+# none
+¿Me escribes un poema sobre el mar? | Em pots dir quant fan set per vuit? | How many planets are there in the solar system?
+# next
+Com t'imagines la teva vida laboral d'aquí a uns quants anys?
+# langs
+Amb quines llengües et pots entendre amb un client?
+# pkc.why
+Quina necessitat hi havia darrere del web del campionat de karts?
+# contact
+I'd like to talk to you about a role, what's the easiest way to do it?
+# code
+Is any of your work open source so I can review it?
+# study
+What are you studying, and when do you finish?
+# site
+Did you use a template for this portfolio or write it yourself?
+# snap.photos
+[cuando subo/si pongo/al compartir/si meto] [una foto/un vídeo/mis imágenes/algo mío] [en la partida/en el juego/en snaproulette/en la sala], [quién la ve/quién tiene acceso/a dónde va/dónde acaba/se queda guardada/alguien de fuera puede verla/la borráis luego] | [me da cosa/no me fío de/me preocupa] subir [fotos personales/imágenes de mis amigos/vídeos privados] [a snaproulette/a ese juego] | [cuánto tiempo/hasta cuándo] [guarda/conserva/se quedan] las fotos [snaproulette/en el servidor/después de jugar] | [los demás jugadores/un desconocido/tú mismo] [podéis/puede/pueden] [descargar/ver/quedarse] mis fotos de snaproulette | qué privacidad tiene snaproulette | [se borran/desaparecen/eliminas] las fotos al [acabar la partida/salir/cerrar la sala]
+# snap.cheat
+[cómo sabe/puede saber] un jugador de quién es la foto [antes de votar/sin adivinar/haciendo trampa] en snaproulette | [un hacker/alguien que sepa programar/un listillo] [puede ganar siempre/vería la respuesta/descubriría al dueño] en snaproulette | [está protegido/es seguro/aguanta] snaproulette contra [tramposos/trampas/los que miran la consola] | se puede [hackear/trucar/amañar] [una partida/los puntos] de snaproulette
+# snap.why
+[cómo se te ocurrió/qué te llevó a hacer/por qué montaste/para qué hiciste] [snaproulette/un juego de fotos/el juego de adivinar fotos] | la historia de snaproulette
+# snap.app
+[me la puedo instalar/hay versión para móvil/está en la play store/está en la app store], la de snaproulette | [tengo que descargar algo/hace falta instalar algo] para jugar a snaproulette
+# snap.size
+[somos/vamos a ser] [seis/veinte/dos/muchos] amigos, [podemos jugar todos/cabemos] a snaproulette | [cuánto cuesta/hay que pagar por/hay que registrarse para] jugar a snaproulette
+# snap.drop
+[se me cayó/se me fue/pierdo] [internet/el wifi/la conexión] [en medio de/durante] una partida de snaproulette, [y ahora qué/puedo volver/pierdo mis puntos]
+# project:snap
+[qué tal/qué es/cuéntame/de qué trata/enséñame/quiero jugar a/cómo funciona/cómo se juega a] [snaproulette/tu juego de fotos/la ruleta de fotos/el juego multijugador]
+# stack:snap
+[por dentro/técnicamente/a nivel técnico], [cómo está hecho/qué usa/qué lleva] [snaproulette/el juego de fotos] | [qué lenguaje/qué herramientas/qué base de datos/qué servidor] [hay detrás de/usa/mueve] [snaproulette/el juego de fotos]
+# stack:chess
+[por dentro/técnicamente/a nivel técnico/a nivel de código], [cómo está hecho/qué usa/qué lleva/qué herramientas tiene] [nk_chess/el proyecto de ajedrez/la web de ajedrez] | [qué lenguaje/qué herramientas/qué base de datos/qué librerías/qué motor] [hay detrás de/usa/mueve/encuentro en] [nk_chess/tu proyecto de ajedrez/la plataforma de ajedrez]
+# stack:pkc
+[por dentro/técnicamente/a nivel técnico], [cómo está hecha/qué usa/qué lleva] [la web de karting/la web del campeonato/protecsol karting cup] | [qué lenguaje/qué herramientas/qué base de datos/qué framework] [hay detrás de/usa/mueve/encuentro en] [la web de karting/la web del campeonato/protecsol karting cup]
+# stack:nko
+[por dentro/técnicamente/a nivel técnico], [cómo está hecho/qué usa/qué lleva] nko | [qué lenguaje/qué herramientas/qué motor] [hay detrás de/usa/mueve/encuentro en] nko
+# stack:uni
+[por dentro/técnicamente/a nivel técnico], [cómo está hecha/qué usa/qué lleva] [uni/la calculadora de notas] | [qué lenguaje/qué herramientas/qué datos] [hay detrás de/usa/encuentro en] [uni/la calculadora de notas]
+# project:chess
+[qué tal/qué es/cuéntame/de qué trata/enséñame/quiero ver/para quién es/qué se puede hacer en] [nk_chess/tu web de ajedrez/la plataforma de ajedrez/el proyecto de ajedrez]
+# project:pkc
+[qué tal/qué es/cuéntame/de qué trata/enséñame/quiero ver/para quién es/qué se puede hacer en] [protecsol karting cup/la web de karting/la web del campeonato/el proyecto de los karts]
+# project:nko
+[qué tal/qué es/cuéntame/de qué trata/enséñame/para quién es/cómo va] [nko/ese juego de escribir/el juego de mecanografía]
+# project:uni
+[qué tal/qué es/cuéntame/de qué trata/enséñame/para quién es/cómo va/qué se puede hacer en] [uni/la calculadora de notas/lo de las notas de corte]
+# strong
+[he recibido/tengo/me han llegado] [muchos/cincuenta/un montón de] [currículums/cvs/candidatos/perfiles], [qué tiene el tuyo de especial/qué destaca del tuyo/por qué debería fijarme en ti/por qué elegir el tuyo] | entre [tantos programadores/tantos juniors], por qué tú | [mi jefe/mi socio/el equipo] me pregunta por qué ficharte, qué le digo | qué te diferencia de [un bootcamp/otros juniors/otros alumnos de daw]
+# about
+[quién está/quién hay/quién se esconde] [al otro lado/detrás de esta web/detrás de nk/detrás de todo esto], [preséntate/cuéntame algo de ti/explícate un poco] | [hola/buenas], [cuéntame quién eres/te presentas/quién es enric] | [me haces/hazme/quiero] una presentación [tuya/rápida/corta], [quién eres/a qué te dedicas/de dónde sales]
+# bot
+[al otro lado/detrás de este chat/en el chat] hay [una persona/alguien de verdad/un humano/una máquina] | [me contesta/me lee/me escribe] [una persona de verdad/enric en directo/un bot/una ia]
+# cv
+[me gustaría/quiero/necesito] [guardar/adjuntar/reenviar/tener] tu [cv/currículum] [en la carpeta de candidatos/para mi jefe/en pdf]
+# pkc.points
+[cómo se sabe/quién decide/de qué depende] [quién gana/quién va líder/el orden de] [el campeonato/la clasificación] | [cuántos puntos da/qué puntúa] [ganar una carrera/un segundo puesto/quedar primero]
+# pkc.why
+[qué hacían/cómo se apañaban/cómo llevaban el campeonato] antes de [tener la web/tu web] en el karting | [de dónde salió/quién te dio] el encargo del karting
+# pkc.minors
+[qué pasa con/cómo tratas/cómo gestionas] [los datos de los niños/los pilotos menores/los menores de edad] en la web de karting | hace falta permiso de los padres para [correr/registrarse/salir en la web]
+# pkc.size
+[cuántas personas/cuántos corredores/cuánta gente] [usan/visitan/salen en/hay en] la web de karting
+# pkc.hard
+[qué parte/qué cosa/qué problema] [te dio más guerra/te quitó el sueño/fue la peor/te costó resolver] [en el karting/de tus proyectos/en la web del campeonato/]
+# chess.how
+[los ejercicios de ajedrez/los puzles/las lecciones de nk_chess], [los haces tú/salen solos/de dónde vienen/cómo los generas]
+# chess.check
+[quién garantiza/cómo compruebas/cómo te aseguras de] que [no enseñas jugadas malas/los cursos de ajedrez están bien/las variantes son buenas] | usas [un motor/stockfish] para revisar los cursos
+# chess.fail
+[si me equivoco/cuando fallo/si juego mal] [en un ejercicio de ajedrez/en nk_chess/en una variante], [me lo repite/qué pasa/me lo explica]
+# chess.games
+[tengo/quiero traer/quiero mirar] [mis partidas de lichess/una partida mía/un pgn] [en nk_chess/en tu web de ajedrez], [se puede/cómo lo hago/me dice los errores]
+# chess.why
+[a qué viene/por qué elegiste/de dónde te vino] [lo del ajedrez/hacer una web de ajedrez] | juegas al ajedrez
+# chess.size
+[cuánto contenido/cuántas lecciones/cuántas aperturas/qué cursos] [tiene/hay en] [nk_chess/la web de ajedrez] | [cuánto cuesta/es de pago/hace falta cuenta en] nk_chess
