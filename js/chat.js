@@ -45,7 +45,7 @@ const projCard = (p) => (p.site || p.repo ? a(p.name, p.site || p.repo, false, p
 /* what is already written on the site, for the questions that only the model tells apart */
 const TELL = {
   study: ["timeline.r1.body"], next: ["timeline.r7.body"], hobbies: ["about.me.f2", "about.me.f3"], place: ["common.location"],
-  "pkc.why": ["case.pkc.problem"], "pkc.points": ["case.pkc.did1", "case.pkc.did2"], "pkc.minors": ["case.pkc.did4"], "pkc.hard": ["case.pkc.hard"],
+  strong: ["about.me.f1", "about.me.f2"], "pkc.why": ["case.pkc.problem"], "pkc.size": ["case.pkc.result"], "pkc.points": ["case.pkc.did1", "case.pkc.did2"], "pkc.minors": ["case.pkc.did4"], "pkc.hard": ["case.pkc.hard"],
   "chess.why": ["case.chess.problem"], "chess.how": ["case.chess.did1"], "chess.check": ["case.chess.did2"], "chess.fail": ["case.chess.did3"], "chess.games": ["case.chess.did4"], "chess.size": ["case.chess.result"]
 };
 const answer = (it) => {
@@ -63,18 +63,32 @@ const answer = (it) => {
     case "bot": return { p: [t("chat.r.bot")] };
     case "private": return { p: [t("chat.r.private")], view: "mail" };
     case "job": return { p: [t("chat.r.job")], view: "job" };
+    case "ai": return { p: [t("chat.r.ai"), D.skills.worked.find(([k]) => k === "skills.cat.ai")[1].join(", ")] };
+    case "code": return { p: [t("chat.r.code")], cards: D.projects.filter((p) => p.repo).map((p) => a(p.name, p.repo)) };
+    case "site": return { p: [t("chat.r.site")], cards: [a(t("proj.code"), D.github + "/nk-portfolio")] };
+    case "tech": { const say = ["", ".new", ".no"].map((k, i) => (it.has[i].length ? t("chat.r.tech" + k, { x: new Intl.ListFormat(I.getLang()).format(it.has[i]) }) : "")).filter(Boolean); return { p: say, view: it.has[0].length ? "tech" : "skills", has: it.has[0] }; }
     case "stack": { const p = NK.tool("get_project", { id: it.id }); return { p: [t("chat.r.stack", { name: p.name }), p.stack.join(", ")], cards: [projCard(p)] }; }
     case "tell": { const id = it.id.split(".")[0]; return { p: TELL[it.id].map((k) => t(k)), cards: isProj(id) ? [projCard(NK.tool("get_project", { id }))] : [] }; }
     case "maybe": return { p: [t("chat.r.maybe")], view: "maybe", of: it.of };
     default: return { p: [t("chat.r.none")] };
   }
 };
+/* the technologies named in a question about what Enric knows: [worked with, learning, not on the site] */
+const OTHER = "Python Java Angular AngularJS Laravel WordPress AWS Azure Kubernetes Terraform Jenkins Figma Photoshop Ruby Rails Kotlin Swift Flutter Django Flask Golang Rust C++ MongoDB Redis Firebase Supabase GraphQL Tailwind Bootstrap Sass jQuery Svelte Nuxt Astro Spring .NET Unity Shopify PrestaShop Drupal Express NestJS Oracle".split(" ").concat("React Native", "Power BI");
+const techs = (q) => {
+  const news = D.skills.exploring, used = D.skills.worked.flatMap(([, L]) => L).concat(D.projects.flatMap((p) => p.stack)).filter((x) => !news.includes(x)), has = [new Set(), new Set(), new Set()];
+  const alias = { "Unit testing": ["testing", "tests", "test"], PostgreSQL: ["postgres"], JavaScript: ["js"], GPT: ["chatgpt"], "Socket.IO": ["websockets", "sockets"] };
+  const names = [used, news, OTHER].flatMap((L, i) => [...new Set(L)].flatMap((x) => [x.toLowerCase(), x.toLowerCase().replace(/(\.js| ?\d+)$/, ""), ...(alias[x] || [])].map((w) => [w, x, i]))).sort((m, n) => n[0].length - m[0].length);
+  let f = " " + String(q).toLowerCase().replace(/[^\p{L}\d.+#]+/gu, " ").replace(/\.(?= )/g, "").replace(/\.$/, "") + " ";
+  for (const [w, x, i] of names) if (f.includes(" " + w + " ")) { has[i].add(x); f = f.replaceAll(" " + w + " ", "  "); }
+  return has.some((s) => s.size) ? has.map((s) => [...s]) : null;
+};
 const reply = (q) => { const it = intent(q), k = special(q); return it && !(k === "about" && it.kind === "about") ? it : k ? { kind: k } : null; };
 
 /* ───────── the topics: which ones you have asked about, and the questions offered next ───────── */
 const TOPICS = ["projects"].concat(D.projects.map((p) => p.id), ["skills", "avail", "about", "contact", "cv"]);
 const asked = new Set(); let lastTopic = "";
-const topicOf = (it) => (!it ? null : it.kind === "project" ? it.id : it.kind === "langs" ? "about" : TOPICS.includes(it.kind) ? it.kind : null);
+const topicOf = (it) => (!it ? null : it.kind === "project" ? it.id : it.kind === "langs" ? "about" : it.kind === "tech" ? "skills" : TOPICS.includes(it.kind) ? it.kind : null);
 const isProj = (s) => D.projects.some((p) => p.id === s);
 const LABEL = { projects: "chat.s1", skills: "chat.s2", contact: "chat.s3", cv: "chat.s4", avail: "chat.s5", about: "chat.s6" };
 const nameOf = (id) => D.projects.find((p) => p.id === id).name, stackOf = (s) => (/^stack:/.test(s) ? s.slice(6) : null);
@@ -90,11 +104,12 @@ const choices = () => {
 /* ───────── what you typed: the model, if it is there; if not, the words ───────── */
 const PATIENCE = 6000; let opened = 0;   /* (ms from when the chat opens: a question asked before that waits for the model to load, a later one does not) */
 const understand = async (q) => {
+  const id = (s) => s.replace(/^project:/, ""), named = (it, is) => { const has = is && techs(q); return has ? { kind: "tech", has } : it; };
   try {
     const ready = NK.ask && (await Promise.race([NK.ask.load(), new Promise((r) => setTimeout(r, Math.max(0, opened + PATIENCE - performance.now()), false))]));
-    if (ready) { const c = NK.ask.choose(await NK.ask.about(q)), id = (s) => s.replace(/^project:/, ""); return c.offer ? { kind: "maybe", of: c.offer.map(id) } : itOf(id(c.topic)); }
+    if (ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); return named(offer ? { kind: "maybe", of: offer.map(id) } : itOf(id(topic)), offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
   } catch (e) { /* (the words, then) */ }
-  return reply(q) || { kind: "none" };
+  const it = reply(q) || { kind: "none" }; return named(it, it.kind === "skills");
 };
 
 /* ───────── the proof of an answer: made of the site's data, never of what was typed ───────── */
@@ -120,6 +135,7 @@ const VIEW = {
     if (d.case) { const c = foot.querySelector(".chatx__links") || foot; c.insertAdjacentHTML("afterbegin", window.NK_CASE.button(d)); I.applyDom(c); }
     out.push(foot); return out; },
   skills: () => { const s = NK.tool("get_skills"); return [rows("", s.worked.map((c) => [c.category, c.items.join(", ")]).concat([[t("skills.exploring"), s.exploring.join(", "), "is-x"]]))]; },
+  tech: (r) => { const L = D.projects.filter((p) => p.stack.some((x) => r.has.includes(x))); return L.length ? [rows("", [[t("skills.usedIn"), L.map((p) => p.name).join(", ")]])] : []; },
   contact: () => { const c = NK.tool("get_contact"); return [mail(), links([a("linkedin", c.linkedin), a("github", c.github), a("instagram", c.instagram), a(t("common.cv"), c.cv, true)])]; },
   cv: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")], [t("simple.k.langs"), t("simple.v.langs")]]), links([a(t("common.cv"), c.cv, true)])]; },
   avail: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.base"), t("common.location")], [t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")]]), mail(), links([a(t("common.cv"), c.cv, true)])]; },

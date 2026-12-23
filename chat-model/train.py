@@ -22,7 +22,7 @@ from wordfreq import top_n_list
 
 HERE = Path(__file__).parent
 MODEL, MASSIVE = Path(sys.argv[1]), Path(sys.argv[2])
-LAYERS, D, HEADS, GROUP, LONG = 4, 384, 12, 32, 48     # (LONG: pieces of a question that it reads, the rest is cut)
+LAYERS, D, HEADS, GROUP, LONG = 6, 384, 12, 32, 48     # (LONG: pieces of a question that it reads, the rest is cut)
 COMMON, EACH, OTHERS, ROUNDS, BATCH, RATE = 20000, 8, 1500, 6, 32, 5e-5
 rng = random.Random(0)
 torch.manual_seed(0)
@@ -57,8 +57,16 @@ def questions():
     return X, Y
 
 
+OPENERS = ("hola, ", "buenas, ", "oye, ", "una pregunta: ", "me gustaría saber ", "perdona, ", "hola, una pregunta, ", "vull saber ", "escolta, ", "bon dia, ",
+           "una cosa: ", "m'agradaria saber ", "hi, ", "hey, ", "quick question: ", "could you tell me ", "I'd like to know ", "so, ", "just wondering, ", "y ", "i ", "and ")
+
+
 def messy(q):
-    """as people type: without accents, or with a slip of the finger"""
+    """as people type: with something before the question, without accents, or with a slip of the finger"""
+    if rng.random() < 0.15 and len(q) > 12:
+        q = rng.choice(OPENERS) + q
+    if rng.random() < 0.3:
+        q = ("¿" if rng.random() < 0.3 else "") + q + "?"
     if rng.random() < 0.3:
         q = "".join(c for c in unicodedata.normalize("NFD", q) if unicodedata.category(c) != "Mn")
     if rng.random() < 0.15 and len(q) > 6:
