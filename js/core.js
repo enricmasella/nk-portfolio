@@ -125,7 +125,7 @@ NK.onFrame((t, dt) => {
 /* ───────── assets: the optional portrait photo, and the fonts (the ASCII type is measured with them) ───────── */
 NK.img = {};
 NK.ready = (async () => {
-  const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.fetchPriority = "high"; i.src = src; });
   if (NK.DATA.face && !NK.FLAT) load(NK.DATA.face).then((i) => { NK.img.face = i; });   /* (nobody waits for it: it forms when it comes) */
   if (NK.DATA.portrait) NK.img.portrait = await load(NK.DATA.portrait);
   try { await Promise.all([document.fonts.load('700 100px Tektur'), document.fonts.load('500 40px Tektur'), document.fonts.load('400 13px "Share Tech Mono"'), document.fonts.load('700 13px "Share Tech Mono"')]); } catch (e) {}

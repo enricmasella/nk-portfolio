@@ -35,7 +35,7 @@ for (const page of (await readdir(OUT)).filter((f) => extname(f) === ".html")) {
   let html = await readFile(join(OUT, page), "utf8");
   for (const [type, tag, write] of [
     ["css", /<link rel="stylesheet" href="([\w./-]+)">\n?/g, (f) => `<link rel="stylesheet" href="${f}">\n`],
-    ["js", /<script defer src="(\/?js\/[\w./-]+)"><\/script>\n?/g, (f) => `<script defer src="${f}"></script>\n`]
+    ["js", /<script defer src="(\/?js\/[\w./-]+)"><\/script>\n?/g, (f) => `<script defer fetchpriority="high" src="${f}"></script>\n`]   /* (high: Chrome holds a deferred script back until the rest of the head is in) */
   ]) {
     const files = [...html.matchAll(tag)].map((m) => m[1]); if (files.length < 2) continue;   /* (404.html answers at any address: its paths start at the root) */
     const name = (files[0][0] === "/" ? "/" : "") + await join1(basename(page, ".html"), type, files); let first = true;
