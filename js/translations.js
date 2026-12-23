@@ -203,17 +203,7 @@ const stringsHero = {
     "hero.mail": "open to work and projects",   // BORRADOR (revisión de diseño)
     "hero.cta": "view projects",
     "hero.photoAlt": "Portrait of Enric Masella.",
-    "hero.monoAlt": "Portrait frame with the initials NK drawn in characters.",
-    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
-    "mirror.on": "take my place",
-    "mirror.off": "turn camera off",
-    "mirror.s.off": "With your camera. Nothing is saved or sent.",
-    "mirror.s.ask": "Your browser is asking you for permission.",
-    "mirror.s.on": "Only you see it. Nothing is saved or sent.",
-    "mirror.s.lost": "I can't see your face. Look at the camera.",
-    "mirror.s.no": "The camera is blocked. Allow it in your browser and try again.",
-    "mirror.s.none": "I can't find a camera on this device.",
-    "mirror.s.busy": "The camera won't start. Another app may be using it."
+    "hero.monoAlt": "Portrait frame with the initials NK drawn in characters."
   },
   es: {
     "hero.logoLabel": "Enric Masella, volver arriba",
@@ -232,17 +222,7 @@ const stringsHero = {
     "hero.mail": "abierto a trabajo y proyectos",   // BORRADOR (revisión de diseño)
     "hero.cta": "ver proyectos",
     "hero.photoAlt": "Retrato de Enric Masella.",
-    "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres.",
-    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
-    "mirror.on": "ponte en mi sitio",
-    "mirror.off": "apagar la cámara",
-    "mirror.s.off": "Con tu cámara. No se guarda ni se envía nada.",
-    "mirror.s.ask": "Tu navegador te está pidiendo permiso.",
-    "mirror.s.on": "Solo lo ves tú. No se guarda ni se envía.",
-    "mirror.s.lost": "No te veo la cara. Mira a la cámara.",
-    "mirror.s.no": "La cámara está bloqueada. Permítela en el navegador y prueba otra vez.",
-    "mirror.s.none": "No encuentro ninguna cámara en este dispositivo.",
-    "mirror.s.busy": "La cámara no arranca. Puede que la esté usando otra aplicación."
+    "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres."
   },
   ca: {
     "hero.logoLabel": "Enric Masella, torna a dalt",
@@ -261,17 +241,7 @@ const stringsHero = {
     "hero.mail": "obert a feina i projectes",   // BORRADOR (revisión de diseño)
     "hero.cta": "veure projectes",
     "hero.photoAlt": "Retrat d'Enric Masella.",
-    "hero.monoAlt": "Marc de retrat amb les inicials NK dibuixades amb caràcters.",
-    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
-    "mirror.on": "posa't al meu lloc",
-    "mirror.off": "apagar la càmera",
-    "mirror.s.off": "Amb la teva càmera. No es desa ni s'envia res.",
-    "mirror.s.ask": "El navegador et demana permís.",
-    "mirror.s.on": "Només ho veus tu. No es desa ni s'envia.",
-    "mirror.s.lost": "No et veig la cara. Mira a la càmera.",
-    "mirror.s.no": "La càmera està bloquejada. Permet-la al navegador i torna-ho a provar.",
-    "mirror.s.none": "No trobo cap càmera en aquest dispositiu.",
-    "mirror.s.busy": "La càmera no arrenca. Potser la fa servir una altra aplicació."
+    "hero.monoAlt": "Marc de retrat amb les inicials NK dibuixades amb caràcters."
   }
 };
 
@@ -810,7 +780,12 @@ const stringsWorld = {
     "sec.n.band": "One-man band",   // BORRADOR (instrumentos y ajedrez)
     "sec.h.band": "Play the drums and the piano.",   // BORRADOR (instrumentos y ajedrez)
     "duel.h": "Chess",   // BORRADOR (instrumentos y ajedrez)
-    "duel.p": "Play a game against me. Stockfish plays at my level: 1800 Elo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.p": "Play a game against me. Stockfish plays at my level.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.dim": "2D or 3D board",   // BORRADOR (instrumentos y ajedrez)
+    "duel.view": "view",   // BORRADOR (instrumentos y ajedrez)
+    "duel.view.l": "change the view of the board",   // BORRADOR (instrumentos y ajedrez)
+    "duel.turn": "Drag the board to turn it.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.turn.touch": "Swipe sideways to turn the board.",   // BORRADOR (instrumentos y ajedrez)
     "duel.board": "chess board",   // BORRADOR (instrumentos y ajedrez)
     "duel.new": "new game",   // BORRADOR (instrumentos y ajedrez)
     "duel.side": "switch colour",   // BORRADOR (instrumentos y ajedrez)
@@ -913,7 +888,12 @@ const stringsWorld = {
     "sec.n.band": "Hombre orquesta",   // BORRADOR (instrumentos y ajedrez)
     "sec.h.band": "Toca la batería y el piano.",   // BORRADOR (instrumentos y ajedrez)
     "duel.h": "Ajedrez",   // BORRADOR (instrumentos y ajedrez)
-    "duel.p": "Juega una partida contra mí. Stockfish juega a mi nivel: 1800 de Elo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.p": "Juega una partida contra mí. Stockfish juega a mi nivel.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.dim": "tablero en 2D o 3D",   // BORRADOR (instrumentos y ajedrez)
+    "duel.view": "vista",   // BORRADOR (instrumentos y ajedrez)
+    "duel.view.l": "cambiar la vista del tablero",   // BORRADOR (instrumentos y ajedrez)
+    "duel.turn": "Arrastra el tablero para girarlo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.turn.touch": "Desliza de lado para girar el tablero.",   // BORRADOR (instrumentos y ajedrez)
     "duel.board": "tablero de ajedrez",   // BORRADOR (instrumentos y ajedrez)
     "duel.new": "nueva partida",   // BORRADOR (instrumentos y ajedrez)
     "duel.side": "cambiar de color",   // BORRADOR (instrumentos y ajedrez)
@@ -1016,7 +996,12 @@ const stringsWorld = {
     "sec.n.band": "Home orquestra",   // BORRADOR (instrumentos y ajedrez)
     "sec.h.band": "Toca la bateria i el piano.",   // BORRADOR (instrumentos y ajedrez)
     "duel.h": "Escacs",   // BORRADOR (instrumentos y ajedrez)
-    "duel.p": "Juga una partida contra mi. Stockfish juga al meu nivell: 1800 d'Elo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.p": "Juga una partida contra mi. Stockfish juga al meu nivell.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.dim": "tauler en 2D o 3D",   // BORRADOR (instrumentos y ajedrez)
+    "duel.view": "vista",   // BORRADOR (instrumentos y ajedrez)
+    "duel.view.l": "canviar la vista del tauler",   // BORRADOR (instrumentos y ajedrez)
+    "duel.turn": "Arrossega el tauler per girar-lo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.turn.touch": "Llisca de costat per girar el tauler.",   // BORRADOR (instrumentos y ajedrez)
     "duel.board": "tauler d'escacs",   // BORRADOR (instrumentos y ajedrez)
     "duel.new": "partida nova",   // BORRADOR (instrumentos y ajedrez)
     "duel.side": "canviar de color",   // BORRADOR (instrumentos y ajedrez)

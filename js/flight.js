@@ -969,7 +969,7 @@ NK.boot(async () => {
     let w = 0; const cs = []; for (const ch of txt) { const q = x.measureText(ch).width; cs.push([ch, w + q / 2]); w += q + px * 0.03; } w -= px * 0.03;
     const n = gap ? Math.max(1, Math.floor((TURN * R) / (w + px * gap))) : 1, L = [], put = (ch, f, c) => L.push({ g: letterGeo(ch, font, px, base, sx, sy), f, c, pop: 0, late: 0, x: -999, y: -999, face: false });
     for (let c = 0; c < n; c++) { for (const [ch, at] of cs) if (ch.trim()) put(ch, (c * TURN) / n + (at - w / 2) / R, c); if (gap) put(BEAD, ((c + 0.5) * TURN) / n, -1); }
-    G = { px, font, base, w, n, R, L }; if (ok) { if (RG.size > 40) RG.clear(); RG.set(key, G); } return G;
+    G = { px, font, base, w, n, R, L, ok }; if (ok) { if (RG.size > 40) RG.clear(); RG.set(key, G); } return G;
   };
   /* the ASCII of the hero (NK: "con lo que ya hay se anima mejor o con efecto ascii"): the solid faces open into characters and close again, cell by cell. How open each
      cell is (0..1): o.raw everywhere (they arrive as characters and set; they come apart as you leave), a wave that crosses the three words (o.wx, its front), and the
@@ -1033,6 +1033,23 @@ NK.boot(async () => {
     const det = l.a * l.e - l.b * l.d || 1e-3, X = x - l.x, Y = y - l.y, u = (X * l.e - Y * l.d) / det, v = (Y * l.a - X * l.b) / det, q = r / Math.sqrt(Math.abs(det)), f = g.createRadialGradient(u, v, 0, u, v, q), k = 0.5 + 0.5 * clamp((l.c0 - 0.05) / 0.6);
     for (const [at, c] of [[0, 255], [0.35, 250], [0.7, 205], [1, 158]]) { const w = Math.round(c * k); f.addColorStop(at, "rgb(" + w + "," + w + "," + w + ")"); } return f;
   };
+  /* on a phone the faces come from a picture. Each one leans its own way in every frame, so the browser had to draw its outline again every time (strokeText and fillText were
+     over a third of a frame of the selector). Two pictures of each letter, made once: all in black with its edge (row 0), and its face alone in white (row 1). The black one
+     and, over it, the white one as strong as the light on it give the same solid grey letter. Null on a computer, or while the font is not in: there they are drawn as before */
+  const faceArt = (G) => {
+    if (Q.tier < 1 || !G.ok) return null; if (G.art && G.art.d === dpr) return G.art;
+    const s = dpr * 1.5, at = {}, lw = Math.max(1.2, G.px * 0.036), h = Math.ceil(G.px * 1.6), c = document.createElement("canvas"), x = c.getContext("2d"); let X = 0;
+    for (const l of G.L) if (!l.g.bead && !at[l.g.ch]) { const w = Math.ceil(l.g.w + lw * 2 + 6); at[l.g.ch] = { x: X, w }; X += Math.ceil(w * s); }
+    const H = Math.ceil(h * s); if (!X || X > 4096) return (G.art = { d: dpr, at: {}, s: 0 }); c.width = X; c.height = H * 2;
+    x.font = G.font; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.lineJoin = "round"; x.lineWidth = lw; x.strokeStyle = "#000";
+    for (const ch in at) { const q = at[ch]; for (const row of [0, 1]) { x.setTransform(s, 0, 0, s, q.x + (q.w * s) / 2, row * H + H / 2); if (!row) x.strokeText(ch, 0, G.base); x.fillStyle = row ? "#fff" : "#000"; x.fillText(ch, 0, G.base); } }
+    return (G.art = { d: dpr, at, s, c, h, H });
+  };
+  const faceFit = (P, l) => P && P.s && Math.max(Math.hypot(l.a, l.b), Math.hypot(l.d, l.e)) * dpr <= P.s * 1.15 ? P.at[l.g.ch] : null;   /* (nearer than its picture was made for, it is drawn) */
+  const faceStamp = (P, q, row) => g.drawImage(P.c, q.x, row * P.H, q.w * P.s, P.H, -q.w / 2, -P.H / P.s / 2, q.w, P.H / P.s);
+  const lampAt = (l, [x, y, r]) => {   /* the same light as lampOn, for the whole of a small letter */
+    const q = Math.min(1, Math.hypot(x - l.x, y - l.y) / r), k = 0.5 + 0.5 * clamp((l.c0 - 0.05) / 0.6); return k * (q < 0.35 ? 255 - 5 * (q / 0.35) : q < 0.7 ? 250 - 45 * ((q - 0.35) / 0.35) : 205 - 47 * ((q - 0.7) / 0.3));
+  };
   const ringFaces = (G, o) => {   /* each in its own plane */
     if (o.gone >= 1) return; const left = 1 - (o.gone || 0);
     g.save(); g.globalAlpha = o.a; g.font = G.font; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; g.strokeStyle = "#000"; g.lineWidth = Math.max(1.2, G.px * 0.036);
@@ -1040,9 +1057,12 @@ NK.boot(async () => {
     if (deep) for (let q = 0; q < deep; q++) { g.fillStyle = "rgb(" + (o.on > 0.35 ? (40 + 22 * q) + ",4,4" : [0, 0, 0].fill(24 + 12 * q).join(",")) + ")"; g.globalAlpha = o.a * (1 - o.wall);
       for (const l of G.L) { if (!l.face || l.g.bead) continue; const e = o.E * (1 - q / deep), w = o.wf - l.bz, k = 1 - (e * l.nz) / (w + e * l.nz); g.setTransform(l.a * k * dpr, l.b * k * dpr, l.d * k * dpr, l.e * k * dpr, (o.x + (l.x - o.x - l.ex * e) * k) * dpr, (o.y + (l.y - o.y - l.ey * e) * k) * dpr); g.fillText(l.g.ch, 0, G.base); } }
     g.globalAlpha = o.a * clamp(left * 3);   /* (the hairlines between open cells go too) */
+    const P = faceArt(G), ga = g.globalAlpha;
     for (const l of G.L) { if (!l.face || l.x < -G.px * o.K * 2 || l.x > VW + G.px * o.K * 2) continue; g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, l.x * dpr, l.y * dpr);
       if (l.g.bead) { g.fillStyle = "#ff1a1a"; const w = l.g.bw * left; g.fillRect(-w / 2, l.g.by + (l.g.bw - w) / 2, w, w); continue; }
-      g.strokeText(l.g.ch, 0, G.base); g.fillStyle = o.lamp ? lampOn(l, o.lamp) : GREY[Math.round(16 * clamp((l.c0 - 0.05) / 0.75))]; g.fillText(l.g.ch, 0, G.base); }
+      const q = faceFit(P, l); if (q) faceStamp(P, q, 0); else g.strokeText(l.g.ch, 0, G.base);
+      if (q && !(o.lamp && G.px > 80)) { g.globalAlpha = (ga * (o.lamp ? lampAt(l, o.lamp) : 70 + 185 * clamp((l.c0 - 0.05) / 0.75))) / 255; faceStamp(P, q, 1); g.globalAlpha = ga; continue; }   /* (a big one keeps the light passing over it) */
+      g.fillStyle = o.lamp ? lampOn(l, o.lamp) : GREY[Math.round(16 * clamp((l.c0 - 0.05) / 0.75))]; g.fillText(l.g.ch, 0, G.base); }
     g.restore();
   };
   /* how a ring rolls: on its own it slows down as a word comes to face you (so it reads) and hurries to the next; held, it brings the nearest word round to the front.
@@ -1127,7 +1147,6 @@ NK.boot(async () => {
     const U = tall ? Math.min(VW * 1.95, (foot - 58 - h - 40) / 0.72) : sh ? foot : Math.min(VH, VW * 0.58), S = U * (tall ? 0.6 : 0.8), px = Math.round(U * (tall ? 0.2 : sh ? 0.3 : 0.33)), npx = Math.round(tall ? Math.min(VW * 0.112, U * 0.07) : U * (sh ? 0.105 : 0.098));
     const high = S * 0.6 + px * 0.82 + npx * (tall ? 1.05 : 0.95), top = tall ? 58 + Math.max(0, foot - 58 - high - npx - 24 - h) * 0.42 : sh ? 12 : 46 + (VH - U) * 0.42, ny = top + S * 0.6 + px * 0.42, fy = top + high;
     HY = { key: VW + "x" + VH, cx, S, x: cx - S / 2, y: top, px, ny, npx, fy, R: Math.round(tall ? VW * 0.8 : U * 0.7) };
-    B.heroBox = { cx, y: top, S };   /* (where the portrait is, for the button beside it: js/mirror.js) */
     if (!sh) (tall ? it.pt : it.pw)[1] = (tall ? fy + npx + 14 + h / 2 : foot - Math.max(20, VH * 0.035) - h / 2) / VH - 0.5; it.bobA = tall ? 2 : 3;
     for (const p of [fr.pw, fr.pt, fr.ps]) { p[0] = cx / VW - 0.5; p[1] = (top + S / 2) / VH - 0.5; } fr.el.style.width = fr.el.style.height = Math.round(S) + "px";
   };
@@ -1189,8 +1208,8 @@ NK.boot(async () => {
       for (let c = 0; c < len; c++) { const h = hash(tr * 7 + c, i, 65); if (o.out && h * 0.8 + 0.1 < o.out) continue; cell(A, 0.55 + 0.43 * h, hot, mx + (x0 + (c - len / 2) * A.cw + 0.9 * o.dx - mx) * o.sc, my + (y - my) * o.sc); }
     }
   };
-  const drawFace = (A, o, F = faceGeo(HY.S, A)) => {   /* F: whose face (NK's, or the visitor's: js/mirror.js); o: k how formed (0..1, from the top down), out how undone, dx, dy where it stands, sc its scale, light, lamp */
-    if (!F) return; const P = F.P, [lx, ly] = o.light, r2 = HY.S * HY.S * 0.09, tk = Math.floor(o.T * 9), mx = HY.cx, my = HY.y + HY.S * 0.45;
+  const drawFace = (A, o) => {   /* o: k how formed (0..1, from the top down), out how undone, dx, dy where it stands, sc its scale, light, lamp */
+    const F = faceGeo(HY.S, A); if (!F) return; const P = F.P, [lx, ly] = o.light, r2 = HY.S * HY.S * 0.09, tk = Math.floor(o.T * 9), mx = HY.cx, my = HY.y + HY.S * 0.45;
     if (NK.glyphFace && NK.glyphFace(g, A, F, tones(A), { org: [HY.x, HY.y], mov: [o.dx, o.dy], mid: [mx, my], lamp: o.lamp, light: o.light, k: o.k, out: o.out, sc: o.sc, r2, tk, tear: TEAR }, VW, VH)) return;
     glBegin(A);   /* (no WebGL2: the same, a cell at a time) */
     for (let i = 0; i < P.length; i += 8) {
@@ -1250,14 +1269,9 @@ NK.boot(async () => {
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (gone < 1) {
       or.half = -1; glBegin(A); ringCells(A, GR, or, dt); glFlush();
-      if (NK.img.face) { if (!HS.f0) HS.f0 = no; const k = clamp((no - Math.max(HS.f0, t0 + 300)) / 1700); const f = { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }, tr = p < 0.24 ? tears(T, Y.S, k) : 0;
-        /* the visitor in NK's place (js/mirror.js): one face comes apart while the other forms over it from the top, with the same red edge as when it arrives */
-        const M = NK.mirror, you = M && (M.on || M.k) && k === 1 ? M.cells(Y.S, AF) : null; if (M && !still) M.step(dt, !!you);
-        const mk = you ? M.k : 0, come = M && M.dir < 0 ? 1 - mk : mk, off = { out: Math.max(f.out, come * 1.05) }, on2 = { k: Math.min(k, come) };
-        if (!mk) drawFace(AF, f); else if (mk === 1) drawFace(AF, f, you); else if (M.dir < 0) { drawFace(AF, Object.assign({}, f, off), you); drawFace(AF, Object.assign({}, f, on2)); } else { drawFace(AF, Object.assign({}, f, off)); drawFace(AF, Object.assign({}, f, on2), you); }
-        if (tr) { glBegin(AB); drawShards(AB, f, tr); glFlush(); } }
+      if (NK.img.face) { if (!HS.f0) HS.f0 = no; const k = clamp((no - Math.max(HS.f0, t0 + 300)) / 1700); const f = { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }, tr = p < 0.24 ? tears(T, Y.S, k) : 0; drawFace(AF, f); if (tr) { glBegin(AB); drawShards(AB, f, tr); glFlush(); } }
       /* the shadow of NK on the portrait, away from the light */
-      if (raw < 0.9) { g.save(); g.fillStyle = "#000"; g.font = GN.font; g.textAlign = "center"; g.globalAlpha = 0.3 * (1 - raw); const d = Y.px * 0.045; for (let q = 1; q <= 5; q++) for (const l of GN.L) if (l.face) { g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, (l.x - vx / vl * d * q) * dpr, (l.y - vy / vl * d * q) * dpr); g.fillText(l.g.ch, 0, GN.base); } g.restore(); }
+      if (raw < 0.9) { g.save(); g.fillStyle = "#000"; g.font = GN.font; g.textAlign = "center"; g.globalAlpha = 0.3 * (1 - raw); const d = Y.px * 0.045, F = faceArt(GN); for (let q = 1; q <= 5; q++) for (const l of GN.L) if (l.face) { g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, (l.x - vx / vl * d * q) * dpr, (l.y - vy / vl * d * q) * dpr); const f = faceFit(F, l); if (f) faceStamp(F, f, 0); else g.fillText(l.g.ch, 0, GN.base); } g.restore(); }
       or.half = 1; glBegin(A); ringCells(A, GN, on, dt); ringCells(A, GR, or, dt); glFlush();
       ringFaces(GN, on); ringFaces(GR, or);
       glBegin(A2); openCells(GN, on, A2); openCells(GR, or, A2); glFlush();

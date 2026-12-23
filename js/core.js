@@ -92,7 +92,7 @@ const tick = (now) => {
     /* frames are counted over each second, from 3s after the page is up (the load itself stutters): three seconds in a row under 24 fps step the quality down (seconds, not frames, so a slow device is helped soon) */
     if (!qn) qn = now + 3000;
     else if (now - lastQ > 400) { qn = Math.max(qn, now); ema = 0; }   /* a gap (hidden, a long stall at a load): start the second again */
-    if (now >= qn) { ema++; if (now - qn >= 1000) { bad = ema * 1000 / (now - qn) < 24 ? bad + 1 : 0; qn = now; ema = 0; if (bad >= 3 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } } }
+    if (now >= qn) { ema++; if (now - qn >= 1000) { bad = ema * 1000 / (now - qn) < (touch ? 29 : 24) ? bad + 1 : 0;   /* (a phone at 25 to 28 looks stuck, and was left there; 30 is what some give when they save battery) */ qn = now; ema = 0; if (bad >= 3 && Q.tier < 2) { Q.tier++; bad = 0; NK.applyQuality(); } } }
     lastQ = now;
   }
   requestAnimationFrame(tick);
@@ -278,7 +278,7 @@ void main(){vec4 c=vec4(0.);if(two>=0.)c=texture(t,(g.xy+uv)*gpx/tsz);if(two>.5)
     } catch (e) { FC = false; gl.bindVertexArray(vao); return false; }
     const { U } = FC, d = A.d, fine = d >= 1.5, ow = fine ? (A.gw / d - A.cw) / 2 : 1 / d, oh = fine ? (A.gh / d - A.ch) / 2 : 1 / d, pw = Math.ceil((w + 2 * ow) * d), ph = Math.ceil((h + 2 * oh) * d); if (pw > W || ph > H) { W = Math.max(W, pw); H = Math.max(H, ph); cv.width = W; cv.height = H; }
     const T = texOf(A); gl.useProgram(FC.pr); gl.bindVertexArray(FC.va);
-    if (FC.F !== F || FC.v !== F.v) { FC.F = F; FC.v = F.v; gl.bindBuffer(gl.ARRAY_BUFFER, FC.ib); gl.bufferData(gl.ARRAY_BUFFER, F.P, F.v ? gl.STREAM_DRAW : gl.STATIC_DRAW); }   /* (v: a face that moves, js/mirror.js) */
+    if (FC.F !== F) { FC.F = F; gl.bindBuffer(gl.ARRAY_BUFFER, FC.ib); gl.bufferData(gl.ARRAY_BUFFER, F.P, gl.STATIC_DRAW); }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, FC.tx);
     if (FC.L !== L) { FC.L = L; const D = new Uint8Array(128 * 3 * 4); for (let i = 0; i < 128; i++) for (let c = 0; c < 3; c++) { const j = (c * 128 + i) * 4; D[j] = L[i * 6 + c * 2]; D[j + 1] = L[i * 6 + c * 2 + 1]; D[j + 3] = 255; }
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 3, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);

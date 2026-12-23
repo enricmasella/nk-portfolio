@@ -95,11 +95,6 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
   Se dibuja en la tarjeta gráfica (`GLS.face` en `core.js`): las celdas se suben una vez y cada fotograma solo cambia la luz. Sin WebGL2, `drawFace` hace lo mismo celda a celda.
 - **Altura de los ojos:** `eyed()` en `js/flight.js` los dibuja un poco más altos que en `assets/face.webp` (mismo ancho, gafas en su sitio; el mapa no se toca). Se ajusta con `TALLER`.
 - **Glitch de los ojos** (`tears`, `drawShards`): cada pocos segundos, durante medio segundo, las franjas a la altura de los ojos saltan de lado con trozos en rojo y vuelven a su sitio.
-- **La cara del visitante** (`js/mirror.js`, `mirror.css`): el botón junto al retrato pide la cámara y, si el navegador la da, la cara de quien mira ocupa el sitio de la de NK, en vivo y con los mismos caracteres.
-  - `cells` devuelve sus celdas en el mismo formato que `faceGeo` y las dibuja el mismo `drawFace`. `step` lleva el cambio de una cara a otra.
-  - Un detector de caras pequeño (pico, MIT, `assets/face/`, 240 KB que solo se descargan al pulsar) la centra para que los ojos caigan donde los de NK.
-  - Todo pasa en la página: no se graba, guarda ni envía nada. La cámara se apaga con el botón, con Escape, al salir de la portada y al ocultar la pestaña.
-  - No está en la página plana (movimiento reducido) ni en navegadores sin cámara. Textos: claves `mirror.*`.
 - **Luz:** el puntero ilumina caras, paredes, retrato y sombra de NK. Sin puntero, la luz se mueve sola.
 - **Letras vivas** (`openCells`): las caras se abren en caracteres al entrar, con la onda, al pasar el puntero y al bajar.
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
@@ -159,10 +154,13 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - **Mundos:** el botón de cada mundo dice su nombre en vez de "entrar" (`.sysb__nm`, style.css), porque las letras que lo rodean son pequeñas. En pantallas anchas sigue "entrar".
 - **Habilidades:** en vertical solo lleva nombre el grupo encendido; los demás están en los botones de debajo.
 - **Teclado en el chat:** `keyboard` (chat.js) sigue a `visualViewport` y, mientras se escribe, el diálogo ocupa la parte que deja libre (`.is-kbd`, chat.css). Al enviar, el teclado se cierra para leer la respuesta.
+- **Letras 3D:** en un móvil (`Q.tier` 1 o 2) las caras de las letras salen de una imagen hecha una vez (`faceArt`, flight.js). Con `strokeText` y `fillText` el navegador las volvía a trazar en cada fotograma: era lo que más pesaba en la portada, los mundos y el contacto. En ordenador se dibujan como antes.
+- **Batería y ajedrez:** se trazan a trozos (`tracing` y `step` en band.js, `ahead` en duel.js) mientras se baja por "sobre mí", no al llegar. Los sonidos se calculan solo con la pantalla quieta.
+- **Calidad:** en un móvil baja un nivel con tres segundos seguidos por debajo de 29 fps (24 en ordenador).
 
 ## Tocar y jugar (js/play.js, js/band.js, js/duel.js)
 - **Cuándo se descarga:** `play.js` solo pone el sitio en la página. `band.js` y `duel.js` llegan al bajar por "sobre mí"; `chess.js`, al llegar al tablero; el motor (1,8 MB), al tocar una pieza.
 - **Batería y piano:** cada pieza es un sólido (cilindros y cajas) que se traza una vez en caracteres (`trace`), y de ahí sale también qué pieza hay bajo el puntero (`ids`). El sonido se calcula muestra a muestra (`DRUM`, `string`), sin archivos. Suena aunque el sonido de la web esté apagado: tocar es pedirlo.
 - **Teclas:** van por su posición en el teclado (`e.code`), y solo cuentan en esa parada y sin terminal ni diálogos abiertos (`NK.play.at`, `NK.play.free`).
-- **Ajedrez:** Stockfish en un worker, con `UCI_LimitStrength` y `UCI_Elo` 1800 (`ELO` en `duel.js`). Las piezas están dibujadas aquí (`SHAPE`); no son las de NK_Chess, que no permiten uso comercial.
+- **Ajedrez:** Stockfish en un worker, con `UCI_LimitStrength` y `UCI_Elo` 1800 (`ELO` en `duel.js`). El tablero es 3D y se dibuja en caracteres, por cálculo y sin WebGL obligatorio: las piezas son cuerpos de revolución (`TURN`, más el caballo en `KNIGHT` y los remates en `f`), cada una se traza una vez por ángulo y se guarda (`sprite`); `see`/`proj`/`ray` son la cámara, que da la vuelta al cambiar de color y sigue un poco al ratón. El visitante elige 2D o 3D (`flat`; se recuerda en `nk-duel`): el 2D es el mismo tablero visto desde arriba, con las piezas planas de `icon`. En 3D se gira arrastrando (`roll`, `orb`) o con el botón "vista" (`VIEWS`). El texto no dice el Elo, solo que juega al nivel de NK. El ratón y el dedo apuntan a lo que se ve (`pick`); los 64 botones quedan para el teclado y los lectores de pantalla. Las piezas no son las de NK_Chess, que no permiten uso comercial.
 - **Licencias:** `build.mjs` no minifica `assets/engine/`, y el tablero enlaza Stockfish y su licencia. Si el motor cambia de versión, cambia el nombre del archivo: se guarda un año en el navegador.
