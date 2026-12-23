@@ -1,4 +1,4 @@
-/* What a question is about, told by a small model that runs here, in the visitor's browser: nothing typed leaves the page.
+/* What a question is about, told by a model that runs here, in the visitor's browser: nothing typed leaves the page.
    It does not write. It gives each topic a chance, and js/chat.js answers with the site's own words. The model is in js/ask-model.js, a worker. */
 (() => {
 "use strict";

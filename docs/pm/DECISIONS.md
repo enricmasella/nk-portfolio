@@ -14,5 +14,5 @@ Decisiones aprobadas por NK. Cambiarlas requiere su aprobación. Detalle por ron
 - **Modo chat:**
   - Muy minimalista (NK, 2026-12-23): una barra con la que hablas y te responde. Sin personaje, sin cornicello y sin combate. Se descartaron el cornicello en 3D y cuatro pantallas en ASCII.
   - Habla en primera persona, como el resto de la web.
-  - Cerebro: un modelo pequeño que corre en el navegador del visitante, entiende la pregunta y elige entre las respuestas de la web (NK, 2026-12-23: "prueba con la 2"). No escribe, así que no inventa. Sin servidor, sin proveedor y sin tarjeta: NK descartó las tres cosas.
+  - Cerebro: un modelo que corre en el navegador del visitante, entiende la pregunta y elige entre las respuestas de la web (NK, 2026-12-23: "prueba con la 2"). No escribe, así que no inventa. Sin servidor, sin proveedor y sin tarjeta: NK descartó las tres cosas. Pesa unos 100 MB y se carga antes de abrir el chat, con un loader (NK, 2026-12-23). Tiene que acertar 30 de 30 preguntas que no haya visto.
 - **Sonido:** apagado por defecto y la elección se recuerda. NK quiere sonido en toda la web "después".

@@ -2,26 +2,26 @@
    It is a transformer: the question is cut into pieces of words, twelve layers let each piece look at the others, and the average of them all
    gives the topics. Its weights are 8-bit numbers, and each row of them has its size (chat-model/train.py makes them). */
 "use strict";
-const PARTS = 5, SIZE = 0, NAME = "model-2", DIR = "../assets/chat/", KEEP = "nk-chat";   /* (a new model, a new name: the browser keeps this one) */
-const STALL = 25000, START = 131072;   /* (ms without a single byte: the network is gone; START: where the file goes in the memory) */
+const PARTS = 5, SIZE = 101603516, NAME = "model-2", DIR = "../assets/chat/", KEEP = "nk-chat";   /* (a new model, a new name: the browser keeps this one) */
+const STALL = 25000, TRIES = 3, START = 131072;   /* (ms without a single byte: the network is gone; times each file is asked for; START: where the file goes in the memory) */
 const KERNEL = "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";   /* (chat-model/times.c) */
 let M = null, mem, times;
 
 /* ───────── the way here: five files at once, straight to their place in the memory. The browser keeps each one as it is complete, so what has come once does not come again ───────── */
-const get = async (i, put, came) => {
+const get = async (i, put, came, left = TRIES) => {
   const url = new URL(DIR + NAME + "." + (i + 1) + ".bin", location.href).href, cache = self.caches && (await caches.open(KEEP).catch(() => null)), had = cache && (await cache.match(url).catch(() => null));
-  const cut = new AbortController(); let late = 0; const alive = () => { clearTimeout(late); late = setTimeout(() => cut.abort(), STALL); }; alive();
+  const cut = new AbortController(); let late = 0, n = 0; const alive = () => { clearTimeout(late); late = setTimeout(() => cut.abort(), STALL); }; alive();
   try {
-    const r = had || (await fetch(url, { signal: cut.signal })); if (!r.ok) throw new Error(r.status); const from = r.body.getReader(); let n = 0;
+    const r = had || (await fetch(url, { signal: cut.signal })); if (!r.ok) throw new Error(r.status); const from = r.body.getReader();
     for (;;) { const { done, value } = await from.read(); if (done) break; alive(); put(value, n); n += value.length; came(value.length); }
     return { n, keep: had || !cache ? null : (bytes) => cache.put(url, new Response(bytes, { headers: { "content-type": "application/octet-stream" } })).catch(() => {}) };   /* (no room for it: it will come again the next time) */
-  } finally { clearTimeout(late); }
+  } catch (e) { if (left <= 1) throw e; came(-n); await new Promise((r) => setTimeout(r, 1000)); return get(i, put, came, left - 1); } finally { clearTimeout(late); }
 };
 const load = async (tell) => {
   const room = 4e6, pages = Math.ceil((START + SIZE + room) / 65536); mem = new WebAssembly.Memory({ initial: pages });   /* (room: for the question, while it thinks) */
   const code = Uint8Array.from(atob(KERNEL), (c) => c.charCodeAt(0)); times = (await WebAssembly.instantiate(code, { env: { memory: mem } })).instance.exports.times;
   const all = new Uint8Array(mem.buffer, START, SIZE), part = Math.ceil(SIZE / PARTS / 1e6) * 1e6; let got = 0, said = 0;
-  const came = (n) => { got += n; if (got - said > 2e5 || got === SIZE) { said = got; tell(got, SIZE); } };
+  const came = (n) => { got += n; if (Math.abs(got - said) > 2e5 || got === SIZE) { said = got; tell(got, SIZE); } };
   await Promise.all(Array.from({ length: PARTS }, async (_, i) => {
     const mine = all.subarray(i * part, Math.min(SIZE, (i + 1) * part)), r = await get(i, (v, at) => mine.set(v, at), came);
     if (r.n !== mine.length) throw new Error("cut short"); if (r.keep) await r.keep(mine.slice());

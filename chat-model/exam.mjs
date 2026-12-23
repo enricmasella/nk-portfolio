@@ -1,31 +1,22 @@
-/* How well the chat's model (js/ask.js) does with the questions in exam.txt, which it has never seen: `node chat-model/exam.mjs`, or with -v to read the ones that go wrong.
-   exam.txt: "# topic" and then three lines, Spanish, Catalan and English, with questions split by " | ". */
+/* How well the chat's model (js/ask.js) does with the questions in exam.txt, which it has never seen: `node chat-model/exam.mjs`, or with -v to read what it says to each.
+   exam.txt, one question a line: language, topic (or topics, split by "|", if more than one answer is good) and the question, with tabs between them. */
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const root = new URL("..", import.meta.url), all = process.argv.includes("-v"), text = (f) => readFile(new URL(f, root), "utf8");
 /* js/ask-model.js is a worker for js/ask.js: here each one runs apart, and they talk the same way */
-const fetch = async (f) => new Response(await readFile(new URL(f, new URL("js/", root))));
+const fetch = async (f) => new Response(await readFile(new URL(f)));
 const Worker = function (f) {
-  const inside = vm.createContext({ DecompressionStream, Response, TextDecoder, fetch, postMessage: (data) => this.onmessage({ data }) });
-  const ready = text(f).then((code) => vm.runInContext(code, inside)); this.postMessage = (data) => ready.then(() => inside.onmessage({ data }));
+  const inside = vm.createContext({ AbortController, Response, TextDecoder, URL, atob, clearTimeout, setTimeout, fetch, location: { href: new URL("js/", root).href }, postMessage: (data) => this.onmessage({ data }) }); inside.self = inside;
+  const ready = text(f).then((code) => vm.runInContext(code, inside)); this.postMessage = (data) => ready.then(() => inside.onmessage({ data })); this.terminate = () => {};
 };
-const window = { NK: {} }; vm.runInNewContext(await text("js/ask.js"), { window, navigator: {}, Worker, DecompressionStream });
+const window = { NK: {} }; vm.runInNewContext(await text("js/ask.js"), { window, navigator: {}, Worker });
 const { load, about, choose } = window.NK.ask; if (!(await load())) throw new Error("the model did not load");
 
-const LANGS = ["Spanish", "Catalan", "English"], site = { all: {} }, other = {}; let topic = "", line = 0, ms = 0, asked = 0;
-const add = (o, what) => { o[what] = (o[what] || 0) + 1; o.n = (o.n || 0) + 1; };
+const count = {}; let ms = 0, asked = 0, right = 0;
 for (const l of (await readFile(new URL("exam.txt", import.meta.url), "utf8")).split("\n").filter(Boolean)) {
-  if (l.startsWith("# ")) { topic = l.slice(2); line = 0; continue; }
-  const lang = LANGS[line++];
-  for (const q of l.split(" | ")) {
-    const t0 = performance.now(), L = await about(q), c = choose(L), ours = topic !== "none"; ms += performance.now() - t0; asked++;
-    const what = c.offer ? (c.offer.includes(topic) ? "offered among others" : "others offered") : c.topic === topic ? "right" : c.topic === "none" ? "no answer" : "wrong";
-    if (ours) { add(site.all, what); add((site[lang] ||= {}), what); } else add(other, what);
-    if (all && what !== "right") console.log(`${what.padEnd(20)} ${topic} -> ${c.topic || c.offer.join(", ")} ${L[0][1].toFixed(2)} | ${q}`);
-  }
+  const [lang, topics, q] = l.split("\t"), t0 = performance.now(), L = await about(q), c = choose(L), good = topics.split("|").includes(c.topic); ms += performance.now() - t0; asked++; right += good;
+  (count[lang] ||= [0, 0])[0] += good; count[lang][1]++;
+  if (all || !good) console.log(`${good ? "right" : c.offer ? "in doubt" : "WRONG"}`.padEnd(10) + `${q}\n          ${c.topic || c.offer.join(", ")} (${L[0][1].toFixed(2)})${good ? "" : ", and it was " + topics}`);
 }
-const show = (name, { n, ...o }) => console.log(`${name}: ${n} questions. ${Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v} (${Math.round((100 * v) / n)}%)`).join(", ")}`);
-for (const k in site) show(k === "all" ? "About the site" : "  " + k, site[k]);
-show("About anything else (right: it says it has no answer)", other);
-console.log(`${Math.round(ms / asked)} ms a question`);
+console.log(`${right} of ${asked} right. ${Object.entries(count).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(", ")}. ${Math.round(ms / asked)} ms a question`);

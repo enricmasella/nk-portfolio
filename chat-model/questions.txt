@@ -1030,3 +1030,353 @@ what [do you plan to do/will you do/are you thinking of doing] [when you finish 
 [eres/es esto/estoy hablando con] [enric o una ia/una persona o una máquina/el dueño de la web o un programa] | quién escribe estas respuestas | hay alguien [ahí/leyendo esto/detrás]
 [ets/és això/estic parlant amb] [l'enric o una ia/una persona o una màquina/el propietari del web o un programa] | qui escriu aquestes respostes | hi ha algú [aquí/llegint això/al darrere]
 [are you/is this/am I talking to] [enric or an ai/a person or a machine/the owner of the site or a program] | who writes these answers | is anyone [there/reading this/behind this]
+# about
+Buenas, no te conozco de nada, ¿quién eres?
+# skills
+¿Con qué lenguajes te desenvuelves mejor? | Has fet servir Docker en algun projecte?
+# avail
+Quiero renovar la web de mi taller, ¿te encargarías?
+# private
+¿Tendrías inconveniente en cambiar de ciudad? | Quan et podríem fer una prova tècnica? | What kind of money are you after?
+# job
+¿Qué has hecho hasta ahora en el mundo laboral? | Is your internship your first experience as a developer?
+# chess.fail
+Cuando me equivoco en un ejercicio de ajedrez, ¿lo vuelvo a ver?
+# langs
+¿Podrías llevar una reunión en francés?
+# projects
+¿Cuáles de tus proyectos se pueden usar ya?
+# snap.photos
+Me preocupa la privacidad, ¿adónde van las fotos de SnapRoulette?
+# none
+¿Qué lleva una carbonara de verdad? | Qui va guanyar Eurovisió l'any passat? | Could you fix my printer?
+# contact
+Quin és el millor canal per parlar amb tu?
+# study
+D'on et ve la formació en programació?
+# code
+Tens el codi penjat en algun lloc?
+# ai
+Programes amb ajuda d'alguna IA?
+# site
+Quina tecnologia hi ha darrere d'aquest portfolio?
+# pkc.points
+Qui calcula la classificació del campionat, vosaltres a mà o el web?
+# project:nko
+Què és això del NKo que surt als projectes?
+# strong
+What would your future team gain by having you?
+# cv
+I'd like to forward your CV to a colleague, where is it?
+# project:uni
+What's the grade calculator for?
+# stack:nko
+What did you build the desktop pet with?
+# place
+Are you anywhere near Barcelona?
+# pkc.minors
+My son is twelve, could he register on the Protecsol site?
+# hobbies
+What do you enjoy when you're away from the keyboard?
+# projects
+De todo lo que has creado, ¿con qué te quedas?
+# study
+¿Te queda mucho para terminar los estudios?
+# skills
+¿Has programado alguna vez en C#? | We mostly write PHP here, would that suit you?
+# private
+¿Estarías a gusto con un horario de tardes? | Treballaries a distància dos dies per setmana? | Would you be able to work full-time from June?
+# cv
+¿Hay algún documento con tu experiencia y tus estudios que pueda imprimir?
+# pkc.why
+¿Qué necesitaba la organización del campeonato cuando te llamó?
+# bot
+¿Contestas tú mismo o lo hace un programa?
+# chess.size
+¿Hay mucho material en NK_Chess?
+# contact
+Pásame una forma de escribirte
+# none
+¿Cuánto falta para Navidad? | Em pots reservar taula per sopar? | What's the plot of Hamlet?
+# about
+Fes-me cinc cèntims de qui ets
+# avail
+Necessitem reforços a l'equip web, t'hi veus?
+# job
+On has après a tractar amb clients?
+# langs
+Series capaç de redactar un correu en anglès?
+# snap.size
+Quanta gent hi cap en una partida de SnapRoulette?
+# pkc.hard
+Què va ser el que et va fer patir més dels teus projectes?
+# site
+Aquesta web l'has feta des de zero?
+# hobbies
+Tens alguna passió a part dels ordinadors?
+# next
+What's the plan once you graduate?
+# strong
+How do you tackle something you've never done before?
+# code
+Is any of your work on GitHub?
+# ai
+How much of your code is written with AI?
+# chess.check
+How sure are you that the chess lines are sound?
+# stack:pkc
+Which technologies power the championship website?
+# project:snap
+What's SnapRoulette all about?
+# about
+Resúmeme tu perfil en dos frases | Give me the short version of who you are
+# skills
+¿Qué tal se te dan las APIs REST en Node? | Have you got any hands-on time with SQL?
+# study
+¿Dónde aprendiste a picar código?
+# avail
+Tenemos una vacante de desarrollador web, ¿te cuadra?
+# private
+¿Cuántos años tienes? | Podries fer jornada completa al juliol? | When could you hop on a call this week?
+# pkc.size
+¿Cuántos pilotos hay registrados en lo de Protecsol?
+# snap.cheat
+En SnapRoulette, ¿se podría saber de quién es la foto mirando el código?
+# stack:uni
+¿Con qué está montada la calculadora de la PAU?
+# contact
+¿Usas LinkedIn para que te escriban?
+# none
+Recomiéndame una serie para el finde | Tradueix-me aquesta frase al xinès | How do I reset my router?
+# projects
+Què tens publicat ara mateix a internet?
+# job
+Has estat mai en una empresa de veritat fent de programador?
+# strong
+Per què t'hauríem de triar a tu i no a un altre candidat?
+# langs
+Et defenses amb l'italià?
+# chess.why
+D'on va sortir la idea de fer una eina per aprendre obertures?
+# project:snap
+Explica'm el joc aquell de la ruleta de fotos
+# bot
+Les respostes les genera un robot?
+# hobbies
+Quan apagues l'ordinador, què t'omple?
+# next
+Where are you heading career-wise?
+# pkc.hard
+Which of your projects gave you the biggest headache?
+# project:nko
+Is there a game with a little creature living on the desktop?
+# place
+Which city would you be commuting from?
+# ai
+Do you lean on tools like Copilot or Claude?
+# cv
+Is there a one-page summary of your background I can download?
+# strong
+qué [haces/sueles hacer] [cuando algo no lo sabes/ante un problema nuevo/si te atascas/cuando nadie te puede ayudar] | cómo [abordas/enfocas/encaras] [un reto/un problema nuevo/algo que no conoces/una tarea difícil] | qué [ganamos/aportas/añades/nos das] [si te contratamos/a un equipo/a una empresa como la nuestra] | convénceme de [ficharte/contratarte/que eres el indicado] | eres [constante/disciplinado/organizado/trabajador/rápido aprendiendo] | qué te hace [diferente/especial/buen programador] | cómo [aprendes/te formas en] [cosas nuevas/una tecnología nueva] | qué diría de ti un [compañero/profesor/jefe] | cuál es tu mayor virtud | trabajas bien bajo presión
+què [fas/acostumes a fer] [quan una cosa no la saps/davant d'un problema nou/quan ningú et pot ajudar] | com [abordes/enfoques/encares] [un repte/un problema nou/una cosa que no coneixes/una tasca difícil] | què [hi guanyem/aportes/afegeixes/ens dones] [si et contractem/a un equip/a una empresa com la nostra] | convenç-me de [fitxar-te/contractar-te/que ets l'indicat] | ets [constant/disciplinat/organitzat/treballador/ràpid aprenent] | què et fa [diferent/especial/bon programador] | com [aprens/et formes en] [coses noves/una tecnologia nova] | què diria de tu un [company/professor/cap] | quina és la teva virtut més gran | treballes bé sota pressió
+what do you do [when you don't know something/when you face a new problem/if you get stuck/when nobody can help] | how do you [approach/deal with/handle/go about] [a challenge/something unfamiliar/a new kind of problem/a hard task/things you haven't done before] | what [do we gain/would we get/do you bring/does a team get] [by hiring you/from you/if you join/having you around] | convince me [to hire you/you're the right one] | are you [consistent/disciplined/organised/hard-working/a fast learner] | what makes you [different/special/a good developer] | how do you [learn/pick up] [new things/a new technology] | what would a [teammate/teacher/boss] say about you | what's your greatest quality | do you work well under pressure
+# private
+[cuándo/qué día/a qué hora] [podemos hablar/tienes un hueco/te llamo/hacemos una videollamada/podrías reunirte/te va bien la entrevista] | [estarías dispuesto a/te importaría/podrías/querrías] [mudarte/viajar/hacer turnos/hacer guardias/trabajar los sábados/venir cada día/pasar una prueba técnica] | cuánto [pides/cobras/quieres ganar/te gustaría cobrar/cuesta una web tuya] | cuál es tu [sueldo/tarifa/banda salarial/presupuesto mínimo] | [me das/tienes] [el teléfono de tu jefe/cartas de recomendación/contactos que hablen de ti] | [cuál es tu/dime tu] [dirección/dni/fecha de nacimiento/edad/estado civil/religión] | desde cuándo podrías [incorporarte/empezar] | firmarías un [contrato temporal/acuerdo/periodo de prueba] | cuántas horas a la semana podrías | tienes [moto/coche/pareja/hermanos/permiso de conducir]
+[quan/quin dia/a quina hora] [podem parlar/tens una estona/et truco/fem una videotrucada/et podries reunir/et va bé l'entrevista/quedem per la prova] | [estaries disposat a/et faria res/podries/voldries] [mudar-te/viatjar/fer torns/fer guàrdies/treballar els dissabtes/venir cada dia/passar una prova tècnica] | quant [demanes/cobres/vols guanyar/t'agradaria cobrar/costa un web teu] | quin és el teu [sou/preu/tarifa/pressupost mínim] | [em dones/tens] [el telèfon del teu cap/cartes de recomanació/contactes que parlin de tu] | [quina és la teva/digues-me la teva] [adreça/data de naixement/edat/religió] | des de quan podries [incorporar-te/començar] | signaries un [contracte temporal/acord/període de prova] | quantes hores a la setmana podries | tens [moto/cotxe/parella/germans/permís de conduir]
+[when/what day/what time] [can we talk/are you free/should I call you/can we do a video call/could you meet/works for the interview/are you around for a chat] | [would you be willing to/would you mind/could you/are you up for] [relocating/travelling/working shifts/being on call/working saturdays/coming in every day/doing a coding test] | how much [do you charge/do you want to earn/would you like to make/does a site by you cost/are you hoping to earn] | what's your [salary/rate/pay range/minimum budget/salary expectation] | [can you give me/do you have] [your boss's phone/letters of recommendation/people who can vouch for you] | [what's your/tell me your] [address/id number/date of birth/age/marital status/religion] | from when could you [join/start] | would you sign [a temporary contract/an agreement/a contract] | how many hours a week could you do | do you have [a motorbike/a car/a partner/siblings/a driving licence]
+# study
+[dónde/cómo/con quién] [aprendiste/has aprendido/te enseñaron] a [programar/hacer webs/desarrollar] | [quién te enseñó/cuándo empezaste/desde cuándo sabes] a programar | eres [autodidacta/titulado/estudiante] | has ido a [la universidad/un bootcamp/una academia] | qué [formación/estudios/título] [tienes/estás sacando] | en qué [curso/año] estás | en qué instituto estudias
+[on/com/amb qui] [vas aprendre/has après/et van ensenyar] a [programar/fer webs/desenvolupar] | [qui et va ensenyar/quan vas començar/des de quan saps] a programar | ets [autodidacta/titulat/estudiant] | has anat a [la universitat/un bootcamp/una acadèmia] | quina [formació/titulació] [tens/estàs traient] | a quin [curs/any] estàs | a quin institut estudies
+[where/how/who with] did you [learn/get taught/pick up] [to code/programming/web development/to build websites] | [who taught you/when did you start/since when do you know how] to code | are you [self-taught/a graduate/still a student] | have you been to [university/a bootcamp/a coding school] | what [education/training/degree] [do you have/are you getting] | what year are you in | which school do you go to
+# job
+qué [aprendiste/te enseñaron/te llevaste] [en tus trabajos/en el karting/trabajando de cara al público/en verano] | has [tratado con/atendido a/trabajado con] [clientes/público/un equipo] | en qué [empresas/sitios/lugares] has [trabajado/estado] | tienes [experiencia laboral/experiencia en empresas/experiencia previa] | es tu primer [trabajo/empleo] [de programador/en una oficina/] | qué [harás/haces/vas a hacer] en [las prácticas/tu empresa/congelats del moral] | háblame de tu experiencia laboral
+què [vas aprendre/et van ensenyar/en vas treure] [a les teves feines/al karting/treballant de cara al públic/a l'estiu] | has [tractat amb/atès/treballat amb] [clients/públic/un equip] | a quines [empreses/bandes] has [treballat/estat] | tens [experiència laboral/experiència en empreses/experiència prèvia] | és la teva primera feina [de programador/en una oficina/] | què [faràs/fas/has de fer] a [les pràctiques/la teva empresa/congelats del moral] | parla'm de la teva experiència laboral
+what did you [learn/take away/get] [from your jobs/at the karting track/working with the public/from your summer jobs] | have you [dealt with/served/worked with] [customers/the public/a team] | which [companies/places] have you worked [at/for] | do you have [work experience/company experience/previous experience] | is this your first [job/role] [as a developer/in an office/] | what [will you do/do you do/are you going to do] [at your internship/at your company/at congelats del moral] | talk me through your work experience
+# code
+[dónde/puedo/cómo] [ver/leer/mirar/revisar] [tu código/el código de tus proyectos/lo que has programado por dentro/tus repositorios] | tienes [algo/algún proyecto/tus cosas] en github | [subes/publicas/compartes] tu código | es [abierto/público/open source] [el código/alguno de tus proyectos/lo que haces]
+[on/puc/com] [veure/llegir/mirar/revisar] [el teu codi/el codi dels teus projectes/el que has programat per dins/els teus repositoris] | tens [alguna cosa/algun projecte/les teves coses] a github | [puges/publiques/comparteixes] el teu codi | és [obert/públic/open source] [el codi/algun dels teus projectes/el que fas]
+[where/can I/how can I] [see/read/look at/review] [your code/the code of your projects/your repositories/how you write code] | [is/do you have] [anything of yours/any of your projects/your stuff/something] on github | do you [upload/publish/share] your code | is [the code/any of your projects/your work] [open/public/open source] | are your repos public
+# snap.cheat
+[se puede/podría alguien/es posible/puede un jugador] [hacer trampas/copiar/saber la respuesta/averiguar de quién es la foto/ver quién la subió] en snaproulette | [mirando/abriendo] [la consola/el código/la red/las herramientas del navegador] se [sabe/ve/descubre] [de quién es/quién subió] [la foto/el vídeo] | cómo [impides/evitas] que [hagan trampas/se sepa el dueño/miren la respuesta] en el juego de fotos
+[es pot/podria algú/és possible/pot un jugador] [fer trampes/copiar/saber la resposta/esbrinar de qui és la foto/veure qui l'ha pujat] a snaproulette | [mirant/obrint] [la consola/el codi/la xarxa/les eines del navegador] se [sap/veu/descobreix] [de qui és/qui ha pujat] [la foto/el vídeo] | com [impedeixes/evites] que [facin trampes/se sàpiga l'amo/mirin la resposta] al joc de fotos
+[can you/could someone/is it possible to/can a player] [cheat/peek/know the answer/find out whose photo it is/see who uploaded it] in snaproulette | by [looking at/opening] [the console/the code/the network tab/the browser tools] can you [tell/see/find out] [whose/who uploaded] the [photo/video] | how do you stop [people cheating/players finding the owner/people looking up the answer] in the photo game
+# snap.photos
+[dónde/en qué servidor/cuánto tiempo] se [guardan/quedan/almacenan] las [fotos/imágenes] [de snaproulette/del juego/que subo] | [se borran/se quedan/las ve alguien/son privadas] las fotos [de snaproulette/del juego/al acabar la partida] | qué [pasa con/haces con] las fotos que la gente sube
+[on/a quin servidor/quant de temps] es [guarden/queden/emmagatzemen] les [fotos/imatges] [de snaproulette/del joc/que pujo] | [s'esborren/es queden/les veu algú/són privades] les fotos [de snaproulette/del joc/en acabar la partida] | què [passa amb/fas amb] les fotos que la gent puja
+[where/on what server/how long] are the [photos/pictures] [kept/stored/saved] [in snaproulette/in the game/after I upload them] | [are/do] the [snaproulette/game] photos [deleted/private/seen by anyone/removed after the match] | what [happens to/do you do with] the photos people upload
+# skills
+[qué tal/cómo] [se te da/se te dan/llevas/vas de/controlas] [javascript/las apis/el backend/las bases de datos/css/react/node/php/symfony/sql/git] | [sabes/has aprendido a/eres capaz de] [montar una api/maquetar/hacer tests/usar git/hacer un login/conectar una base de datos/diseñar una interfaz] | tienes [soltura/experiencia/práctica/horas] con [javascript/react/php/node/docker/sql/typescript] | aquí [usamos/trabajamos con/programamos en] [php/react/node/c#/symfony], [te sirve/lo conoces/te encaja/lo controlas] | qué [tecnologías/herramientas/frameworks] [dominas/conoces/manejas] | qué nivel tienes de [javascript/react/php/node/css]
+[què tal/com] [se't dona/se't donen/portes/vas de/domines] [javascript/les apis/el backend/les bases de dades/css/react/node/php/symfony/sql/git] | [saps/has après a/ets capaç de] [muntar una api/maquetar/fer tests/fer servir git/fer un login/connectar una base de dades/dissenyar una interfície] | tens [traça/experiència/pràctica/hores] amb [javascript/react/php/node/docker/sql/typescript] | aquí [fem servir/treballem amb/programem en] [php/react/node/c#/symfony], [et serveix/ho coneixes/t'encaixa/ho domines] | quines [tecnologies/eines] [domines/coneixes/portes] | quin nivell tens de [javascript/react/php/node/css]
+how [good are you/comfortable are you/much experience do you have] with [javascript/apis/the backend/databases/css/react/node/php/symfony/sql/git] | [can you/have you learned to/are you able to] [build an api/write tests/use git/build a login/connect a database/design an interface] | do you have [practice/experience/hours/hands-on experience] with [javascript/react/php/node/docker/sql/typescript] | we [use/work with/code in] [php/react/node/c#/symfony] here, [does that suit you/do you know it/is that a fit/are you ok with that] | which [technologies/tools/frameworks] [do you master/do you know/can you handle] | what's your level in [javascript/react/php/node/css]
+# langs
+[podrías/sabrías/te atreves a] [tener una reunión/hacer una llamada/escribir un correo/atender a un cliente/presentar un proyecto] en [inglés/francés/italiano/catalán] | qué tal [tu inglés/tu francés/tu italiano/los idiomas] | te [entiendes/defiendes/manejas] en [inglés/francés/italiano] | tienes algún título de [inglés/idiomas]
+[podries/sabries/t'atreveixes a] [tenir una reunió/fer una trucada/escriure un correu/redactar un text/atendre un client/presentar un projecte] en [anglès/francès/italià/castellà] | què tal [el teu anglès/el teu francès/el teu italià/els idiomes] | t'[entens/espaviles] en [anglès/francès/italià] | tens algun títol [d'anglès/d'idiomes]
+[could you/would you be able to/are you ok to] [hold a meeting/take a call/write an email/deal with a client/present a project] in [english/french/italian/spanish] | how's your [english/french/italian/spanish] | can you [get by/make yourself understood/manage] in [english/french/italian] | do you have any [english/language] certificate
+# about
+[resúmete/preséntate/descríbete/cuéntame quién eres] [en una frase/en dos líneas/rápido/en pocas palabras/para alguien que no te conoce] | hazme [un resumen/una presentación/un esbozo] [de ti/tuya/de tu perfil] | no [sé quién eres/te conozco], [explícame/cuéntame/ponme al día]
+[resumeix-te/presenta't/descriu-te/explica'm qui ets] [en una frase/en dues línies/ràpid/en poques paraules/per a algú que no et coneix] | fes-me [un resum/un esbós/quatre ratlles] [de tu/del teu perfil/de qui ets] | no [sé qui ets/et conec], [explica'm/posa'm al dia]
+[sum yourself up/introduce yourself/describe yourself/tell me who you are] [in a sentence/in two lines/quickly/in a few words/for someone who's never met you] | give me [a summary/an intro/a quick sketch] of [you/yourself/your profile] | I don't [know who you are/know you], [explain/tell me/fill me in]
+# bot
+[contestas/respondes/escribes] [tú/en persona/en directo] o [es automático/es una máquina/lo hace la web/son respuestas hechas] | [quién/qué] [contesta/responde/hay] [aquí/al otro lado/en este chat] | esto [es un bot/es chatgpt/es automático/lo lleva una ia]
+[contestes/respons/escrius] [tu/en persona/en directe] o [és automàtic/és una màquina/ho fa el web/són respostes fetes] | [qui/què] [contesta/respon/hi ha] [aquí/a l'altra banda/en aquest xat] | això [és un bot/és chatgpt/és automàtic/ho porta una ia]
+are you [answering/replying/writing] [yourself/in person/live] or [is it automatic/is it a machine/does the site do it/are these canned answers] | [who/what] [answers/replies/is] [here/on the other side/in this chat] | is this [a bot/chatgpt/automatic/run by an ai]
+# pkc.minors
+mi [hijo/hija/sobrino/hermano] [tiene/acaba de cumplir] [diez/doce/trece/quince/dieciséis] años, [puede registrarse/puede correr/se puede apuntar/puede hacerse una cuenta] [en el karting/en la web del campeonato/en protecsol/] | a partir de qué edad [se puede/dejan/es posible] [registrarse/apuntarse/hacerse una cuenta] en el karting | qué necesita un menor para [registrarse/correr] en el karting
+el meu [fill/nebot/germà] [té/acaba de fer] [deu/dotze/tretze/quinze/setze] anys, [es pot registrar/pot córrer/s'hi pot apuntar/es pot fer un compte] [al karting/al web del campionat/a protecsol/] | a partir de quina edat [es pot/deixen/és possible] [registrar-se/apuntar-se/fer-se un compte] al karting | què necessita un menor per [registrar-se/córrer] al karting
+my [son/daughter/nephew/brother] [is/just turned] [ten/twelve/thirteen/fifteen/sixteen], [can he register/can they race/can she sign up/could they create an account] [for the karting/on the championship site/on protecsol/] | from what age can you [register/sign up/create an account] for the karting | what does a minor need to [register/race] in the karting
+# project:uni
+[qué hace/para qué es/de qué va/cómo funciona/qué es] [la calculadora de notas/uni/la calculadora de selectividad/la app de la pau] | quiero [calcular mi nota/saber mi nota de admisión/saber si entro en la carrera], [tienes algo/me sirve tu web/hiciste algo así]
+[què fa/per a què és/de què va/com funciona/què és] [la calculadora de notes/uni/la calculadora de selectivitat/l'app de la pau] | vull [calcular la meva nota/saber la meva nota d'admissió/saber si entro a la carrera], [tens alguna cosa/em serveix el teu web/vas fer res així]
+[what does/what is/how does] [the grade calculator/uni/the university entrance calculator/the admission app] [do/for/work/about] | I want to [work out my grade/know my admission mark/know if I get into the degree], [do you have something/does your site help/did you make anything like that]
+# none
+cuánto falta para [mi cumpleaños/el verano/semana santa/el lunes/el puente] | cuál es el argumento de [el quijote/titanic/star wars/la odisea] | qué [película/libro/serie/canción/restaurante] me recomiendas | tradúceme [esto/una frase/un texto] al [alemán/chino/ruso] | cómo [reinicio/configuro/arreglo] [el router/el móvil/la tele/la impresora] | cuánto es [dos más dos/quince por ocho/la mitad de cien] | cuál es la capital de [perú/noruega/egipto] | quién [escribió/inventó/descubrió/ganó] [hamlet/la bombilla/américa/el mundial] | hazme [los deberes/un poema/una redacción/la compra]
+quant falta per [el meu aniversari/l'estiu/setmana santa/dilluns/cap d'any] | quin és l'argument de [el quixot/titanic/star wars/l'odissea] | quina [pel·lícula/sèrie/cançó] em recomanes | tradueix-me [això/un paràgraf/un text] a l'[alemany/anglès] | com [reinicio/configuro/arreglo] [el router/el mòbil/la tele/la impressora] | quant és [dos més dos/quinze per vuit/la meitat de cent] | quina és la capital de [perú/noruega/egipte] | qui va [escriure/inventar/descobrir/guanyar] [hamlet/la bombeta/amèrica/el mundial] | fes-me [els deures/un poema/una redacció/la compra]
+how long until [my birthday/summer/easter/monday/new year] | what's the plot of [don quixote/titanic/star wars/the odyssey] | which [film/book/series/song/restaurant] do you recommend | translate [this/a sentence/a text] into [german/chinese/russian] | how do I [restart/set up/fix] [my router/my phone/the tv/the printer] | what's [two plus two/fifteen times eight/half of a hundred] | what's the capital of [peru/norway/egypt] | who [wrote/invented/discovered/won] [hamlet/the light bulb/america/the world cup] | do [my homework/my shopping/an essay for me] | write me a poem
+# projects
+en qué cosas has estado currando | qué aplicaciones has sacado
+quins projectes tens publicats | què has creat
+what have you made so far | any examples of things you've built
+# project:pkc
+la página esa del campeonato de kart amateur | qué hiciste para los de protecsol
+allò de les curses de karts d'empuriabrava | qui és protecsol
+the go-kart league website | what did you build for protecsol
+# project:chess
+tu herramienta de ajedrez qué ofrece | me interesa lo del ajedrez
+aquella eina per practicar obertures | vull saber coses del nk chess
+does your chess app teach openings | that opening trainer of yours
+# project:uni
+la web para calcular si entras en una carrera | tengo un hijo que hace la selectividad, le sirve algo tuyo
+el web per saber si t'arriba la nota | una eina per a la pau, no?
+the tool with the admission marks | something for kids finishing high school
+# project:snap
+el jueguecito de las fotos | cuántos pueden jugar a snaproulette
+allò de jugar amb fotos amb els col·legues | snaproulette de què va
+which one is the photo guessing game | can I play snaproulette with my mates
+# project:nko
+lo del bichito que vive en la pantalla | nko es un gato?
+el company d'escriptori què fa | parla'm del nko
+that little creature on the desktop | what can nko do
+# skills
+cuál es tu fuerte programando | has tocado laravel alguna vez
+de quines eines disposes per programar | tens idea de react
+which programming languages do you use | what's your strongest technology
+# contact
+cuál es la mejor forma de localizarte | quiero mandarte un mensaje
+com m'hi poso en contacte | tens instagram?
+where can I drop you a line | how can I get hold of you
+# cv
+tienes un pdf con tu trayectoria | me descargo tu currículum dónde
+m'agradaria tenir el teu cv | on és el currículum
+send me your résumé | is there a pdf of your cv
+# avail
+aceptas encargos ahora mismo | tenemos una vacante, te interesaría
+agafes projectes nous | necessitem un programador, t'hi apuntaries
+are you taking on new clients | we have an opening for a junior dev, interested
+# langs
+te defiendes en inglés | en qué idiomas podemos hablar
+saps parlar anglès | quants idiomes tens
+how's your english | which languages can we talk in
+# about
+con quién tengo el gusto | dime algo de ti
+qui hi ha darrere d'aquest web | digues-me alguna cosa de tu
+who's behind this website | what should I know about you
+# study
+qué carrera o ciclo haces | en qué andas formándote
+quin cicle fas | estudies encara?
+are you still in school | what degree or course are you doing
+# next
+qué viene después de esto para ti | dónde te ves en cinco años
+quins plans tens per a l'any que ve | cap on vols anar
+what are you planning to do next year | any goals for the future
+# hobbies
+cuando no programas a qué te dedicas | te va la fórmula 1
+fas esport | quina música toques
+what are you into besides coding | do you do any sports
+# place
+por qué zona te mueves | eres catalán
+d'on ets | de quin poble ets
+which country are you in | whereabouts do you live
+# job
+en qué empresas has estado | esto es tu primer empleo
+has estat mai en una empresa | què feies al karting
+what companies have you worked for | any professional experience
+# bot
+me contesta una máquina o tú | esto es chatgpt
+ets l'enric de veritat | això ho respon un ordinador
+is there a real person replying | which language model are you
+# private
+qué edad tienes | dónde vives exactamente, qué calle
+estàs casat | quant cobres
+how old are you | are you single
+# hi
+buenas | qué pasa tío
+hola, com va | ei bones
+hello! | good morning
+# thanks
+genial, gracias por todo | vale, adiós
+moltes gràcies, adeu | merci, molt amable
+cheers, that's all | great, thank you so much
+# pkc.why
+qué necesidad había de hacer esa web de karting | quién te encargó lo del karting
+de qui va ser la idea del web de karts | què feien abans sense el web de karting
+how did the karting job come about | what was wrong with the old way of keeping karting points
+# pkc.points
+quién suma los puntos de cada carrera | si suben mal los resultados qué pasa con la clasificación
+com se sumen els punts de cada gran premi | d'on surt la classificació
+who adds up the race points | how does the leaderboard get updated
+# pkc.minors
+mi hijo de 13 años puede correr | un chaval de 15 necesita permiso para registrarse
+el meu fill té 12 anys, s'hi pot apuntar | cal autorització dels pares
+can a 15 year old register | do parents have to sign something
+# pkc.hard
+en qué te atascaste más | qué parte se te resistió
+què se't va resistir | on et vas encallar més
+where did you get stuck | what gave you the biggest headache
+# chess.why
+qué te llevó a montar lo del ajedrez | ya existe chess.com, para qué otra
+com se't va acudir fer una eina d'escacs | què aporta el teu web d'escacs
+what's the point of your chess site | how did you come up with the chess idea
+# chess.how
+has escrito a mano todos los ejercicios de ajedrez | los ejercicios de ajedrez los genera una ia
+com has fet tants exercicis d'escacs | els exercicis d'escacs es creen sols
+did you write all those chess exercises yourself | how do the chess puzzles get generated
+# chess.check
+quién me garantiza que esas jugadas de ajedrez son buenas | hay errores en los cursos de ajedrez
+hi ha errors als cursos d'escacs | qui valida les jugades
+are the moves in the courses any good | how can I trust the openings you teach
+# chess.fail
+si la cago en una jugada me la vuelve a preguntar | cada cuánto se repasan los ejercicios
+si m'equivoco torna a sortir l'exercici | com funcionen els repassos d'escacs
+does it repeat the exercises I got wrong | how does the review system work in the chess app
+# chess.games
+le puedo pasar mis partidas de chess.com | me dice en qué fallé en mi partida
+puc pujar un pgn | analitza les meves partides?
+can I import my lichess games | will it review a game I played
+# chess.size
+cuántas aperturas tiene la web de ajedrez | nk chess es gratis, hace falta registrarse
+quantes línies hi ha als cursos d'escacs | cal registrar-se per fer servir nk chess
+how many courses does nk chess have | do I need an account for the chess site
+# stack:pkc
+la web de los karts usa php | qué base de datos tiene la karting cup
+el web dels karts en què està programat | quina base de dades fa servir el karting
+what database does the karting site use | is the karting website done in php
+# stack:chess
+nk chess lleva react | en qué está programado lo del ajedrez
+quin framework porta el nk chess | l'app d'escacs té servidor
+which framework is the chess app on | is there a backend for nk chess
+# stack:uni
+la calculadora de notas en qué está programada | qué framework lleva lo de la uni
+amb quin llenguatge està feta l'app de la uni | la calculadora de la pau amb què està feta
+what framework is the university project using | how did you code the grade calculator
+# stack:snap
+el juego de fotos con qué tecnología va | snaproulette tiene backend propio
+quin servidor porta el snaproulette | el joc de fotos amb què està programat
+how did you do the realtime bit of snaproulette | what's under the hood of the photo game
+# stack:nko
+la mascota de escritorio en qué está programada | nko es una app de electron
+el nko en quin llenguatge està escrit | com vas programar la mascota
+what language is the desktop pet coded in | is nko an electron app
+# none
+cómo cambio una rueda | dime un chiste malo | cuándo es semana santa | qué me recomiendas para cenar | traduce gato al alemán | cuál es la montaña más alta | pon una alarma a las ocho | por qué el cielo es azul
+quin temps farà demà | com es fa l'allioli | quant val un euro en dòlars | qui va escriure tirant lo blanc | posa una cançó | quina és la capital d'austràlia | tinc mal de cap | recomana'm un llibre
+who won the game last night | give me a recipe for pancakes | how many ounces in a pound | set a timer for ten minutes | what's the meaning of life | is it going to rain | book me a flight to london | who painted the mona lisa
