@@ -12,6 +12,8 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/data.js` | Datos que no son texto: nombres, enlaces, números |
 | `js/shots.js` + `shots.css` | Capturas de los proyectos y su visor (`<dialog>`), en las dos páginas. Imágenes en `assets/shots/<proyecto>-<n>.webp` (1600x1000) y `-s.webp` (720x450); cuántas tiene cada uno, `shots` en `data.js`; textos `shot.*` |
 | `js/case.js` + `case.css` | Un proyecto contado como caso (problema, qué hice, cómo ha quedado y vídeo). En `simple.html` va dentro del proyecto; en el vuelo y el chat lo abre un botón en un `<dialog>`. Se activa con `case` en `data.js`; textos `case.<proyecto>.*`; vídeos en `assets/case/`, que no se descargan hasta pulsarlos |
+| `js/play.js` + `play.css`, `js/band.js`, `js/duel.js` | Las dos últimas paradas de "sobre mí": batería y piano, y la partida de ajedrez (ver "Tocar y jugar") |
+| `js/vendor/chess.js`, `assets/engine/` | De otros: reglas del ajedrez (chess.js 1.4.0, BSD-2) y motor (Stockfish.js 19.0.2 lite de un hilo, GPL-3.0, tal como se publicó en npm) |
 | `js/world.js`, `js/flight.js` | Modo experience: cielo, cámara e ítems colgados a su profundidad |
 | `js/ring.js`, `js/contact.js`, `js/compass.js` | Mundos work y contact, y la orientación |
 | `js/stage.js` | Del landing a un modo (simple / experience / chat) |
@@ -131,3 +133,10 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - **Mundos:** el botón de cada mundo dice su nombre en vez de "entrar" (`.sysb__nm`, style.css), porque las letras que lo rodean son pequeñas. En pantallas anchas sigue "entrar".
 - **Habilidades:** en vertical solo lleva nombre el grupo encendido; los demás están en los botones de debajo.
 - **Teclado en el chat:** `keyboard` (chat.js) sigue a `visualViewport` y, mientras se escribe, el diálogo ocupa la parte que deja libre (`.is-kbd`, chat.css). Al enviar, el teclado se cierra para leer la respuesta.
+
+## Tocar y jugar (js/play.js, js/band.js, js/duel.js)
+- **Cuándo se descarga:** `play.js` solo pone el sitio en la página. `band.js` y `duel.js` llegan al bajar por "sobre mí"; `chess.js`, al llegar al tablero; el motor (1,8 MB), al tocar una pieza.
+- **Batería y piano:** cada pieza es un sólido (cilindros y cajas) que se traza una vez en caracteres (`trace`), y de ahí sale también qué pieza hay bajo el puntero (`ids`). El sonido se calcula muestra a muestra (`DRUM`, `string`), sin archivos. Suena aunque el sonido de la web esté apagado: tocar es pedirlo.
+- **Teclas:** van por su posición en el teclado (`e.code`), y solo cuentan en esa parada y sin terminal ni diálogos abiertos (`NK.play.at`, `NK.play.free`).
+- **Ajedrez:** Stockfish en un worker, con `UCI_LimitStrength` y `UCI_Elo` 1800 (`ELO` en `duel.js`). Las piezas están dibujadas aquí (`SHAPE`); no son las de NK_Chess, que no permiten uso comercial.
+- **Licencias:** `build.mjs` no minifica `assets/engine/`, y el tablero enlaza Stockfish y su licencia. Si el motor cambia de versión, cambia el nombre del archivo: se guarda un año en el navegador.

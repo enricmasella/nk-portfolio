@@ -16,7 +16,7 @@ for (const name of await readdir(".")) if (goesOut(name)) await cp(name, join(OU
 
 let before = 0, after = 0;
 for (const file of await readdir(OUT, { recursive: true })) {
-  const loader = extname(file).slice(1); if (loader !== "js" && loader !== "css") continue;
+  const loader = extname(file).slice(1); if ((loader !== "js" && loader !== "css") || file.replaceAll("\\", "/").startsWith("assets/engine/")) continue;   /* (the chess engine goes out exactly as it was published) */
   const path = join(OUT, file), source = await readFile(path, "utf8");
   const { code } = await transform(source, { loader, minify: true, sourcefile: file });   /* (no format: each file is a plain script and its globals keep their names) */
   await writeFile(path, code); before += source.length; after += code.length;
