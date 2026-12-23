@@ -67,15 +67,16 @@ Una barra para escribir y las respuestas encima, en una columna. Sin personaje. 
 - **Quién contesta:** los botones, siempre los datos de la web. Lo que se escribe va primero a la IA del servidor; si está apagada o falla, a las reglas (`reply`), y si nada encaja, a la IA del navegador (Prompt API, solo es/en).
 - **La IA del servidor (`api/chat.js`):** una función de Vercel, sin servidor aparte. Recibe la pregunta, el idioma y las seis últimas, y devuelve `{ say, show }`: sus palabras y el nombre de lo que hay que enseñar. Lo que se enseña lo hace la página con sus datos (`VIEW`), así que la IA no puede inventar enlaces.
 - **Lo que sabe (`api/_facts.js`):** los datos y frases de la web, leídos con las mismas herramientas que ofrece WebMCP (`tools.js`). No hay una segunda copia que mantener.
-- **Variables en Vercel:** `AI_MODEL` (sin ella, la IA está apagada), `AI_API_KEY` y `AI_BASE_URL` (cualquier proveedor con la API de OpenAI). Sin las dos últimas usa AI Gateway de Vercel con el token del proyecto. Las claves nunca van en el repo.
+- **Variables en Vercel:** `AI_MODEL`, `AI_API_KEY` y `AI_BASE_URL` (cualquier proveedor con la API de OpenAI). Si falta una, la IA está apagada. Las claves nunca van en el repo.
+- **Proveedor elegido:** Cloudflare Workers AI, modelo `@cf/google/gemma-4-26b-a4b-it`, dirección `https://api.cloudflare.com/client/v4/accounts/<cuenta>/ai/v1`. Plan gratis: 10.000 neuronas al día, unas 250 preguntas; al acabarse da error y no cobra. No usa lo escrito para entrenar.
 - **Contra abusos**, de fuera adentro. Si algo de esto corta el paso, el chat contesta por reglas:
   - Vercel para solo los ataques DDoS, también en el plan gratis.
   - En el cortafuegos de Vercel va una regla que pone NK en el panel: `POST /api/chat`, 20 por minuto y por IP.
-  - La función rechaza lo que no viene de la propia web, lo que no es JSON, más de 8000 letras en total y más de 10 preguntas por minuto y visitante (60 entre todos). Cada copia de la función cuenta por su lado.
+  - La función rechaza lo que no viene de la propia web, lo que no es JSON, más de 8000 letras en total y más de 10 preguntas por minuto o 40 al día y visitante (60 por minuto entre todos). Cada copia de la función cuenta por su lado.
   - BotID (`botid`, nivel básico, gratis) comprueba que pregunta un navegador de verdad. `build.mjs` crea `js/botid.js`, que solo se carga con la IA encendida. Si no se puede comprobar, no se pregunta a la IA.
   - Pregunta de 300 letras, respuesta de 300 tokens y 400 letras, 9 segundos de espera.
   - Lo hablado antes llega del navegador y se puede falsear: va a la IA como texto para leer, nunca como palabras suyas.
-  - Presupuesto en AI Gateway: 1 $ al día para este proyecto. Es el tope de gasto de verdad.
+  - El cupo gratis del proveedor es el tope de verdad: sin tarjeta no hay gasto posible.
 - **Aviso:** con la IA encendida se dice que responde una IA y que lo escrito sale del navegador (`chat.privacy.ai`, `chat.ai.web`).
 - **Probarlo en local:** `npm run dev` no ejecuta `api/`, así que el chat va por reglas.
 

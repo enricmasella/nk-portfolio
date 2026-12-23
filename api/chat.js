@@ -1,29 +1,26 @@
 /* The chat's AI (js/chat.js asks it): a question goes in, { say, show } comes out. The key stays here, on the server.
-   It speaks the OpenAI "chat completions" shape, which almost every provider has, so changing provider is changing these variables in Vercel and nothing else:
-     AI_MODEL     the model's name. Without it the AI is off and the chat answers by rules, as if this file did not exist
-     AI_API_KEY   the provider's key. Without it, the request goes to Vercel's AI Gateway with the project's own token (no key to look after)
-     AI_BASE_URL  where the provider is, up to /v1. By default, Vercel's AI Gateway
+   It speaks the OpenAI "chat completions" shape, which almost every provider has, so changing provider is changing these variables in Vercel and nothing else.
+   Without the three of them the AI is off and the chat answers by rules, as if this file did not exist:
+     AI_MODEL     the model's name
+     AI_API_KEY   the provider's key
+     AI_BASE_URL  where the provider is, up to /v1
    The model knows what the site says and nothing else: api/_facts.js reads it with the site's own tools (js/tools.js). */
 import { checkBotId } from "botid/server";
 import { facts, SHOW } from "./_facts.js";
 
 export const config = { maxDuration: 20 };
 
-const GATEWAY = "https://ai-gateway.vercel.sh/v1", LANG = { es: "Spanish", en: "English", ca: "Catalan" };
+const LANG = { es: "Spanish", en: "English", ca: "Catalan" };
 const MAX_Q = 300, MAX_A = 400, MAX_TURNS = 6, MAX_BODY = 8000, MAX_TOKENS = 300, WAIT = 9000, CHECK = 4000;
 const json = (o, status = 200, more) => Response.json(o, { status, headers: { "Cache-Control": "no-store", ...more } });
-const settings = (request) => {
-  const E = process.env, model = E.AI_MODEL, base = (E.AI_BASE_URL || GATEWAY).replace(/\/+$/, "");
-  const key = E.AI_API_KEY || (base === GATEWAY ? request.headers.get("x-vercel-oidc-token") || E.VERCEL_OIDC_TOKEN : "");
-  return model && key ? { model, base, key } : null;
-};
+const settings = () => { const E = process.env; return E.AI_MODEL && E.AI_API_KEY && E.AI_BASE_URL ? { model: E.AI_MODEL, key: E.AI_API_KEY, base: E.AI_BASE_URL.trim().replace(/\/+$/, "") } : null; };
 
-/* Each running copy of this function counts on its own, so this is only the first brake. Outside it: the limit by address in Vercel's firewall and the daily budget in AI Gateway (docs/pm/ARCHITECTURE.md, "Contra abusos") */
-const MINUTE = 60000, EACH = 10, ALL = 60, seen = new Map(); let total = [];
+/* Each running copy of this function counts on its own, so this is only the first brake. Outside it: the limit by address in Vercel's firewall and the provider's free daily quota, which stops instead of charging (docs/pm/ARCHITECTURE.md, "Contra abusos") */
+const MINUTE = 60000, DAY = 1440 * MINUTE, EACH = 10, EACH_DAY = 40, ALL = 60, seen = new Map(); let total = [];
 const tooMany = (ip) => {
-  const now = Date.now(), fresh = (L) => L.filter((x) => now - x < MINUTE); total = fresh(total);
-  if (seen.size > 500) for (const [k, L] of seen) if (!fresh(L).length) seen.delete(k);
-  const mine = fresh(seen.get(ip) || []); if (mine.length >= EACH || total.length >= ALL) return true;
+  const now = Date.now(), fresh = (L, ms) => L.filter((x) => now - x < ms); total = fresh(total, MINUTE);
+  if (seen.size > 500) for (const [k, L] of seen) if (!fresh(L, DAY).length) seen.delete(k);
+  const mine = fresh(seen.get(ip) || [], DAY); if (mine.length >= EACH_DAY || fresh(mine, MINUTE).length >= EACH || total.length >= ALL) return true;
   mine.push(now); total.push(now); seen.set(ip, mine); return false;
 };
 
@@ -55,13 +52,13 @@ const read = (text) => {
 };
 
 /* is the AI on? The chat asks when it opens */
-export function GET(request) { return json({ on: !!settings(request) }); }
+export function GET() { return json({ on: !!settings() }); }
 
 export async function POST(request) {
   const from = request.headers.get("origin"), site = request.headers.get("sec-fetch-site");
   let own = false; try { own = new URL(from).host === (request.headers.get("x-forwarded-host") || request.headers.get("host")); } catch (e) { /* no origin: not our page */ }
   if (!own || (site && site !== "same-origin")) return json({ error: "origin" }, 403);
-  const S = settings(request); if (!S) return json({ error: "off" }, 503);
+  const S = settings(); if (!S) return json({ error: "off" }, 503);
   if (tooMany((request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "?").split(",")[0].trim())) return json({ error: "busy" }, 429, { "Retry-After": "60" });
 
   if (!/^application\/json\b/i.test(request.headers.get("content-type") || "") || +request.headers.get("content-length") > MAX_BODY) return json({ error: "question" }, 400);
@@ -76,7 +73,7 @@ export async function POST(request) {
 
   try {
     const r = await fetch(S.base + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.key },
-      body: JSON.stringify({ model: S.model, messages, max_tokens: MAX_TOKENS, temperature: 0.3, ...(S.base === GATEWAY ? { reasoning: { enabled: false } } : {}) }), signal: AbortSignal.timeout(WAIT) });
+      body: JSON.stringify({ model: S.model, messages, max_tokens: MAX_TOKENS, temperature: 0.3, ...(S.base.includes("api.cloudflare.com") ? { chat_template_kwargs: { enable_thinking: false } } : {}) }), signal: AbortSignal.timeout(WAIT) });
     if (!r.ok) { console.error("chat: the provider answered", r.status); return json({ error: "provider" }, 502); }   /* (never what was asked, nor what the provider says) */
     const o = await r.json(), out = read(o.choices?.[0]?.message?.content);
     return out ? json(out) : json({ error: "empty" }, 502);
