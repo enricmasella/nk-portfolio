@@ -41,7 +41,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 - **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
 - **Para verlo como en producción:** `npm install` una vez y `npm run preview`. `npm run dev` sirve el repo sin minificar.
 - **Fuentes:** se guardan un año en el navegador; si una cambia, tiene que cambiar de nombre.
-- **Analítica:** `@vercel/analytics` en `package.json`.
+- **Visitas:** Vercel Web Analytics, sin cookies. Las pantallas viven en el `#hash`, que el panel no distingue; `js/visits.js` manda cada una como una página con nombre propio (`/modo-experiencia`, `/proyecto/nk-chess`, `/sobre-mi`...). Un proyecto tiene el mismo nombre en experiencia y en simple. Cada nombre cuenta una vez por carga, y los proyectos y los mundos solo a los dos segundos de estar en ellos. Un proyecto nuevo sale solo. Con `?nocontar` ese navegador deja de contar (y con `?contar` vuelve).
 
 ## Heredado de PROJECT_CONTEXT.md (9-nov) que sigue siendo válido
 La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques sticky) ya no existe y no se copia aquí. Se conserva esto:
