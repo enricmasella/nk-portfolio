@@ -1118,7 +1118,7 @@ NK.boot(async () => {
      of the chest. The pointer is the light: the faces of the letters, their walls, the portrait and the shadow of NK on it all follow it. Everything opens into characters
      and closes again (openCells). Scrolling goes through NK: the letters come apart and their characters fly on to form the pictures of the modes (swarm).
      heroLay: where each thing stands (px): the portrait's square, NK, the ring (its front letters at fy) */
-  const HWF = 2.6, HS = { ph: 2.6, v: 0, on: 0, lx: 0, ly: 0, lk: 0, f0: 0 }; let HY = null, FG = null;
+  const HWF = 2.6, HS = { ph: 2.6, v: 0, on: 0, lx: 0, ly: 0, lk: 0, f0: 0, poke: 0 }; let HY = null, FG = null;
   const heroLay = () => {
     const tall = NK.tall, sh = NK.short, it = items.find((q) => q.el.classList.contains("it--rows")), fr = items.find((q) => q.frame), h = it.el.offsetHeight, foot = VH - 44, cx = sh ? VW * 0.31 : VW / 2;
     const U = tall ? Math.min(VW * 1.95, (foot - 58 - h - 40) / 0.72) : sh ? foot : Math.min(VH, VW * 0.58), S = U * (tall ? 0.6 : 0.8), px = Math.round(U * (tall ? 0.2 : sh ? 0.3 : 0.33)), npx = Math.round(tall ? Math.min(VW * 0.112, U * 0.07) : U * (sh ? 0.105 : 0.098));
@@ -1169,12 +1169,15 @@ NK.boot(async () => {
   const EYE = 0.347, TEAR = new Float32Array(18);
   const tears = (T, S, k) => {
     TEAR.fill(0); if (k < 1 || still) return 0;   /* (nor in the picture a trip builds: it stands still) */
-    const n = Math.floor(T / 3.2), q = T - n * 3.2 - 1.6 * hash(n, 1, 51), on = q > 0 && q < 0.55 && !(q > 0.24 && q < 0.32), s = n * 16 + Math.floor(q * 9), w = Math.floor(T * 2.3);
+    const n = Math.floor(T / 3.2), q = T - n * 3.2 - 1.6 * hash(n, 1, 51), on = (q > 0 && q < 0.55 || performance.now() < HS.poke) && !(q > 0.24 && q < 0.32), s = n * 16 + Math.floor(q * 9), w = Math.floor(T * 2.3);
     const put = (i, y, h, d) => { TEAR[i * 3] = y; TEAR[i * 3 + 1] = y + h; TEAR[i * 3 + 2] = d; };
     if (on) for (let i = 0; i < 4; i++) put(i, EYE - 0.045 + i * 0.022 + hash(s, i, 52) * 0.012, 0.009 + 0.016 * hash(s, i, 53), (hash(s, i, 54) < 0.5 ? -1 : 1) * (0.025 + 0.075 * hash(s, i, 55)) * S);
     else if (hash(w, 1, 56) > 0.7) put(4, EYE - 0.03 + 0.06 * hash(w, 2, 56), 0.006, (hash(w, 3, 56) - 0.5) * S * 0.035);
     return on ? 1 + s : 0;
   };
+  /* where the eyes are on the screen, and what they do when touched (js/secrets.js): the same glitch, for longer */
+  B.eyesAt = () => (HY && NK.img.face && NK.scroll.y < VH * 0.08 ? { x: HY.cx, y: HY.y + HY.S * EYE, w: HY.S * 0.15, h: Math.max(22, HY.S * 0.05) } : null);
+  B.poke = () => { HS.poke = performance.now() + 1100; };
   /* and with it, scraps of big characters over the eyes: a few short runs that last a blink */
   const drawShards = (A, o, tr) => {
     const S = HY.S, mx = HY.cx, my = HY.y + S * 0.45; for (let i = 0; i < 5; i++) {

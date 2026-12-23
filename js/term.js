@@ -7,12 +7,12 @@
     sobre: "about", "sobre-mi": "about", "quisoc": "about", "qui-soc": "about", trabajo: "work", treball: "work", proyectos: "work", projectes: "work", projects: "work",
     habilidades: "skills", habilitats: "skills", contacto: "hello", contacte: "hello", hello: "hello", mundos: "hub", mons: "hub", ls: "hub" };
   const NAME = { about: "nav.about", work: "nav.work", skills: "nav.skills", hello: "nav.contact", hub: "sys.head" };
-  const CMDS = ["help", "about", "work", "skills", "contact", "worlds", "open", "cv", "email", "github", "linkedin", "instagram", "lang", "home", "simple", "clear", "exit"];
-  const ALIAS = { ayuda: "help", ajuda: "help", "?": "help", abrir: "open", obrir: "open", mail: "email", correo: "email", correu: "email", idioma: "lang", inicio: "home", inici: "home", cls: "clear", quit: "exit", salir: "exit", sortir: "exit", close: "exit" };
+  const CMDS = ["help", "about", "work", "skills", "contact", "worlds", "secrets", "open", "cv", "email", "github", "linkedin", "instagram", "lang", "home", "simple", "clear", "exit"];
+  const ALIAS = { secretos: "secrets", secrets: "secrets", ayuda: "help", ajuda: "help", "?": "help", abrir: "open", obrir: "open", mail: "email", correo: "email", correu: "email", idioma: "lang", inicio: "home", inici: "home", cls: "clear", quit: "exit", salir: "exit", sortir: "exit", close: "exit" };
 
   const host = document.createElement("div");
   host.innerHTML = '<div class="term" id="term" role="dialog" aria-modal="true" aria-labelledby="term-t">' +
-    '<div class="term__bar"><span class="term__t" id="term-t"><b aria-hidden="true">&gt;_</b> <span data-i18n="term.title">terminal</span></span><button type="button" class="term__x" data-term-x data-i18n-attr="aria-label:term.h.exit" aria-label="close"><span aria-hidden="true">esc ×</span></button></div>' +
+    '<div class="term__bar"><span class="term__t" id="term-t"><b aria-hidden="true">&gt;_</b> <span data-i18n="term.title">terminal</span></span><button type="button" class="term__n" data-term-n></button><button type="button" class="term__x" data-term-x data-i18n-attr="aria-label:term.h.exit" aria-label="close"><span aria-hidden="true">esc ×</span></button></div>' +
     '<div class="term__out" id="term-out" aria-live="polite"></div>' +
     '<form class="term__line" autocomplete="off"><label class="term__ps" for="term-in"><span>nk@portfolio</span>:~$</label><input id="term-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-attr="aria-label:term.prompt" aria-label="command"></form></div>';
   const el = host.firstChild; document.body.appendChild(el);
@@ -26,9 +26,9 @@
   let opener = null, hist = [], hi = -1;
   const isOpen = () => root.classList.contains("term-on");
   const line = (html, cls) => { const p = document.createElement("p"); p.className = "term__l" + (cls ? " " + cls : ""); p.innerHTML = html; out.appendChild(p); out.scrollTop = out.scrollHeight; return p; };
-  const say = (text, cls) => { const p = line(esc(text), cls); if (!NK.reduced && NK.decode && NK.decode.play) NK.decode.play(p, text, { duration: 300 }); return p; };   /* (each answer decodes in, like the site's titles) */
+  const say = (text, cls) => { const p = line(esc(text), cls); if (!NK.reduced && NK.decode && NK.decode.play) { NK.decode.play(p, text, { duration: 300 }); setTimeout(() => { if (p.parentNode && !p.nextElementSibling || p.nextElementSibling === out.lastElementChild) out.scrollTop = out.scrollHeight; }, 360); } return p; };   /* (each answer decodes in, like the site's titles) */
   const open = () => {
-    if (isOpen()) return; opener = document.activeElement; root.classList.add("term-on");
+    if (isOpen()) return; opener = document.activeElement; root.classList.add("term-on"); NK.secrets.hush();
     if (!out.childElementCount) say(I.t("term.hello"), "is-dim");
     setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30);
   };
@@ -37,7 +37,9 @@
     const o = opener && opener.isConnected && opener !== document.body && !el.contains(opener) ? opener : null; opener = null;
     if (o) { try { o.focus({ preventScroll: true }); } catch (e) {} } else if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
   };
-  NK.term = { open, close, isOpen };
+  /* the hidden commands (js/eggs.js) come in through add: a word, or a RegExp, and what it does; false lets the command go on as any other */
+  const EXTRA = [];
+  NK.term = { open, close, isOpen, say, line, add: (w, fn) => EXTRA.push([w, fn]), run: (cmd, quiet) => run(cmd, quiet) };
 
   const projOf = (q) => { q = (q || "").toLowerCase(); return D.projects.findIndex((p) => p.id === q || p.name.toLowerCase() === q || p.name.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(q.replace(/[^a-z0-9]/g, "")) && q.length > 1); };
   const plist = () => D.projects.map((p) => p.id).join(", ");
@@ -52,20 +54,25 @@
     if (proj >= 0) { if (NK.nav && NK.nav.openProject) NK.nav.openProject(proj); return; }
     B.travel(key);
   };
-  const run = (raw) => {
+  const run = (raw, quiet) => {
     const cmd = raw.trim(); if (!cmd) return;
-    line('<span class="term__ps">&gt;</span> ' + esc(cmd), "is-cmd");
-    hist.push(cmd); if (hist.length > 30) hist.shift(); hi = -1;
+    if (!quiet) { line('<span class="term__ps">&gt;</span> ' + esc(cmd), "is-cmd"); hist.push(cmd); if (hist.length > 30) hist.shift(); hi = -1; }
     const [w0, ...args] = cmd.toLowerCase().split(/\s+/), w = ALIAS[w0] || w0;
+    for (const [k, fn] of EXTRA) if ((typeof k === "string" ? k === w0 : k.test(w0)) && fn(args, w0) !== false) return;
     if (WORLDS[w]) { say(I.t("term.flying", { where: I.t(NAME[WORLDS[w]]).toLowerCase() })); setTimeout(() => toWorld(WORLDS[w], -1), 280); return; }
     switch (w) {
       case "help": {
         say(I.t("term.help"), "is-dim");
-        const rows = [["about · work · skills · contact · worlds", I.t("term.h.worlds")], ["open <" + (I.getLang() === "en" ? "project" : "id") + ">", I.t("term.h.open", { list: plist() })], ["cv", I.t("term.h.cv")], ["email", I.t("term.h.email")], ["github · linkedin · instagram", I.t("term.h.links")], ["lang <ca|es|en>", I.t("term.h.lang")], ["home", I.t("term.h.home")], ["simple", I.t("term.h.simple")], ["clear", I.t("term.h.clear")], ["exit", I.t("term.h.exit")]];
+        const rows = [["about · work · skills · contact · worlds", I.t("term.h.worlds")], ["open <" + (I.getLang() === "en" ? "project" : "id") + ">", I.t("term.h.open", { list: plist() })], ["secrets", I.t("sec.help", { n: NK.secrets.n, total: NK.secrets.total })], ["cv", I.t("term.h.cv")], ["email", I.t("term.h.email")], ["github · linkedin · instagram", I.t("term.h.links")], ["lang <ca|es|en>", I.t("term.h.lang")], ["home", I.t("term.h.home")], ["simple", I.t("term.h.simple")], ["clear", I.t("term.h.clear")], ["exit", I.t("term.h.exit")]];
         rows.forEach(([c, d]) => line('<span class="term__c">' + esc(c) + '</span><span class="term__d">' + esc(d) + "</span>", "is-row"));
         return;
       }
       case "open": { const k = projOf(args.join(" ")); if (k < 0) { say(I.t("term.noproj", { name: args.join(" ") || "?", list: plist() }), "is-err"); return; } say(I.t("term.opening", { what: D.projects[k].name })); setTimeout(() => toWorld("work", k), 280); return; }
+      case "secrets": {
+        const S = NK.secrets, top = line(esc(I.t("sec.head", { n: S.n, total: S.total })), "is-dim");
+        S.list().forEach((s) => line('<span class="term__c">' + (s.got ? '<b class="term__hot">[x]</b> ' + esc(I.t("sec.n." + s.id)) : "[ ] ???") + '</span><span class="term__d">' + esc(I.t("sec.h." + s.id)) + "</span>", "is-row"));
+        if (S.all) line(esc(I.t("sec.all"))); out.scrollTop += top.getBoundingClientRect().top - out.getBoundingClientRect().top - 8; return;   /* (on a phone the list is longer than the window: it is read from its start) */
+      }
       case "cv": say(I.t("term.opening", { what: "CV" })); window.open(D.cv, "_blank", "noopener"); return;
       case "email": {
         const e = D.email, done = () => say(I.t("term.copied", { email: e })), fail = () => say(I.t("term.nocopy", { email: e }));
@@ -90,6 +97,11 @@
   });
   el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } if (e.key === "Tab" && e.target !== inp) { e.preventDefault(); inp.focus(); } });
   $("[data-term-x]", el).addEventListener("click", close);
+  /* the count, in the bar: it opens the list */
+  const cnt = $("[data-term-n]", el), count = () => { const S = NK.secrets; cnt.textContent = I.t("sec.count", { n: S.n, total: S.total }); el.classList.toggle("is-root", S.all); $(".term__ps span", form).textContent = (S.all ? "root" : "nk") + "@portfolio"; };
+  cnt.addEventListener("click", () => { run("secrets"); inp.focus({ preventScroll: true }); });
+  NK.secrets.on((id) => { count(); if (!id || !isOpen()) return; line(esc(NK.secrets.line(id)), "is-found"); if (NK.secrets.all) say(I.t("sec.all")); const r = cnt.getBoundingClientRect(); NK.secrets.spark(r.left + r.width / 2, r.top + r.height / 2); });
+  I.onLang(count);
   btn.addEventListener("click", () => (isOpen() ? close() : open()));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || isOpen()) return;
