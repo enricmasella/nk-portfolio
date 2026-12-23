@@ -4,18 +4,20 @@
 "use strict";
 const NK = window.NK; if (!NK) return;
 
-let w = null, n = 0, coming = null; const waiting = new Map();
+let w = null, n = 0, coming = null, ready = false; const waiting = new Map(), watchers = new Set();
 const tell = (q) => new Promise((ok, no) => { waiting.set(++n, { ok, no }); w.postMessage({ n, q }); });
+const drop = (why) => { if (w) w.terminate(); w = null; coming = null; ready = false; const L = [...waiting.values()]; waiting.clear(); L.forEach((p) => p.no(why)); };
 const start = () => {
   w = new Worker("js/ask-model.js");
-  w.onmessage = ({ data }) => { const p = waiting.get(data.n); waiting.delete(data.n); if (data.bad) p.no(data.bad); else p.ok(data.L); };
-  w.onerror = (e) => { waiting.forEach((p) => p.no(e.message)); waiting.clear(); };
+  w.onmessage = ({ data }) => { if (data.of) { watchers.forEach((f) => f(data.got, data.of)); return; } const p = waiting.get(data.n); if (!p) return; waiting.delete(data.n); if (data.bad) p.no(data.bad); else p.ok(data.L); };
+  w.onerror = (e) => drop(e.message);
 };
-/* it is fetched once, when the chat opens; false if it cannot be (no network, an old browser, or a visitor saving data) */
-const load = () => (coming ||= (async () => {
-  if (typeof Worker !== "function" || typeof DecompressionStream !== "function" || (navigator.connection && navigator.connection.saveData)) return false;
-  try { start(); await tell(); return true; } catch (e) { if (w) w.terminate(); coming = null; return false; }   /* (the next time the chat opens it tries again) */
-})());
+/* whether it is worth trying: not in an old browser, nor for a visitor saving data (it is about 100 MB) */
+const can = () => typeof Worker === "function" && typeof WebAssembly === "object" && !(navigator.connection && navigator.connection.saveData);
+/* it comes once, when the chat opens, and the browser keeps it; false if it could not be. The next time the chat opens it tries again, from the parts it has */
+const load = () => (coming ||= (async () => { if (!can()) return false; try { start(); await tell(); return (ready = true); } catch (e) { if (w) drop(e); coming = null; return false; } })());
+/* the visitor leaves before it has come: no more data is spent */
+const stop = () => { if (!ready && w) drop("left"); };
 /* [[topic, chance]...], the likeliest first */
 const about = async (q) => ((await load()) ? tell(String(q)) : null);
 
@@ -29,5 +31,5 @@ const choose = (L) => {
   const it = of(offer[0]), whole = "project:" + it, sum = L.reduce((s, [t, p]) => (of(t) === it ? s + p : s), 0);
   return { offer: [...new Set(L.some(([t]) => t === whole) && sum >= SURE ? [whole, ...offer] : offer)].slice(0, 3) };
 };
-NK.ask = { load, about, choose };
+NK.ask = { can, load, stop, about, choose, watch: (f) => watchers.add(f), get ready() { return ready; } };
 })();

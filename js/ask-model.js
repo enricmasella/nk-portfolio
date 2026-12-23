@@ -1,23 +1,45 @@
 /* The chat's model (js/ask.js starts it as a worker, so that nothing on the page stops while it thinks). It tells what a question is about; it does not write.
-   It is a small transformer: the question is cut into pieces of words, four layers let each piece look at the others, and the average of
-   them all gives the topics. Its weights are 4-bit numbers, in groups of 32 that share a size (chat-model/train.py makes them). */
+   It is a transformer: the question is cut into pieces of words, twelve layers let each piece look at the others, and the average of them all
+   gives the topics. Its weights are 8-bit numbers, and each row of them has its size (chat-model/train.py makes them). */
 "use strict";
-const FILE = "../assets/chat/model-1.bin.gz", D = 384, HEADS = 12, UP = 4 * D, GROUP = 32;   /* (a new model, a new name: the browser keeps this one for a year) */
-let M = null;
+const PARTS = 5, SIZE = 0, NAME = "model-2", DIR = "../assets/chat/", KEEP = "nk-chat";   /* (a new model, a new name: the browser keeps this one) */
+const STALL = 25000, START = 131072;   /* (ms without a single byte: the network is gone; START: where the file goes in the memory) */
+const KERNEL = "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";   /* (chat-model/times.c) */
+let M = null, mem, times;
+
+/* ───────── the way here: five files at once, straight to their place in the memory. The browser keeps each one as it is complete, so what has come once does not come again ───────── */
+const get = async (i, put, came) => {
+  const url = new URL(DIR + NAME + "." + (i + 1) + ".bin", location.href).href, cache = self.caches && (await caches.open(KEEP).catch(() => null)), had = cache && (await cache.match(url).catch(() => null));
+  const cut = new AbortController(); let late = 0; const alive = () => { clearTimeout(late); late = setTimeout(() => cut.abort(), STALL); }; alive();
+  try {
+    const r = had || (await fetch(url, { signal: cut.signal })); if (!r.ok) throw new Error(r.status); const from = r.body.getReader(); let n = 0;
+    for (;;) { const { done, value } = await from.read(); if (done) break; alive(); put(value, n); n += value.length; came(value.length); }
+    return { n, keep: had || !cache ? null : (bytes) => cache.put(url, new Response(bytes, { headers: { "content-type": "application/octet-stream" } })).catch(() => {}) };   /* (no room for it: it will come again the next time) */
+  } finally { clearTimeout(late); }
+};
+const load = async (tell) => {
+  const room = 4e6, pages = Math.ceil((START + SIZE + room) / 65536); mem = new WebAssembly.Memory({ initial: pages });   /* (room: for the question, while it thinks) */
+  const code = Uint8Array.from(atob(KERNEL), (c) => c.charCodeAt(0)); times = (await WebAssembly.instantiate(code, { env: { memory: mem } })).instance.exports.times;
+  const all = new Uint8Array(mem.buffer, START, SIZE), part = Math.ceil(SIZE / PARTS / 1e6) * 1e6; let got = 0, said = 0;
+  const came = (n) => { got += n; if (got - said > 2e5 || got === SIZE) { said = got; tell(got, SIZE); } };
+  await Promise.all(Array.from({ length: PARTS }, async (_, i) => {
+    const mine = all.subarray(i * part, Math.min(SIZE, (i + 1) * part)), r = await get(i, (v, at) => mine.set(v, at), came);
+    if (r.n !== mine.length) throw new Error("cut short"); if (r.keep) await r.keep(mine.slice());
+  }));
+  M = read(mem.buffer); if (self.caches) caches.open(KEEP).then(async (c) => { for (const q of await c.keys()) if (!q.url.includes("/" + NAME + ".")) c.delete(q); }).catch(() => {});   /* (the model before this one) */
+};
 const read = (buf) => {
-  const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), V = h.pieces.length, T = h.topics.length;
-  let at = 4 + n; const whole = (k) => { const a = new Float32Array(buf, at, k); at += k * 4; return a; };
-  const m = { topics: h.topics, long: h.long, scores: h.scores, at: new Map(h.pieces.map((p, i) => [p, i])), most: Math.max(...h.pieces.map((p) => p.length)), place: whole(h.long * D), n0: [whole(D), whole(D)] };
-  m.unknown = Math.min(...h.scores) - 10;
-  const L = Array.from({ length: h.layers }, () => ({ qb: whole(D), kb: whole(D), vb: whole(D), ob: whole(D), n1: [whole(D), whole(D)], ub: whole(UP), db: whole(D), n2: [whole(D), whole(D)] }));
-  m.head = whole(T * D); m.hb = whole(T);
-  const grids = [V * D].concat(...L.map(() => [D * D, D * D, D * D, D * D, UP * D, UP * D])), all = grids.reduce((s, x) => s + x, 0);
-  const sizes = new Uint8Array(buf, at, all / GROUP), cells = new Uint8Array(buf, at + all / GROUP), pow = Float32Array.from({ length: 256 }, (_, i) => 2 ** (-i / 16));
-  const open = (from, k, step) => { const o = new Float32Array(k); for (let i = 0; i < k; i++) { const c = from + i, b = cells[c >> 1]; o[i] = ((c & 1 ? b >> 4 : b & 15) - 8) * step * pow[sizes[(c / GROUP) | 0]]; } return o; };
-  m.word = (i) => open(i * D, D, h.steps[0]);   /* (the words stay packed: only the ones in the question are opened) */
-  let from = grids[0], g = 1;
-  for (const l of L) { for (const k of ["q", "k", "v", "o", "u", "d"]) { l[k] = open(from, grids[g], h.steps[g]); from += grids[g++]; } }
-  m.layers = L; return m;
+  const n = new DataView(buf).getUint32(START, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, START + 4, n))), V = h.pieces.length, T = h.topics.length, D = h.wide, UP = 4 * D;
+  let at = START + 4 + n; const whole = (k) => { const a = new Float32Array(buf, at, k); at += k * 4; return a; };
+  const m = { ...h, D, UP, at: new Map(h.pieces.map((p, i) => [p, i])), most: Math.max(...h.pieces.map((p) => p.length)), unknown: Math.min(...h.scores) - 10, sizes: whole(V) };
+  const grid = (a, b) => ({ a, b, size: whole(b), bias: whole(b) });
+  m.layers = Array.from({ length: h.layers }, () => ({ q: grid(D, D), k: grid(D, D), v: grid(D, D), o: grid(D, D), u: grid(D, UP), d: grid(UP, D), n1: [whole(D), whole(D)], n2: [whole(D), whole(D)] }));
+  m.place = whole(h.long * D); m.n0 = [whole(D), whole(D)]; m.head = whole(T * D); m.hb = whole(T);
+  m.words = new Int8Array(buf, at, V * D); at += V * D;
+  for (const l of m.layers) for (const k of ["q", "k", "v", "o", "u", "d"]) { l[k].W = at; at += l[k].a * l[k].b; }
+  if (at !== START + SIZE) throw new Error("not the file it should be");
+  /* the room: x, y (the widest there is), x in 16 bits and the size of each of its rows */
+  let r = Math.ceil(at / 16) * 16; const L = h.long; m.x = r; r += L * UP * 4; m.y = r; r += L * UP * 4; m.q = r; r += L * UP * 2; m.back = r; r += L * 4; if (r > buf.byteLength) throw new Error("no room"); return m;
 };
 /* the question in pieces: of all the ways to cut each word, the likeliest one */
 const cut = (q) => {
@@ -35,45 +57,41 @@ const cut = (q) => {
   return [0, ...out.slice(0, M.long - 2), 2];
 };
 
-/* x: t rows of `a` numbers; W: b rows of `a`; gives t rows of `b` */
-const times = (x, t, W, bias, a, b) => {
-  const y = new Float32Array(t * b);
-  for (let i = 0; i < t; i++) for (let j = 0; j < b; j++) {
-    let s0 = 0, s1 = 0, s2 = 0, s3 = 0; const p = i * a, w = j * a;
-    for (let k = 0; k < a; k += 4) { s0 += x[p + k] * W[w + k]; s1 += x[p + k + 1] * W[w + k + 1]; s2 += x[p + k + 2] * W[w + k + 2]; s3 += x[p + k + 3] * W[w + k + 3]; }
-    y[i * b + j] = s0 + s1 + s2 + s3 + bias[j];
-  }
-  return y;
+
+/* x: t rows of numbers; g: a grid of weights; gives t rows, x times g */
+const by = (x, t, g) => {
+  new Float32Array(mem.buffer, M.x, x.length).set(x); times(M.x, t, g.W, g.size.byteOffset, g.bias.byteOffset, g.a, g.b, M.y, M.q, M.back); return new Float32Array(mem.buffer, M.y, t * g.b).slice();
 };
 const even = (x, t, [w, b]) => {   /* (layer norm) */
+  const D = M.D;
   for (let i = 0; i < t; i++) {
     const r = x.subarray(i * D, (i + 1) * D); let m = 0, v = 0; for (let k = 0; k < D; k++) m += r[k]; m /= D; for (let k = 0; k < D; k++) v += (r[k] - m) ** 2;
-    v = 1 / Math.sqrt(v / D + 1e-12); for (let k = 0; k < D; k++) r[k] = (r[k] - m) * v * w[k] + b[k];
+    v = 1 / Math.sqrt(v / D + M.tiny); for (let k = 0; k < D; k++) r[k] = (r[k] - m) * v * w[k] + b[k];
   }
   return x;
 };
 const softmax = (L) => { const top = Math.max(...L), e = Array.from(L, (x) => Math.exp(x - top)), all = e.reduce((s, x) => s + x, 0); return e.map((x) => x / all); };
 const erf = (x) => { const z = Math.abs(x), t = 1 / (1 + 0.3275911 * z), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z); return x < 0 ? -y : y; };
 const look = (l, x, t) => {   /* (attention: each piece takes from the others what it needs) */
-  const q = times(x, t, l.q, l.qb, D, D), k = times(x, t, l.k, l.kb, D, D), v = times(x, t, l.v, l.vb, D, D), y = new Float32Array(t * D), S = D / HEADS;
-  for (let h = 0; h < HEADS; h++) for (let i = 0; i < t; i++) {
+  const D = M.D, q = by(x, t, l.q), k = by(x, t, l.k), v = by(x, t, l.v), y = new Float32Array(t * D), S = D / M.heads;
+  for (let h = 0; h < M.heads; h++) for (let i = 0; i < t; i++) {
     const a = new Float32Array(t); for (let j = 0; j < t; j++) { let s = 0; for (let e = h * S; e < (h + 1) * S; e++) s += q[i * D + e] * k[j * D + e]; a[j] = s / Math.sqrt(S); }
     softmax(a).forEach((p, j) => { for (let e = h * S; e < (h + 1) * S; e++) y[i * D + e] += p * v[j * D + e]; });
   }
-  return times(y, t, l.o, l.ob, D, D);
+  return by(y, t, l.o);
 };
 /* [[topic, chance]...], the likeliest first */
 const about = (q) => {
-  const ids = cut(String(q)), t = ids.length; let x = new Float32Array(t * D);
-  ids.forEach((p, i) => M.word(p).forEach((v, k) => { x[i * D + k] = v + M.place[i * D + k]; })); even(x, t, M.n0);
+  const D = M.D, ids = cut(String(q)), t = ids.length; let x = new Float32Array(t * D);
+  ids.forEach((p, i) => { for (let k = 0; k < D; k++) x[i * D + k] = M.words[p * D + k] * M.sizes[p] + M.place[i * D + k]; }); even(x, t, M.n0);
   for (const l of M.layers) {
     const a = look(l, x, t); for (let i = 0; i < a.length; i++) a[i] += x[i]; even(a, t, l.n1);
-    const u = times(a, t, l.u, l.ub, D, UP); for (let i = 0; i < u.length; i++) u[i] *= 0.5 * (1 + erf(u[i] * Math.SQRT1_2));
-    x = times(u, t, l.d, l.db, UP, D); for (let i = 0; i < x.length; i++) x[i] += a[i]; even(x, t, l.n2);
+    const u = by(a, t, l.u); for (let i = 0; i < u.length; i++) u[i] *= 0.5 * (1 + erf(u[i] * Math.SQRT1_2));
+    x = by(u, t, l.d); for (let i = 0; i < x.length; i++) x[i] += a[i]; even(x, t, l.n2);
   }
   const m = new Float32Array(D); for (let i = 0; i < t; i++) for (let k = 0; k < D; k++) m[k] += x[i * D + k] / t;
-  return softmax(times(m, 1, M.head, M.hb, D, M.topics.length)).map((p, i) => [M.topics[i], p]).sort((a, b) => b[1] - a[1]);
+  return softmax(M.topics.map((_, j) => { let s = M.hb[j]; for (let k = 0; k < D; k++) s += m[k] * M.head[j * D + k]; return s; })).map((p, i) => [M.topics[i], p]).sort((a, b) => b[1] - a[1]);
 };
 
-const load = async () => { const r = await fetch(FILE); if (!r.ok) throw new Error(r.status); M = read(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); };
-onmessage = async ({ data: { n, q } }) => { try { if (!M) await load(); postMessage({ n, L: q === undefined ? [] : about(q) }); } catch (e) { postMessage({ n, bad: String(e) }); } };   /* (n: which message it answers; without a question, it only loads) */
+/* n: which message it answers; without a question, it only loads, and says how much has come */
+onmessage = async ({ data: { n, q } }) => { try { if (!M) await load((got, of) => postMessage({ got, of })); postMessage({ n, L: q === undefined ? [] : about(q) }); } catch (e) { postMessage({ n, bad: String(e) }); } };

@@ -1,16 +1,16 @@
-"""Makes assets/chat/model-1.bin.gz, the small model that tells what a question to the chat is about (js/ask-model.js runs it).
+"""Makes assets/chat/model-2.*.bin, the model that tells what a question to the chat is about (js/ask-model.js runs it).
 
-It is the first LAYERS layers, of 12, of paraphrase-multilingual-MiniLM-L12-v2 (471 MB, Apache 2.0), with only the pieces of words that
-Spanish, Catalan and English use, trained a bit more with questions.txt, and every number of its weights stored in 4 bits.
-The questions about anything else also come from MASSIVE (CC BY 4.0), so that it learns to say "that is not here".
+It is paraphrase-multilingual-mpnet-base-v2 (1.1 GB, Apache 2.0), with only the pieces of words that Spanish, Catalan and English use,
+trained a bit more with questions.txt, and every number of its weights stored in 8 bits. The questions about anything else also come from
+MASSIVE (CC BY 4.0), so that it learns to say "that is not here".
 
     pip install numpy torch tokenizers safetensors wordfreq
-    python train.py <folder with MiniLM's tokenizer.json and model.safetensors> <folder with MASSIVE's es-ES, ca-ES and en-US .jsonl>
+    python train.py <folder with the model's config.json, tokenizer.json and model.safetensors> <folder with MASSIVE's es-ES, ca-ES and en-US .jsonl>
     node exam.mjs      (questions it has never seen: exam.txt)
 
-About 10 minutes on 4 cores. questions.txt: "# topic", then questions split by " | "; [a/b/c] stands for any of the three. The topics are
-the ones js/chat.js answers. Never copy a question from exam.txt into questions.txt: the exam would stop meaning anything."""
-import gzip, json, random, re, sys, time, unicodedata
+questions.txt: "# topic", then questions split by " | "; [a/b/c] stands for any of the three. The topics are the ones js/chat.js answers.
+Never copy a question from exam.txt into questions.txt: the exam would stop meaning anything."""
+import json, math, random, re, sys, time, unicodedata
 from pathlib import Path
 import numpy as np
 import torch
@@ -22,8 +22,10 @@ from wordfreq import top_n_list
 
 HERE = Path(__file__).parent
 MODEL, MASSIVE = Path(sys.argv[1]), Path(sys.argv[2])
-LAYERS, D, HEADS, GROUP, LONG = 6, 384, 12, 32, 48     # (LONG: pieces of a question that it reads, the rest is cut)
-COMMON, EACH, OTHERS, ROUNDS, BATCH, RATE = 20000, 8, 1500, 6, 32, 5e-5
+C = json.loads((MODEL / "config.json").read_text())
+LAYERS, D, HEADS, EPS, FIRST = C["num_hidden_layers"], C["hidden_size"], C["num_attention_heads"], C["layer_norm_eps"], C["pad_token_id"] + 1
+LONG, PARTS = 48, 5     # (pieces of a question that it reads, the rest is cut; how many files)
+COMMON, EACH, OTHERS, ROUNDS, BATCH, RATE, LESS = 20000, 8, 1500, 4, 32, 4e-5, 0.9     # (LESS: each layer learns a bit slower than the one above)
 rng = random.Random(0)
 torch.manual_seed(0)
 
@@ -97,14 +99,10 @@ def pieces(X):
 
 
 def pack(W):
-    """4 bits a number, from -7 to 7, and one byte for each GROUP of them: how big they are"""
-    r = W.reshape(-1, GROUP)
-    top = r.abs().max(1, keepdim=True).values.clamp_min(1e-9)
-    most = top.max()
-    size = torch.round(-16 * torch.log2(top / most)).clamp(0, 255)
-    step = most * 2 ** (-size / 16) / 7
-    cells = torch.round(r / step).clamp(-7, 7)
-    return (cells * step).reshape(W.shape), float(most / 7), size.byte().flatten(), (cells + 8).byte().flatten()
+    """8 bits a number, from -127 to 127, and one size for each row"""
+    size = W.abs().max(1, keepdim=True).values.clamp_min(1e-9) / 127
+    cells = torch.round(W / size)
+    return cells * size, size.flatten(), cells.to(torch.int8)
 
 
 class Layer(nn.Module):
@@ -118,7 +116,7 @@ class Layer(nn.Module):
 
         self.q, self.k, self.v, self.o = [take(nn.Linear(D, D), "attention." + n) for n in ("self.query", "self.key", "self.value", "output.dense")]
         self.up, self.down = take(nn.Linear(D, 4 * D), "intermediate.dense"), take(nn.Linear(4 * D, D), "output.dense")
-        self.n1, self.n2 = take(nn.LayerNorm(D, eps=1e-12), "attention.output.LayerNorm"), take(nn.LayerNorm(D, eps=1e-12), "output.LayerNorm")
+        self.n1, self.n2 = take(nn.LayerNorm(D, eps=EPS), "attention.output.LayerNorm"), take(nn.LayerNorm(D, eps=EPS), "output.LayerNorm")
 
     def forward(self, x, mask):
         n, t, _ = x.shape
@@ -132,8 +130,8 @@ class Model(nn.Module):
     def __init__(self, S, words, topics):
         super().__init__()
         self.words = words
-        self.place = nn.Parameter(S["embeddings.position_embeddings.weight"][:LONG] + S["embeddings.token_type_embeddings.weight"][0])
-        self.n0 = nn.LayerNorm(D, eps=1e-12)
+        self.place = nn.Parameter(S["embeddings.position_embeddings.weight"][FIRST : FIRST + LONG] + S["embeddings.token_type_embeddings.weight"][0])
+        self.n0 = nn.LayerNorm(D, eps=EPS)
         self.n0.weight.data, self.n0.bias.data = S["embeddings.LayerNorm.weight"].clone(), S["embeddings.LayerNorm.bias"].clone()
         self.layers = nn.ModuleList(Layer(S, i) for i in range(LAYERS))
         self.head = nn.Linear(D, topics)
@@ -161,44 +159,51 @@ model = Model(S, words, len(topics))
 print(f"{len(X)} questions, {len(topics)} topics, {len(vocab)} pieces of words", flush=True)
 
 weight = (len(y) / len(topics) / torch.bincount(y).float()).sqrt()
-head = list(model.head.parameters())
-rest = [p for n, p in model.named_parameters() if not n.startswith("head.")]
-opt = torch.optim.AdamW([{"params": rest, "lr": RATE}, {"params": head, "lr": RATE * 20}], weight_decay=0.01)
+groups = [{"params": list(model.head.parameters()), "lr": RATE * 20}, {"params": [model.place, *model.n0.parameters()], "lr": RATE * LESS**LAYERS}]
+groups += [{"params": list(l.parameters()), "lr": RATE * LESS ** (LAYERS - 1 - i)} for i, l in enumerate(model.layers)]
+opt = torch.optim.AdamW(groups, weight_decay=0.01)
 steps, start = ROUNDS * (len(X) // BATCH), time.time()
 slow = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 100) * max(0.02, 1 - s / steps))
 for r in range(ROUNDS):
     order, loss = torch.randperm(len(X)).tolist(), 0
     for j in range(0, len(X) - BATCH + 1, BATCH):
         b = order[j : j + BATCH]
-        l = F.cross_entropy(model(*batch(tok, [messy(X[i]) for i in b])), y[b], weight=weight, label_smoothing=0.05)
+        with torch.autocast("cpu", torch.bfloat16):
+            out = model(*batch(tok, [messy(X[i]) for i in b]))
+        l = F.cross_entropy(out.float(), y[b], weight=weight, label_smoothing=0.05)
         opt.zero_grad()
         l.backward()
         nn.utils.clip_grad_norm_(model.parameters(), 1)
         opt.step()
         slow.step()
         loss += l.item()
+        if j // BATCH % 50 == 49:
+            print(f"  {j // BATCH + 1} of {len(X) // BATCH}: {loss / (j // BATCH + 1):.3f}, {time.time() - start:.0f} s", flush=True)
     print(f"round {r + 1}: {loss / (len(X) // BATCH):.3f}, {time.time() - start:.0f} s", flush=True)
 
-# the file: how long the header is (4 bytes), the header, the few numbers kept whole, the sizes and the 4-bit numbers (two in a byte)
-steps4, whole, sizes, cells = [packed[0]], [], [packed[1]], [packed[2]]
+# the file: how long the header is (4 bytes), the header, the numbers kept whole and the 8-bit ones; cut in parts, that arrive at the same time
 model.eval()
+torch.save(model.state_dict(), "/tmp/m/big.pt")
+whole, cells = [packed[0]], [packed[1]]
 for l in model.layers:
     for m in (l.q, l.k, l.v, l.o, l.up, l.down):
-        m.weight.data, step, size, cell = pack(m.weight.data)
-        steps4.append(step)
-        sizes.append(size)
+        m.weight.data, size, cell = pack(m.weight.data)
+        whole += [size, m.bias]
         cells.append(cell)
-    whole += [p for m in (l.q, l.k, l.v, l.o, l.n1, l.up, l.down, l.n2) for p in ((m.weight, m.bias) if isinstance(m, nn.LayerNorm) else (m.bias,))]
-whole = [model.place, model.n0.weight, model.n0.bias] + whole + [model.head.weight, model.head.bias]
-header = json.dumps({"layers": LAYERS, "long": LONG, "topics": topics, "steps": steps4, "pieces": [p for p, _ in vocab],
+    whole += [l.n1.weight, l.n1.bias, l.n2.weight, l.n2.bias]
+whole += [model.place, model.n0.weight, model.n0.bias, model.head.weight, model.head.bias]
+header = json.dumps({"layers": LAYERS, "wide": D, "heads": HEADS, "tiny": EPS, "long": LONG, "topics": topics, "pieces": [p for p, _ in vocab],
                      "scores": [round(s, 3) for _, s in vocab]}, ensure_ascii=False, separators=(",", ":")).encode()
-header += b" " * (-(len(header) + 4) % 4)
-c = torch.cat(cells).numpy()
+header += b" " * (-(len(header) + 4) % 16)
 raw = len(header).to_bytes(4, "little") + header + torch.cat([w.detach().flatten() for w in whole]).numpy().astype("<f4").tobytes()
-raw += torch.cat(sizes).numpy().tobytes() + (c[::2] | c[1::2] << 4).tobytes()
-out = HERE.parent / "assets/chat/model-1.bin.gz"
-out.write_bytes(gzip.compress(raw, 9, mtime=0))
-print(f"{len(raw) / 1e6:.1f} MB, {out.stat().st_size / 1e6:.1f} MB to download")
+raw += torch.cat([c.flatten() for c in cells]).numpy().tobytes()
+out = HERE.parent / "assets/chat"
+for old in out.glob("model-*"):
+    old.unlink()
+part = math.ceil(len(raw) / PARTS / 1e6) * 1_000_000
+for i in range(PARTS):
+    (out / f"model-2.{i + 1}.bin").write_bytes(raw[i * part : (i + 1) * part])
+print(f"SIZE = {len(raw)} (put it in js/ask-model.js)")
 
 # what it says to a few questions, to check that js/ask-model.js says the same
 with torch.no_grad():

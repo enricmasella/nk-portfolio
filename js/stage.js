@@ -90,7 +90,7 @@ const commit = () => {
 };
 /* to: a world, if it is the browser's back that asks (the button goes to the modes, as it says) */
 const chatBack = (to) => {
-  if (S.name !== "chat") return; setName("commit"); const w = to && NK.dust.ok() ? to : null;
+  if (S.name !== "chat") return; NK.chat.exit(); setName("commit"); const w = to && NK.dust.ok() ? to : null;
   if (w) go(1, 1100, () => toWorld(w, "chat")); else go(0, 900, leave);
 };
 /* ───────── a mode, from inside the experience ─────────
@@ -135,7 +135,7 @@ const arrive = () => {
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = S.href || "simple.html?lang=" + I.getLang();
-  } else { setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would come up by itself: the dialogue takes the focus, the question box waits for a tap) */   /* into the question box */
+  } else { setName("chat"); X = 2; const q = (NK.touch || NK.chat.state().gate === "wait" ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would come up by itself: the dialogue takes the focus, the question box waits for a tap; and while the model is coming there is no question box) */   /* into the question box */
 };
 
 /* ───────── the experience ↔ the hero ─────────

@@ -123,6 +123,7 @@
     <h2 class="sr" id="chat-h" data-i18n="stage.chat.name">chat mode</h2>
     <div class="chatx__log" data-chat-log role="log" tabindex="0" data-i18n-attr="aria-label:chat.logLabel"></div>
     <div class="chatx__ctl" data-chat-ctl>
+      <div class="chatx__load" data-chat-load role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-attr="aria-label:chat.load.label"><b>0 %</b></div>
       <p class="chatx__hi" data-i18n="chat.hi">What do you want to know?</p>
       <form class="chatx__form" data-chat-form autocomplete="off">
         <label class="sr" for="chat-q" data-i18n="chat.label">your question</label>
@@ -131,6 +132,7 @@
         <canvas class="chatx__str" data-chat-str aria-hidden="true"></canvas>
       </form>
       <div class="chatx__sug" data-chat-sug role="group" data-i18n-attr="aria-label:chat.sugLabel"></div>
+      <p class="chatx__note" data-chat-note hidden><span></span> <button type="button" data-chat-skip data-i18n="chat.load.skip" hidden>go in now</button></p>
       <p class="sr" id="chat-p" data-i18n="chat.privacy">Answers come from this site's data. What you type stays in your browser.</p>
     </div>
   </div>

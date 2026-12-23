@@ -673,9 +673,9 @@ cuéntame más de la app de la universidad | qué funciones tiene uni | en qué 
 explica'm més coses de l'app de la universitat | quines funcions té uni | en què consisteix el projecte uni | a qui ajuda la calculadora de notes | l'app de la selectivitat és gratuïta | està publicat el web de la selectivitat | parla'm de l'eina per a estudiants | què has fet per a estudiants | l'app de les notes de tall | un nebot meu fa la pau, li serveix la teva app
 tell me more about the university app | what features does uni have | what does the uni project consist of | who does the grade calculator help | is the entrance exam app free | is the university tool live | tell me about the tool for students | what have you made for students | the cut-off marks app | something for kids finishing high school who want to go to university
 # project:snap
-cuéntame más de snaproulette | en qué consiste snaproulette | qué funciones tiene snaproulette | es multijugador snaproulette | cuánta gente puede jugar a snaproulette | háblame del juego que hiciste | has hecho algún videojuego online | el juego en tiempo real que programaste | está publicado snaproulette | de qué trata el juego de las fotos
-explica'm més coses de snaproulette | en què consisteix snaproulette | quines funcions té snaproulette | és multijugador snaproulette | quanta gent pot jugar a snaproulette | parla'm del joc que vas fer | has fet algun videojoc en línia | el joc en temps real que vas programar | està publicat snaproulette | de què tracta el joc de les fotos
-tell me more about snaproulette | what does snaproulette consist of | what features does snaproulette have | is snaproulette multiplayer | how many people can play snaproulette | tell me about the game you made | have you made any online game | the real-time game you coded | is snaproulette live | what's the photo game about
+cuéntame más de snaproulette | en qué consiste snaproulette | qué funciones tiene snaproulette | es multijugador snaproulette | háblame del juego que hiciste | has hecho algún videojuego online | el juego en tiempo real que programaste | de qué trata el juego de las fotos
+explica'm més coses de snaproulette | en què consisteix snaproulette | quines funcions té snaproulette | és multijugador snaproulette | parla'm del joc que vas fer | has fet algun videojoc en línia | el joc en temps real que vas programar | de què tracta el joc de les fotos
+tell me more about snaproulette | what does snaproulette consist of | what features does snaproulette have | is snaproulette multiplayer | tell me about the game you made | have you made any online game | the real-time game you coded | what's the photo game about
 # project:nko
 cuéntame más de nko | en qué consiste nko | qué funciones tiene nko | háblame de la mascota virtual | qué hace la mascota que vive en el escritorio | nko es gratis | habrá versión de móvil de nko | el tamagotchi que hiciste | el juego de escritorio que programaste | para qué sistemas está nko
 explica'm més coses de nko | en què consisteix nko | quines funcions té nko | parla'm de la mascota virtual | què fa la mascota que viu a l'escriptori | nko és gratuït | hi haurà versió de mòbil de nko | el tamagotchi que vas fer | el joc d'escriptori que vas programar | la bestiola de l'escriptori
@@ -902,3 +902,131 @@ what [title/degree/diploma] will you have [when you finish/at the end] | when do
 escríbeme [una carta de presentación/un currículum/un anuncio/un discurso] | qué [acciones/criptomonedas/fondos] compro | los números de la lotería | cómo quito una mancha de [vino/tinta/café] | cuántos habitantes tiene [madrid/barcelona/francia] | cuánto cuesta un [vuelo/tren/hotel] a [parís/roma/londres] | cuál es la mejor [pizzería/playa/universidad] de [roma/españa/europa] | cómo preparo una entrevista de trabajo | qué es un algoritmo
 escriu-me [una carta de presentació/un currículum/un anunci/un discurs] | quines [accions/criptomonedes] compro | els números de la loteria | com trec una taca de [tinta/cafè/oli] | quants habitants té [barcelona/frança/girona] | quant costa un [vol/tren/hotel] a [roma/londres/lisboa] | com preparo una entrevista de feina
 write me [a cover letter/a resume/an ad/a speech] | which [cryptos/funds/shares] should I invest in | lottery numbers | how do I remove a [wine/ink/coffee] stain | what's the population of [madrid/france/spain] | how much is a [flight/train/hotel] to [paris/london/lisbon] | what's the best [restaurant/beach/university] in [spain/europe/london] | how do I prepare for a job interview | what is an algorithm
+# snap.why
+[por qué/para qué] [hiciste/creaste/programaste] [snaproulette/el juego de las fotos] | de dónde salió la idea de snaproulette | snaproulette fue un encargo | cuál era la idea del juego de las fotos | qué tenía de difícil snaproulette
+[per què/per a què] [vas fer/vas crear/vas programar] [snaproulette/el joc de les fotos] | d'on va sortir la idea de snaproulette | snaproulette va ser un encàrrec | quina era la idea del joc de les fotos | què tenia de difícil snaproulette
+why did you [make/create/code] [snaproulette/the photo game] | where did the idea for snaproulette come from | was snaproulette a commission | what was the idea of the photo game | what was hard about snaproulette
+# snap.cheat
+[se puede/se podría/es fácil] hacer trampas en [snaproulette/el juego de las fotos] | cómo evitas que hagan trampa en snaproulette | quién lleva los puntos en snaproulette | cómo se controla la partida en snaproulette | qué hace el servidor de snaproulette durante la partida
+[es pot/es podria/és fàcil] fer trampes a [snaproulette/el joc de les fotos] | com evites que facin trampes a snaproulette | qui porta els punts a snaproulette | com es controla la partida a snaproulette | què fa el servidor de snaproulette durant la partida
+[can you/could someone/is it easy to] cheat in [snaproulette/the photo game] | how do you prevent cheating in snaproulette | who keeps the score in snaproulette | how is the match controlled in snaproulette | what does the snaproulette server do during a match
+# snap.photos
+[se guardan/dónde se guardan/quién ve/qué pasa con/se borran] las fotos [en snaproulette/del juego/que subo a snaproulette] | es seguro subir fotos a snaproulette | cómo cuidas la privacidad en el juego de las fotos | snaproulette guarda mi ubicación
+[es guarden/on es guarden/qui veu/què passa amb/s'esborren] les fotos [a snaproulette/del joc/que pujo a snaproulette] | és segur pujar fotos a snaproulette | com cuides la privacitat al joc de les fotos | snaproulette guarda la meva ubicació
+[are the photos saved/where are the photos kept/who sees the photos/what happens to the photos/are the photos deleted] [in snaproulette/in the game] | is it safe to upload photos to snaproulette | how do you handle privacy in the photo game | does snaproulette store my location
+# snap.drop
+qué pasa si [se me va internet/pierdo la conexión/se bloquea el móvil/me salgo/el anfitrión se va] [en snaproulette/en el juego de las fotos/a media partida] | puedo volver a una partida de snaproulette | snaproulette aguanta los cortes de red
+què passa si [se me'n va internet/perdo la connexió/es bloqueja el mòbil/surto/l'amfitrió se'n va] [a snaproulette/al joc de les fotos/a mitja partida] | puc tornar a una partida de snaproulette | snaproulette aguanta els talls de xarxa
+what happens if [my internet drops/I lose connection/my phone locks/I leave/the host leaves] [in snaproulette/in the photo game/in the middle of a match] | can I rejoin a snaproulette match | does snaproulette survive network cuts
+# snap.app
+[hay/tienes/existe] [app/aplicación/versión] de snaproulette [para móvil/para android/para iphone] | snaproulette está en google play | cómo saca snaproulette las fotos de la galería | has hecho alguna app para android | has programado para móvil
+[hi ha/tens/existeix] [app/aplicació/versió] de snaproulette [per a mòbil/per a android/per a iphone] | snaproulette és a google play | com treu snaproulette les fotos de la galeria | has fet alguna app per a android | has programat per a mòbil
+is there [an app/a version] of snaproulette [for mobile/for android/for iphone] | is snaproulette on google play | how does snaproulette take photos from the gallery | have you made any android app | have you built anything for mobile
+# snap.size
+[cuántos/cuánta gente/cuántas personas] [pueden/puede/caben] [jugar a snaproulette/en una sala de snaproulette/en el juego de las fotos] | está publicado snaproulette | dónde se juega a snaproulette | hace falta cuenta para snaproulette | snaproulette es gratis | puedo jugar solo a snaproulette | enlace de snaproulette
+[quants/quanta gent/quantes persones] [poden/pot/hi caben] [jugar a snaproulette/en una sala de snaproulette/al joc de les fotos] | està publicat snaproulette | on es juga a snaproulette | cal compte per a snaproulette | snaproulette és gratuït | puc jugar sol a snaproulette | enllaç de snaproulette
+how many [people/players/friends] can [play snaproulette/join a snaproulette room/play the photo game] | is snaproulette live | where do I play snaproulette | do I need an account for snaproulette | is snaproulette free | can I play snaproulette alone | snaproulette link
+# skills
+¿Te sientes más cómodo haciendo la parte visual o la del servidor? | Has tocat mai bases de dades?
+# study
+¿Has hecho algún ciclo o carrera de informática?
+# private
+¿Aceptarías trabajar desde casa? | Quant em cobraries per fer la web del meu restaurant? | Do you have any references I could call?
+# contact
+Me gustaría hablar contigo en persona, ¿cómo lo hacemos?
+# project:nko
+Vi algo de una mascota, ¿qué es exactamente?
+# job
+¿Has trabajado alguna vez codo con codo con otra gente? | What did you do before getting into development?
+# pkc.points
+¿Cómo evitas que haya fallos al sumar los puntos del campeonato?
+# bot
+¿Hay alguien al otro lado o esto es automático?
+# site
+Oye, qué chula la página, ¿cómo la has hecho?
+# none
+¿Cuántos habitantes tiene Madrid? | Com puc treure una taca de vi? | Which stocks should I buy?
+# projects
+Quines coses has programat que es puguin provar?
+# avail
+Ara mateix estàs buscant feina?
+# langs
+A part del català, quines llengües domines?
+# pkc.minors
+Un menor es pot donar d'alta al web de karting?
+# project:uni
+Tens alguna cosa feta per a estudiants de batxillerat?
+# about
+A què et dediques, exactament?
+# stack:chess
+Quines eines vas fer servir per construir NK_Chess?
+# strong
+What makes you a good fit for a junior role?
+# cv
+Mind sharing your resume?
+# code
+Do you have a repository I could browse?
+# pkc.size
+Is anybody actually using the karting site?
+# chess.size
+How big is the chess site in terms of content?
+# pkc.hard
+Tell me about a mistake you made and what it taught you
+# thanks
+That's everything I needed, thank you!
+# site
+[qué chula/qué guapa/me encanta/me flipa/muy original/qué pasada] [la página/esta web/tu web/el diseño/este portfolio], [cómo la has hecho/cómo está hecha/con qué la hiciste/la has hecho tú/quién la ha diseñado] | he visto [las letras que giran/los planetas/el fondo de estrellas/la animación del principio] y quería saber cómo [se hace/lo has hecho] | este portfolio lo has [programado/diseñado/montado] tú | cómo funciona por dentro esta página
+[que xula/que guapa/m'encanta/m'al·lucina/molt original/quina passada] [la pàgina/aquest web/el teu web/el disseny/aquest portfolio], [com l'has fet/com està fet/amb què el vas fer/l'has fet tu/qui l'ha dissenyat] | he vist [les lletres que giren/els planetes/el fons d'estrelles/l'animació del principi] i volia saber com [es fa/ho has fet] | aquest portfolio l'has [programat/dissenyat/muntat] tu | com funciona per dins aquesta pàgina
+[cool/really nice/I love/awesome/very original] [page/this website/your website/the design/this portfolio], [how did you make it/how is it made/what did you make it with/did you make it yourself/who designed it] | I saw [the spinning letters/the planets/the star background/the intro animation] and wondered how [it's done/you did it] | did you [code/design/put together] this portfolio yourself | how does this page work inside
+# about
+a qué te dedicas [exactamente/hoy en día/en realidad/] | qué [eres/haces] [tú/exactamente/profesionalmente] | en qué consiste lo que haces | cuál es tu profesión | eres [programador/diseñador/informático/estudiante] | ponme en contexto, quién eres | quién hay detrás de [esta web/este portfolio/nk]
+a què et dediques [exactament/avui dia/en realitat/] | què [ets/fas] [tu/exactament/professionalment] | en què consisteix el que fas | quina és la teva professió | ets [programador/dissenyador/informàtic/estudiant] | posa'm en context, qui ets | qui hi ha darrere de [aquest web/aquest portfolio/nk]
+what do you do [exactly/nowadays/really/] | what [are you/do you do] [exactly/professionally] | what's your profession | are you a [programmer/designer/student/software engineer] | give me some context, who are you | who is behind [this website/this portfolio/nk]
+# pkc.points
+cómo [evitas/te aseguras de que no haya/previenes] [errores/fallos/equivocaciones] [al sumar los puntos/en la clasificación/en los resultados de las carreras] | y si [alguien se equivoca/hay un error] al [sumar los puntos/meter los resultados] del campeonato | es automático lo de los puntos del karting | cómo sabe la web quién va primero en el campeonato
+com [evites/t'assegures que no hi hagi/prevens] [errors/fallades/equivocacions] [en sumar els punts/a la classificació/als resultats de les curses] | i si [algú s'equivoca/hi ha un error] en [sumar els punts/entrar els resultats] del campionat | és automàtic això dels punts del karting | com sap el web qui va primer al campionat
+how do you [avoid/make sure there are no/prevent] [errors/mistakes/slip-ups] [when adding up the points/in the standings/in the race results] | what if [someone gets it wrong/there's a mistake] when [adding up the points/entering the results] of the championship | are the karting points automatic | how does the site know who is leading the championship
+# project:pkc
+[he visto/vi/me ha llamado la atención/leí algo de] [la web de karting/lo del campeonato de karts/lo de protecsol], [me cuentas más/qué es exactamente/de qué va/qué hiciste ahí]
+[he vist/m'ha cridat l'atenció/he llegit alguna cosa de] [el web de karting/això del campionat de karts/això de protecsol], [me n'expliques més/què és exactament/de què va/què hi vas fer]
+[I saw/I noticed/I read about/I was curious about] [the karting site/the kart championship/the protecsol thing], [can you tell me more/what is it exactly/what's it about/what did you do there]
+# project:chess
+[he visto/vi/me ha llamado la atención/leí algo de] [la web de ajedrez/lo de nk chess/un proyecto de ajedrez], [me cuentas más/qué es exactamente/de qué va/cómo funciona]
+[he vist/m'ha cridat l'atenció/he llegit alguna cosa de] [el web d'escacs/això de nk chess/un projecte d'escacs], [me n'expliques més/què és exactament/de què va/com funciona]
+[I saw/I noticed/I read about/I was curious about] [the chess site/nk chess/a chess project], [can you tell me more/what is it exactly/what's it about/how does it work]
+# project:snap
+[he visto/vi/me ha llamado la atención/leí algo de] [snaproulette/un juego de fotos/un juego multijugador], [me cuentas más/qué es exactamente/de qué va/cómo funciona]
+[he vist/m'ha cridat l'atenció/he llegit alguna cosa de] [snaproulette/un joc de fotos/un joc multijugador], [me n'expliques més/què és exactament/de què va/com funciona]
+[I saw/I noticed/I read about/I was curious about] [snaproulette/a photo game/a multiplayer game], [can you tell me more/what is it exactly/what's it about/how does it work]
+# project:uni
+[he visto/vi/me ha llamado la atención/leí algo de] [uni/una calculadora de notas/algo de la selectividad], [me cuentas más/qué es exactamente/de qué va/cómo funciona]
+[he vist/m'ha cridat l'atenció/he llegit alguna cosa de] [uni/una calculadora de notes/alguna cosa de la selectivitat], [me n'expliques més/què és exactament/de què va/com funciona]
+[I saw/I noticed/I read about/I was curious about] [uni/a grade calculator/something about university entrance], [can you tell me more/what is it exactly/what's it about/how does it work]
+# project:nko
+[he visto/vi/me ha llamado la atención/leí algo de] [nko/una mascota virtual/un juego de escritorio], [me cuentas más/qué es exactamente/de qué va/cómo funciona]
+[he vist/m'ha cridat l'atenció/he llegit alguna cosa de] [nko/una mascota virtual/un joc d'escriptori], [me n'expliques més/què és exactament/de què va/com funciona]
+[I saw/I noticed/I read about/I was curious about] [nko/a virtual pet/a desktop game], [can you tell me more/what is it exactly/what's it about/how does it work]
+# chess.how
+[escribiste/hiciste/preparaste/redactaste] [tú/a mano/uno a uno] [los ejercicios/todos los ejercicios/tantos ejercicios] de ajedrez
+[vas escriure/vas fer/vas preparar/vas redactar] [tu/a mà/un per un] [els exercicis/tots els exercicis/tants exercicis] d'escacs
+did you [write/make/prepare/put together] [all/each of/so many of] the chess exercises [by hand/yourself/one by one]
+# chess.games
+[puedo subir/puedo traer/se puede cargar/puedo mirar] [una partida mía/mis partidas/una partida que jugué] [a la web de ajedrez/en nk chess] | me dice la web de ajedrez [dónde fallé/qué jugada fue mala/dónde me equivoqué] en mi partida
+[puc pujar/puc portar/es pot carregar/puc mirar] [una partida meva/les meves partides/una partida que vaig jugar] [al web d'escacs/a nk chess] | em diu el web d'escacs [on vaig fallar/quina jugada va ser dolenta/on em vaig equivocar] a la meva partida
+[can I upload/can I bring/can I load/can I check] [a game of mine/my games/a game I played] [to the chess site/in nk chess] | does the chess site tell me [where I went wrong/which move was bad/where I slipped] in my game
+# hobbies
+[al salir del trabajo/después de clase/en vacaciones/los domingos] [qué haces/a qué te dedicas/en qué pasas el rato] | qué te [relaja/apasiona/divierte] | haces [deporte/boxeo/música/teatro/algún deporte] | además de programar qué te gusta | cómo eres fuera de la pantalla
+[en sortir de la feina/després de classe/per vacances/els diumenges] [què fas/a què et dediques/en què passes l'estona] | què et [relaxa/apassiona/diverteix] | fas [esport/boxa/música/teatre/algun esport] | a més de programar què t'agrada | com ets fora de la pantalla
+[after work/after class/on holiday/on sundays] [what do you do/how do you spend your time/what do you get up to] | what do you [enjoy/find relaxing/do for fun] | do you do [sport/boxing/music/theatre/any sports] | apart from coding what do you like | what are you like away from the screen
+# contact
+[me gustaría/querría/quiero] [hablar contigo/conocerte/charlar un rato/reunirme contigo] [en persona/por teléfono/por videollamada/], [cómo lo hacemos/cómo quedamos/dónde te escribo] | cómo te [encuentro/busco/sigo] en [linkedin/instagram/github/redes]
+[m'agradaria/voldria/vull] [parlar amb tu/coneixe't/xerrar una estona/reunir-me amb tu] [en persona/per telèfon/per videotrucada/], [com ho fem/com quedem/on t'escric] | com et [trobo/busco/segueixo] a [linkedin/instagram/github/xarxes]
+[I'd like to/I want to/I'd love to] [talk to you/meet you/have a chat/get together] [in person/by phone/by video call/], [how do we do it/how do we arrange it/where do I write to you] | how do I [find/follow/look you up] on [linkedin/instagram/github/social media]
+# next
+qué [tienes pensado hacer/harás/piensas hacer] [cuando termines el ciclo/después de los estudios/al acabar las prácticas/el año que viene] | en qué te gustaría [especializarte/trabajar/convertirte] | cómo te imaginas tu carrera
+què [tens pensat fer/faràs/penses fer] [quan acabis el cicle/després dels estudis/en acabar les pràctiques/l'any que ve] | en què t'agradaria [especialitzar-te/treballar/convertir-te] | com t'imagines la teva carrera
+what [do you plan to do/will you do/are you thinking of doing] [when you finish the course/after your studies/after the internship/next year] | what would you like to [specialise in/work on/become] | how do you picture your career
+# bot
+[eres/es esto/estoy hablando con] [enric o una ia/una persona o una máquina/el dueño de la web o un programa] | quién escribe estas respuestas | hay alguien [ahí/leyendo esto/detrás]
+[ets/és això/estic parlant amb] [l'enric o una ia/una persona o una màquina/el propietari del web o un programa] | qui escriu aquestes respostes | hi ha algú [aquí/llegint això/al darrere]
+[are you/is this/am I talking to] [enric or an ai/a person or a machine/the owner of the site or a program] | who writes these answers | is anyone [there/reading this/behind this]
