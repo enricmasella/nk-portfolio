@@ -1682,3 +1682,129 @@ the job is [on-site in madrid/forty hours a week/in shifts/part-time], [does tha
 [de verdad/en serio], [me lees tú/eres enric/hay una persona aquí] | con quién estoy chateando | quién hay al teclado | esto lo escribes tú
 [de veritat/de debò], [em llegeixes tu/ets l'enric/hi ha una persona aquí] | amb qui estic xatejant | qui hi ha al teclat | això ho escrius tu
 [seriously/honestly], [are you reading this/are you enric/is there a person here] | who's at the keyboard | is it you writing this
+# about
+Buenas, ¿me cuentas en dos palabras quién hay detrás de esta página?
+# projects
+Me gustaría ver ejemplos reales de tu trabajo | Which websites have you launched so far?
+# skills
+¿Has trabajado con Symfony en algún proyecto serio? | Do you have any backend experience?
+# avail
+Tengo una tienda de bicis y me hace falta una web, ¿podrías hacérmela?
+# private
+¿Cuánto esperas ganar en tu primer empleo? | Et podries incorporar al febrer? | Would you work weekends if a deadline needed it?
+# study
+¿Qué ciclo formativo estás cursando?
+# job
+Háblame de tu recorrido profesional
+# contact
+Me interesa tu perfil, ¿cómo me pongo en contacto?
+# chess.games
+¿NK_Chess puede analizar una partida que jugué en Lichess?
+# none
+¿Qué tiempo hace en Sevilla? | Quants dies té un any de traspàs? | What's the best way to boil an egg?
+# strong
+Quin valor afegiries a una empresa petita com la nostra? | How do you deal with a bug you can't figure out?
+# langs
+Quin nivell d'anglès tens per parlar amb clients?
+# next
+Quina feina t'agradaria trobar?
+# code
+On puc trobar el codi de NK_Chess i dels altres projectes?
+# project:pkc
+M'interessa saber més de la Protecsol Karting Cup
+# hobbies
+I quan no programes, què fas?
+# ai
+Com fas servir la intel·ligència artificial quan programes?
+# snap.drop
+A SnapRoulette, si algú es queda sense cobertura, l'eliminen?
+# cv
+Is there a CV I can download from here?
+# place
+Is Girona where you're living right now?
+# pkc.size
+Does the karting championship website get real use?
+# stack:snap
+What did you use to make SnapRoulette real-time?
+# bot
+Are these answers written by an AI?
+# strong
+quin valor [aportaries/afegiries/donaries] [al nostre equip/a l'empresa/al projecte/a un negoci com el meu] | què [guanyaria/en trauria/hi surt guanyant] [el meu equip/l'empresa/jo] [si t'agafo/amb tu/contractant-te] | què [pots oferir/ens pots oferir/ofereixes] [tu/a una empresa/com a treballador] | per quin motiu [t'hauria de triar/ets una bona opció/hauria de confiar en tu] | què [se't dona bé/fas millor que els altres] | com [ets treballant/t'ho fas quan s'acosta una entrega/afrontes les dificultats/arregles una cosa que no entens] | quan una cosa es complica, com [actues/t'ho prens/reacciones] | què n'opinen [els teus companys/els teus professors] de tu | t'espaviles sol o necessites ajuda | ets de fiar | per què ets [bo/diferent/la persona adequada] | parla'm dels teus punts [forts/febles] | quines [virtuts/habilitats personals/fortaleses] tens | què et defineix | com encaixaries [al nostre equip/en una empresa petita]
+qué valor [aportarías/añadirías/darías] [a nuestro equipo/a la empresa/al proyecto/a un negocio pequeño] | qué [puedes ofrecer/nos puedes ofrecer/ofreces] [tú/a una empresa/como trabajador] | cómo encajarías [en nuestro equipo/en una empresa pequeña]
+what value would you [bring/add/give] [to our team/to the company/to the project/to a small business] | what [can you offer/do you have to offer] [us/a company/as an employee] | how would you fit [into our team/in a small company]
+# next
+quina [feina/ocupació/mena de lloc] [t'agradaria trobar/voldries tenir/estàs buscant/seria ideal per a tu/t'agradaria fer] | en quina mena d'empresa [t'agradaria treballar/et veus/voldries entrar] | què [esperes/demanes/busques] [d'una feina/de la teva propera feina/del teu primer lloc de treball] | d'aquí a [cinc/deu/dos] anys, on [et veus/voldries ser/t'agradaria estar] | què [vindrà després/faràs després/tens al cap] [del cicle/de les pràctiques/de daw] | quins [objectius/somnis/projectes de futur] tens | cap a on vols [anar/portar la teva carrera] | faràs dam o un altre cicle
+qué [empleo/clase de puesto/tipo de trabajo] [te gustaría encontrar/querrías tener/estás buscando/sería ideal para ti] | en qué tipo de empresa [te gustaría trabajar/te ves/querrías entrar] | harás dam u otro ciclo
+what [job/kind of position/type of work] [would you like to find/would you like to have/are you looking for/would be ideal for you] | what kind of company [would you like to work for/do you see yourself in] | will you do another course after this one
+# avail
+[busques/estàs buscant/tens/vols] feina [ara/actualment/en aquest moment/] | estàs [lliure/disponible/ocupat/obert a propostes] [ara mateix/aquest mes/per treballar/] | [podries/voldries/t'animes a] [fer-nos la web/ajudar-nos amb un projecte/col·laborar amb nosaltres/entrar a l'empresa/fer-me una pàgina] | tinc [un restaurant/una botiga/una perruqueria/un taller/una associació] i [vull una web/em cal una pàgina/necessito algú que la faci] | [oferim/tenim/hi ha] [una vacant/un lloc de treball/unes pràctiques] [de desenvolupador/de programador web/per a algú com tu], [t'interessa/què et sembla/hi estàs obert]
+# snap.drop
+a snaproulette, si [em quedo/algú es queda/un jugador es queda] sense [cobertura/bateria/internet/wifi/dades], [què passa/queda fora/perd els punts/pot tornar a entrar/l'expulsen/s'acaba la partida] | què passa si [l'amfitrió marxa/algú tanca el navegador/se'm bloqueja el mòbil/perdo la connexió] [a mitja partida/en ple joc] | [puc/es pot/algú pot] [tornar a entrar/reconnectar-se/recuperar els punts] [si marxo/després de caure/a snaproulette]
+en snaproulette, si [me quedo/alguien se queda/un jugador se queda] sin [cobertura/batería/internet/wifi/datos], [qué pasa/queda eliminado/pierde los puntos/puede volver a entrar/lo echan/se acaba la partida] | qué pasa si [el anfitrión se va/alguien cierra el navegador/se me bloquea el móvil] [a media partida/en pleno juego]
+in snaproulette, if [I run/someone runs/a player runs] out of [signal/battery/internet/data], [what happens/are they out/do they lose their points/can they get back in/are they kicked/does the match end] | what happens if [the host leaves/someone closes the browser/my phone locks] [mid-game/halfway through]
+# snap.size
+quantes persones [hi poden jugar/hi caben/calen] [a snaproulette/en una sala/al joc de fotos] | [hi ha límit/quin és el màxim/quin és el mínim] de jugadors [a snaproulette/a la ruleta de fotos] | és gratis jugar a snaproulette | cal compte per jugar a snaproulette
+# snap.cheat
+es poden fer trampes a snaproulette | com saps que ningú [enganya/copia/mira el codi] a snaproulette | [un espavilat/un tramposo/un programador] podria [saber de qui és la foto/guanyar fent trampes] al joc de fotos
+# snap.photos
+qui [veu/guarda/pot veure] les fotos [de snaproulette/que pugem] | [les meves fotos/les imatges] [estan segures/s'esborren/queden al servidor] [a snaproulette/al joc] | què en feu, de les fotos
+# snap.why
+per què vas [fer/crear/inventar] [snaproulette/el joc de fotos/la ruleta de fotos] | d'on surt la idea de [snaproulette/la ruleta de fotos] | amb quina intenció vas fer snaproulette
+# snap.app
+hi ha app de snaproulette | snaproulette es pot [instal·lar/descarregar] [a l'android/al mòbil/a l'iphone] | per què snaproulette té una app
+# pkc.points
+com [es calculen/es sumen/es reparteixen] els punts [del campionat/de les curses/del karting] | qui [porta/calcula/actualitza] la classificació [del campionat/del karting] | [la classificació/el rànquing] [s'actualitza sola/es fa a mà/com funciona] | d'on surten els resultats de les curses
+# pkc.why
+per què [volien/necessitaven/calia] un web [al karting/pel campionat] | qui et va [demanar/encarregar] el web [de karting/del campionat/de protecsol] | quin problema [resol/tenia/arregla] el web [del karting/del campionat]
+# pkc.hard
+què [et va costar més/va ser el més difícil/et va donar més feina/se't va resistir] [del web de karting/fent el karting/dels teus projectes/en programar] | on [et vas encallar/vas patir més] [amb el karting/fent el web del campionat] | explica'm una dificultat que hagis tingut | quin error vas cometre i què en vas aprendre
+# pkc.size
+quanta gent [fa servir/utilitza/entra a] el web [de karting/del campionat] | quants pilots [hi ha/hi participen/surten] [al campionat/al web de karting] | el web de karting [funciona de veritat/es fa servir/està publicat]
+# pkc.minors
+[un nen/una nena/un noi de quinze anys/un menor/el meu fill] [pot córrer/es pot apuntar/es pot registrar/pot tenir compte] [al karting/al campionat/al web de protecsol] | quina edat [cal tenir/mínima hi ha] [per córrer/per apuntar-se al karting/al campionat]
+# chess.why
+per què vas fer [una web d'escacs/nk_chess/nk chess] | d'on ve [nk_chess/això dels escacs] | per què [escacs/obertures] i no una altra cosa
+# chess.how
+com [es fan/es creen/surten/es generen] els exercicis [d'escacs/de nk_chess] | d'on treus els exercicis d'escacs | has fet els exercicis d'escacs a mà
+# chess.check
+com [saps/comproves/verifiques/garanteixes] que [les línies/les jugades/els cursos] d'escacs [són bones/són correctes/no tenen errors] | qui revisa els cursos d'escacs | et pots refiar del que ensenya nk_chess
+# chess.fail
+què passa [si fallo/quan m'equivoco/si no encerto] [un exercici/una jugada] [d'escacs/a nk_chess] | els exercicis [que fallo/fallats] d'escacs tornen a sortir | com em fa repassar nk_chess
+# chess.games
+puc [analitzar/revisar/portar/importar] [una partida/les meves partides] [de lichess/de chess.com/en pgn] a nk_chess | nk_chess em diu on m'he equivocat en una partida meva
+# chess.size
+quants [cursos/exercicis/capítols] [d'escacs/té nk_chess/hi ha a nk_chess] | cal registrar-se a nk_chess | nk_chess és gratis
+# code
+on [puc trobar/és/hi ha/tens penjat] el codi [de nk_chess/de snaproulette/de nko/dels teus projectes/de les teves apps] | [puc/em deixes/es pot] [llegir/xafardejar/descarregar/veure] el codi [de nk_chess/de snaproulette/de nko/dels teus projectes] | m'agradaria [llegir codi teu/veure com programes/revisar els teus repositoris]
+dónde [puedo encontrar/está/tienes colgado] el código [de nk_chess/de snaproulette/de nko/de tus proyectos/de tus apps] | [puedo/me dejas/se puede] [leer/cotillear/descargar/ver] el código [de nk_chess/de snaproulette/de nko/de tus proyectos]
+where [can I find/is/do you host] the code [of nk_chess/of snaproulette/of nko/of your projects/of your apps] | [can I/may I/is it possible to] [read/browse/download/see] the code [of nk_chess/of snaproulette/of nko/of your projects]
+# private
+quant [et paguen/guanyes/cobraries/voldries cobrar] [ara/al mes/a l'any/per aquesta feina] | [podries/estaries disposat a/acceptaries] [fer hores extres/treballar caps de setmana/anar a l'oficina/un contracte de pràctiques/desplaçar-te] | [ets/estàs] [casat/solter/autònom] | quan [podries començar/estaries lliure/et va bé una trucada] | tens [referències/una carta de recomanació/algú que parli bé de tu]
+# job
+on [has treballat/treballes/fas les pràctiques/vas treballar abans] | [explica'm/parla'm de/quina és] la teva [experiència professional/trajectòria/vida laboral] | què hi [feies/fas/faràs] [al karting d'empuriabrava/a congelats del moral] | has [cobrat/treballat] mai [de programador/en alguna cosa/per a una empresa] | qui ha estat el teu cap
+# projects
+què [has creat/has fet/has publicat/has programat] [fins ara/tu sol/de moment/] | [ensenya'm/vull veure/m'agradaria veure] [projectes teus/exemples de la teva feina/coses que hagis fet] | quins [projectes/webs/programes/jocs] [tens/has acabat/has publicat] | de quin [projecte/treball] [estàs més content/estàs més orgullós/n'has après més]
+# skills
+[tens/quina] experiència [amb react/amb php/amb node/amb bases de dades/al backend/al frontend/fent webs] | [saps/coneixes/has fet servir/domines] [react/php/node/docker/typescript/sql/symfony/javascript/css] | quines tecnologies [fas servir/coneixes/portes millor] | et sents més [de frontend/de backend] | què portes millor, la part visual o la del servidor
+# study
+on [estudies/has estudiat/vas aprendre a programar] | què [estudies/estàs estudiant/has estudiat] | quins estudis [tens/fas/estàs fent] | [tens/tindràs] algun títol | quan acabes [el cicle/els estudis/daw]
+# about
+qui [ets/és en nk/és l'enric/hi ha darrere d'aquesta pàgina/ha fet això] | [explica'm/digues-me] [qui ets/alguna cosa de tu/com ets] | fes-me [cinc cèntims/un resum/una presentació] [de tu/teva]
+# hobbies
+què fas [quan no programes/quan plegues/els caps de setmana/a les estones lliures/per divertir-te] | quines aficions [tens/t'agraden] | fas [esport/música/arts marcials] | t'agrada [la f1/el karting/jugar a videojocs/la música]
+# contact
+com [et puc contactar/puc parlar amb tu/t'escric/et faig arribar una oferta/em poso en contacte] | [quin és el teu/em dones el teu/tens] [correu/mail/linkedin/instagram]
+# cv
+[em passes/puc baixar/on trobo/tens/vull veure] el teu [cv/currículum/currículum en pdf]
+# langs
+[parles/saps/entens/t'espaviles en] [anglès/francès/italià/castellà] | quin nivell [d'anglès/de francès/d'italià/d'idiomes] tens
+# place
+[on/a quin poble/a quina ciutat/a quina comarca] [vius/ets/resideixes] | ets [de girona/de prop de barcelona/català/de l'empordà]
+# ai
+[fas servir/uses/treballes amb] [ia/la intel·ligència artificial/chatgpt/claude/copilot] [per programar/a la feina/cada dia] | quina part [del codi/de la feina] fa la ia
+# site
+[com/amb què/qui] ha fet [aquesta pàgina/aquest web/aquest portfolio] | m'agrada [aquest web/el disseny/l'animació], com [ho has fet/funciona/està fet]
+# bot
+[parlo amb/ets/em respon] [una ia/una màquina/un robot/una persona de veritat] | aquestes respostes [les escrius tu/són automàtiques/qui les fa]
+# none
+[quant costa/on compro/quina és la millor] [una rentadora/una bicicleta/una entrada de cinema] | [quants/quines] [dies té febrer/comarques té catalunya/setmanes té un any] | [digues-me/busca'm/explica'm] [una recepta/un acudit/les notícies/l'horòscop] | [quin temps fa/plou/fa fred] a [barcelona/lleida/sevilla] | com [es fa el pa/es cuida una planta/s'arregla una bici]
