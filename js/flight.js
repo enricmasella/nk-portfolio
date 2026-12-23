@@ -1127,7 +1127,6 @@ NK.boot(async () => {
     const U = tall ? Math.min(VW * 1.95, (foot - 58 - h - 40) / 0.72) : sh ? foot : Math.min(VH, VW * 0.58), S = U * (tall ? 0.6 : 0.8), px = Math.round(U * (tall ? 0.2 : sh ? 0.3 : 0.33)), npx = Math.round(tall ? Math.min(VW * 0.112, U * 0.07) : U * (sh ? 0.105 : 0.098));
     const high = S * 0.6 + px * 0.82 + npx * (tall ? 1.05 : 0.95), top = tall ? 58 + Math.max(0, foot - 58 - high - npx - 24 - h) * 0.42 : sh ? 12 : 46 + (VH - U) * 0.42, ny = top + S * 0.6 + px * 0.42, fy = top + high;
     HY = { key: VW + "x" + VH, cx, S, x: cx - S / 2, y: top, px, ny, npx, fy, R: Math.round(tall ? VW * 0.8 : U * 0.7) };
-    B.heroBox = { cx, y: top, S };   /* (where the portrait is, for the button beside it: js/mirror.js) */
     if (!sh) (tall ? it.pt : it.pw)[1] = (tall ? fy + npx + 14 + h / 2 : foot - Math.max(20, VH * 0.035) - h / 2) / VH - 0.5; it.bobA = tall ? 2 : 3;
     for (const p of [fr.pw, fr.pt, fr.ps]) { p[0] = cx / VW - 0.5; p[1] = (top + S / 2) / VH - 0.5; } fr.el.style.width = fr.el.style.height = Math.round(S) + "px";
   };
@@ -1189,8 +1188,8 @@ NK.boot(async () => {
       for (let c = 0; c < len; c++) { const h = hash(tr * 7 + c, i, 65); if (o.out && h * 0.8 + 0.1 < o.out) continue; cell(A, 0.55 + 0.43 * h, hot, mx + (x0 + (c - len / 2) * A.cw + 0.9 * o.dx - mx) * o.sc, my + (y - my) * o.sc); }
     }
   };
-  const drawFace = (A, o, F = faceGeo(HY.S, A)) => {   /* F: whose face (NK's, or the visitor's: js/mirror.js); o: k how formed (0..1, from the top down), out how undone, dx, dy where it stands, sc its scale, light, lamp */
-    if (!F) return; const P = F.P, [lx, ly] = o.light, r2 = HY.S * HY.S * 0.09, tk = Math.floor(o.T * 9), mx = HY.cx, my = HY.y + HY.S * 0.45;
+  const drawFace = (A, o) => {   /* o: k how formed (0..1, from the top down), out how undone, dx, dy where it stands, sc its scale, light, lamp */
+    const F = faceGeo(HY.S, A); if (!F) return; const P = F.P, [lx, ly] = o.light, r2 = HY.S * HY.S * 0.09, tk = Math.floor(o.T * 9), mx = HY.cx, my = HY.y + HY.S * 0.45;
     if (NK.glyphFace && NK.glyphFace(g, A, F, tones(A), { org: [HY.x, HY.y], mov: [o.dx, o.dy], mid: [mx, my], lamp: o.lamp, light: o.light, k: o.k, out: o.out, sc: o.sc, r2, tk, tear: TEAR }, VW, VH)) return;
     glBegin(A);   /* (no WebGL2: the same, a cell at a time) */
     for (let i = 0; i < P.length; i += 8) {
@@ -1250,12 +1249,7 @@ NK.boot(async () => {
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (gone < 1) {
       or.half = -1; glBegin(A); ringCells(A, GR, or, dt); glFlush();
-      if (NK.img.face) { if (!HS.f0) HS.f0 = no; const k = clamp((no - Math.max(HS.f0, t0 + 300)) / 1700); const f = { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }, tr = p < 0.24 ? tears(T, Y.S, k) : 0;
-        /* the visitor in NK's place (js/mirror.js): one face comes apart while the other forms over it from the top, with the same red edge as when it arrives */
-        const M = NK.mirror, you = M && (M.on || M.k) && k === 1 ? M.cells(Y.S, AF) : null; if (M && !still) M.step(dt, !!you);
-        const mk = you ? M.k : 0, come = M && M.dir < 0 ? 1 - mk : mk, off = { out: Math.max(f.out, come * 1.05) }, on2 = { k: Math.min(k, come) };
-        if (!mk) drawFace(AF, f); else if (mk === 1) drawFace(AF, f, you); else if (M.dir < 0) { drawFace(AF, Object.assign({}, f, off), you); drawFace(AF, Object.assign({}, f, on2)); } else { drawFace(AF, Object.assign({}, f, off)); drawFace(AF, Object.assign({}, f, on2), you); }
-        if (tr) { glBegin(AB); drawShards(AB, f, tr); glFlush(); } }
+      if (NK.img.face) { if (!HS.f0) HS.f0 = no; const k = clamp((no - Math.max(HS.f0, t0 + 300)) / 1700); const f = { k, out: smooth(0.04, 0.24, p) * 1.05, dx: m.nx * 9 * (tall ? 0.5 : 1), dy: m.ny * 6, sc: 1 / (1 - 0.45 * e), light, lamp, T }, tr = p < 0.24 ? tears(T, Y.S, k) : 0; drawFace(AF, f); if (tr) { glBegin(AB); drawShards(AB, f, tr); glFlush(); } }
       /* the shadow of NK on the portrait, away from the light */
       if (raw < 0.9) { g.save(); g.fillStyle = "#000"; g.font = GN.font; g.textAlign = "center"; g.globalAlpha = 0.3 * (1 - raw); const d = Y.px * 0.045; for (let q = 1; q <= 5; q++) for (const l of GN.L) if (l.face) { g.setTransform(l.a * dpr, l.b * dpr, l.d * dpr, l.e * dpr, (l.x - vx / vl * d * q) * dpr, (l.y - vy / vl * d * q) * dpr); g.fillText(l.g.ch, 0, GN.base); } g.restore(); }
       or.half = 1; glBegin(A); ringCells(A, GN, on, dt); ringCells(A, GR, or, dt); glFlush();

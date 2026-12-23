@@ -278,7 +278,7 @@ void main(){vec4 c=vec4(0.);if(two>=0.)c=texture(t,(g.xy+uv)*gpx/tsz);if(two>.5)
     } catch (e) { FC = false; gl.bindVertexArray(vao); return false; }
     const { U } = FC, d = A.d, fine = d >= 1.5, ow = fine ? (A.gw / d - A.cw) / 2 : 1 / d, oh = fine ? (A.gh / d - A.ch) / 2 : 1 / d, pw = Math.ceil((w + 2 * ow) * d), ph = Math.ceil((h + 2 * oh) * d); if (pw > W || ph > H) { W = Math.max(W, pw); H = Math.max(H, ph); cv.width = W; cv.height = H; }
     const T = texOf(A); gl.useProgram(FC.pr); gl.bindVertexArray(FC.va);
-    if (FC.F !== F || FC.v !== F.v) { FC.F = F; FC.v = F.v; gl.bindBuffer(gl.ARRAY_BUFFER, FC.ib); gl.bufferData(gl.ARRAY_BUFFER, F.P, F.v ? gl.STREAM_DRAW : gl.STATIC_DRAW); }   /* (v: a face that moves, js/mirror.js) */
+    if (FC.F !== F) { FC.F = F; gl.bindBuffer(gl.ARRAY_BUFFER, FC.ib); gl.bufferData(gl.ARRAY_BUFFER, F.P, gl.STATIC_DRAW); }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, FC.tx);
     if (FC.L !== L) { FC.L = L; const D = new Uint8Array(128 * 3 * 4); for (let i = 0; i < 128; i++) for (let c = 0; c < 3; c++) { const j = (c * 128 + i) * 4; D[j] = L[i * 6 + c * 2]; D[j + 1] = L[i * 6 + c * 2 + 1]; D[j + 3] = 255; }
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 3, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
