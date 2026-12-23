@@ -127,7 +127,7 @@ const NAV = [
 const strings = {
   en: {
     "meta.title": "Enric Masella, junior full-stack developer",   // BORRADOR (revisión de textos)
-    "meta.description": "I'm Enric, a web development student in Girona, looking for work and projects. I built the Protecsol Karting Cup site and I'm now on NK_Chess, uni, SnapRoulette and NKo.",   // BORRADOR (revisión de textos)
+    "meta.description": "I'm Enric, a web development student in Girona, looking for work and projects. I built the Protecsol Karting Cup site, NK_Chess and SnapRoulette, and I'm now on uni and NKo.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Skip to content",
     "a11y.primaryNav": "Primary",
     "a11y.language": "Language",
@@ -146,7 +146,7 @@ const strings = {
   },
   es: {
     "meta.title": "Enric Masella, desarrollador full-stack junior",   // BORRADOR (revisión de textos)
-    "meta.description": "Soy Enric, estudio DAW en Girona y busco trabajo y proyectos. He hecho la web de la Protecsol Karting Cup y ahora estoy con NK_Chess, uni, SnapRoulette y NKo.",   // BORRADOR (revisión de textos)
+    "meta.description": "Soy Enric, estudio DAW en Girona y busco trabajo y proyectos. He hecho la web de la Protecsol Karting Cup, NK_Chess y SnapRoulette, y ahora estoy con uni y NKo.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Saltar al contenido",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -165,7 +165,7 @@ const strings = {
   },
   ca: {
     "meta.title": "Enric Masella, desenvolupador full-stack júnior",   // BORRADOR (revisión de textos)
-    "meta.description": "Soc l'Enric, estudio DAW a Girona i busco feina i projectes. He fet el web de la Protecsol Karting Cup i ara estic amb NK_Chess, uni, SnapRoulette i NKo.",   // BORRADOR (revisión de textos)
+    "meta.description": "Soc l'Enric, estudio DAW a Girona i busco feina i projectes. He fet el web de la Protecsol Karting Cup, NK_Chess i SnapRoulette, i ara estic amb uni i NKo.",   // BORRADOR (revisión de textos)
     "a11y.skip": "Salta al contingut",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -257,7 +257,7 @@ const stringsSeason = {
   en: {
     "season.head1": "selected work",
     "season.head2": "so far",
-    "season.intro": "Five projects. The karting site and NK_Chess are live, and I'm still working on the other three.",   // BORRADOR (revisión de textos)
+    "season.intro": "Five projects. The karting site, NK_Chess and SnapRoulette are live, and I'm still working on the other two.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projects",
     "season.scroll": "scroll",
     "season.k.type": "type",
@@ -268,7 +268,7 @@ const stringsSeason = {
   es: {
     "season.head1": "trabajo destacado",
     "season.head2": "hasta ahora",
-    "season.intro": "Cinco proyectos. La web del karting y NK_Chess ya están publicados, y en los otros tres sigo trabajando.",   // BORRADOR (revisión de textos)
+    "season.intro": "Cinco proyectos. La web del karting, NK_Chess y SnapRoulette ya están publicados, y en los otros dos sigo trabajando.",   // BORRADOR (revisión de textos)
     "season.index.label": "Proyectos",
     "season.scroll": "desliza",
     "season.k.type": "tipo",
@@ -279,7 +279,7 @@ const stringsSeason = {
   ca: {
     "season.head1": "treball destacat",
     "season.head2": "fins ara",
-    "season.intro": "Cinc projectes. El web del karting i NK_Chess ja estan publicats, i en els altres tres hi continuo treballant.",   // BORRADOR (revisión de textos)
+    "season.intro": "Cinc projectes. El web del karting, NK_Chess i SnapRoulette ja estan publicats, i en els altres dos hi continuo treballant.",   // BORRADOR (revisión de textos)
     "season.index.label": "Projectes",
     "season.scroll": "llisca",
     "season.k.type": "tipus",
@@ -310,6 +310,7 @@ const stringsProjects = {
     "stat.runtime": "runtime",
     "stat.realtime": "real time",
     "stat.rooms": "rooms",
+    "stat.players": "players",   // BORRADOR (caso)
     "stat.license": "license",
     "stat.species": "species",   // BORRADOR (NKo)
     "stat.implants": "implants",   // BORRADOR (NKo)
@@ -354,15 +355,15 @@ const stringsProjects = {
 
     "proj.snap.area": "real-time multiplayer",
     "proj.snap.type": "guessing game",
-    "proj.snap.summary": "You open a private room, share the code and the others join. A photo or video comes up and you all have to guess who sent it before it disappears. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
+    "proj.snap.summary": "You open a private room, share the code and the others join. The game picks some of everyone's photos or videos at random, and you all have to guess whose each one is before time runs out. For 2 to 10 people, in real time.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "multiplayer game",
     "proj.snap.alt": "Line drawing of a game room: player avatars around a photo that is fading away",
     "proj.snap.strip": "How to play",   // BORRADOR (revisión de títulos)
     "proj.snap.fig.rooms": "private",
     "proj.snap.s1.name": "Private room",
-    "proj.snap.s2.name": "Photo or video",
-    "proj.snap.s3.name": "It disappears",
-    "proj.snap.s4.name": "Guess the sender",
+    "proj.snap.s2.name": "Random photos",
+    "proj.snap.s3.name": "Guess whose it is",
+    "proj.snap.s4.name": "Points for speed",
 
     "proj.nko.area": "virtual pet",   // BORRADOR (NKo)
     "proj.nko.type": "desktop game",   // BORRADOR (NKo)
@@ -391,6 +392,7 @@ const stringsProjects = {
     "stat.runtime": "runtime",
     "stat.realtime": "tiempo real",
     "stat.rooms": "salas",
+    "stat.players": "jugadores",   // BORRADOR (caso)
     "stat.license": "licencia",
     "stat.species": "especies",   // BORRADOR (NKo)
     "stat.implants": "implantes",   // BORRADOR (NKo)
@@ -435,15 +437,15 @@ const stringsProjects = {
 
     "proj.snap.area": "multijugador en tiempo real",
     "proj.snap.type": "juego de adivinar",
-    "proj.snap.summary": "Creas una sala privada, pasas el código y entran los demás. Sale una foto o un vídeo y tenéis que adivinar quién lo ha enviado antes de que desaparezca. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
+    "proj.snap.summary": "Creas una sala privada, pasas el código y entran los demás. El juego saca al azar fotos o vídeos de cada uno, y tenéis que adivinar de quién es cada cosa antes de que se acabe el tiempo. De 2 a 10 personas y en tiempo real.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "juego multijugador",
     "proj.snap.alt": "Dibujo de una sala de juego: avatares de jugadores alrededor de una foto que se desvanece",
     "proj.snap.strip": "Cómo se juega",   // BORRADOR (revisión de títulos)
     "proj.snap.fig.rooms": "privadas",
     "proj.snap.s1.name": "Sala privada",
-    "proj.snap.s2.name": "Foto o vídeo",
-    "proj.snap.s3.name": "Desaparece",
-    "proj.snap.s4.name": "Adivina quién fue",
+    "proj.snap.s2.name": "Fotos al azar",
+    "proj.snap.s3.name": "Adivina de quién es",
+    "proj.snap.s4.name": "Puntos por rapidez",
 
     "proj.nko.area": "mascota virtual",   // BORRADOR (NKo)
     "proj.nko.type": "juego de escritorio",   // BORRADOR (NKo)
@@ -472,6 +474,7 @@ const stringsProjects = {
     "stat.runtime": "runtime",
     "stat.realtime": "temps real",
     "stat.rooms": "sales",
+    "stat.players": "jugadors",   // BORRADOR (caso)
     "stat.license": "llicència",
     "stat.species": "espècies",   // BORRADOR (NKo)
     "stat.implants": "implants",   // BORRADOR (NKo)
@@ -516,15 +519,15 @@ const stringsProjects = {
 
     "proj.snap.area": "multijugador en temps real",
     "proj.snap.type": "joc d'endevinar",
-    "proj.snap.summary": "Crees una sala privada, passes el codi i entren els altres. Surt una foto o un vídeo i heu d'endevinar qui l'ha enviat abans que desaparegui. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
+    "proj.snap.summary": "Crees una sala privada, passes el codi i entren els altres. El joc treu a l'atzar fotos o vídeos de cadascú, i heu d'endevinar de qui és cada cosa abans que s'acabi el temps. De 2 a 10 persones i en temps real.",   // BORRADOR (revisión de textos)
     "proj.snap.meet2": "joc multijugador",
     "proj.snap.alt": "Dibuix d'una sala de joc: avatars de jugadors al voltant d'una foto que s'esvaeix",
     "proj.snap.strip": "Com s'hi juga",   // BORRADOR (revisión de títulos)
     "proj.snap.fig.rooms": "privades",
     "proj.snap.s1.name": "Sala privada",
-    "proj.snap.s2.name": "Foto o vídeo",
-    "proj.snap.s3.name": "Desapareix",
-    "proj.snap.s4.name": "Endevina qui ha estat",
+    "proj.snap.s2.name": "Fotos a l'atzar",
+    "proj.snap.s3.name": "Endevina de qui és",
+    "proj.snap.s4.name": "Punts per rapidesa",
 
     "proj.nko.area": "mascota virtual",   // BORRADOR (NKo)
     "proj.nko.type": "joc d'escriptori",   // BORRADOR (NKo)
@@ -558,7 +561,7 @@ const stringsTimeline = {
     "timeline.r4.alt": "Sketch of interface components: a button, a toggle, a slider and a row of cards",
     "timeline.r5.label": "projects",
     "timeline.r5.lead": "Five projects.",
-    "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students, a real-time multiplayer game and a virtual pet. Two are live; three are in development.",
+    "timeline.r5.body": "A live championship site, a chess learning platform, study tools for students, a real-time multiplayer game and a virtual pet. Three are live; two are in development.",
     "timeline.r5.alt": "Five small line drawings, one per project: a website, a chessboard, a calculator, a game room and a virtual pet",
     "timeline.r6.label": "exploring",
     "timeline.r7.label": "looking for",   // BORRADOR (revisión de textos)
@@ -596,7 +599,7 @@ const stringsTimeline = {
     "timeline.r4.alt": "Boceto de componentes de interfaz: un botón, un interruptor, un deslizador y una fila de tarjetas",
     "timeline.r5.label": "proyectos",
     "timeline.r5.lead": "Cinco proyectos.",
-    "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes, un juego multijugador en tiempo real y una mascota virtual. Dos están publicados; tres están en desarrollo.",
+    "timeline.r5.body": "Una web de campeonato publicada, una plataforma para aprender ajedrez, herramientas de estudio para estudiantes, un juego multijugador en tiempo real y una mascota virtual. Tres están publicados; dos están en desarrollo.",
     "timeline.r5.alt": "Cinco pequeños dibujos de líneas, uno por proyecto: una web, un tablero de ajedrez, una calculadora, una sala de juego y una mascota virtual",
     "timeline.r6.label": "explorando",
     "timeline.r7.label": "lo que busco",   // BORRADOR (revisión de textos)
@@ -634,7 +637,7 @@ const stringsTimeline = {
     "timeline.r4.alt": "Esbós de components d'interfície: un botó, un interruptor, un lliscador i una fila de targetes",
     "timeline.r5.label": "projectes",
     "timeline.r5.lead": "Cinc projectes.",
-    "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants, un joc multijugador en temps real i una mascota virtual. Dos estan publicats; tres estan en desenvolupament.",
+    "timeline.r5.body": "Un lloc web de campionat publicat, una plataforma per aprendre escacs, eines d'estudi per a estudiants, un joc multijugador en temps real i una mascota virtual. Tres estan publicats; dos estan en desenvolupament.",
     "timeline.r5.alt": "Cinc petits dibuixos de línies, un per projecte: un lloc web, un tauler d'escacs, una calculadora, una sala de joc i una mascota virtual",
     "timeline.r6.label": "explorant",
     "timeline.r7.label": "el que busco",   // BORRADOR (revisión de textos)
@@ -752,7 +755,7 @@ const stringsWorld = {
     "about.job.moral": "Full-stack developer intern. Starting soon, for more than 900 hours.",   // BORRADOR (panel de experiencia)
     "about.job.karting": "Three summers serving customers and coordinating tasks with the team.",   // BORRADOR (panel de experiencia)
     "about.me.label": "who I am",   // BORRADOR (revisión de textos)
-    "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship and NK_Chess, for learning chess. Both are live, and I have three more projects on the go.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, a chess platform (NK_Chess) and a multiplayer game (SnapRoulette). All three are live, and I have two more projects on the go.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "I did science at school. Before I write any code, I take the problem apart.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "discipline",
@@ -808,7 +811,7 @@ const stringsWorld = {
     "duel.n.r": "rook",   // BORRADOR (instrumentos y ajedrez)
     "duel.n.q": "queen",   // BORRADOR (instrumentos y ajedrez)
     "duel.n.k": "king",   // BORRADOR (instrumentos y ajedrez)
-    "ring.title": "five projects, two already live",   // BORRADOR (titular de trabajo)
+    "ring.title": "five projects, three already live",   // BORRADOR (titular de trabajo)
     "ring.hint": "each piece of the ring is a project. pick one and I'll show you.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projects",
     "sys.head": "worlds",
@@ -824,7 +827,7 @@ const stringsWorld = {
     "proj.pkc.blurb": "The amateur karting championship of Empuriabrava, with calendar, registration and standings. I built the whole site myself.",   // BORRADOR (revisión de textos)
     "proj.chess.blurb": "Chess you learn by moving pieces. The exercises come from each course's lines and traps, and the moves are checked with Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "For anyone sitting the PAU, Spain's university entrance exams: it works out your mark with its weightings and compares it with the official cut-off marks. Free.",   // BORRADOR (revisión de textos)
-    "proj.snap.blurb": "A private room, a photo or video, and a few seconds to guess who sent it. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
+    "proj.snap.blurb": "A private room, a photo or video, and a few seconds to guess whose it is. Multiplayer, in real time.",   // BORRADOR (revisión de textos)
     "proj.nko.blurb": "A virtual pet that lives on your desktop: you look after it, study with it and fit it with implants to fight. Free and open source.",   // BORRADOR (NKo)
     "common.copy": "copy",
     "common.cv": "download CV (PDF)",
@@ -861,7 +864,7 @@ const stringsWorld = {
     "about.job.moral": "Desarrollador full-stack en prácticas. Empiezo pronto, y son más de 900 horas.",   // BORRADOR (panel de experiencia)
     "about.job.karting": "Tres veranos atendiendo a los clientes y coordinando tareas con el equipo.",   // BORRADOR (panel de experiencia)
     "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
-    "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting y NK_Chess, para aprender ajedrez. Las dos están publicadas, y tengo tres proyectos más en marcha.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, una plataforma de ajedrez (NK_Chess) y un juego multijugador (SnapRoulette). Los tres están publicados, y tengo dos proyectos más en marcha.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "Hice el bachillerato de ciencias. Antes de escribir código, desmonto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
@@ -917,7 +920,7 @@ const stringsWorld = {
     "duel.n.r": "torre",   // BORRADOR (instrumentos y ajedrez)
     "duel.n.q": "dama",   // BORRADOR (instrumentos y ajedrez)
     "duel.n.k": "rey",   // BORRADOR (instrumentos y ajedrez)
-    "ring.title": "cinco proyectos, dos ya publicados",   // BORRADOR (titular de trabajo)
+    "ring.title": "cinco proyectos, tres ya publicados",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada trozo del anillo es un proyecto. elige uno y te lo enseño.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} proyectos",
     "sys.head": "mundos",
@@ -933,7 +936,7 @@ const stringsWorld = {
     "proj.pkc.blurb": "El campeonato amateur de karting de Empuriabrava, con calendario, inscripciones y clasificación. La web la he hecho entera yo.",   // BORRADOR (revisión de textos)
     "proj.chess.blurb": "Ajedrez que se aprende moviendo piezas. Los ejercicios salen de las líneas de cada curso y de sus trampas, y las jugadas están revisadas con Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "Para quien se presenta a la PAU: calcula tu nota con las ponderaciones y la compara con las notas de corte oficiales. Gratis.",   // BORRADOR (revisión de textos)
-    "proj.snap.blurb": "Una sala privada, una foto o un vídeo y pocos segundos para adivinar quién lo ha enviado. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
+    "proj.snap.blurb": "Una sala privada, una foto o un vídeo y pocos segundos para adivinar de quién es. Multijugador y en tiempo real.",   // BORRADOR (revisión de textos)
     "proj.nko.blurb": "Una mascota virtual que vive en tu escritorio: la cuidas, estudias con ella y le pones implantes para pelear. Gratis y de código abierto.",   // BORRADOR (NKo)
     "common.copy": "copiar",
     "common.cv": "descargar CV (PDF)",
@@ -970,7 +973,7 @@ const stringsWorld = {
     "about.job.moral": "Desenvolupador full-stack en pràctiques. Començo aviat, i són més de 900 hores.",   // BORRADOR (panel de experiencia)
     "about.job.karting": "Tres estius atenent els clients i coordinant tasques amb l'equip.",   // BORRADOR (panel de experiencia)
     "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
-    "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting i NK_Chess, per aprendre escacs. Tots dos estan publicats, i tinc tres projectes més en marxa.",   // BORRADOR (revisión de textos)
+    "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, una plataforma d'escacs (NK_Chess) i un joc multijugador (SnapRoulette). Tots tres estan publicats, i tinc dos projectes més en marxa.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
     "about.me.f1": "Vaig fer el batxillerat de ciències. Abans d'escriure codi, desmunto el problema.",   // BORRADOR (revisión de textos)
     "about.me.f2.label": "disciplina",
@@ -1026,7 +1029,7 @@ const stringsWorld = {
     "duel.n.r": "torre",   // BORRADOR (instrumentos y ajedrez)
     "duel.n.q": "dama",   // BORRADOR (instrumentos y ajedrez)
     "duel.n.k": "rei",   // BORRADOR (instrumentos y ajedrez)
-    "ring.title": "cinc projectes, dos ja publicats",   // BORRADOR (titular de trabajo)
+    "ring.title": "cinc projectes, tres ja publicats",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada tros de l'anell és un projecte. tria'n un i te l'ensenyo.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projectes",
     "sys.head": "mons",
@@ -1042,7 +1045,7 @@ const stringsWorld = {
     "proj.pkc.blurb": "El campionat amateur de karting d'Empuriabrava, amb calendari, inscripcions i classificació. El web l'he fet tot jo.",   // BORRADOR (revisión de textos)
     "proj.chess.blurb": "Escacs que s'aprenen movent peces. Els exercicis surten de les línies de cada curs i de les seves trampes, i les jugades estan revisades amb Stockfish 19.",   // BORRADOR (revisión de textos)
     "proj.uni.blurb": "Per a qui es presenta a la PAU: calcula la teva nota amb les ponderacions i la compara amb les notes de tall oficials. Gratis.",   // BORRADOR (revisión de textos)
-    "proj.snap.blurb": "Una sala privada, una foto o un vídeo i pocs segons per endevinar qui l'ha enviat. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
+    "proj.snap.blurb": "Una sala privada, una foto o un vídeo i pocs segons per endevinar de qui és. Multijugador i en temps real.",   // BORRADOR (revisión de textos)
     "proj.nko.blurb": "Una mascota virtual que viu al teu escriptori: la cuides, estudies amb ella i li poses implants per lluitar. Gratis i de codi obert.",   // BORRADOR (NKo)
     "common.copy": "copia",
     "common.cv": "descarrega el CV (PDF)",
@@ -1489,7 +1492,18 @@ const stringsCase = {
     "case.chess.did4.h": "It looks at your games",   // BORRADOR (caso)
     "case.chess.did4": "You bring them from Lichess, Chess.com or a PGN file. The site tells you which move leaves the course and what the course teaches there.",   // BORRADOR (caso)
     "case.chess.result": "It's live at nkchess-tool.vercel.app and works without an account. It has 73 courses, 224 chapters, 387 lines and 1,913 exercises. There's no server: Stockfish runs in your browser, and your progress is saved there too.",   // BORRADOR (caso)
-    "case.chess.video": "Studying a line, getting an exercise wrong and then right, and seeing where a game leaves the course. The game is made up. Pieces: Anarcandy, by caderek (CC BY-NC-SA 4.0)."   // BORRADOR (caso)
+    "case.chess.video": "Studying a line, getting an exercise wrong and then right, and seeing where a game leaves the course. The game is made up. Pieces: Anarcandy, by caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
+    "case.snap.problem": "My own project: a game to wind up your friends. Everyone's photos are on their own phone, and the game has to bring them together and show everyone the same thing at once, without accounts and without the photos being stored anywhere. And phones lock or lose the connection halfway through.",   // BORRADOR (caso)
+    "case.snap.did1.h": "The server runs the game",   // BORRADOR (caso)
+    "case.snap.did1": "It keeps the rounds, the time and the points. The phone only shows the photo and sends your vote. The server doesn't say whose photo it is until the round ends, so you can't cheat by looking at what reaches the phone.",   // BORRADOR (caso)
+    "case.snap.did2.h": "Photos aren't stored",   // BORRADOR (caso)
+    "case.snap.did2": "Before a photo is uploaded, the browser shrinks it and strips its data, location included. On the server it is only held in memory, and it is deleted when the room closes.",   // BORRADOR (caso)
+    "case.snap.did3.h": "If you drop out, you get your place back",   // BORRADOR (caso)
+    "case.snap.did3": "If your phone locks or the network goes, you come back to the game on your own, with your points. Nobody can hold it up either: the host can start without whoever is missing and, if it's the host who isn't there, after 90 seconds anyone who is ready can start.",   // BORRADOR (caso)
+    "case.snap.did4.h": "An Android app",   // BORRADOR (caso)
+    "case.snap.did4": "A website can't ask for permission to the whole gallery. I made an app that opens the same site and can, so the game picks the photos at random without you choosing them.",   // BORRADOR (caso)
+    "case.snap.result": "It's live at snaproulette-production.up.railway.app and you play in the browser, without an account. You need at least one more person, and up to 10 can play. The server goes to sleep when nobody is playing, so the first visit can take a few seconds. It has 88 tests that run on every change.",   // BORRADOR (caso)
+    "case.snap.video": "A game seen from three phones at once: joining the room, drawing photos at random and guessing whose each one is. It's a test game, with public domain photos."   // BORRADOR (caso)
   },
   es: {
     "case.problem": "El problema",   // BORRADOR (caso)
@@ -1521,7 +1535,18 @@ const stringsCase = {
     "case.chess.did4.h": "Mira tus partidas",   // BORRADOR (caso)
     "case.chess.did4": "Las traes de Lichess, de Chess.com o en un archivo PGN. La web te dice en qué jugada te sales del curso y qué enseña el curso ahí.",   // BORRADOR (caso)
     "case.chess.result": "Está publicada en nkchess-tool.vercel.app y funciona sin cuenta. Tiene 73 cursos, 224 capítulos, 387 líneas y 1.913 ejercicios. No hay servidor: Stockfish corre en tu navegador, y el progreso también se guarda ahí.",   // BORRADOR (caso)
-    "case.chess.video": "Estudiar una línea, fallar un ejercicio y acertarlo, y ver en qué jugada se sale del curso una partida. La partida es inventada. Piezas: Anarcandy, de caderek (CC BY-NC-SA 4.0)."   // BORRADOR (caso)
+    "case.chess.video": "Estudiar una línea, fallar un ejercicio y acertarlo, y ver en qué jugada se sale del curso una partida. La partida es inventada. Piezas: Anarcandy, de caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
+    "case.snap.problem": "Es un proyecto propio: un juego para picarte con tus amigos. Cada uno tiene sus fotos en su móvil, y hay que juntarlas en una misma partida y que todos vean lo mismo a la vez, sin cuentas y sin que las fotos se queden guardadas en ningún sitio. Y los móviles se bloquean o pierden la conexión a media partida.",   // BORRADOR (caso)
+    "case.snap.did1.h": "El servidor lleva la partida",   // BORRADOR (caso)
+    "case.snap.did1": "Lleva las rondas, el tiempo y los puntos. El móvil solo enseña la foto y envía tu voto. El servidor no dice de quién es hasta que acaba la ronda, así que no se puede hacer trampa mirando lo que llega al móvil.",   // BORRADOR (caso)
+    "case.snap.did2.h": "Las fotos no se guardan",   // BORRADOR (caso)
+    "case.snap.did2": "Antes de subir una foto, el navegador la reduce y le quita los datos, también la ubicación. En el servidor solo está en memoria, y se borra cuando se cierra la sala.",   // BORRADOR (caso)
+    "case.snap.did3.h": "Si te caes, recuperas tu sitio",   // BORRADOR (caso)
+    "case.snap.did3": "Si se bloquea el móvil o se va la red, vuelves solo a la partida, con tus puntos. Tampoco puede pararla nadie: el anfitrión puede empezar sin quien falte y, si el que no está es él, a los 90 segundos puede empezar cualquiera que esté listo.",   // BORRADOR (caso)
+    "case.snap.did4.h": "Una app para Android",   // BORRADOR (caso)
+    "case.snap.did4": "Una web no puede pedir permiso para toda la galería. Hice una app que abre la misma web y sí puede, así que el juego saca las fotos al azar sin que las elijas tú.",   // BORRADOR (caso)
+    "case.snap.result": "Está publicado en snaproulette-production.up.railway.app y se juega en el navegador, sin cuenta. Hace falta al menos otra persona, y caben hasta 10. El servidor se duerme cuando nadie juega, así que la primera visita puede tardar unos segundos. Tiene 88 tests que se pasan con cada cambio.",   // BORRADOR (caso)
+    "case.snap.video": "Una partida vista desde tres móviles a la vez: entrar en la sala, sacar fotos al azar y acertar de quién es cada una. Es una partida de prueba, con fotos de dominio público."   // BORRADOR (caso)
   },
   ca: {
     "case.problem": "El problema",   // BORRADOR (caso)
@@ -1553,7 +1578,18 @@ const stringsCase = {
     "case.chess.did4.h": "Mira les teves partides",   // BORRADOR (caso)
     "case.chess.did4": "Les portes de Lichess, de Chess.com o en un arxiu PGN. El web et diu en quina jugada surts del curs i què hi ensenya el curs.",   // BORRADOR (caso)
     "case.chess.result": "Està publicat a nkchess-tool.vercel.app i funciona sense compte. Té 73 cursos, 224 capítols, 387 línies i 1.913 exercicis. No hi ha servidor: Stockfish corre al teu navegador, i el progrés també s'hi guarda.",   // BORRADOR (caso)
-    "case.chess.video": "Estudiar una línia, fallar un exercici i encertar-lo, i veure en quina jugada surt del curs una partida. La partida és inventada. Peces: Anarcandy, de caderek (CC BY-NC-SA 4.0)."   // BORRADOR (caso)
+    "case.chess.video": "Estudiar una línia, fallar un exercici i encertar-lo, i veure en quina jugada surt del curs una partida. La partida és inventada. Peces: Anarcandy, de caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
+    "case.snap.problem": "És un projecte propi: un joc per picar-te amb els teus amics. Cadascú té les seves fotos al seu mòbil, i cal ajuntar-les en una mateixa partida i que tothom vegi el mateix alhora, sense comptes i sense que les fotos quedin desades enlloc. I els mòbils es bloquegen o perden la connexió a mitja partida.",   // BORRADOR (caso)
+    "case.snap.did1.h": "El servidor porta la partida",   // BORRADOR (caso)
+    "case.snap.did1": "Porta les rondes, el temps i els punts. El mòbil només ensenya la foto i envia el teu vot. El servidor no diu de qui és fins que s'acaba la ronda, així que no es pot fer trampa mirant el que arriba al mòbil.",   // BORRADOR (caso)
+    "case.snap.did2.h": "Les fotos no es desen",   // BORRADOR (caso)
+    "case.snap.did2": "Abans de pujar una foto, el navegador la redueix i en treu les dades, també la ubicació. Al servidor només és a la memòria, i s'esborra quan es tanca la sala.",   // BORRADOR (caso)
+    "case.snap.did3.h": "Si caus, recuperes el teu lloc",   // BORRADOR (caso)
+    "case.snap.did3": "Si es bloqueja el mòbil o se'n va la xarxa, tornes sol a la partida, amb els teus punts. Tampoc la pot aturar ningú: l'amfitrió pot començar sense qui falti i, si qui no hi és és ell, al cap de 90 segons pot començar qualsevol que estigui a punt.",   // BORRADOR (caso)
+    "case.snap.did4.h": "Una app per a Android",   // BORRADOR (caso)
+    "case.snap.did4": "Un web no pot demanar permís per a tota la galeria. Vaig fer una app que obre el mateix web i sí que pot, així que el joc treu les fotos a l'atzar sense que les triïs tu.",   // BORRADOR (caso)
+    "case.snap.result": "Està publicat a snaproulette-production.up.railway.app i s'hi juga al navegador, sense compte. Cal almenys una altra persona, i n'hi caben fins a 10. El servidor s'adorm quan ningú juga, així que la primera visita pot trigar uns segons. Té 88 tests que es passen amb cada canvi.",   // BORRADOR (caso)
+    "case.snap.video": "Una partida vista des de tres mòbils alhora: entrar a la sala, treure fotos a l'atzar i encertar de qui és cadascuna. És una partida de prova, amb fotos de domini públic."   // BORRADOR (caso)
   }
 };
 
