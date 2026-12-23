@@ -133,6 +133,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 
 ## Secretos (js/secrets.js)
 - **Añadir uno:** `NK.secrets.add("id")`, sus textos `sec.n.id` (nombre) y `sec.h.id` (pista) en los tres idiomas, y `NK.secrets.find("id")` donde se descubre. El total crece solo. Con `{ when }` no cuenta para quien no puede llegar a él (movimiento reducido).
+- **La señal (`.sech`):** una línea bajo el botón `>_`, solo en el selector de mundos (NK no la quiere en la portada). Dice cuántos secretos hay y, desde el primero, cuántos llevas. En un móvil tumbado va en el extremo libre de la barra de abajo.
 - **Comando escondido:** `NK.term.add(palabra o RegExp, fn)`; si `fn` devuelve `false`, el terminal sigue con el comando de siempre.
 - **Dónde se guarda:** en el navegador (`localStorage`, `nk:sec`). Para empezar de cero, borrar `nk:sec` y `nk:sec:w`.
 - **`NK.wreck(how, { text, done })`:** lee los canvas y las letras de la pantalla como granos; `fall` los tira al suelo y `mark` forma la corona. Luego vuelven a su sitio.

@@ -28,13 +28,15 @@ const S = (NK.secrets = {
 const tell = (id = null) => subs.forEach((f) => f(id));
 S.line = (id) => I.t("sec.found", { n: S.n, total: S.total, name: I.t("sec.n." + id) });
 
+const toList = () => { NK.term.open({ read: true }); NK.term.run("secrets"); };   /* (typed as anyone would: the command is there to be seen) */
+
 /* ───────── the notice, under the top bar: it goes to the list, in the terminal ───────── */
 const box = document.createElement("div"); box.className = "secn"; box.setAttribute("role", "status"); document.body.appendChild(box);
 let tN = 0;
 const notice = (id) => {
   clearTimeout(tN); box.textContent = "";
   const link = !!NK.term, el = document.createElement(link ? "button" : "p"), a = document.createElement("span"), b = document.createElement("b");
-  if (link) { el.type = "button"; el.addEventListener("click", () => { hide(); NK.term.open(); NK.term.run("secrets"); }); }
+  if (link) { el.type = "button"; el.addEventListener("click", () => { hide(); toList(); }); }
   el.className = "secn__b"; a.textContent = I.t("sec.count", { n: S.n, total: S.total }); b.textContent = S.all ? I.t("sec.all") : I.t("sec.n." + id);
   el.append(a, b); box.appendChild(el); void box.offsetWidth; box.classList.add("is-on");
   const r = el.getBoundingClientRect(); S.spark(r.left + 24, r.top + r.height / 2);
@@ -63,13 +65,32 @@ S.spark = (x, y) => {
 const flies = () => !NK.FLAT;   /* (without the flight there are no worlds to turn and no portrait to touch) */
 ["whoami", "cornicello", "gitlog", "sudo", "wreck", "mate"].forEach((id) => S.add(id));
 ["worlds", "lap", "eyes"].forEach((id) => S.add(id, { when: flies }));
+S.add("band");   /* both instruments played (js/band.js) */
 S.add("lost");   /* the 404 page finds it (js/notfound.js) */
 
-/* ───────── the ones found by looking round ───────── */
 const B = NK.B; if (!B || !flies()) return;
+
+/* ───────── the sign (NK, 2026-12-23: "no en la portada, en el selector de mundos"): one quiet line that says there is something to find, and where: under the terminal's
+   own button, where no world passes. Until the first secret it says how many there are; after it, how many you have. On a phone on its side it stands in the free end of the bar below ───────── */
+const sign = document.createElement("button"), word = document.createElement("span"); let on = false;
+sign.type = "button"; sign.className = "sech"; sign.innerHTML = '<span class="sech__p" aria-hidden="true">&gt;<i>_</i></span>'; sign.append(word); sign.toggleAttribute("inert", true); NK.$("#dock").after(sign);
+const put = () => {
+  const v = { n: S.n, total: S.total }, count = I.t("sec.count", v), pad = parseFloat(getComputedStyle(NK.$(".hud-top")).paddingRight) || 16, at = (q) => NK.$(q).getBoundingClientRect();
+  const set = (s) => { word.dataset.txt = s; word.textContent = s; return NK.VW - pad - sign.offsetWidth; };
+  sign.setAttribute("aria-label", S.n ? count : I.t("sec.sign", v)); let x, y;
+  if (NK.short) { const dk = at("#dock"); x = set(count); if (x < at(".dock__c").right + 8) x = set(S.n + "/" + S.total); y = dk.top + (dk.height - sign.offsetHeight) / 2; }
+  else { x = Math.min(set(S.n ? count : I.t("sec.sign", v)), at(".hud-term").left); y = at(".hud-r").bottom + 4; }
+  sign.style.left = Math.round(x) + "px"; sign.style.top = Math.round(y) + "px";
+};
+const show = (v) => { if (v === on) return; on = v; sign.toggleAttribute("inert", !v); if (v) put(); sign.classList.toggle("is-on", v); if (v) NK.scramble(word, { delay: 900, duration: 700, hidden: true }); };
+const again = () => setTimeout(() => { if (on) put(); }, 140);   /* (once the bars have their new size) */
+NK.onResize(again); I.onLang(again); S.on(again); sign.addEventListener("click", toList);
+
+/* ───────── the ones found by looking round ───────── */
 const seen = new Set(load("nk:sec:w")); let k = 0, last = null, turned = 0;
 NK.onFrame((t, dt) => {
   const here = NK.stage && NK.stage.name === "exp" && !B.fly;
+  show(here && B.at === "hub" && !box.classList.contains("is-on"));
   /* a whole lap of the worlds, by hand: they also drift on their own, slowly, and that does not count */
   if (!S.has("lap")) {   /* (four steps with the arrows, less what the drift had already done) */
     if (here && B.at === "hub") { const o = B.orbT || 0, d = last === null ? 0 : o - last; last = o; if (Math.abs(d) > dt * 2.5 && Math.abs(d) < 30) { turned += d; if (Math.abs(turned) * B.ORBW > 5.2) S.find("lap"); } }
