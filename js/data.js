@@ -22,7 +22,7 @@ window.NK_DATA = {
       fig: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"]], stats: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"], ["Next.js", "stat.framework"], ["PostgreSQL", "stat.database"]] },
     { id: "snap", name: "SnapRoulette", live: true, shots: 2, art: "wheel", stack: ["React", "TypeScript", "Node.js", "Socket.IO", "Zod", "Docker"], strip: 4, repo: "https://github.com/enricmasella/SnapRoulette",
       fig: [["2-10", "stat.players"], ["Socket.IO", "stat.realtime"]], stats: [["2-10", "stat.players"], [{ k: "proj.snap.fig.rooms" }, "stat.rooms"], ["Socket.IO", "stat.realtime"], ["MIT", "stat.license"]], link: ["https://snaproulette-production.up.railway.app", "snaproulette-production.up.railway.app"],
-      case: { did: 4, video: { src: "assets/case/snap.mp4", poster: "assets/case/snap.webp", w: 1280, h: 800, time: "0:24" } } },
+      case: { did: 4, video: { src: "assets/case/snap.mp4", poster: "assets/case/snap.webp", w: 1280, h: 800, time: "0:25" } } },
     { id: "nko", name: "NKo", live: false, shots: 2, art: "pet", stack: ["React", "TypeScript", "Vite", "three.js", "Electron", "Capacitor"], strip: 5, repo: "https://github.com/enricmasella/NKo",
       fig: [[5, "stat.species"], [40, "stat.implants"]], stats: [[5, "stat.species"], [40, "stat.implants"], [18, "stat.hacks"], [3, "stat.chapters"]] }
   ],
