@@ -125,7 +125,7 @@ NK.onFrame((t, dt) => {
 /* ───────── assets: the optional portrait photo, and the fonts (the ASCII type is measured with them) ───────── */
 NK.img = {};
 NK.ready = (async () => {
-  const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.fetchPriority = "high"; i.src = src; });
   if (NK.DATA.face && !NK.FLAT) load(NK.DATA.face).then((i) => { NK.img.face = i; });   /* (nobody waits for it: it forms when it comes) */
   if (NK.DATA.portrait) NK.img.portrait = await load(NK.DATA.portrait);
   try { await Promise.all([document.fonts.load('700 100px Tektur'), document.fonts.load('500 40px Tektur'), document.fonts.load('400 13px "Share Tech Mono"'), document.fonts.load('700 13px "Share Tech Mono"')]); } catch (e) {}
@@ -133,9 +133,10 @@ NK.ready = (async () => {
   return NK;
 })();
 const boots = []; NK.boot = (fn) => boots.push(fn); NK.boots = boots;
-/* round 26: the build is cut into steps; between two of them the browser gets the thread back (and, every ~12 ms of work, a frame: the loader moves, the page never freezes) */
+/* round 26: the build is cut into steps; every ~30 ms of work the browser gets the thread back and paints a frame: the loader moves, the page never freezes. Under that
+   it goes straight on: a frame between every two steps was, on a phone, a fifth of a second of waiting */
 let pT = 0; NK.booting = false;
-NK.pause = () => { const now = performance.now(); if (now - pT > 12) { pT = now; return new Promise((r) => requestAnimationFrame(() => { pT = performance.now(); setTimeout(r, 0); })); } return new Promise((r) => setTimeout(r, 0)); };
+NK.pause = () => { const now = performance.now(); if (now - pT < 30) return null; return new Promise((r) => requestAnimationFrame(() => setTimeout(() => { pT = performance.now(); r(); }, 0))); };
 NK.started = false; NK.startAt = 0;
 
 /* ───────── smooth scroll: native scroll gives the height, a lerped value drives everything that moves ───────── */

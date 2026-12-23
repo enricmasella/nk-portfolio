@@ -157,7 +157,7 @@ dt{font-size:13px;letter-spacing:.04em;text-transform:lowercase;color:var(--stee
 
 /* ───────── contact ───────── */
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin:22px 0 6px}
-.mail__a{font:700 clamp(22px,5.2vw,52px)/1.1 var(--disp);letter-spacing:.01em;color:#fff;overflow-wrap:anywhere;border-bottom:2px solid var(--l2);padding-bottom:2px;transition:border-color .2s}
+.mail__a{font:700 clamp(min(22px,5.5vw),5.2vw,52px)/1.1 var(--disp);letter-spacing:.01em;color:#fff;overflow-wrap:anywhere;border-bottom:2px solid var(--l2);padding-bottom:2px;transition:border-color .2s}
 .mail__a:hover{border-color:var(--red)}
 
 /* ───────── footer ───────── */

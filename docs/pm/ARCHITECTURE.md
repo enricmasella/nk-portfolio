@@ -24,7 +24,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/sound.js` | Sonido (solo en el chat) |
 | `js/chat.js`, `chat.css`, `js/tools.js` | Chat y herramientas WebMCP (`document.modelContext`) |
 | `js/ask.js`, `js/ask-model.js`, `assets/chat/`, `chat-model/` | El modelo del chat: lo que lo ejecuta en el navegador, sus pesos (con licencias) y cómo se entrena. `chat-model/` no se publica |
-| `system.css` | Botones, flechas, corchetes y textos pequeños, iguales en las dos páginas; se carga la última |
+| `system.css` | Botones, tamaños de letra, títulos (`--title`), grises y qué señala lo elegido, iguales en las tres páginas (también `404.html`); se carga la última. Las reglas están escritas al principio del archivo |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
 | `404.html` + `js/notfound.js` | Página 404 con ???; todas sus rutas empiezan por `/` porque responde a cualquier profundidad |
 | `js/main.js` | Arranque: construye cuando están la foto y las fuentes, y abre el stage |
@@ -36,8 +36,9 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 
 ## Deploy
 - **Dónde:** Vercel, proyecto `nk_portfolio`, dominio `nk-dev.site`. Push a `main` = producción.
-- **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`. Los archivos de `api/` los convierte Vercel en funciones.
-- **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, `api/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
+- **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`.
+- **Un archivo por página:** después de minificar, el build junta los js y los css que nombra cada `.html`, en su orden, en `dist/b/<página>-<hash>.js|css`, y cambia las etiquetas. El nombre depende del contenido, así que se guardan un año (`vercel.json`). En el repo no cambia nada: un script o un estilo nuevo se añade a la página como siempre. Lo que se pide sobre la marcha (`band.js`, `duel.js`, `chess.js`, `ask-model.js`) sigue suelto en `js/`.
+- **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
 - **Para verlo como en producción:** `npm install` una vez y `npm run preview`. `npm run dev` sirve el repo sin minificar.
 - **Fuentes:** se guardan un año en el navegador; si una cambia, tiene que cambiar de nombre.
 - **Analítica:** `@vercel/analytics` en `package.json`.
@@ -75,7 +76,7 @@ Una barra para escribir y las respuestas encima, en una columna. Sin personaje. 
 ## Letras que giran (js/flight.js)
 Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en cuatro sitios:
 - **Selector de mundos** (`drawNames`): el nombre de cada mundo, alrededor de su miniatura. El nombre está siempre entero de frente y solo gira al arrastrar. `B.nameBox` da el hueco que ocupa y `B.sysPad` (world.js) se lo reserva en la órbita.
-- **Sobre mí** (`drawTitles`): los dos titulares, en dos líneas un poco curvadas.
+- **Sobre mí** (`drawTitles`): el titular, un poco curvado.
 - **Contacto** (`drawCall`): la llamada, alrededor del correo. `hello3` da sus medidas; `--up` y `--dn` son el hueco que deja la página.
 - **Portada** (`drawHero`): el nombre, alrededor de NK y del retrato.
 
@@ -138,6 +139,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 
 ## Secretos (js/secrets.js)
 - **Añadir uno:** `NK.secrets.add("id")`, sus textos `sec.n.id` (nombre) y `sec.h.id` (pista) en los tres idiomas, y `NK.secrets.find("id")` donde se descubre. El total crece solo. Con `{ when }` no cuenta para quien no puede llegar a él (movimiento reducido).
+- **La señal (`.sech`):** una línea bajo el botón `>_`, solo en el selector de mundos (NK no la quiere en la portada). Dice cuántos secretos hay y, desde el primero, cuántos llevas. En un móvil tumbado va en el extremo libre de la barra de abajo.
 - **Comando escondido:** `NK.term.add(palabra o RegExp, fn)`; si `fn` devuelve `false`, el terminal sigue con el comando de siempre.
 - **Dónde se guarda:** en el navegador (`localStorage`, `nk:sec`). Para empezar de cero, borrar `nk:sec` y `nk:sec:w`.
 - **`NK.wreck(how, { text, done })`:** lee los canvas y las letras de la pantalla como granos; `fall` los tira al suelo y `mark` forma la corona. Luego vuelven a su sitio.
@@ -145,10 +147,18 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 ## En el móvil
 - **Mundos:** el botón de cada mundo dice su nombre en vez de "entrar" (`.sysb__nm`, style.css), porque las letras que lo rodean son pequeñas. En pantallas anchas sigue "entrar".
 - **Habilidades:** en vertical solo lleva nombre el grupo encendido; los demás están en los botones de debajo.
+- **Trabajo:** el anillo ocupa el hueco que queda entre la barra de arriba y el texto (`placeTall` y `BAND`, ring.js), medido en cada idioma y tamaño, así que nada se escribe encima. La ficha de un proyecto llega hasta el botón de volver (`--pdh`).
+- **Grafo de habilidades:** vive entre el título y las categorías (`measureC`, flight.js). El grupo elegido ocupa todo ese alto y sus nombres se ponen del lado que no cruza ninguna línea.
+- **Caracteres sueltos del cielo:** los cercanos son más pequeños y tenues que en ordenador, porque pasaban por detrás del texto con el tamaño de una letra.
 - **Teclado en el chat:** `keyboard` (chat.js) sigue a `visualViewport` y, mientras se escribe, el diálogo ocupa la parte que deja libre (`.is-kbd`, chat.css). Al enviar, el teclado se cierra para leer la respuesta.
 - **Letras 3D:** en un móvil (`Q.tier` 1 o 2) las caras de las letras salen de una imagen hecha una vez (`faceArt`, flight.js). Con `strokeText` y `fillText` el navegador las volvía a trazar en cada fotograma: era lo que más pesaba en la portada, los mundos y el contacto. En ordenador se dibujan como antes.
 - **Batería y ajedrez:** se trazan a trozos (`tracing` y `step` en band.js, `ahead` en duel.js) mientras se baja por "sobre mí", no al llegar. Los sonidos se calculan solo con la pantalla quieta.
+- **Primera carga:** el código y el retrato se piden con prioridad alta, la portada no baja las capturas de los proyectos (shots.css) y `NK.pause` (core.js) solo cede el paso tras 30 ms de trabajo. Se mide `NK.startAt` con móvil 4 veces más lento y "Slow 4G": tiene que quedar por debajo de 3 s.
 - **Calidad:** en un móvil baja un nivel con tres segundos seguidos por debajo de 29 fps (24 en ordenador).
+
+## "Sobre mí"
+- **Cuatro paradas** (`B.Z` en world.js, `PLANS.about` en flight.js): quién soy y aficiones, estudios y experiencia, los instrumentos, el ajedrez. Los dos botones de la primera (`[data-go]`, js/play.js) llevan a las dos últimas.
+- **El ADN en un móvil:** el texto acaba antes de él (`.it--tgs`, 75vw), lo que pasa se apaga pronto (`foW`) y él sale por el lado antes de la batería y el tablero (`out` en `WP`), que ocupan todo el ancho. `B.stack` encoge una parada si no cabe entre el logo y los botones de abajo.
 
 ## Tocar y jugar (js/play.js, js/band.js, js/duel.js)
 - **Cuándo se descarga:** `play.js` solo pone el sitio en la página. `band.js` y `duel.js` llegan al bajar por "sobre mí"; `chess.js`, al llegar al tablero; el motor (1,8 MB), al tocar una pieza.

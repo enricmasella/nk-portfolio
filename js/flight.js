@@ -13,12 +13,12 @@ NK.boot(async () => {
      land: the hero, then the mode selector (the scroll ends there). Then the experience: hub = the selector of worlds (nothing to scroll), and the four worlds,
      each a short flight of its own. ZSEL is where the camera rests at the mode selector; PUSH is how far a chosen mode pushes it (its picture comes to the middle);
      confirming the experience carries it on, through space, to the hub. */
-  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZM = -Z.me, ZM1 = -Z.me1, ZB = -Z.band, ZD = -Z.duel, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
+  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZB = -Z.band, ZD = -Z.duel, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
   const mkPlan = (name, legs) => { const cum = []; let a = 0; for (const l of legs) { cum.push(a); a += l[2]; } return { name, legs, cum, sum: a }; };
   const workLegs = [[ZR, ZR, 0.45]]; for (let k = 0; k < NP; k++) workLegs.push([ZR + k * PD, ZR + (k + 1) * PD, 0.6], [ZR + (k + 1) * PD, ZR + (k + 1) * PD, 0.45]);
   const PLANS = {
     land: mkPlan("land", [[0, ZSEL, 1.0], [ZSEL, ZSEL, 0.3]]), hub: mkPlan("hub", [[ZH, ZH, 0.2]]),
-    about: mkPlan("about", [[ZA, ZA, 0.4], [ZA, ZA1, 0.8], [ZA1, ZA1, 0.4], [ZA1, ZM, 0.8], [ZM, ZM, 0.4], [ZM, ZM1, 0.8], [ZM1, ZM1, 0.4], [ZM1, ZB, 0.8], [ZB, ZB, 0.5], [ZB, ZD, 0.8], [ZD, ZD, 0.5]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
+    about: mkPlan("about", [[ZA, ZA, 0.4], [ZA, ZA1, 0.8], [ZA1, ZA1, 0.4], [ZA1, ZB, 0.8], [ZB, ZB, 0.5], [ZB, ZD, 0.8], [ZD, ZD, 0.5]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
   };
   const START = { hub: ZH, about: ZA, work: ZR, skills: ZP, hello: ZE }, HASHW = { system: "hub", about: "about", work: "work", project: "work", skills: "skills", contact: "hello" };
   const h0 = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
@@ -64,18 +64,22 @@ NK.boot(async () => {
   }
 
   /* ───────── the flight ───────── */
-  for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); if (it.at.key === "about" || it.at.key === "me") { it.title = true; it.at.cv.style.visibility = "hidden"; } await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
+  for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); if (it.at.key === "about") { it.title = true; it.at.cv.style.visibility = "hidden"; } await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
   /* on a phone the stops that hold several pieces are stacked by their real heights (so no language or font size makes two of them overlap) */
-  const stacks = [[".it--about", ".it--tg1"], [".it--tg2", ".it--tg3"], [".it--me", ".it--me1"], [".it--me2"], [".it--band"], [".it--duel"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
+  const stacks = [[".it--about", ".it--me1"], [".it--tg1"], [".it--band"], [".it--duel"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
   const singles = items.filter((it) => it.el.matches(".it--contact"));
   B.stack = () => {
     items.forEach((it) => { it.k = 1; });
-    if (!NK.tall) { if (B.measureC) B.measureC(); return; }
-    const VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = 66, bot = VH - dock - 14, gap = VH < 720 ? 10 : 16, avail = bot - top;
+    if (!NK.tall) {
+      if (NK.short) for (const s of [".it--me1", ".it--tg1"]) {   /* (on its side: between the title, or the buttons at the top, and the dock) */
+        const it = items.find((q) => q.el.matches(s)), VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = s === ".it--me1" ? VH * 0.42 : 52, bot = VH - dock - 6, h = it.el.offsetHeight;
+        it.k = clamp((bot - top) / h, 0.72, 1); it.ps[1] = ((top + bot) / 2 - VH / 2) / VH; }
+      if (B.measureC) B.measureC(); return; }
+    const VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = VH < 720 ? 90 : 66, bot = VH - dock - 14, gap = VH < 720 ? 10 : 16, avail = bot - top;
     stacks.forEach((its) => {
-      const foot = its.length && its[0].el.matches(".it--play") ? 52 : 0;   /* (what is played with stays over the two buttons at the bottom) */
-      const hs = its.map((it) => it.el.offsetHeight), sum = hs.reduce((a, b) => a + b, 0) || 1, k = clamp((avail - foot - gap * (its.length - 1)) / sum, 0.72, 1), total = sum * k + gap * (its.length - 1);
-      let y = Math.max(top, (top + bot - foot - total) / 2);
+      const foot = 52, low = its[0].title && VH < 720 ? 14 : 0;   /* (they stay over the two buttons at the bottom; on a low phone, the title clear of the logo) */
+      const hs = its.map((it) => it.el.offsetHeight), sum = hs.reduce((a, b) => a + b, 0) || 1, k = clamp((avail - foot - low - gap * (its.length - 1)) / sum, 0.72, 1), total = sum * k + gap * (its.length - 1);
+      let y = Math.max(top + low, (top + bot - foot - total) / 2);
       its.forEach((it, i) => { const h = hs[i] * k; it.k = k; it.pt[1] = (y + h / 2 - VH / 2) / VH; y += h + gap; });
     });
     singles.forEach((it) => { const h = it.el.offsetHeight; if (h > 0) it.k = clamp(2 * Math.min(VH / 2 - top, bot - VH / 2) / h, 0.72, 1); });
@@ -259,7 +263,7 @@ NK.boot(async () => {
   B.measureC = () => {
     fitC.on = false; if (!NK.tall || !scapIt) return;
     const el = scapIt.el, tp = $(".scap__top", el), bt = $(".scap__bot", el); if (!tp || !bt) return;
-    const a = 64 + tp.offsetHeight + 12, b = 64 + el.offsetHeight - bt.offsetHeight - 12; if (b - a < 90) return;
+    const a = 96 + tp.offsetHeight + 10, b = NK.VH - (($("#dock") || {}).offsetHeight || 44) - 68 - bt.offsetHeight - 12; if (b - a < 90) return;   /* (as the caption stands inside its world, style.css .in-world .it--scap, also when it is measured on the way there) */
     fitC.on = true; fitC.a = a; fitC.b = b; fitC.cy = (a + b) / 2; fitC.fx = fitC.fy = Math.min(clamp((b - a) / 470, 0.5, 1.2), clamp(NK.VW / 390, 0.8, 1.15));
   };
   B.measureC();
@@ -341,7 +345,7 @@ NK.boot(async () => {
     /* it never leaves the screen: the room it has (right of the legend, clear of the bars; a phone: its free band), and the scale at which every name it shows fits there,
        over a whole turn while it turns (so it does not breathe), for the view it stands in once a category is chosen */
     {
-      const rL = small ? (ft ? 8 : sm ? lsm + 46 : 8) : le + 90, rR = VW - 14, bm = fitC.b - fitC.a < 230 ? 16 : 22, rT = ft ? fitC.a + bm : sm ? 90 : 96, rB = ft ? fitC.b - bm : sm ? VH - 96 : VH - 100, fsN = small ? (tall ? 13.5 : 12) : 15;   /* (inside where it fades out near the legend and the bars) */
+      const rL = small ? (ft ? 8 : sm ? lsm + 46 : 8) : le + 90, rR = VW - 14, bm = fitC.b - fitC.a < 230 ? 16 : 22, rT = ft ? fitC.a + (foc ? 46 : bm) : sm ? 90 : 96, rB = ft ? fitC.b - (foc ? 24 : bm) : sm ? VH - 96 : VH - 100, fsN = small ? (tall ? 13.5 : 12) : 15;   /* (inside where it fades out near the legend and the bars) */
       const fx0 = (ft ? fitC.fx : fsm) * zx * V.zoom, fy0 = (ft ? fitC.fy : fsm) * zy * V.zoom;
       const ext = (ys, pt, list) => { let xr = 1, xl = 1, yt = 1, yb = 1, sH = 9, sV = 9; const c2 = Math.cos(pt), s2 = Math.sin(pt), R = rR - ox, L = ox - rL, T = cyy - rT, Bm = rB - cyy;
         for (const y0 of ys) { const c1 = Math.cos(y0), s1 = Math.sin(y0); for (const n of list) { const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * c1 + dz * s1, z1 = -dx * s1 + dz * c1, y2 = dy * c2 - z1 * s2, zc = dy * s2 + z1 * c2 + base;
@@ -353,15 +357,22 @@ NK.boot(async () => {
           } else { xr = Math.max(xr, X + w); xl = Math.max(xl, -X + 10); yt = Math.max(yt, -Y + fsN); yb = Math.max(yb, Y + fsN); } } }
         const fh = tall ? Math.min(2.6, sH) : Math.min(1.7, R / xr, L / xl); extH = Math.min(extH, fh);
         return Math.min(fh, tall ? sV : Math.min(1.2, T / yt, Bm / yb)); };   /* (round 29: on a phone, names stand on the inner side of their points, as they are drawn; counted always to the right, as on a wide screen, they held the cloud at half its room) */
-      let extH = 9;
+      let extH = 9, oyT = 0;
       const cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay; let tgt;   /* (round 29: on a phone, once there, it stands in the middle of its band: it stood 50 px low, and the bottom held it small) */
       if (!foc) { const key = VW + "x" + VH + ":" + Math.round(base / 40) + ":" + fx0.toFixed(2) + ":" + nodes.length + ":" + V.pit.toFixed(2); if (key !== V.fk) { V.fk = key; const ys = []; for (let q = 0; q < 24; q++) ys.push((q / 24) * Math.PI * 2); V.fr = Math.min(ext(ys, -0.12, nodes.filter((n) => n.kind !== "skill")), ext(ys, -0.04, nodes.filter((n) => n.kind !== "skill"))); V.frH = extH; } tgt = V.fr; extH = V.frH; }
-      else tgt = ext([yaw], pit, nodes.filter((n) => n.cat === selCat));
+      else {
+        const own = nodes.filter((n) => n.cat === selCat); tgt = ext([yaw], pit, own);
+        if (ft) {   /* a phone: the chosen group takes the whole height of its band (its middle is not its sphere's: some have more skills over it than under it) */
+          let y0 = 0, y1 = 0; for (const n of own) { const dx = n.x - V.cx, dz = n.z - V.cz, z1 = -dx * Math.sin(yaw) + dz * Math.cos(yaw), y2 = (n.y - V.cy) * Math.cos(pit) - z1 * Math.sin(pit), z2 = (n.y - V.cy) * Math.sin(pit) + z1 * Math.cos(pit), Y = ((y2 * P) / (P - (base + z2 * CDZ))) * fy0; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+          tgt = Math.min(extH, 2.6, (rB - rT) / Math.max(1, y1 - y0)); oyT = (rT + rB) / 2 - ((y0 + y1) / 2) * tgt - cyy;
+        }
+      }
+      V.oy = (V.oy || 0) + (oyT - (V.oy || 0)) * ek;
       V.fit += (Math.max(0.3, tgt) - V.fit) * (V.fit > tgt && !still ? 0.35 : ek);
       /* (round 29: on a phone the cloud also widens on its own to the width it has, up to 2.6 times as wide as tall: it is a tall cloud, and stood in a narrow column in the middle) */
       const tgtH = Math.min(extH, tgt * (tall ? 2.6 : room ? 1.5 : 1));   /* (a wide screen too: its names carry their skills, and need the room) */ V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH && !still ? 0.35 : ek);
     }
-    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * (V.fitH || V.fit), fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = ft ? lerp(o.ay, fitC.cy, smooth(0.5, 1, k)) : o.ay;
+    const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * (V.fitH || V.fit), fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = ft ? lerp(o.ay, fitC.cy + V.oy, smooth(0.5, 1, k)) : o.ay;
     for (const n of nodes) {
       const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * cyw + dz * syw, z1 = -dx * syw + dz * cyw, y2 = dy * cp - z1 * sp, z2 = dy * sp + z1 * cp, zc = z2 + base;
       n.zc = zc; if (zc > 560) { n.sx = 1e5; n.a = 0; continue; }
@@ -390,7 +401,7 @@ NK.boot(async () => {
       if (hc >= 0) for (const n of nodes) { if (n.cat !== hc || n.a < 0.2) continue; c++; if (n.sx < x0) x0 = n.sx; if (n.sx > x1) x1 = n.sx; if (n.sy < y0) y0 = n.sy; if (n.sy > y1) y1 = n.sy; }
       const pd = small ? 22 : 38, ke = 1 - Math.pow(0.78, Math.min(dt || 0.016, 0.05) * 60);
       if (c > 1) {
-        const tx0 = Math.max(6, x0 - pd), ty0 = Math.max(62, y0 - pd * 0.75), tx1 = Math.min(VW - 6, x1 + pd * 1.7), ty1 = Math.max(ty0 + 24, Math.min(VH - 50, y1 + pd * 0.75));   /* kept inside the screen: clear of the top bar and the dock */
+        const tx0 = Math.max(6, x0 - pd), ty0 = Math.max(ft ? fitC.a + 20 : 62, y0 - pd * 0.75), tx1 = Math.min(VW - 6, x1 + pd * 1.7), ty1 = Math.max(ty0 + 24, Math.min(VH - 50, y1 + pd * 0.75));   /* kept inside the screen: clear of the top bar and the dock */
         if (LK.a < 0.05 || LK.cat < 0) { LK.x0 = tx0; LK.y0 = ty0; LK.x1 = tx1; LK.y1 = ty1; } else { LK.x0 += (tx0 - LK.x0) * ke; LK.y0 += (ty0 - LK.y0) * ke; LK.x1 += (tx1 - LK.x1) * ke; LK.y1 += (ty1 - LK.y1) * ke; }
         LK.cat = hc; LK.a += (1 - LK.a) * 0.18;
       } else { LK.a *= 0.8; if (LK.a < 0.02) LK.cat = -2; }
@@ -464,6 +475,9 @@ NK.boot(async () => {
       let right = mini ? n.sx > ox + o.r * 0.55 : n.sx > VW * (tall ? 0.52 : 0.86) || (!tall && n.sx + ofs + 1 + w > VW - 14), x0 = right ? n.sx - ofs - w : n.sx + ofs, ok = fits(x0, y0, w, bh) || n === sel;
       if (ok && !mini && n !== sel) { const hit = (xa) => order.some((q) => q !== n && q.rad && (q.kind !== "skill" || q.op > 0.2) && q.op > 0.05 && xa < q.sx + q.rad && xa + w > q.sx - q.rad && y0 < q.sy + q.rad * 0.8 && y0 + bh > q.sy - q.rad * 0.8), x1 = right ? n.sx + ofs : n.sx - ofs - w;   /* (round 40: a name that would lie on another sphere takes the other side, if that one is free) */
         if (hit(x0) && !hit(x1) && x1 > (small ? 8 : le) && x1 + w < VW - 14 && fits(x1, y0, w, bh)) { right = !right; x0 = x1; } }
+      if (ok && ft && foc && n.kind === "skill") {   /* (and on a phone, where all is close together, one that a line of its group, or its own, would cross) */
+        const cuts = (xa) => { let c = 0; for (const q of order) { if (q.kind !== "skill" || q.cat !== n.cat) continue; const h = q.hub; for (let u = 0.1; u < 1; u += 0.1) { const lx = lerp(h.sx, q.sx, u), ly = lerp(h.sy, q.sy, u); if (lx > xa - 2 && lx < xa + w + 2 && ly > y0 && ly < y0 + bh) { c++; break; } } } return c; }, x1 = right ? n.sx + ofs : n.sx - ofs - w;
+        if (x1 > 8 && x1 + w < VW - 8 && fits(x1, y0, w, bh) && cuts(x1) + (x1 < n.hub.sx + n.hub.rad && x1 + w > n.hub.sx - n.hub.rad && y0 < n.hub.sy + n.hub.rad * 0.8 && y0 + bh > n.hub.sy - n.hub.rad * 0.8 ? 1 : 0) < cuts(x0)) { right = !right; x0 = x1; } }
       if (!ok) { const x1 = right ? n.sx + ofs : n.sx - ofs - w; if (fits(x1, y0, w, bh) && (mini || (x1 > 14 && x1 + w < VW - 14))) { right = !right; x0 = x1; ok = true; } }   /* a name that does not fit on its side tries the other one */   /* small and far: a name that does not fit on its side tries the other one */
       if (ok) rects.push([x0, y0, x0 + w, y0 + bh]); n.la += ((ok ? 1 : 0) - n.la) * (still ? 1 : 0.28);
       let a = n.la * n.a * (n.exp ? 0.85 : 1) * (dim ? 0.32 : 1) * (n.kind === "skill" ? kS : 1); if (a < 0.03) continue; names++;
@@ -831,7 +845,7 @@ NK.boot(async () => {
   const planetGeo = () => {
     const key = VW + "x" + VH + "x" + Q.dpr + (NK.tall ? "t" : ""); if (plG && plG.key === key) return plG;
     /* (its canvas holds only the planet's own box, from PM px past the left and bottom edges: a full-screen canvas was mostly empty to draw and copy) */
-    const d = Q.dpr, A = NK.glyphs(NK.tall ? 5 : 6), R = NK.tall ? VW * 0.95 : VW * 0.6, X0 = NK.tall ? -VW * 0.3 : -VW * 0.14, Y0 = NK.tall ? VH * 1.25 : VH * 1.67;
+    const d = Q.dpr, A = NK.glyphs(NK.tall ? 5 : 6), R = NK.tall ? VW * 0.95 : VW * 0.6, X0 = NK.tall ? -VW * 0.3 : -VW * 0.14, Y0 = NK.tall ? VH * 1.31 : VH * 1.67;
     const ox = -PM, oy = Math.max(-PM, Math.floor(Y0 - R - 12)), W = Math.min(VW + PM, Math.ceil(X0 + R + 12)) - ox, H = VH + PM - oy; PL.width = Math.round(W * d); PL.height = Math.round(H * d);
     const cxp = X0 - ox, cyp = Y0 - oy, cols = Math.ceil(W / A.cw), rows = Math.ceil(H / A.ch);
     const I = [], G = [];
@@ -1120,8 +1134,8 @@ NK.boot(async () => {
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A); rim(A); ringCells(A, G, q, dt); glFlush(); g.restore(); ringFaces(G, q);
   };
 
-  /* the headings of "about" (de aprender / a construir, un poco más / sobre mí): two lines of the same solid letters, each bent a little, one up and one down, like the two
-     sides of one drum. Their letters roll in as you arrive; the type of the page keeps their place and size, unseen */
+  /* the heading of "about": up to two lines of the same solid letters, each bent a little, one up and one down, like the two
+     sides of one drum. Its letters roll in as you arrive; the type of the page keeps their place and size, unseen */
   const AWF = 3.4, TL = [];
   const drawTitles = (T, dt) => {
     if (!TL.length) return; const m = NK.mouse, ptr = m.moved && !m.touch && !NK.touch && !reduced, small = NK.tall || NK.short;
@@ -1318,7 +1332,7 @@ NK.boot(async () => {
   };
   const WP = (k, now, aboutK) => {
     const vw = NK.VW, vh = NK.VH, t = NK.tall, sh = NK.short;
-    if (k === "about") { const r = t ? vw * 0.19 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.985 : sh ? 0.78 : 0.74), y: vh * 0.5, r: r * z, h: vh * 1.08, a: 1 }; }   /* (round 19: the DNA runs the whole height of the screen, off both edges) */
+    if (k === "about") { const r = t ? vw * 0.19 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK, A = PLANS.about, out = t || sh ? smooth(A.cum[3], A.cum[4], aboutK * A.sum) : 0; return { x: vw * (t ? 0.985 + 0.2 * out : sh ? 0.9 + 0.25 * out : 0.74), y: vh * 0.5, r: r * z, h: vh * 1.08, a: 1 }; }   /* (round 19: the DNA runs the whole height of the screen, off both edges; on a phone it leaves by the side before the drums and the chess board, which need the whole width) */
     if (k === "work") { const w = B.ringWP || { x: vw * (t ? 0.5 : 0.7), y: vh * (t ? 0.4 : 0.52), r: t ? Math.min(vw * 0.42, vh * 0.27) : Math.min(vw * 0.25, vh * 0.36) }; return { x: w.x, y: w.y, r: w.r, h: w.r * 1.9, a: 1 }; }
     if (k === "skills") { const v = cview(vw / 2, vh / 2), r = constR0(v); return { x: v.x, y: v.y, r, h: r * 1.9, a: 1 }; }   /* exactly where the live one stands (the pointer's lean is added where it is drawn) */
     return helloWP(now);
@@ -1423,12 +1437,12 @@ NK.boot(async () => {
   /* the stars: two passes (far ones, then near ones over them), each star one character from a pre-drawn atlas, with a short trail when the camera moves fast */
   const drawStars = (cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB) => {
     for (let pass = 0; pass < 2; pass++) {
-      const SA = NK.charAtlas(pass ? "700" : "400", pass ? 17 : 10, RAMP, FST);   /* (pre-drawn: ~740 fillText a frame held the selector at 55 fps) */
+      const SA = NK.charAtlas(pass ? "700" : "400", pass ? (NK.tall || NK.short ? 12 : 17) : 10, RAMP, FST);   /* (pre-drawn: ~740 fillText a frame held the selector at 55 fps) */
       for (let i = 0; i < N; i++) {
         const s = stars[i]; let tt = (s.z0 + cam + drift) % L_; if (tt < 0) tt += L_; const zc = tt - L_ + 450, sc = P / (P - zc), lx = s.u * W2 - cmx * 0.3, ly = s.v * H2 - cmy * 0.3, x = cx + lx * sc, y = cy + ly * sc;
         if (x < -20 || x > VW + 20 || y < -20 || y > CH + 20) continue;
         const near = clamp(1 + zc / 5200); if ((near > 0.62) !== !!pass) continue;
-        const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b); if (a < 0.04) continue;
+        const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b) * (pass && (NK.tall || NK.short) ? 0.5 : 1); if (a < 0.04) continue;   /* (on a phone the near ones are smaller and dimmer than a letter: they pass behind the words, and read as stray characters among them) */
         const lv = 1 + Math.floor(near * 7 * (0.45 + 0.55 * s.b)), q = Math.round(a * 12);
         if (fv && near > 0.2) {   /* a short trail toward where it just was (never longer than a few characters) */
           const zb = zc - fv.z * MB; if (zb < P * 0.8) { const sb = P / (P - zb); let dx = (lx + fv.x * MB * 0.3) * sb - lx * sc, dy = (ly + fv.y * MB * 0.3) * sb - ly * sc; const ln = Math.hypot(dx, dy);
@@ -1552,7 +1566,7 @@ NK.boot(async () => {
       const LT = []; for (const k of B.WORLDS) { const o = B.obj[k]; if (OB3[k]) LT.push({ k, x: o.x, y: o.y, zc: o.zc, p: o.a }); }
       B.lights = LT; B.glows = LT.filter((l) => l.p > 0.02).length;
     }
-    if (B.constK < 0.03 && (selCat >= 0 || V.yaw || V.pit)) { selCat = -1; selNode = null; V.yaw = V.pit = 0; }
+    if (still === null && B.constK < 0.03 && (selCat >= 0 || V.yaw || V.pit)) { selCat = -1; selNode = null; V.yaw = V.pit = 0; }   /* (not while a picture of another screen is made: that let go of the group you had just chosen) */
     {
       const O = B.obj, ab = B.at === "about" && !B.fly, os = O.skills, sk = SPC.skills;
       if (!onTrip) drawConst(To, ck, live ? dt : 0, { ax: os.x + (cx - VW / 2) * ck, ay: os.y + (cy - VH / 2) * ck, base: os.zc, cam: cS, al: os.a * os.lum, lit: lit("skills"), rs: B.constScale, r: os.r });
@@ -1597,8 +1611,8 @@ NK.boot(async () => {
       }
       if (!live && !it.title) continue;   /* (of the page, only its headings are drawn) */
       const wo = it.w && SPC[it.w] ? SPC[it.w] : SPC.hub, cm = onTrip ? B.fly.cams[it.hero ? "hero" : it.w] || (it.hero && B.fly.cams.sel) || B.cam3 : B.cam3, zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cm.z - wo.wz, fi = it.fi, fo = it.fo;
-      /* (round 29: on a phone a layer of work the camera passes is gone in a short way: it grew over the next one, half there, its words across the project) */
-      const fo0 = tall && it.pdl ? fo * 0.4 : fo, foW = tall && it.pdl ? 150 : 360;
+      /* (round 29: on a phone a layer of work the camera passes is gone in a short way: it grew over the next one, half there, its words across the project; in about, across the DNA) */
+      const short = tall && (it.pdl || it.w === "about"), fo0 = short ? fo * 0.4 : fo, foW = short ? 150 : 360;
       let op = (1 - smooth(fo0, fo0 + foW, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : onTrip ? 1 : restG);
       if (it.pdl) op *= B.ringVis * (B.pdFade === undefined ? 1 : B.pdFade);   /* the ring's layers: only in the work (and fading in after a jump to a project) */
       if (it.w) op *= wv(it.w);   /* and every piece only in its own world */

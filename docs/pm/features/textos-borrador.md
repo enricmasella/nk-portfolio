@@ -42,7 +42,6 @@ Lista (texto ES; CA y EN en la misma clave de `translations.js`):
 | 28 | `term.noproj` | no hay ningún proyecto llamado {name}. Prueba: {list} |
 | 28 | `term.prompt` | comando |
 | 28 | `compass.label` | dónde estás en este mundo |
-| 28 | `compass.part` | parte {n} de {total} |
 | 28 | `compass.next` | siguiente: {world} |
 
-Total: 56 claves (168 líneas contando los 3 idiomas). `?` significa que la marca no indica la ronda.
+Total: 55 claves (165 líneas contando los 3 idiomas). `?` significa que la marca no indica la ronda.
