@@ -1,4 +1,4 @@
-"""Whether an exam is really new: the question of questions.txt closest to each one of exam.txt, with every [a/b] written out.
+"""Whether an exam is really new: the question of questions.txt or translated.txt closest to each one of exam.txt, with every [a/b] written out.
 
     python near.py [0.75]      (how alike is too alike, from 0 to 1: it prints the ones that are over)"""
 import difflib, itertools, re, sys, unicodedata
@@ -12,7 +12,7 @@ def words(s):
 
 
 known = set()
-for line in (HERE / "questions.txt").read_text(encoding="utf-8").splitlines():
+for line in "\n".join((HERE / f).read_text(encoding="utf-8") for f in ("questions.txt", "translated.txt")).splitlines():
     if not line.startswith("# "):
         for q in line.split(" | "):
             parts = [p[1:-1].split("/") if p.startswith("[") else [p] for p in re.split(r"(\[[^\]]*\])", q)]

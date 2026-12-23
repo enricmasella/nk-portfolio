@@ -6,6 +6,7 @@ MASSIVE (CC BY 4.0), so that it learns to say "that is not here".
 
     pip install numpy torch tokenizers safetensors wordfreq
     python train.py <folder with the model's config.json, tokenizer.json and model.safetensors> <folder with MASSIVE's es-ES, ca-ES and en-US .jsonl>
+    python translate.py <...>      (only after a change to questions.txt: translated.txt, the same questions in the other two languages)
     node exam.mjs      (questions it has never seen: exam.txt)
 
 questions.txt: "# topic", then questions split by " | "; [a/b/c] stands for any of the three. The topics are the ones js/chat.js answers.
@@ -25,7 +26,7 @@ MODEL, MASSIVE = Path(sys.argv[1]), Path(sys.argv[2])
 C = json.loads((MODEL / "config.json").read_text())
 LAYERS, D, HEADS, EPS, FIRST = C["num_hidden_layers"], C["hidden_size"], C["num_attention_heads"], C["layer_norm_eps"], C["pad_token_id"] + 1
 LONG, GROUP, PARTS = 48, 32, 5     # (pieces of a question that it reads, the rest is cut; numbers that share a size; how many files)
-COMMON, EACH, OTHERS, ROUNDS, BATCH, RATE, LESS = 20000, 8, 1500, 4, 32, 4e-5, 0.9     # (LESS: each layer learns a bit slower than the one above)
+COMMON, EACH, OTHERS, ROUNDS, BATCH, RATE, LESS = 20000, 8, 1500, 3, 32, 4e-5, 0.9     # (LESS: each layer learns a bit slower than the one above)
 rng = random.Random(0)
 torch.manual_seed(0)
 
@@ -43,7 +44,7 @@ def expand(q, n):
 
 def questions():
     X, Y, topic = [], [], None
-    for line in (HERE / "questions.txt").read_text(encoding="utf-8").splitlines():
+    for line in "\n".join((HERE / f).read_text(encoding="utf-8") for f in ("questions.txt", "translated.txt")).splitlines():
         if line.startswith("# "):
             topic = line[2:]
             continue
@@ -169,9 +170,12 @@ opt = torch.optim.AdamW(groups, weight_decay=0.01)
 steps, start = ROUNDS * (len(X) // BATCH), time.time()
 slow = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 100) * max(0.02, 1 - s / steps))
 for r in range(ROUNDS):
-    order, loss = torch.randperm(len(X)).tolist(), 0
-    for j in range(0, len(X) - BATCH + 1, BATCH):
-        b = order[j : j + BATCH]
+    order, loss, sets = torch.randperm(len(X)).tolist(), 0, []
+    for i in range(0, len(X), BATCH * 40):      # (questions as long as each other go together: less padding, so it is faster)
+        near = sorted(order[i : i + BATCH * 40], key=lambda k: len(X[k]))
+        sets += [near[k : k + BATCH] for k in range(0, len(near) - BATCH + 1, BATCH)]
+    rng.shuffle(sets)
+    for j, b in enumerate(sets):
         with torch.autocast("cpu", torch.bfloat16):
             out = model(*batch(tok, [messy(X[i]) for i in b]))
         l = F.cross_entropy(out.float(), y[b], weight=weight, label_smoothing=0.05)
@@ -181,9 +185,9 @@ for r in range(ROUNDS):
         opt.step()
         slow.step()
         loss += l.item()
-        if j // BATCH % 50 == 49:
-            print(f"  {j // BATCH + 1} of {len(X) // BATCH}: {loss / (j // BATCH + 1):.3f}, {time.time() - start:.0f} s", flush=True)
-    print(f"round {r + 1}: {loss / (len(X) // BATCH):.3f}, {time.time() - start:.0f} s", flush=True)
+        if j % 50 == 49:
+            print(f"  {j + 1} of {len(sets)}: {loss / (j + 1):.3f}, {time.time() - start:.0f} s", flush=True)
+    print(f"round {r + 1}: {loss / len(sets):.3f}, {time.time() - start:.0f} s", flush=True)
 
 # the file: how long the header is (4 bytes), the header, the few numbers kept whole, the sizes and the 4-bit numbers (two in a byte); cut in parts
 model.eval()
