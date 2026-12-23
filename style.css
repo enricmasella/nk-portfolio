@@ -37,7 +37,7 @@ ul,ol{list-style:none}
 .deep{opacity:0;will-change:transform}
 html.flat .deep{display:none}
 .wavecv{opacity:0}
-#view{position:fixed;left:0;top:0;width:100%;height:var(--vh);overflow:hidden;z-index:2;perspective:900px;perspective-origin:50% 50%}
+#view{position:fixed;left:0;top:0;width:100%;height:var(--vh);overflow:hidden;overflow:clip;z-index:2;perspective:900px;perspective-origin:50% 50%}   /* (clip: with hidden, the browser could slide the whole world aside to bring a focused button into view) */
 #world{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}   /* its own box sits at z=0 and, in 3D, it hid every control that stood at z≈0 (the legend, the contact links) */
 #spacer{position:relative;width:1px;pointer-events:none}
 .fx{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 48%,rgba(0,0,0,.72) 100%)}   /* (round 30: no scanlines over everything, text included: only the lens's vignette) */
