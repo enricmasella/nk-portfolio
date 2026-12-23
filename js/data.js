@@ -27,10 +27,10 @@ window.NK_DATA = {
   ],
   skills: {
     worked: [
-      ["skills.cat.frontend", ["HTML5", "CSS3", "XML", "JavaScript"]], ["skills.cat.backend", ["PHP", "Symfony", "C#", "Unit testing"]],
+      ["skills.cat.frontend", ["HTML5", "CSS3", "XML", "JavaScript", "TypeScript", "React"]], ["skills.cat.backend", ["PHP", "Symfony", "Node.js", "C#", "Unit testing"]],
       ["skills.cat.data", ["SQL", "MySQL", "PostgreSQL", "SQLite"]], ["skills.cat.ops", ["Linux", "Bash", "Apache", "Docker", "DNS", "Active Directory"]],
       ["skills.cat.vcs", ["Git", "GitHub", "GitHub Actions"]], ["skills.cat.ai", ["Claude Code", "GPT", "Gemini", "OpenCode", "Hermes", "OmniRoute"]]
     ],
-    exploring: ["React", "TypeScript", "Vue.js", "Next.js", "Node.js", "Socket.IO"]
+    exploring: ["Vue.js", "Next.js", "Socket.IO"]
   }
 };
