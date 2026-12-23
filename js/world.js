@@ -11,10 +11,10 @@ const up = (k) => T(k).toUpperCase();
 /* depth of every place in the experience (the camera travels along z; a camera stop c sees what sits at z = -c).
    The selector of worlds (the hub) comes first; each world lies further in, in its own stretch of depth, so a flight from one to another goes through space. */
 {
-  const hub = -3000, about = -4700, me = about - 1100, ring = 7800, scap = -12400;
+  const hub = -3000, about = -4700, ring = 7800, scap = -12400;
   B.PD = 700;   /* the depth between two project layers in the work */
-  /* about reads in six stops: the path (title + studies), the internship and the languages, "a bit more about me" (title + lead), the three facts, the instruments, the chess board */
-  B.Z = { hub, about, about1: about - 550, me, me1: me - 550, band: me - 1100, duel: me - 1650, ring, scap, const: scap - 250, contact: -14000 };
+  /* about reads in four stops: who I am (with the ways straight to the last two), studies and experience, the instruments, the chess board */
+  B.Z = { hub, about, about1: about - 550, band: about - 1100, duel: about - 1650, ring, scap, const: scap - 250, contact: -14000 };
 }
 /* the selector of worlds: the four structures in a line-up, left to right in the order of the dock (about = a helix of characters, work = the ring itself, small,
    skills = the constellation, small, hello = the ring of the audio wave), each floating gently in its place; the names and ways in stand under them.
@@ -117,7 +117,7 @@ B.live = live;
 /* positions are “x,y,anchor,rotateY”: x and y in fractions of the screen width and height (the flight reads data-pw on wide screens, data-pt on tall ones) */
 const parts = [];
 const add = (cls, inner, z, pw, pt, extra = "") => parts.push('<div class="it ' + cls + '" data-z="' + z + '" data-pw="' + pw + '" data-pt="' + (pt || pw) + '" ' + extra + ">" + inner + "</div>");
-const AT_LINES = { nameL: [["", 0, "ENRIC"]], nameR: [["", 1, "MASELLA"]], about: [["timeline.head1", 0]], me: [["about.me.head1", 0], ["about.me.head2", 1]] };
+const AT_LINES = { nameL: [["", 0, "ENRIC"]], nameR: [["", 1, "MASELLA"]], about: [["timeline.head1", 0]] };
 /* the ASCII type of an item; the real text sits underneath it (visible only on the flat page) */
 const asc = (key, cls, z, pw, pt, extra = "") => add(cls + " asc", AT_LINES[key].map(([k, g, lit]) => '<span class="lt' + (g ? " g" : "") + '" aria-hidden="true"' + (k ? ' data-i18n="' + k + '"' : "") + ">" + (lit || "") + "</span>").join(""), z, pw, pt, 'data-at="' + key + '" aria-hidden="true" ' + extra);
 const glass = (inner, z, pw, pt, cls = "", extra = "") => add("tg " + cls, inner, z, pw, pt, extra);   /* (the name stayed: these were glass panels; now the words float on their own) */
@@ -133,14 +133,14 @@ B.build = () => {
   const AW = (z) => 'data-w="about" data-fi="580" data-fo="120" data-zt="' + z + '" data-zs="' + z + '"';
   parts.push('<h2 class="sr" data-head="about" tabindex="-1"><span data-i18n="timeline.head1"></span></h2>');
   asc("about", "it--about", B.Z.about, "-0.43,-0.13,0,0", "-0.44,-0.3,0,0", AW(B.Z.about) + ' data-ps="-0.44,-0.17,0,0"');
-  glass('<div class="tgc"><p class="tag" data-i18n="timeline.r1.label"></p><p class="big2">daw <span class="mut" data-i18n="timeline.art.now"></span></p><p class="big2 mut"><span class="gt">&gt;</span> ???</p><p class="small" data-i18n="timeline.art.planned"></p></div>' +
-    '<div class="tgc tgc--job"><p class="tag" data-i18n="about.job.label"></p>' + D.jobs.map((j) => '<div class="job"><p class="big2">' + esc(j.name) + '</p><p class="small" data-i18n="about.job.' + j.id + '"></p></div>').join("") + "</div>", B.Z.about - 40, "-0.42,0.2,0,0", "-0.44,0,0,0", "it--tg1", AW(B.Z.about - 40) + ' data-ps="-0.43,0.13,0,0"');   /* (round 21: phones up a little, clear of the way back to the worlds) */
-  glass('<p class="tag" data-i18n="timeline.r7.label"></p><p class="big2" data-i18n="about.seek"></p>', B.Z.about1, "-0.42,-0.14,0,0", "-0.44,0,0,0", "it--tg2", AW(B.Z.about1) + ' data-ps="-0.43,-0.15,0,0"');
-  glass('<p class="tag" data-i18n="timeline.r3.label"></p><ul class="lgs">' + [["ca", "native"], ["es", "native"], ["en", "c1"], ["it", "upper"], ["fr", "mid"]].map(([l, v]) => '<li><b class="big2">' + l + '</b><span class="small" data-i18n="hero.lv.' + v + '"></span></li>').join("") + "</ul>", B.Z.about1 - 40, "-0.42,0.17,0,0", "-0.44,0,0,0", "it--tg3", AW(B.Z.about1 - 40) + ' data-ps="-0.43,0.2,0,0"');
-  parts.push('<h2 class="sr"><span data-i18n="about.me.head1"></span> <span data-i18n="about.me.head2"></span></h2>');
-  asc("me", "it--me", B.Z.me, "-0.43,-0.15,0,0", "-0.44,-0.2,0,0", AW(B.Z.me) + ' data-ps="-0.44,-0.2,0,0"');
-  glass('<p class="tag"><i class="dot live"></i><span data-i18n="about.me.label"></span></p><p class="small lead" data-dc data-i18n="about.me.lead"></p>', B.Z.me - 40, "-0.42,0.17,0,0", "-0.44,0,0,0", "it--me1", AW(B.Z.me - 40) + ' data-ps="-0.43,0.18,0,0"');
-  glass([1, 2, 3].map((n) => '<div class="mf"><p class="tag" data-i18n="about.me.f' + n + '.label"></p><p class="small" data-i18n="about.me.f' + n + '"></p></div>').join(""), B.Z.me1, "-0.42,0,0,0", "-0.44,0,0,0", "it--me2", AW(B.Z.me1) + ' data-ps="-0.43,0,0,0"');
+  const col = (label, inner, cls = "") => '<div class="tgc' + cls + '"><p class="tag" data-i18n="' + label + '"></p>' + inner + "</div>", txt = (key, more = "") => '<p class="small"' + more + ' data-i18n="' + key + '"></p>';
+  glass('<div class="tgc tgc--who"><p class="tag"><i class="dot live"></i><span data-i18n="about.me.label"></span></p>' + '<p class="small lead" data-dc data-i18n="about.me.lead"></p></div>' +
+    col("about.me.f3.label", txt("about.me.hobbies") + '<p class="goes">' + ["band", "duel"].map((k) => '<button type="button" class="btn" data-go="' + k + '" data-i18n="about.go.' + k + '"></button>').join("") + "</p>", " tgc--hob"), B.Z.about - 40, "-0.42,0.2,0,0", "-0.44,0,0,0", "it--tgs it--me1", AW(B.Z.about - 40) + ' data-ps="-0.43,0.15,0,0"');   /* (its two buttons: js/play.js) */
+  parts.push('<h3 class="sr"><span data-i18n="timeline.r1.label"></span>, <span data-i18n="about.job.label"></span></h3>');
+  glass(col("timeline.r1.label", '<p class="big2">daw <span class="mut" data-i18n="timeline.art.now"></span></p><p class="big2 mut"><span class="gt">&gt;</span> ??? <span class="small" data-i18n="timeline.art.planned"></span></p>' + txt("about.me.f1"), " tgc--st") +
+    col("about.job.label", D.jobs.map((j) => '<div class="job"><p class="big2">' + esc(j.name) + "</p>" + txt("about.job." + j.id) + "</div>").join(""), " tgc--job") +
+    col("timeline.r7.label", '<p class="big2" data-i18n="about.seek"></p>', " tgc--seek") +
+    col("timeline.r3.label", '<ul class="lgs">' + [["ca", "native"], ["es", "native"], ["en", "c1"], ["it", "upper"], ["fr", "mid"]].map(([l, v]) => '<li><b class="big2">' + l + '</b><span class="small" data-i18n="hero.lv.' + v + '"></span></li>').join("") + "</ul>"), B.Z.about1, "-0.42,0,0,0", "-0.44,0,0,0", "it--tgs it--tg1", AW(B.Z.about1) + ' data-ps="-0.43,0,0,0"');
   /* and two to play with (js/play.js): the drum kit and the piano, and a game of chess */
   glass(NK.play.band, B.Z.band, "-0.44,-0.02,0,0", "-0.44,0,0,0", "it--play it--band", AW(B.Z.band) + ' data-lean="0.35" data-ps="-0.4,0,0,0"');
   glass(NK.play.duel, B.Z.duel, "-0.44,-0.02,0,0", "-0.44,0,0,0", "it--play it--duel", AW(B.Z.duel) + ' data-lean="0.35" data-ps="-0.4,0,0,0"');
@@ -181,8 +181,7 @@ B.fmtNums = (scope = document) => $$("[data-fmt]", scope).forEach((el) => { el.t
 const S = {
   about: { base: { capVW: 0.06, capVH: 0.12, maxW: 0.46, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.11, maxW: 0.44 }, t: { capVW: 0.1, capVH: 0.08, maxW: 0.7, cwMin: 3.6, cwDiv: 105 } },
   work: { base: { capVW: 0.17, capVH: 0.26, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.32, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
-  skills: { base: { capVW: 0.16, capVH: 0.23, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.3, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } },
-  me: { base: { capVW: 0.052, capVH: 0.11, maxW: 0.4, cwDiv: 295, track: 0.045, alpha: 0.92 }, sh: { capVH: 0.1, maxW: 0.35 }, t: { capVW: 0.098, capVH: 0.08, maxW: 0.63, cwMin: 3.6, cwDiv: 105 } }
+  skills: { base: { capVW: 0.16, capVH: 0.23, maxW: 0.5, cwDiv: 235, track: 0.03, alpha: 0.62, word: 1 }, t: { capVW: 0.3, capVH: 0.18, maxW: 0.6, cwMin: 4, cwDiv: 100, alpha: 0.66 } }
 };
 B.spec = (key) => {
   const s = S[key], o = Object.assign({}, s.base, NK.tall ? s.t : NK.short ? s.sh : null);

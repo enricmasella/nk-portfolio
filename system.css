@@ -1,6 +1,6 @@
 /* One system for the controls and the small type, on every page (index.html, simple.html, 404.html). Loaded last, so it has the last word on them.
 
-   Type: 12 what is round the content (bars, menus, captions) · 13 buttons and labels · 14 text in the worlds · 15 text to read at length. Nothing under 12, except the top bar of a very narrow phone.
+   Type: 12 what is round the content (bars, menus, captions) · 13 buttons and labels · 14 text in the worlds · 15 text to read at length. Nothing under 12, except the top bar of a narrow phone.
    Titles: --title is the title of any screen; the solid letters of the flight have their own sizes.
    Ink: white what counts, --ink what is read, --steel4 what goes with it, --steel5 the small print, --steel6 only lines and what is off.
    A box is a button: 40 px high (44 for a finger, 32 in the top bar), and it turns white when you point at it or when it is the chosen one.
@@ -53,7 +53,7 @@ html.tall .sel__d,html.short .sel__d{font-size:13px;line-height:1.5}
 .sysb,.skills__lg button{font-size:14px;letter-spacing:.02em;color:#fff}
 .skills__pick .chip{font-size:13px;letter-spacing:.02em;color:#fff}
 .rdet__p,.tg .small,.it .duel__h .duel__tip{font-size:14px;line-height:1.55;letter-spacing:0;color:var(--ink)}
-.it--me1 .lead{font-size:15px;line-height:1.6;letter-spacing:0;color:var(--ink)}
+.tg .lead{font-size:15px;line-height:1.6;letter-spacing:0;color:var(--ink)}
 .case p,.case li,.case__l span,.pj__sum{color:var(--ink)}
 
 /* a small laptop: the five projects in one row */
@@ -62,14 +62,16 @@ html.tall .sel__d,html.short .sel__d{font-size:13px;line-height:1.5}
 /* ───────── phones: they keep their own sizes where the room is counted ───────── */
 html.tall .rtab,html.tall .skills__lg button,html.tall .skills__pick .chip{font-size:13px;letter-spacing:0}
 html.tall .skills__lg button.on{background:#fff;border-color:#fff;color:#000}
-html.tall :is(.tg .small,.it--me1 .lead,.it--me2 .small){font-size:14px;line-height:1.5}
-html.tall.hs :is(.tg .small,.it--me1 .lead,.it--me2 .small){font-size:13px;line-height:1.45}
-html.short :is(.tg .small,.it--me1 .lead,.it--me2 .small){font-size:13px;line-height:1.4}
+html.tall .tg .small{font-size:14px;line-height:1.5}
+html.tall.hs .tg .small{font-size:13px;line-height:1.45}
+html.short .tg .small{font-size:13px;line-height:1.4}
 html.short :is(.rtab,.skills__lg button,.it .tag,.btn){font-size:12px}
 html.short .btn{min-height:36px;padding-inline:12px}
+html.tall.hs .btn{font-size:12px}
 html.tall.hs .it--pd .btn{min-height:40px}
 @media (max-width:379px){.btn{padding-inline:12px;letter-spacing:.02em}}
 @media (max-width:379px){html.tall :is(.hud-home,.hud-modeb,.hud-term,.hint){font-size:11px;letter-spacing:.02em}}
+@media (max-width:340px){html.tall.hs .tg .small{font-size:12px}html.tall .duel__h .big2{font-size:20px}html.tall .duel__v .btn{padding-inline:8px;min-width:40px}}
 @media (max-width:480px){.home,.jump a{letter-spacing:0}}
 
 /* ───────── the simple page: what a project is made with is words, not boxes (a box is a button) ───────── */

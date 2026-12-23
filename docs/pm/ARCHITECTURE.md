@@ -70,7 +70,7 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 ## Letras que giran (js/flight.js)
 Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en cuatro sitios:
 - **Selector de mundos** (`drawNames`): el nombre de cada mundo, alrededor de su miniatura. El nombre está siempre entero de frente y solo gira al arrastrar. `B.nameBox` da el hueco que ocupa y `B.sysPad` (world.js) se lo reserva en la órbita.
-- **Sobre mí** (`drawTitles`): los dos titulares, en dos líneas un poco curvadas.
+- **Sobre mí** (`drawTitles`): el titular, un poco curvado.
 - **Contacto** (`drawCall`): la llamada, alrededor del correo. `hello3` da sus medidas; `--up` y `--dn` son el hueco que deja la página.
 - **Portada** (`drawHero`): el nombre, alrededor de NK y del retrato.
 
@@ -145,6 +145,10 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - **Letras 3D:** en un móvil (`Q.tier` 1 o 2) las caras de las letras salen de una imagen hecha una vez (`faceArt`, flight.js). Con `strokeText` y `fillText` el navegador las volvía a trazar en cada fotograma: era lo que más pesaba en la portada, los mundos y el contacto. En ordenador se dibujan como antes.
 - **Batería y ajedrez:** se trazan a trozos (`tracing` y `step` en band.js, `ahead` en duel.js) mientras se baja por "sobre mí", no al llegar. Los sonidos se calculan solo con la pantalla quieta.
 - **Calidad:** en un móvil baja un nivel con tres segundos seguidos por debajo de 29 fps (24 en ordenador).
+
+## "Sobre mí"
+- **Cuatro paradas** (`B.Z` en world.js, `PLANS.about` en flight.js): quién soy y aficiones, estudios y experiencia, los instrumentos, el ajedrez. Los dos botones de la primera (`[data-go]`, js/play.js) llevan a las dos últimas.
+- **El ADN en un móvil:** el texto acaba antes de él (`.it--tgs`, 75vw), lo que pasa se apaga pronto (`foW`) y él sale por el lado antes de la batería y el tablero (`out` en `WP`), que ocupan todo el ancho. `B.stack` encoge una parada si no cabe entre el logo y los botones de abajo.
 
 ## Tocar y jugar (js/play.js, js/band.js, js/duel.js)
 - **Cuándo se descarga:** `play.js` solo pone el sitio en la página. `band.js` y `duel.js` llegan al bajar por "sobre mí"; `chess.js`, al llegar al tablero; el motor (1,8 MB), al tocar una pieza.
