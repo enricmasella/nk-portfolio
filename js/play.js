@@ -22,7 +22,6 @@ const at = (el) => {
 /* whether a key pressed now is for the page, and not for a dialog, the terminal or a field */
 const free = (e) => !e.ctrlKey && !e.metaKey && !e.altKey && !document.documentElement.classList.contains("term-on") && !document.querySelector("dialog[open]") && !(e.target.closest && e.target.closest("input,textarea,select,[contenteditable]"));
 NK.play = { band, duel, at, free };
-NK.boot(() => { if (NK.secrets) NK.secrets.add("band"); });   /* (a secret of js/secrets.js, where there are secrets: play the two instruments) */
 
 const bring = () => { load("band").catch(() => {}); load("duel").catch(() => {}); };
 let t0 = 0;

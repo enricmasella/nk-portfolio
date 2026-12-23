@@ -11,7 +11,7 @@
   const ALIAS = { secretos: "secrets", secrets: "secrets", ayuda: "help", ajuda: "help", "?": "help", abrir: "open", obrir: "open", mail: "email", correo: "email", correu: "email", idioma: "lang", inicio: "home", inici: "home", cls: "clear", quit: "exit", salir: "exit", sortir: "exit", close: "exit" };
 
   const host = document.createElement("div");
-  host.innerHTML = '<div class="term" id="term" role="dialog" aria-modal="true" aria-labelledby="term-t">' +
+  host.innerHTML = '<div class="term" id="term" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="term-t">' +
     '<div class="term__bar"><span class="term__t" id="term-t"><b aria-hidden="true">&gt;_</b> <span data-i18n="term.title">terminal</span></span><button type="button" class="term__n" data-term-n></button><button type="button" class="term__x" data-term-x data-i18n-attr="aria-label:term.h.exit" aria-label="close"><span aria-hidden="true">esc ×</span></button></div>' +
     '<div class="term__out" id="term-out" aria-live="polite"></div>' +
     '<form class="term__line" autocomplete="off"><label class="term__ps" for="term-in"><span>nk@portfolio</span>:~$</label><input id="term-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-attr="aria-label:term.prompt" aria-label="command"></form></div>';
@@ -27,10 +27,10 @@
   const isOpen = () => root.classList.contains("term-on");
   const line = (html, cls) => { const p = document.createElement("p"); p.className = "term__l" + (cls ? " " + cls : ""); p.innerHTML = html; out.appendChild(p); out.scrollTop = out.scrollHeight; return p; };
   const say = (text, cls) => { const p = line(esc(text), cls); if (!NK.reduced && NK.decode && NK.decode.play) { NK.decode.play(p, text, { duration: 300 }); setTimeout(() => { if (p.parentNode && !p.nextElementSibling || p.nextElementSibling === out.lastElementChild) out.scrollTop = out.scrollHeight; }, 360); } return p; };   /* (each answer decodes in, like the site's titles) */
-  const open = () => {
+  const open = ({ read = false } = {}) => {   /* read: opened to read something (js/secrets.js), so on a touch screen the keyboard does not come up over it */
     if (isOpen()) return; opener = document.activeElement; root.classList.add("term-on"); NK.secrets.hush();
     if (!out.childElementCount) say(I.t("term.hello"), "is-dim");
-    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    setTimeout(() => { try { (read && NK.touch ? el : inp).focus({ preventScroll: true }); } catch (e) {} }, 30);
   };
   const close = () => {
     if (!isOpen()) return; root.classList.remove("term-on"); inp.blur();
@@ -99,7 +99,7 @@
   $("[data-term-x]", el).addEventListener("click", close);
   /* the count, in the bar: it opens the list */
   const cnt = $("[data-term-n]", el), count = () => { const S = NK.secrets; cnt.textContent = I.t("sec.count", { n: S.n, total: S.total }); el.classList.toggle("is-root", S.all); $(".term__ps span", form).textContent = (S.all ? "root" : "nk") + "@portfolio"; };
-  cnt.addEventListener("click", () => { run("secrets"); inp.focus({ preventScroll: true }); });
+  cnt.addEventListener("click", () => { run("secrets"); if (!NK.touch) inp.focus({ preventScroll: true }); });
   NK.secrets.on((id) => { count(); if (!id || !isOpen()) return; line(esc(NK.secrets.line(id)), "is-found"); if (NK.secrets.all) say(I.t("sec.all")); const r = cnt.getBoundingClientRect(); NK.secrets.spark(r.left + r.width / 2, r.top + r.height / 2); });
   I.onLang(count);
   btn.addEventListener("click", () => (isOpen() ? close() : open()));
