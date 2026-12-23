@@ -26,28 +26,26 @@ html.short .it--play .tag{margin-bottom:4px}
 html.short .band__p{display:none}
 html.flat .band{--bw:min(100%,640px)}
 
-.duel{--bd:min(calc(var(--vh) - 270px),36vw,560px);display:grid;grid-template-columns:var(--bd) minmax(0,210px);grid-template-rows:auto 1fr;gap:20px clamp(20px,2vw,32px)}
-.duel__b{grid-row:1 / 3;position:relative;width:var(--bd);height:var(--bd);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.duel{--bd:min(calc(var(--vh) - 230px),37vw,620px);display:grid;grid-template-columns:var(--bd) minmax(0,210px);grid-template-rows:auto 1fr;gap:20px clamp(20px,2vw,32px)}
+.duel__b{grid-row:1 / 3;position:relative;width:var(--bd);height:calc(var(--bd)*var(--bk,.86));touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .duel__h .big2{font:600 clamp(28px,3vw,46px)/1.05 var(--disp);margin-bottom:10px}
 .it .duel__h .small{margin:0}
 .duel__cv{position:absolute;pointer-events:none;max-width:none}
-.duel__g{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
-.duel__g button{min-width:0;cursor:default}
-.duel__g button.is-mine{cursor:grab}
-.duel__g button.is-to{cursor:pointer}
-.duel__g button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.duel__g{position:absolute;inset:0;cursor:default}
+.duel__g button{position:absolute;min-width:0;cursor:inherit}
+.duel__g button:focus-visible{outline:0} /* (the square lights up on the canvas: js/duel.js) */
 .duel__s{align-self:end;display:grid;gap:12px}
 .duel__st{font-size:15px;line-height:1.5;color:#fff;min-height:1.5em}
 .duel__m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;font-size:13px;color:#d3d4d9}
 .duel__m li{white-space:nowrap}
 .duel__m li:last-child{color:#fff}
 .duel__k{display:flex;flex-wrap:wrap;gap:8px}
-.duel__k .btn{min-height:40px}
+.duel__k .btn{min-height:40px;white-space:nowrap}
 .duel__c{font-size:12px;color:var(--steel5)}
-.duel__c a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--steel6)}
+.duel__c a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--steel6)}
 .duel__c a:hover,.duel__c a:focus-visible{color:#fff}
 .duel__pr{position:absolute;z-index:2;display:flex;background:#000;border:1px solid var(--red)}
-.duel__pr button{width:calc(var(--bd)/8);height:calc(var(--bd)/8);display:grid;place-items:center}
+.duel__pr button{width:var(--ps);height:var(--ps);display:grid;place-items:center}
 .duel__pr button:hover,.duel__pr button:focus-visible{background:#2a2b30}
 .duel__pr canvas{width:100%;height:100%}
 html.tall .duel{--bd:min(calc(100vw - 66px),calc(var(--vh) - 390px),560px);grid-template-columns:var(--bd);grid-template-rows:none;gap:12px}
