@@ -13,12 +13,12 @@ NK.boot(async () => {
      land: the hero, then the mode selector (the scroll ends there). Then the experience: hub = the selector of worlds (nothing to scroll), and the four worlds,
      each a short flight of its own. ZSEL is where the camera rests at the mode selector; PUSH is how far a chosen mode pushes it (its picture comes to the middle);
      confirming the experience carries it on, through space, to the hub. */
-  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZM = -Z.me, ZM1 = -Z.me1, ZB = -Z.band, ZD = -Z.duel, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
+  const Z = B.Z, ZH = -Z.hub, ZA = -Z.about, ZA1 = -Z.about1, ZB = -Z.band, ZD = -Z.duel, ZR = Z.ring, PD = B.PD, ZP = -Z.scap, ZE = -Z.contact, ZSEL = 560, PUSH = 240, NP = D.projects.length;
   const mkPlan = (name, legs) => { const cum = []; let a = 0; for (const l of legs) { cum.push(a); a += l[2]; } return { name, legs, cum, sum: a }; };
   const workLegs = [[ZR, ZR, 0.45]]; for (let k = 0; k < NP; k++) workLegs.push([ZR + k * PD, ZR + (k + 1) * PD, 0.6], [ZR + (k + 1) * PD, ZR + (k + 1) * PD, 0.45]);
   const PLANS = {
     land: mkPlan("land", [[0, ZSEL, 1.0], [ZSEL, ZSEL, 0.3]]), hub: mkPlan("hub", [[ZH, ZH, 0.2]]),
-    about: mkPlan("about", [[ZA, ZA, 0.4], [ZA, ZA1, 0.8], [ZA1, ZA1, 0.4], [ZA1, ZM, 0.8], [ZM, ZM, 0.4], [ZM, ZM1, 0.8], [ZM1, ZM1, 0.4], [ZM1, ZB, 0.8], [ZB, ZB, 0.5], [ZB, ZD, 0.8], [ZD, ZD, 0.5]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
+    about: mkPlan("about", [[ZA, ZA, 0.4], [ZA, ZA1, 0.8], [ZA1, ZA1, 0.4], [ZA1, ZB, 0.8], [ZB, ZB, 0.5], [ZB, ZD, 0.8], [ZD, ZD, 0.5]]), work: mkPlan("work", workLegs), skills: mkPlan("skills", [[ZP, ZP, 0.5]]), hello: mkPlan("hello", [[ZE, ZE, 0.5]])
   };
   const START = { hub: ZH, about: ZA, work: ZR, skills: ZP, hello: ZE }, HASHW = { system: "hub", about: "about", work: "work", project: "work", skills: "skills", contact: "hello" };
   const h0 = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
@@ -64,18 +64,22 @@ NK.boot(async () => {
   }
 
   /* ───────── the flight ───────── */
-  for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); if (it.at.key === "about" || it.at.key === "me") { it.title = true; it.at.cv.style.visibility = "hidden"; } await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
+  for (const it of items) if (it.el.dataset.at) { it.at = new B.AT_(it.el, it.el.dataset.at); B.ATs.push(it.at); if (it.at.key === "about") { it.title = true; it.at.cv.style.visibility = "hidden"; } await NK.pause(); }   /* (round 26: one piece of ASCII type at a time, the browser breathes between them) */
   /* on a phone the stops that hold several pieces are stacked by their real heights (so no language or font size makes two of them overlap) */
-  const stacks = [[".it--about", ".it--tg1"], [".it--tg2", ".it--tg3"], [".it--me", ".it--me1"], [".it--me2"], [".it--band"], [".it--duel"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
+  const stacks = [[".it--about", ".it--me1"], [".it--tg1"], [".it--band"], [".it--duel"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
   const singles = items.filter((it) => it.el.matches(".it--contact"));
   B.stack = () => {
     items.forEach((it) => { it.k = 1; });
-    if (!NK.tall) { if (B.measureC) B.measureC(); return; }
-    const VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = 66, bot = VH - dock - 14, gap = VH < 720 ? 10 : 16, avail = bot - top;
+    if (!NK.tall) {
+      if (NK.short) for (const s of [".it--me1", ".it--tg1"]) {   /* (on its side: between the title, or the buttons at the top, and the dock) */
+        const it = items.find((q) => q.el.matches(s)), VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = s === ".it--me1" ? VH * 0.42 : 52, bot = VH - dock - 6, h = it.el.offsetHeight;
+        it.k = clamp((bot - top) / h, 0.72, 1); it.ps[1] = ((top + bot) / 2 - VH / 2) / VH; }
+      if (B.measureC) B.measureC(); return; }
+    const VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = VH < 720 ? 90 : 66, bot = VH - dock - 14, gap = VH < 720 ? 10 : 16, avail = bot - top;
     stacks.forEach((its) => {
-      const foot = its.length && its[0].el.matches(".it--play") ? 52 : 0;   /* (what is played with stays over the two buttons at the bottom) */
-      const hs = its.map((it) => it.el.offsetHeight), sum = hs.reduce((a, b) => a + b, 0) || 1, k = clamp((avail - foot - gap * (its.length - 1)) / sum, 0.72, 1), total = sum * k + gap * (its.length - 1);
-      let y = Math.max(top, (top + bot - foot - total) / 2);
+      const foot = 52, low = its[0].title && VH < 720 ? 14 : 0;   /* (they stay over the two buttons at the bottom; on a low phone, the title clear of the logo) */
+      const hs = its.map((it) => it.el.offsetHeight), sum = hs.reduce((a, b) => a + b, 0) || 1, k = clamp((avail - foot - low - gap * (its.length - 1)) / sum, 0.72, 1), total = sum * k + gap * (its.length - 1);
+      let y = Math.max(top + low, (top + bot - foot - total) / 2);
       its.forEach((it, i) => { const h = hs[i] * k; it.k = k; it.pt[1] = (y + h / 2 - VH / 2) / VH; y += h + gap; });
     });
     singles.forEach((it) => { const h = it.el.offsetHeight; if (h > 0) it.k = clamp(2 * Math.min(VH / 2 - top, bot - VH / 2) / h, 0.72, 1); });
@@ -1120,8 +1124,8 @@ NK.boot(async () => {
     g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); glBegin(A); rim(A); ringCells(A, G, q, dt); glFlush(); g.restore(); ringFaces(G, q);
   };
 
-  /* the headings of "about" (de aprender / a construir, un poco más / sobre mí): two lines of the same solid letters, each bent a little, one up and one down, like the two
-     sides of one drum. Their letters roll in as you arrive; the type of the page keeps their place and size, unseen */
+  /* the heading of "about": up to two lines of the same solid letters, each bent a little, one up and one down, like the two
+     sides of one drum. Its letters roll in as you arrive; the type of the page keeps their place and size, unseen */
   const AWF = 3.4, TL = [];
   const drawTitles = (T, dt) => {
     if (!TL.length) return; const m = NK.mouse, ptr = m.moved && !m.touch && !NK.touch && !reduced, small = NK.tall || NK.short;
@@ -1318,7 +1322,7 @@ NK.boot(async () => {
   };
   const WP = (k, now, aboutK) => {
     const vw = NK.VW, vh = NK.VH, t = NK.tall, sh = NK.short;
-    if (k === "about") { const r = t ? vw * 0.19 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK; return { x: vw * (t ? 0.985 : sh ? 0.78 : 0.74), y: vh * 0.5, r: r * z, h: vh * 1.08, a: 1 }; }   /* (round 19: the DNA runs the whole height of the screen, off both edges) */
+    if (k === "about") { const r = t ? vw * 0.19 : sh ? vh * 0.36 : Math.min(vh * 0.37, vw * 0.22), z = 1 + 0.1 * aboutK, A = PLANS.about, out = t || sh ? smooth(A.cum[3], A.cum[4], aboutK * A.sum) : 0; return { x: vw * (t ? 0.985 + 0.2 * out : sh ? 0.9 + 0.25 * out : 0.74), y: vh * 0.5, r: r * z, h: vh * 1.08, a: 1 }; }   /* (round 19: the DNA runs the whole height of the screen, off both edges; on a phone it leaves by the side before the drums and the chess board, which need the whole width) */
     if (k === "work") { const w = B.ringWP || { x: vw * (t ? 0.5 : 0.7), y: vh * (t ? 0.4 : 0.52), r: t ? Math.min(vw * 0.42, vh * 0.27) : Math.min(vw * 0.25, vh * 0.36) }; return { x: w.x, y: w.y, r: w.r, h: w.r * 1.9, a: 1 }; }
     if (k === "skills") { const v = cview(vw / 2, vh / 2), r = constR0(v); return { x: v.x, y: v.y, r, h: r * 1.9, a: 1 }; }   /* exactly where the live one stands (the pointer's lean is added where it is drawn) */
     return helloWP(now);
@@ -1598,8 +1602,8 @@ NK.boot(async () => {
       }
       if (!live && !it.title) continue;   /* (of the page, only its headings are drawn) */
       const wo = it.w && SPC[it.w] ? SPC[it.w] : SPC.hub, cm = onTrip ? B.fly.cams[it.hero ? "hero" : it.w] || (it.hero && B.fly.cams.sel) || B.cam3 : B.cam3, zc = (tall && it.zt !== null ? it.zt : NK.short && it.zs !== null ? it.zs : it.z) + cm.z - wo.wz, fi = it.fi, fo = it.fo;
-      /* (round 29: on a phone a layer of work the camera passes is gone in a short way: it grew over the next one, half there, its words across the project) */
-      const fo0 = tall && it.pdl ? fo * 0.4 : fo, foW = tall && it.pdl ? 150 : 360;
+      /* (round 29: on a phone a layer of work the camera passes is gone in a short way: it grew over the next one, half there, its words across the project; in about, across the DNA) */
+      const short = tall && (it.pdl || it.w === "about"), fo0 = short ? fo * 0.4 : fo, foW = short ? 150 : 360;
       let op = (1 - smooth(fo0, fo0 + foW, zc)) * smooth(-fi, -fi / 3, zc) * (it.hero ? heroG : onTrip ? 1 : restG);
       if (it.pdl) op *= B.ringVis * (B.pdFade === undefined ? 1 : B.pdFade);   /* the ring's layers: only in the work (and fading in after a jump to a project) */
       if (it.w) op *= wv(it.w);   /* and every piece only in its own world */
