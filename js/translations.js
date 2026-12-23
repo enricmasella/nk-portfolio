@@ -303,6 +303,7 @@ const stringsProjects = {
     "stat.chapters": "chapters",
     "stat.lines": "lines",
     "stat.exercises": "exercises",
+    "num.chess.chapters": "390+", "num.chess.lines": "750+", "num.chess.exercises": "3,900+",   // rounded down: the course list keeps growing
     "stat.framework": "framework",
     "stat.database": "database",
     "stat.audience": "audience",
@@ -385,6 +386,7 @@ const stringsProjects = {
     "stat.chapters": "capítulos",
     "stat.lines": "líneas",
     "stat.exercises": "ejercicios",
+    "num.chess.chapters": "+390", "num.chess.lines": "+750", "num.chess.exercises": "+3.900",   // rounded down: the course list keeps growing
     "stat.framework": "framework",
     "stat.database": "base de datos",
     "stat.audience": "público",
@@ -467,6 +469,7 @@ const stringsProjects = {
     "stat.chapters": "capítols",
     "stat.lines": "línies",
     "stat.exercises": "exercicis",
+    "num.chess.chapters": "+390", "num.chess.lines": "+750", "num.chess.exercises": "+3.900",   // rounded down: the course list keeps growing
     "stat.framework": "framework",
     "stat.database": "base de dades",
     "stat.audience": "públic",
@@ -752,8 +755,8 @@ const stringsWorld = {
     "frame.place": "girona, cat",
     "about.seek": "work and projects",   // BORRADOR (revisión de diseño)
     "about.job.label": "experience",   // BORRADOR (panel de experiencia)
-    "about.job.moral": "Full-stack developer intern. Starting soon, for more than 900 hours.",   // BORRADOR (panel de experiencia)
-    "about.job.karting": "Three summers serving customers and coordinating tasks with the team.",   // BORRADOR (panel de experiencia)
+    "about.job.moral": "Junior full-stack developer, as an intern. Starting soon, for more than 900 hours.",   // BORRADOR (panel de experiencia)
+    "about.job.karting": "Track supervisor for three summers. I served customers and coordinated tasks with the team.",   // BORRADOR (panel de experiencia)
     "about.me.label": "who I am",   // BORRADOR (revisión de textos)
     "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, a chess platform (NK_Chess) and a multiplayer game (SnapRoulette). All three are live, and I have two more projects on the go.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
@@ -861,8 +864,8 @@ const stringsWorld = {
     "frame.place": "girona, cat",
     "about.seek": "trabajo y proyectos",   // BORRADOR (revisión de diseño)
     "about.job.label": "experiencia",   // BORRADOR (panel de experiencia)
-    "about.job.moral": "Desarrollador full-stack en prácticas. Empiezo pronto, y son más de 900 horas.",   // BORRADOR (panel de experiencia)
-    "about.job.karting": "Tres veranos atendiendo a los clientes y coordinando tareas con el equipo.",   // BORRADOR (panel de experiencia)
+    "about.job.moral": "Desarrollador full-stack junior en prácticas. Empiezo pronto, y son más de 900 horas.",   // BORRADOR (panel de experiencia)
+    "about.job.karting": "Supervisor de pista durante tres veranos. Atendía a los clientes y coordinaba tareas con el equipo.",   // BORRADOR (panel de experiencia)
     "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
     "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, una plataforma de ajedrez (NK_Chess) y un juego multijugador (SnapRoulette). Los tres están publicados, y tengo dos proyectos más en marcha.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
@@ -970,8 +973,8 @@ const stringsWorld = {
     "frame.place": "girona, cat",
     "about.seek": "feina i projectes",   // BORRADOR (revisión de diseño)
     "about.job.label": "experiència",   // BORRADOR (panel de experiencia)
-    "about.job.moral": "Desenvolupador full-stack en pràctiques. Començo aviat, i són més de 900 hores.",   // BORRADOR (panel de experiencia)
-    "about.job.karting": "Tres estius atenent els clients i coordinant tasques amb l'equip.",   // BORRADOR (panel de experiencia)
+    "about.job.moral": "Desenvolupador full-stack júnior en pràctiques. Començo aviat, i són més de 900 hores.",   // BORRADOR (panel de experiencia)
+    "about.job.karting": "Supervisor de pista durant tres estius. Atenia els clients i coordinava tasques amb l'equip.",   // BORRADOR (panel de experiencia)
     "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
     "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, una plataforma d'escacs (NK_Chess) i un joc multijugador (SnapRoulette). Tots tres estan publicats, i tinc dos projectes més en marxa.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
@@ -1550,14 +1553,14 @@ const stringsCase = {
     "case.pkc.video": "Uploading the results of a grand prix and seeing the standings change. The drivers are made up.",   // BORRADOR (caso)
     "case.chess.problem": "An opening is a lot of moves to remember, and one wrong move in a course teaches something false. The idea was to learn by moving pieces, without videos, and to be able to check 73 courses without going through them by hand.",   // BORRADOR (caso)
     "case.chess.did1.h": "The exercises come from the lines",   // BORRADOR (caso)
-    "case.chess.did1": "I write a course's line and the site makes the exercises from it: one for each position where it's your turn to move. That gives 1,913 exercises without writing them one by one.",   // BORRADOR (caso)
+    "case.chess.did1": "I write a course's line and the site makes the exercises from it: one for each position where it's your turn to move. That gives over 3,900 exercises without writing them one by one.",   // BORRADOR (caso)
     "case.chess.did2.h": "The moves are checked",   // BORRADOR (caso)
     "case.chess.did2": "A script plays through every line and fails if a move is illegal. Stockfish 19 also analyses every position in the courses. That report helped me find and fix weak answers.",   // BORRADOR (caso)
     "case.chess.did3.h": "What you get wrong comes back",   // BORRADOR (caso)
     "case.chess.did3": "If you miss an exercise, you get it again that same day. As you get it right it takes longer to come back, up to 90 days.",   // BORRADOR (caso)
     "case.chess.did4.h": "It looks at your games",   // BORRADOR (caso)
     "case.chess.did4": "You bring them from Lichess, Chess.com or a PGN file. The site tells you which move leaves the course and what the course teaches there.",   // BORRADOR (caso)
-    "case.chess.result": "It's live at nkchess-tool.vercel.app and works without an account. It has 73 courses, 224 chapters, 387 lines and 1,913 exercises. There's no server: Stockfish runs in your browser, and your progress is saved there too.",   // BORRADOR (caso)
+    "case.chess.result": "It's live at nkchess-tool.vercel.app and works without an account. It has 73 courses and over 3,900 exercises. There's no server: Stockfish runs in your browser, and your progress is saved there too.",   // BORRADOR (caso)
     "case.chess.video": "Studying a line, getting an exercise wrong and then right, and seeing where a game leaves the course. The game is made up. Pieces: Anarcandy, by caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
     "case.snap.problem": "My own project: a group photo game for phones. Everyone's photos are on their own phone, and the game has to bring them together and show everyone the same thing at once, without accounts and without the photos being stored anywhere. And phones lock or lose the connection halfway through.",   // BORRADOR (caso)
     "case.snap.did1.h": "The server runs the game",   // BORRADOR (caso)
@@ -1593,14 +1596,14 @@ const stringsCase = {
     "case.pkc.video": "Subir los resultados de un gran premio y ver cómo cambia la clasificación. Los pilotos son inventados.",   // BORRADOR (caso)
     "case.chess.problem": "Una apertura son muchas jugadas que recordar, y una sola mal puesta en un curso enseña algo falso. La idea era aprender moviendo piezas, sin vídeos, y poder revisar 73 cursos sin repasarlos a mano.",   // BORRADOR (caso)
     "case.chess.did1.h": "Los ejercicios salen de las líneas",   // BORRADOR (caso)
-    "case.chess.did1": "Escribo la línea de un curso y la web saca de ella los ejercicios: uno por cada posición en la que te toca mover. Así salen 1.913 sin escribirlos uno a uno.",   // BORRADOR (caso)
+    "case.chess.did1": "Escribo la línea de un curso y la web saca de ella los ejercicios: uno por cada posición en la que te toca mover. Así salen más de 3.900 sin escribirlos uno a uno.",   // BORRADOR (caso)
     "case.chess.did2.h": "Las jugadas están revisadas",   // BORRADOR (caso)
     "case.chess.did2": "Un script reproduce todas las líneas y falla si hay una jugada ilegal. Además, Stockfish 19 analiza todas las posiciones de los cursos. Con ese informe encontré y corregí respuestas flojas.",   // BORRADOR (caso)
     "case.chess.did3.h": "Lo que fallas vuelve",   // BORRADOR (caso)
     "case.chess.did3": "Si fallas un ejercicio, te vuelve a salir ese mismo día. Cuando lo aciertas tarda cada vez más en volver, hasta 90 días.",   // BORRADOR (caso)
     "case.chess.did4.h": "Mira tus partidas",   // BORRADOR (caso)
     "case.chess.did4": "Las traes de Lichess, de Chess.com o en un archivo PGN. La web te dice en qué jugada te sales del curso y qué enseña el curso ahí.",   // BORRADOR (caso)
-    "case.chess.result": "Está publicada en nkchess-tool.vercel.app y funciona sin cuenta. Tiene 73 cursos, 224 capítulos, 387 líneas y 1.913 ejercicios. No hay servidor: Stockfish corre en tu navegador, y el progreso también se guarda ahí.",   // BORRADOR (caso)
+    "case.chess.result": "Está publicada en nkchess-tool.vercel.app y funciona sin cuenta. Tiene 73 cursos y más de 3.900 ejercicios. No hay servidor: Stockfish corre en tu navegador, y el progreso también se guarda ahí.",   // BORRADOR (caso)
     "case.chess.video": "Estudiar una línea, fallar un ejercicio y acertarlo, y ver en qué jugada se sale del curso una partida. La partida es inventada. Piezas: Anarcandy, de caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
     "case.snap.problem": "Es un proyecto propio: un juego de fotos en grupo para el móvil. Cada uno tiene las suyas en su teléfono, y hay que juntarlas en una misma partida y que todos vean lo mismo a la vez, sin cuentas y sin que las fotos se queden guardadas en ningún sitio. Y los móviles se bloquean o pierden la conexión a media partida.",   // BORRADOR (caso)
     "case.snap.did1.h": "El servidor lleva la partida",   // BORRADOR (caso)
@@ -1636,14 +1639,14 @@ const stringsCase = {
     "case.pkc.video": "Pujar els resultats d'un gran premi i veure com canvia la classificació. Els pilots són inventats.",   // BORRADOR (caso)
     "case.chess.problem": "Una obertura són moltes jugades per recordar, i una de sola mal posada en un curs ensenya una cosa falsa. La idea era aprendre movent peces, sense vídeos, i poder revisar 73 cursos sense repassar-los a mà.",   // BORRADOR (caso)
     "case.chess.did1.h": "Els exercicis surten de les línies",   // BORRADOR (caso)
-    "case.chess.did1": "Escric la línia d'un curs i el web en treu els exercicis: un per cada posició en què et toca moure. Així en surten 1.913 sense escriure'ls un per un.",   // BORRADOR (caso)
+    "case.chess.did1": "Escric la línia d'un curs i el web en treu els exercicis: un per cada posició en què et toca moure. Així en surten més de 3.900 sense escriure'ls un per un.",   // BORRADOR (caso)
     "case.chess.did2.h": "Les jugades estan revisades",   // BORRADOR (caso)
     "case.chess.did2": "Un script reprodueix totes les línies i falla si hi ha una jugada il·legal. A més, Stockfish 19 analitza totes les posicions dels cursos. Amb aquest informe vaig trobar i corregir respostes fluixes.",   // BORRADOR (caso)
     "case.chess.did3.h": "El que falles torna",   // BORRADOR (caso)
     "case.chess.did3": "Si falles un exercici, et torna a sortir el mateix dia. Quan l'encertes triga cada vegada més a tornar, fins a 90 dies.",   // BORRADOR (caso)
     "case.chess.did4.h": "Mira les teves partides",   // BORRADOR (caso)
     "case.chess.did4": "Les portes de Lichess, de Chess.com o en un arxiu PGN. El web et diu en quina jugada surts del curs i què hi ensenya el curs.",   // BORRADOR (caso)
-    "case.chess.result": "Està publicat a nkchess-tool.vercel.app i funciona sense compte. Té 73 cursos, 224 capítols, 387 línies i 1.913 exercicis. No hi ha servidor: Stockfish corre al teu navegador, i el progrés també s'hi guarda.",   // BORRADOR (caso)
+    "case.chess.result": "Està publicat a nkchess-tool.vercel.app i funciona sense compte. Té 73 cursos i més de 3.900 exercicis. No hi ha servidor: Stockfish corre al teu navegador, i el progrés també s'hi guarda.",   // BORRADOR (caso)
     "case.chess.video": "Estudiar una línia, fallar un exercici i encertar-lo, i veure en quina jugada surt del curs una partida. La partida és inventada. Peces: Anarcandy, de caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
     "case.snap.problem": "És un projecte propi: un joc de fotos en grup per al mòbil. Cadascú té les seves al seu telèfon, i cal ajuntar-les en una mateixa partida i que tothom vegi el mateix alhora, sense comptes i sense que les fotos quedin desades enlloc. I els mòbils es bloquegen o perden la connexió a mitja partida.",   // BORRADOR (caso)
     "case.snap.did1.h": "El servidor porta la partida",   // BORRADOR (caso)

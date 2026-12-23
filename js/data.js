@@ -16,7 +16,7 @@ window.NK_DATA = {
       /* case: the project told as a case (js/case.js); did: how many points "what I did" has; hard: it has a "the hardest part" */
       case: { did: 4, hard: true, video: { src: "assets/case/pkc.mp4", poster: "assets/case/pkc.webp", w: 1280, h: 800, time: "0:23" } } },
     { id: "chess", name: "NK_Chess", live: true, shots: 2, art: "board", stack: ["React", "TypeScript", "Vite", "chess.js", "Stockfish 19"], strip: 5, repo: "https://github.com/enricmasella/NK_Chess",
-      fig: [[73, "stat.courses"], [1913, "stat.exercises"]], stats: [[73, "stat.courses"], [224, "stat.chapters"], [387, "stat.lines"], [1913, "stat.exercises"]], link: ["https://nkchess-tool.vercel.app", "nkchess-tool.vercel.app"],
+      fig: [[73, "stat.courses"], [{ k: "num.chess.exercises" }, "stat.exercises"]], stats: [[73, "stat.courses"], [{ k: "num.chess.chapters" }, "stat.chapters"], [{ k: "num.chess.lines" }, "stat.lines"], [{ k: "num.chess.exercises" }, "stat.exercises"]], link: ["https://nkchess-tool.vercel.app", "nkchess-tool.vercel.app"],
       case: { did: 4, video: { src: "assets/case/chess.mp4", poster: "assets/case/chess.webp", w: 1280, h: 800, time: "0:26" } } },
     { id: "uni", name: "uni", live: false, shots: 2, art: "bars", stack: ["Next.js", "PostgreSQL"], strip: 5,
       fig: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"]], stats: [["PAU", "stat.audience"], [{ k: "proj.uni.fig.price" }, "stat.price"], ["Next.js", "stat.framework"], ["PostgreSQL", "stat.database"]] },
