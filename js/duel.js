@@ -42,6 +42,33 @@ const f = (k, x, y, z) => {
   return v;
 };
 
+/* ───────── the pieces of the flat board: an outline each (100 × 100, looking left), shaded as if turned on a lathe, in fine lines ───────── */
+const FOOT = "M24 90L24 82Q24 77 31 76L69 76Q76 77 76 82L76 90Z";
+const SHAPE = {
+  p: "M50 22A13.5 13.5 0 0 1 57 47L64 51L64 55L57 55Q58 68 67 76L33 76Q42 68 43 55L36 55L36 51L43 47A13.5 13.5 0 0 1 50 22Z" + FOOT,
+  r: "M27 18L37 18L37 25L45 25L45 18L55 18L55 25L63 25L63 18L73 18L73 36L65 42L67 76L33 76L35 42L27 36Z" + FOOT,
+  b: "M50 7A5 5 0 0 1 53.5 15.5Q66 26 65 39Q64 47 58 50L64 53L64 57L57 57Q58 69 67 76L33 76Q42 69 43 57L36 57L36 53L42 50Q36 47 35 39Q34 26 46.5 15.5A5 5 0 0 1 50 7Z" + FOOT,
+  q: "M50 8A4.5 4.5 0 0 1 52.6 16L58 34L70 19A4.5 4.5 0 1 1 74 21L66 50L61 53L61 57L58 57Q59 69 68 76L32 76Q41 69 42 57L39 57L39 53L34 50L26 21A4.5 4.5 0 1 1 30 19L42 34L47.4 16A4.5 4.5 0 0 1 50 8Z" + FOOT,
+  k: "M46.5 4L53.5 4L53.5 10L60 10L60 17L53.5 17L53.5 24Q71 22 72 34Q72 43 62 51L62 57L58 57Q59 69 68 76L32 76Q41 69 42 57L38 57L38 51Q28 43 28 34Q29 22 46.5 24L46.5 17L40 17L40 10L46.5 10Z" + FOOT,
+  n: "M43 10L49 18Q68 21 72 42Q74 60 69 76L32 76Q32 64 42 56Q47 52 47 46Q41 51 35 51Q33 57 28 57Q20 56 21 48Q29 35 32 27Q36 20 41 18Z" + FOOT
+};
+const CUT = { b: "M52 24L60 34L57 36.5L49 26.5Z", n: "M37 30A2.6 2.6 0 1 1 37 30.1ZM51 25Q64 30 65.5 52L63 52Q61 33 50 27Z", r: "M35 42L65 42L65 44.5L35 44.5Z", k: "M34 50L66 50L62 52.5L38 52.5Z", q: "M34 50L66 50L61 52.5L39 52.5Z" };
+const ICON = {};
+const icon = (id, px) => {   /* id: "wN", "bP"...; px: device pixels of its side */
+  const key = id + px; if (ICON[key]) return ICON[key];
+  const k = id[1].toLowerCase(), red = id[0] === "b", c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }); c.width = c.height = px;
+  x.setTransform(px / 100, 0, 0, px / 100, 0, 0); x.fill(new Path2D(SHAPE[k]));
+  const im = x.getImageData(0, 0, px, px), d = im.data, row = Math.max(2, Math.round(px / 34));
+  for (let y = 0; y < px; y++) { let a = 0; while (a < px) {   /* each stretch of a row is one turn of the lathe */
+    while (a < px && !d[(y * px + a) * 4 + 3]) a++; if (a >= px) break; let b = a; while (b < px && d[(y * px + b) * 4 + 3]) b++;
+    for (let i = a; i < b; i++) { const n = ((i + 0.5 - a) / (b - a)) * 2 - 1, l = Math.max(0, -0.55 * n + 0.83 * Math.sqrt(1 - n * n)), v = clamp((0.34 + 0.74 * l) * (y % row === row - 1 ? 0.66 : 1)), q = (y * px + i) * 4; d[q] = 255 * v; d[q + 1] = d[q + 2] = red ? 30 * v * v : 250 * v; }
+    a = b; } }
+  x.putImageData(im, 0, 0); if (CUT[k]) { x.fillStyle = red ? "#1c0000" : "#08080a"; x.fill(new Path2D(CUT[k])); }
+  /* a black edge all round, so it stands out on any square */
+  const o = document.createElement("canvas"), g = o.getContext("2d"); o.width = o.height = px; const e = Math.max(1, px * 0.022); for (let i = 0; i < 12; i++) g.drawImage(c, Math.cos(i * 0.5236) * e, Math.sin(i * 0.5236) * e); g.globalCompositeOperation = "source-in"; g.fillStyle = "#000"; g.fillRect(0, 0, px, px); g.globalCompositeOperation = "source-over"; g.drawImage(c, 0, 0);
+  return (ICON[key] = o);
+};
+
 /* ───────── the board ───────── */
 const cv = document.createElement("canvas"), g = cv.getContext("2d"), grid = document.createElement("div"); cv.className = "duel__cv"; cv.setAttribute("aria-hidden", "true"); grid.className = "duel__g"; box.append(cv, grid);
 const M = 40, FILES = "abcdefgh"; let N = 0, NH = 0, dpr = 1, dirty = true, A = null;
@@ -58,6 +85,9 @@ const words = () => {   /* what each square says, and what the mouse can do on i
 const mine = () => !over && !thinking && (!game ? me === "w" : game.turn() === me);
 /* the camera goes round the board: turn (0: white in front, PI: black in front) and pitch; the board always fits its box, whatever the turn */
 const PITCH = () => (N < 420 ? 0.86 : 0.76), EDGE = 4.4, SLAB = 0.42, FAR = 15, cam = { turn: 0, pitch: 0.9, x: 0, y: 0, z: 0, f: 1, cx: 0, cy: 0, R: [0, 0, 0], U: [0, 0, 0], F: [0, 0, 0] }, lean = { x: 0, y: 0, tx: 0, ty: 0 }, home = () => (me === "w" ? 0 : Math.PI);
+/* the visitor's own point of view: x, how far round; y, how high (null: the usual); t*: where it is going. VIEWS: what the button goes through. flat: the 2D board, which is the same one seen from
+   straight above and from very far; fl goes from 0 to 1 */
+const orb = { x: 0, y: null, tx: 0, ty: null, v: 0, own: false }, VIEWS = [[0, null], [0.62, 0.62], [Math.PI / 2, 0.72], [0, 0.4], [0, 1.12], [-0.62, 0.62]]; let flat = false, fl = 0, rolling = false, roll = null;
 const see = (c, w, h) => {
   const s = Math.sin(c.turn), k = Math.cos(c.turn), p = Math.sin(c.pitch), q = Math.cos(c.pitch); c.F = [-s * q, -p, -k * q]; c.R = [k, 0, -s]; c.U = [-s * p, q, -k * p]; const far = c.far || FAR; [c.x, c.y, c.z] = c.F.map((v) => -v * far); c.f = 1; c.cx = c.cy = 0;
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const x of [-EDGE, EDGE]) for (const z of [-EDGE, EDGE]) for (const y of [-SLAB, 0]) { const o = proj(x, y, z, c); x0 = Math.min(x0, o[0]); x1 = Math.max(x1, o[0]); y0 = Math.min(y0, o[1]); y1 = Math.max(y1, o[1]); }
@@ -95,9 +125,9 @@ const trace = (k, x, y, z, c, cols, rows, cw, ch, ox, oy, tilt, dir, put) => {
 /* a piece as it is seen from a height (elev) and a side (turn), traced once and kept: its shape and shadows in fine dots, and over them the characters. A body of revolution
    looks the same from every side, so only the camera going round (the knight, the crowns) or the king falling ask for more of them */
 const SAME = { p: 1, r: Math.PI / 3, n: 2 * Math.PI, b: 2 * Math.PI, q: Math.PI / 4, k: Math.PI };   /* how far each one turns to look the same again */
-const PIC = new Map(), SEEN = [], swing = () => Math.abs(home() - turn) > 0.02, elev = (z) => { const p = PITCH(); if (swing()) return p; const y = FAR * Math.sin(p), d = FAR * Math.cos(p) - z * (Math.cos(turn) > 0 ? 1 : -1); return Math.round(Math.atan2(y, d) * 10) / 10; };
+const PIC = new Map(), SEEN = [], elev = (x, z) => { const p = cam.pitch - lean.y * (1 - fl), a = cam.turn - lean.x * (1 - fl), d = FAR * Math.cos(p) - (rolling ? 0 : z * Math.cos(a) + x * Math.sin(a)); return Math.min(1.5, Math.round(Math.atan2(FAR * Math.sin(p), d) * 10) / 10); };
 const sprite = (k, col, el, side, tilt) => {
-  tilt = Math.round(tilt / 0.08); const rough = swing(), q0 = tilt ? 0.2 : SAME[k] / Math.round(SAME[k] / 0.2); side = k === "p" ? 0 : Math.round((((side % SAME[k]) + SAME[k]) % SAME[k]) / q0) % Math.round(SAME[k] / q0); const key = k + col + el + "|" + side + "|" + tilt + rough; let S = PIC.get(key); if (S) return S;
+  tilt = Math.round(tilt / 0.08); const rough = rolling, q0 = tilt ? 0.2 : SAME[k] / Math.round(SAME[k] / 0.2); side = k === "p" ? 0 : Math.round((((side % SAME[k]) + SAME[k]) % SAME[k]) / q0) % Math.round(SAME[k] / q0); const key = k + col + el + "|" + side + "|" + tilt + rough; let S = PIC.get(key); if (S) return S;
   const u = Math.max(36, (N / 9.4) * 1.1), wide = tilt ? 1.9 : 0.46, up = tilt ? 1.95 : TOP[k] * Math.cos(el) + 0.5, down = tilt ? 1.2 : 0.5, w = Math.ceil(2 * wide * u), h = Math.ceil((up + down) * u), m = tilt || rough ? 1 : Math.min(1.5, dpr), mw = Math.ceil(w * m), mh = Math.ceil(h * m), ox = w / 2, oy = up * u;
   const C = { turn: side * q0, pitch: el, far: 60 }; see(C, w, h); C.f = u * 60; C.cx = ox; C.cy = oy;
   const V = new Float32Array(mw * mh); trace(k, 0, 0, 0, C, mw, mh, 1 / m, 1 / m, 0, 0, tilt * 0.08, 0.5, (i, v) => { V[i] = Math.min(1, 0.14 + 0.96 * v); });
@@ -118,9 +148,9 @@ const layout = () => {   /* the buttons, each on its square, for the keyboard an
 const size = () => {
   const w = box.clientWidth, h = box.clientHeight, d = NK.quality.dpr; if (!w || (w === N && h === NH && d === dpr && A)) return; N = w; NH = h; dpr = d; A = NK.glyphs(N < 420 ? 4.5 : N < 560 ? 5.5 : 6);
   cv.width = Math.ceil((N + 2 * M) * dpr); cv.height = Math.ceil((NH + 2 * M) * dpr); cv.style.width = N + 2 * M + "px"; cv.style.height = NH + 2 * M + "px"; cv.style.left = cv.style.top = -M + "px";
-  cols = Math.ceil((N + 2 * M) / A.cw); rows = Math.ceil((NH + 2 * M) / A.ch); const n = cols * rows; D0 = new Float32Array(n); HOT = new Float32Array(n); PIC.clear(); look(); layout(); dirty = true;
+  cols = Math.ceil((N + 2 * M) / A.cw); rows = Math.ceil((NH + 2 * M) / A.ch); const n = cols * rows; D0 = new Float32Array(n); HOT = new Float32Array(n); PIC.clear(); for (const k in ICON) delete ICON[k]; look(); layout(); dirty = true;
 };
-const look = () => { cam.pitch = PITCH() + lean.y; see(Object.assign(cam, { turn: cam.turn }), N, NH); };
+const tall = () => (orb.y === null ? PITCH() : orb.y), look = () => { const e = fl * fl * (3 - 2 * fl), k = 1 - e, p = tall() + lean.y * k; cam.turn = turn + (orb.x + lean.x) * k; cam.pitch = p + (Math.PI / 2 - p) * e; cam.far = FAR / (1 - 0.95 * e); see(cam, N, NH); };
 const CH = "#%@&*+=:.", STY = ["#fff", "#ff1a1a", "#8f9199"];
 const burst = (s, col, n, v) => { if (reduced) return; const [x, z] = spot(s); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, q = v * (0.2 + Math.random()), p = proj(x + (Math.random() - 0.5) * 0.5, Math.random() * 1.2, z + (Math.random() - 0.5) * 0.5); GR.push({ x: p[0], y: p[1], vx: Math.cos(a) * q, vy: Math.sin(a) * q - v * 0.5, l: 0, d: 0.5 + Math.random() * 0.9, k: (Math.random() * CH.length) | 0, s: Math.random() < 0.18 ? 2 : col === "w" ? 0 : 1 }); } };
 const draw = (dt) => {
@@ -142,7 +172,7 @@ const draw = (dt) => {
       let b = 1e9, v = 0; const tz = ((cam.z > 0 ? EDGE : -EDGE) - cam.z) / d[2], tx = ((cam.x > 0 ? EDGE : -EDGE) - cam.x) / d[0], yz = cam.y + d[1] * tz, yx = cam.y + d[1] * tx;
       if (tz > 0 && yz <= 0 && yz > -SLAB && Math.abs(cam.x + d[0] * tz) <= EDGE) { b = tz; v = 0.17; } if (tx > 0 && tx < b && yx <= 0 && yx > -SLAB && Math.abs(cam.z + d[2] * tx) <= EDGE) { b = tx; v = 0.12; } if (b < 1e9) D0[i] = v; continue; }
     if (ax > 4 || az > 4) { D0[i] = ax < 4.1 && az < 4.1 ? 0.4 : 0.09; continue; }
-    const q = Math.floor(x + 4), k = Math.floor(z + 4), s = FILES[q] + (8 - k), lt = (q + k) % 2 === 0, u = Math.abs(x + 4 - q - 0.5), w = Math.abs(z + 4 - k - 0.5), rim = Math.max(u, w), lit = 1 - 0.7 * SH[((z + 5) * LM + 0.5 | 0) * SHN + ((x + 5) * LM + 0.5 | 0)];
+    const q = Math.floor(x + 4), k = Math.floor(z + 4), s = FILES[q] + (8 - k), lt = (q + k) % 2 === 0, u = Math.abs(x + 4 - q - 0.5), w = Math.abs(z + 4 - k - 0.5), rim = Math.max(u, w), lit = 1 - 0.7 * (1 - fl) * SH[((z + 5) * LM + 0.5 | 0) * SHN + ((x + 5) * LM + 0.5 | 0)];
     let v = (lt ? 0.42 : 0.1) + (mark[s] ? 0.24 : 0); v *= lit;
     if (chk && chk.square === s) { HOT[i] = 1; v = rim > 0.4 ? 0.95 : 0.4; }
     if (sel === s && rim > 0.4) v = 0.95; else if (ring && cur === s && rim > 0.36) v = 1; else if (dots.has(s)) { if (full.has(s) ? rim > 0.39 : u * u + w * w < 0.035) v = 1; else if (hover === s) v = Math.max(v, 0.5); }
@@ -150,11 +180,13 @@ const draw = (dt) => {
   }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); NK.stamp(g, A, D0, HOT, cols, rows, cw, ch, 0.04);
   g.setTransform(dpr, 0, 0, dpr, M * dpr, M * dpr);
-  g.font = "400 " + (N > 420 ? 11 : 9) + 'px "Share Tech Mono", monospace'; g.fillStyle = "#d3d4d9"; g.textAlign = "center"; g.textBaseline = "middle"; const back = me === "w" ? 1 : -1;
+  g.font = "400 " + (N > 420 ? 11 : 9) + 'px "Share Tech Mono", monospace'; g.fillStyle = "#d3d4d9"; g.textAlign = "center"; g.textBaseline = "middle"; const back = Math.cos(cam.turn) >= -0.001 ? 1 : -1;
   for (let i = 0; i < 8; i++) { let p = proj(i - 3.5, 0, 4.22 * back); g.fillText(FILES[i], p[0], p[1]); p = proj(-4.22 * back, 0, i - 3.5); g.fillText(8 - i, p[0], p[1]); }
   /* the pieces, the furthest first */
   SEEN.length = 0; for (const o of MEN) o.p = proj(o.x, o.y, o.z); MEN.sort((a, b) => b.p[2] - a.p[2]);
-  for (const o of MEN) { if (o.a === 0) continue; const S = sprite(o.m.type, o.m.color, elev(o.z), turn, o.tilt || 0), k = (cam.f / o.p[2] / S.u) * (hover === o.m.square && !drag && !o.tilt ? 1.06 : 1), q = { s: o.m.square, S, k, x: o.p[0] - S.ox * k, y: o.p[1] - S.oy * k }; SEEN.push(q); g.drawImage(S.c, q.x, q.y, S.w * k, S.h * k); }
+  const ink = clamp(fl * 2.4 - 1.2);   /* from solid to flat */
+  for (const o of MEN) { if (o.a === 0) continue; if (ink > 0) { const u = (cam.f / o.p[2]) * (1 + 0.16 * Math.min(1, o.y)) * (hover === o.m.square && !drag && !o.tilt ? 1.06 : 1); g.save(); g.globalAlpha = ink * (o.a === undefined ? 1 : o.a); g.translate(o.p[0], o.p[1]); if (o.tilt) g.rotate(o.tilt); g.drawImage(icon(o.m.color + o.m.type.toUpperCase(), Math.round(((cam.f / cam.far) || 1) * dpr)), -u / 2, -u / 2, u, u); g.restore(); if (ink === 1) continue; g.globalAlpha = 1 - ink; }
+    const S = sprite(o.m.type, o.m.color, elev(o.x, o.z), cam.turn - lean.x * (1 - fl), o.tilt || 0), k = (cam.f / o.p[2] / S.u) * (hover === o.m.square && !drag && !o.tilt ? 1.06 : 1), q = { s: o.m.square, S, k, x: o.p[0] - S.ox * k, y: o.p[1] - S.oy * k }; if (fl < 0.5) SEEN.push(q); g.drawImage(S.c, q.x, q.y, S.w * k, S.h * k); g.globalAlpha = 1; }
   if (GR.length) { const K = NK.charAtlas(400, 11, CH, STY); for (let i = GR.length - 1; i >= 0; i--) { const p = GR[i]; p.l += dt / p.d; if (p.l >= 1) { GR[i] = GR[GR.length - 1]; GR.pop(); continue; } p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - p.l * p.l; K.put(g, p.k, p.s, p.x, p.y); } g.globalAlpha = 1; busy = true; }
   return busy;
 };
@@ -212,7 +244,7 @@ const play = (from, dest, slide) => {
 };
 const choose = (from, dest) => {   /* a pawn at the end of the board */
   shut(); const P = spot(dest), q0 = proj(P[0], 0, P[1]), S = clamp(N / 8, 44, 64); promo = document.createElement("div"); promo.className = "duel__pr"; promo.setAttribute("role", "group"); promo.setAttribute("aria-label", T("duel.promo")); promo.style.left = clamp(q0[0] - 2 * S, 0, N - 4 * S - 2) + "px"; promo.style.top = Math.max(0, q0[1] - S * 0.5) + "px"; promo.style.setProperty("--ps", S + "px");
-  for (const k of "qrbn") { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", T("duel.n." + k)); b.appendChild(portrait(k, me, Math.round(S * dpr))); b.addEventListener("click", () => { shut(); make({ from, to: dest, promotion: k }); if (!finish()) reply(); }); promo.appendChild(b); }
+  for (const k of "qrbn") { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", T("duel.n." + k)); b.appendChild(flat ? icon(me + k.toUpperCase(), Math.round(S * dpr) + 1) : portrait(k, me, Math.round(S * dpr))); b.addEventListener("click", () => { shut(); make({ from, to: dest, promotion: k }); if (!finish()) reply(); }); promo.appendChild(b); }
   promo.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); shut(); sel = null; to = []; show(); } });
   box.appendChild(promo); promo.firstChild.focus({ preventScroll: true });
 };
@@ -224,8 +256,13 @@ const touch = (s) => {   /* a square chosen: with a click, a finger or Enter */
 
 const where = (e) => { const r = grid.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * N, ((e.clientY - r.top) / r.height) * NH]; };
 const sqAt = (p) => pick(p[0], p[1]);
-grid.addEventListener("pointerdown", (e) => { if (e.button || e.pointerType === "touch" || !game) return; const p = where(e), s = sqAt(p); if (!s) return; const was = sel; if (!(sel && to.includes(s)) && take(s)) { drag = { from: s, x: p[0], y: p[1], x0: p[0], y0: p[1], on: false, was }; engine().catch(() => {}); } });
+grid.addEventListener("pointerdown", (e) => { if (e.button || e.pointerType === "touch" || !game) return; const p = where(e), s = sqAt(p); const was = sel; if (s && !(sel && to.includes(s)) && take(s)) { drag = { from: s, x: p[0], y: p[1], x0: p[0], y0: p[1], on: false, was }; engine().catch(() => {}); } });
+/* going round the board: by dragging it, anywhere but a piece of one's own (with a finger, sideways and from anywhere: up and down still moves the page) */
+grid.addEventListener("pointerdown", (e) => { if (e.button || flat || drag || !e.isPrimary) return; roll = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
+const letGo = (e) => { if (!roll || e.pointerId !== roll.id) return; if (roll.on) { press = performance.now(); grid.style.cursor = ""; } roll = null; };
+addEventListener("pointerup", letGo, { passive: true }); addEventListener("pointercancel", letGo, { passive: true });
 addEventListener("pointermove", (e) => {
+  if (roll && e.pointerId === roll.id) { const dx = e.clientX - roll.x, dy = e.clientY - roll.y; if (!roll.on && Math.hypot(dx, dy) > 6) { roll.on = orb.own = true; shut(); hover = null; grid.style.cursor = "grabbing"; } if (roll.on) { roll.x = e.clientX; roll.y = e.clientY; orb.tx -= dx * 0.009; orb.ty = clamp((orb.ty === null ? PITCH() : orb.ty) + dy * 0.006, 0.3, 1.4); return; } }
   if (e.pointerType === "touch") return; if (drag) { [drag.x, drag.y] = where(e); if (!drag.on && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 5) drag.on = true; if (drag.on) dirty = true; return; }
   if (!was) return; lean.tx = clamp(e.clientX / NK.VW) - 0.5; lean.ty = clamp(e.clientY / NK.VH) - 0.5;
   const s = A && grid.contains(e.target) ? sqAt(where(e)) : null; if (s !== hover) { hover = s; dirty = true; const m = s && men().find((q) => q.square === s); grid.style.cursor = s && to.includes(s) ? "pointer" : m && m.color === me && mine() ? "grab" : ""; }
@@ -242,7 +279,13 @@ grid.addEventListener("keydown", (e) => {
   else if (e.key === "Escape" && sel) { e.preventDefault(); e.stopPropagation(); sel = null; to = []; show(); }
 });
 root.querySelector("[data-new]").addEventListener("click", fresh);
-root.querySelector("[data-side]").addEventListener("click", () => { me = me === "w" ? "b" : "w"; if (reduced) { turn = cam.turn = home(); look(); } layoutAt = 0; dirty = true; fresh(); });
+root.querySelector("[data-side]").addEventListener("click", () => { me = me === "w" ? "b" : "w"; if (reduced) turn = home(); moved = true; dirty = true; fresh(); });
+
+/* flat or solid, and the view */
+const dims = [...root.querySelectorAll("[data-dim]")], show3 = () => { dims.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.dim === "2") === flat))); root.classList.toggle("is-2d", flat); };
+dims.forEach((b) => b.addEventListener("click", () => { flat = b.dataset.dim === "2"; shut(); roll = null; show3(); size(); moved = true; try { localStorage.setItem("nk-duel", flat ? "2" : "3"); } catch (e) {} }));
+root.querySelector("[data-view]").addEventListener("click", () => { shut(); orb.v = orb.own ? 0 : (orb.v + 1) % VIEWS.length; orb.own = false; orb.x -= Math.round(orb.x / (2 * Math.PI)) * 2 * Math.PI; [orb.tx, orb.ty] = VIEWS[orb.v]; moved = true; });
+try { flat = localStorage.getItem("nk-duel") === "2"; } catch (e) {} fl = flat ? 1 : 0; show3();
 
 let was = false, chk = 0, spin = 0, moved = false, layoutAt = null, slow = 0;   /* slow: what a drawing costs, in ms; on a slow machine the camera keeps still */
 NK.onFrame((t, dt) => {
@@ -251,12 +294,20 @@ NK.onFrame((t, dt) => {
   if (!was || t - chk > 0.6) { chk = t; size(); if (!was) bringRules().catch(() => {}); was = true; } if (!A) return;
   if (intro < 1) { intro = Math.min(1, intro + dt / 1.1); dirty = true; }
   /* the camera: round to the other side when the visitor changes colour, and a little after the mouse */
-  if (!reduced) { const far = Math.abs(home() - turn), e = 1 - Math.exp(-dt * 5); if (far > 0.001) { turn += clamp(home() - turn, -dt * 3.2, dt * 3.2) * Math.min(1, 0.12 + far * 1.6); moved = true; } if (!drag && slow < 14) { const u = lean.tx * -0.16 - lean.x, v = lean.ty * -0.07 - lean.y; if (Math.abs(u) + Math.abs(v) > 0.002) { lean.x += u * e; lean.y += v * e; moved = true; } } }
-  if (moved) { cam.turn = turn + lean.x; look(); dirty = true; moved = false; layoutAt = t + 0.15; } if (layoutAt !== null && t >= layoutAt) { layout(); layoutAt = null; }
+  const goal = orb.ty === null ? PITCH() : orb.ty, y0 = tall(), far = Math.abs(home() - turn), away = Math.abs(orb.tx - orb.x) + Math.abs(goal - y0), e = 1 - Math.exp(-dt * 5), k = 1 - Math.exp(-dt * 11);
+  if (reduced) { if (moved || away || fl !== +flat) { turn = home(); orb.x = orb.tx; orb.y = goal; fl = +flat; moved = true; } }
+  else {
+    if (far > 0.001) { turn += clamp(home() - turn, -dt * 3.2, dt * 3.2) * Math.min(1, 0.12 + far * 1.6); moved = true; }
+    if (away > 0.001) { const q = roll ? k : e; orb.x += (orb.tx - orb.x) * q; orb.y = y0 + (goal - y0) * q; moved = true; }
+    if (fl !== +flat) { fl = clamp(fl + (flat ? 1 : -1) * dt / 0.7); moved = true; }
+    if (!drag && !(roll && roll.on) && !flat && slow < 14) { const u = lean.tx * -0.16 - lean.x, v = lean.ty * -0.07 - lean.y; if (Math.abs(u) + Math.abs(v) > 0.002) { lean.x += u * e; lean.y += v * e; moved = true; } }
+  }
+  const busy = !reduced && (far > 0.02 || away > 0.02 || fl !== +flat); if (busy !== rolling) { rolling = busy; dirty = true; }   /* (while it turns, the pieces are traced more roughly) */
+  if (moved) { look(); dirty = true; moved = false; layoutAt = t + 0.15; } if (layoutAt !== null && t >= layoutAt) { layout(); layoutAt = null; }
   if (dirty) { const t0 = performance.now(), n = PIC.size; dirty = draw(dt) || !!(drag && drag.on); if (PIC.size === n) slow += (performance.now() - t0 - slow) * 0.1; }   /* (a drawing that had to trace new pieces does not count) */
 });
 I.onLang(() => { words(); say(said); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { A = null; dirty = true; });
 words(); say("duel.you");
-NK.duel = { get game() { return game; }, get over() { return over; }, get thinking() { return thinking; }, load: async (fen) => { await fresh(); game.load(fen); fen0 = fen; show(); }, touch, get cost() { return slow; }, point: (s) => { const [x, z] = spot(s), p = proj(x, 0, z), r = grid.getBoundingClientRect(); return [r.left + (p[0] / N) * r.width, r.top + (p[1] / NH) * r.height]; } };
+NK.duel = { get game() { return game; }, get over() { return over; }, get thinking() { return thinking; }, load: async (fen) => { await fresh(); game.load(fen); fen0 = fen; show(); }, touch, get cost() { return slow; }, get view() { return { turn: cam.turn, pitch: cam.pitch, flat: fl, rolling }; }, point: (s) => { const [x, z] = spot(s), p = proj(x, 0, z), r = grid.getBoundingClientRect(); return [r.left + (p[0] / N) * r.width, r.top + (p[1] / NH) * r.height]; } };
 })();
