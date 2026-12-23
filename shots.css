@@ -12,6 +12,7 @@
 }
 /* in a project's words, on a phone and on the flat page */
 .pd__shots{display:none;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+html.tall .shots{background:#000}
 html.tall .pd__shots,html.short .pd__shots,html.flat .pd__shots{display:grid}
 html.tall .shotb,html.short .shotb,html.flat .shotb{display:none}
 /* the viewer: the picture on black, with its words and three buttons under it */

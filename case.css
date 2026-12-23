@@ -13,7 +13,7 @@
 .case__p .btn{position:absolute;left:16px;bottom:16px;min-height:44px}
 .case__p:hover .btn,.case__p:focus-visible .btn{background:#fff;color:#000;border-color:#fff}
 .case__p:focus-visible img{border-color:#fff}
-.casebox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fff;background:rgba(0,0,0,.96);overflow-y:auto;overscroll-behavior:contain;
+.casebox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fff;background:#000;overflow-y:auto;overscroll-behavior:contain;
   padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(32px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
 .casebox::backdrop{background:transparent}
 .casebox__in{max-width:940px;margin:0 auto}

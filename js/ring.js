@@ -38,11 +38,19 @@ NK.boot(() => {
     labs.classList.toggle("is-pick", sel >= 0); lab.forEach((b, k) => { b.setAttribute("aria-label", I.t("ring.open", { name: D.projects[k].name })); b.classList.toggle("on", k === sel); b.setAttribute("aria-pressed", String(k === sel)); }); labW = lab.map((b) => b.offsetWidth || 120);
   };
   /* on a phone the layers sit under the ring: the caption at the bottom, a project between the (smaller) ring and the dock */
+  /* the ring keeps to the room between the top bar and those words, whatever the phone and the language, so nothing is written over it: BAND is that room, with the caption
+     and with a project open (js: [y, r]) */
+  const BAND = { rest: null, open: null };
   const placeTall = () => {
-    if (!NK.tall) return; const H = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44;
+    if (!NK.tall) return; const W = NK.VW, H = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, bar = $(".hud-r"), top = Math.max(50, bar ? bar.getBoundingClientRect().bottom : 0) + 8;
     const low = H - dock - 66;   /* (round 21: above the way back to the worlds, bottom left) */
-    if (pi) { const h = pi.el.offsetHeight || 220; pi.pt[1] = (low - h / 2 - H / 2) / H; }
-    pd.forEach((it) => { if (it) it.pt[1] = (0.37 * H + low) / 2 / H - 0.5; });
+    if (pi) {
+      const h = pi.el.offsetHeight || 220, end = low - h; pi.pt[1] = (low - h / 2 - H / 2) / H;
+      const r = clamp((end - top) / 2.16, 60, Math.min(W * 0.42, H * 0.27)); BAND.rest = [(top + end) / 2, r];
+      labs.style.setProperty("--core", Math.round(clamp(r * 0.17, 15, 24)) + "px");
+    }
+    const ro = Math.min(W * 0.3, H * (H < 720 ? 0.1 : 0.125)), from = top + ro * 2.06 + 4; BAND.open = [top + ro * 1.03, ro];
+    pd.forEach((it) => { if (it) { it.el.style.setProperty("--pdh", Math.round(low - from) + "px"); it.pt[1] = (from + low) / 2 / H - 0.5; } });
   };
   /* round 28: on a phone the row of projects (one line, it scrolls sideways) brings the one you are in into view, and fades out on the side where there are more */
   const rowEdge = (row) => { const max = row.scrollWidth - row.clientWidth; row.style.setProperty("--fl", row.scrollLeft > 2 ? "28px" : "0px"); row.style.setProperty("--fr", row.scrollLeft < max - 2 ? "28px" : "0px"); };
@@ -86,7 +94,7 @@ NK.boot(() => {
 
   /* ───────── the torus of characters (lit by a light, z-buffered), one segment per project ───────── */
   /* where the ring lives in the work (wide: on the right; tall: in the middle, shrinking upward when a project is open) */
-  const home = () => { const W = NK.VW, H = NK.VH, tall = NK.tall; return { x: tall ? W * 0.5 : W * 0.7, y: tall ? lerp(H * 0.4, H * 0.215, open) : H * 0.52, r: tall ? lerp(Math.min(W * 0.42, H * 0.27), Math.min(W * 0.3, H * 0.15), open) : Math.min(W * 0.25, H * 0.36) }; };
+  const home = () => { const W = NK.VW, H = NK.VH, tall = NK.tall; if (tall && BAND.rest) { const a = BAND.rest, b = BAND.open; return { x: W * 0.5, y: lerp(a[0], b[0], open), r: lerp(a[1], b[1], open) }; } return { x: tall ? W * 0.5 : W * 0.7, y: tall ? lerp(H * 0.4, H * 0.215, open) : H * 0.52, r: tall ? lerp(Math.min(W * 0.42, H * 0.27), Math.min(W * 0.3, H * 0.15), open) : Math.min(W * 0.25, H * 0.36) }; };
   /* the top of the open layer, read about ten times a second, not on every drawing (each read forced a layout in the middle of the frame; round 27) */
   const layTop = (l) => { const now = performance.now(); if (!l.tT || now - l.tT > 100 || l.tS !== sel) { l.tTop = l.el.getBoundingClientRect().top; l.tT = now; l.tS = sel; } return l.tTop; };
   const drawRing = (T, hv, withLabels) => {
