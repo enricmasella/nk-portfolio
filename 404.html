@@ -13,17 +13,16 @@
 <!-- every address here starts at the root: this page answers at any depth (/x, /x/y/z) -->
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/secrets.css">
+<link rel="stylesheet" href="/system.css">
 <style>
 .nf{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:clamp(10px,2vh,18px);padding:24px max(20px,var(--pad));text-align:center}
 .nf__cv{display:block;width:min(720px,92vw);height:clamp(150px,44vh,420px)}
 .nf__n{font:700 clamp(64px,11vw,140px)/.86 var(--disp);letter-spacing:.02em}
-.nf__h{display:block;margin-top:14px;font:400 13px/1.4 var(--mono);letter-spacing:.08em;color:var(--steel4)}
+.nf__h{display:block;margin-top:14px;font:400 13px/1.4 var(--mono);letter-spacing:.04em;color:var(--steel4)}
 .nf__say{font-size:clamp(15px,1.4vw,19px);line-height:1.5;max-width:44ch;min-height:1.5em}
-.nf__p{font-size:12px;letter-spacing:.06em;color:var(--steel4)}
+.nf__p{font-size:13px;letter-spacing:.04em;color:var(--steel4)}
 .nf__p::before{content:"> ";color:var(--red)}
 .nf__go{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.nf__go .btn{min-height:44px}
-.nf__go .btn:first-child{border-color:rgba(255,26,26,.8)}
 @media (max-height:480px){.nf__cv{height:32vh}.nf__n{font-size:48px}.nf{gap:8px;padding-block:12px}.nf__h{margin-top:4px}}
 </style>
 <script defer src="/js/translations.js"></script>
@@ -40,7 +39,7 @@
   <p class="nf__say" data-i18n="nf.say">There is nothing here, mortal. ??? has already eaten this page.</p>
   <p class="nf__p" data-i18n="nf.pick">go back while you can</p>
   <nav class="nf__go">
-    <a class="btn" href="/" data-to="/?"><span data-i18n="stage.home">start</span></a>
+    <a class="btn btn--main" href="/" data-to="/?"><span data-i18n="stage.home">start</span></a>
     <a class="btn" href="/simple.html" data-to="/simple.html?"><span data-i18n="simple.btn">simple mode</span></a>
     <a class="btn" href="/?mode=chat" data-to="/?mode=chat&amp;"><span data-i18n="stage.chat.name">chat mode</span></a>
   </nav>
