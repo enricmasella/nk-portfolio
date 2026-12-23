@@ -114,21 +114,23 @@ const names = { drums, keys };
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * dpr)); c.height = Math.max(1, Math.ceil(h * dpr)); const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, x]; };
 /* what is lit has some body under its characters, so a white key reads as white and a black one as black */
 const body = (x, D, w, h, cw, ch, ink, k) => { for (let i = 0; i < w * h; i++) if (D[i] > 0.3) { x.fillStyle = "rgba(" + ink + "," + (k * D[i] * D[i]).toFixed(2) + ")"; x.fillRect((i % w) * cw, ((i / w) | 0) * ch, cw + 0.2, ch + 0.2); } };
-const trace = (name) => {
+/* (in parts, a yield between them: the whole of it took a tenth of a second on a phone, in the middle of the scroll that brings it) */
+const tracing = function* (name) {
   const K = names[name](), cp = Math.cos(K.pitch), sp = Math.sin(K.pitch), A = NK.glyphs(W < 420 ? 4 : 5, false, true), cw = A.cw, ch = A.ch;
   /* how big it can be: the box of all its solids on the screen */
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const see = (x, y, z, r) => { const X = x, Y = y * cp - z * sp; x0 = Math.min(x0, X - r); x1 = Math.max(x1, X + r); y0 = Math.min(y0, Y - r * 0.8); y1 = Math.max(y1, Y + r * 0.8); };
   for (const p of K.pieces) for (const s of p.solids) if (s.t === "b") for (const x of [s.x0, s.x1]) for (const y of [s.y0, s.y1]) for (const z of [s.z0, s.z1]) see(x, y, z, 0); else { see(s.x, s.y, s.z, s.r); see(s.x + s.ax * s.h, s.y + s.ay * s.h, s.z + s.az * s.h, s.r); }
   const k = Math.min(W / (x1 - x0), H / (y1 - y0)), X0 = W / 2 - ((x0 + x1) / 2) * k, Y0 = H / 2 + ((y0 + y1) / 2) * k, cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), ids = new Int8Array(cols * rows).fill(-1), zb = new Float32Array(cols * rows).fill(1e9), cells = [];
   const at = (x, y, z) => [X0 + x * k, Y0 - (y * cp - z * sp) * k];
-  K.pieces.forEach((p, n) => {
+  for (const [n, p] of K.pieces.entries()) {
     const V = new Float32Array(cols * rows); let c0 = cols, c1 = 0, r0 = rows, r1 = 0;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) { if (r % 12 === 11) yield; for (let c = 0; c < cols; c++) {
       const X = ((c + 0.5) * cw - X0) / k, Y = (Y0 - (r + 0.5) * ch) / k; let best = null, m = null;
       for (const s of p.solids) { const h = hit(s, X, Y * cp + 400 * sp, -Y * sp + 400 * cp, 0, -sp, -cp); if (h && (!best || h.t < best.t)) { best = h; m = s.mat; } }
       if (!best) continue; const q = r * cols + c; V[q] = clamp(m(best) + (NK.hash(c, r + n * 31) - 0.5) * 0.07, 0.05, 0.99); if (p.code && (best.t < zb[q] || name === "keys")) { zb[q] = best.t; ids[q] = n; }
       c0 = Math.min(c0, c); c1 = Math.max(c1, c); r0 = Math.min(r0, r); r1 = Math.max(r1, r);
-    }
+    } }
+    yield;
     const w = c1 - c0 + 1, h = r1 - r0 + 1, D = new Float32Array(w * h), HOT = new Uint8Array(w * h).fill(1), BK = new Uint8Array(w * h);
     for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { const v = V[(r + r0) * cols + c + c0]; D[r * w + c] = v; BK[r * w + c] = v ? 1 : 0; }
     p.x = c0 * cw; p.y = r0 * ch; p.w = w * cw; p.h = h * ch;
@@ -136,10 +138,13 @@ const trace = (name) => {
     const L = D.map((v) => (v ? Math.min(0.99, v * 0.7 + 0.4) : 0)); body(bx, L, w, h, cw, ch, "255,26,26", 0.62); NK.stamp(bx, A, L, HOT, w, h, cw, ch, 0.03, BK); p.a = a; p.b = b; p.e = 0; p.wob = 0; p.wv = 0; p.dn = 0; p.held = 0;
     const s = p.solids[0]; p.c = p.label ? at(...p.label) : at(s.x + s.ax * s.h, s.y + s.ay * s.h, s.z + s.az * s.h);
     if (!p.m && s.t === "c") { p.rx = s.r * k; p.ry = s.r * k * Math.abs(s.ay * sp + s.az * cp); }
-  });
+  }
   for (let q = 0; q < ids.length; q++) if (ids[q] >= 0 && NK.hash(q, 5) < 3200 / ids.length * 1.6) cells.push((q % cols) * cw, ((q / cols) | 0) * ch);
   return Object.assign(K, { ids, cols, rows, cw, ch, cells, k });
 };
+let job = null;   /* the set being traced: { k, it } */
+const trace = (k) => { const it = job && job.k === k ? job.it : tracing(k); let r; do r = it.next(); while (!r.done); job = null; return r.value; };   /* (all of it, now) */
+const step = (ms) => { if (!job) return; const t0 = performance.now(), it = job.it; let r; do r = it.next(); while (!r.done && performance.now() - t0 < ms); if (!r.done) return; kit = SETS[job.k] = r.value; job = null; buttons(); dirty = true; };
 const LAB = { Space: () => I.t("play.space"), Semicolon: () => "ñ" };
 const label = (p) => (p.key || (LAB[p.code] ? LAB[p.code]() : p.code.slice(3))).toLowerCase();
 const NOTE = { en: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], es: ["do", "do#", "re", "re#", "mi", "fa", "fa#", "sol", "sol#", "la", "la#", "si"] };
@@ -151,16 +156,16 @@ const buttons = () => {
   box.setAttribute("aria-label", I.t("play." + kind));
 };
 const size = () => {
-  const w = box.clientWidth, h = box.clientHeight, d = NK.quality.dpr; if (!w || !h || (w === W && h === H && d === dpr && SETS[kind])) return;
-  if (w !== W || h !== H || d !== dpr) { for (const k in SETS) delete SETS[k]; W = w; H = h; dpr = d; cv.width = Math.ceil((W + 2 * M) * dpr); cv.height = Math.ceil((H + 2 * M) * dpr); cv.style.width = W + 2 * M + "px"; cv.style.height = H + 2 * M + "px"; cv.style.left = cv.style.top = -M + "px"; }
-  kit = SETS[kind] || (SETS[kind] = trace(kind)); buttons(); dirty = true;
+  const w = box.clientWidth, h = box.clientHeight, d = NK.quality.dpr; if (!w || !h || (w === W && h === H && d === dpr && (SETS[kind] || job))) return;
+  if (w !== W || h !== H || d !== dpr) { job = null; for (const k in SETS) delete SETS[k]; W = w; H = h; dpr = d; cv.width = Math.ceil((W + 2 * M) * dpr); cv.height = Math.ceil((H + 2 * M) * dpr); cv.style.width = W + 2 * M + "px"; cv.style.height = H + 2 * M + "px"; cv.style.left = cv.style.top = -M + "px"; }
+  kit = SETS[kind] || null; if (kit) { buttons(); dirty = true; } else { let_all(); job = { k: kind, it: tracing(kind) }; }
 };
 
 /* ───────── playing ───────── */
 const CH = ".:+*=#%&@", STY = ["#fff", "#ff1a1a", "#8f9199"];
 const fly = (x, y, n, sp, up, red) => { if (reduced) return; for (let i = 0; i < n && GR.length < 900; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random()); GR.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55 - up * (0.4 + Math.random()), l: 0, d: 0.5 + Math.random() * 0.8, k: (Math.random() * CH.length) | 0, s: Math.random() < red ? 1 : Math.random() < 0.6 ? 0 : 2, g: 520 }); } };
 const strike = (n, alt, vol = 1) => {
-  const p = kit.pieces[n]; if (!p || !p.code || morph) return; const id = alt || p.id;
+  const p = kit && kit.pieces[n]; if (!p || !p.code || morph) return; const id = alt || p.id;
   let v = null; try { v = sound(id, vol, p.pan); } catch (e) {}
   p.e = 1; dirty = true; api.log.push(id); if (api.log.length > 60) api.log.shift();
   played.add(kind); if (played.size === 2 && NK.secrets) NK.secrets.find("band");
@@ -171,7 +176,7 @@ const strike = (n, alt, vol = 1) => {
   return v;
 };
 let push = 0; const played = new Set();
-const press = (who, n, alt) => { const o = held.get(who); if (o && o.n === n) return; if (o) lift(who); const p = kit.pieces[n]; if (!p || !p.code) { held.set(who, { n: -1 }); return; } const v = strike(n, alt); p.held++; held.set(who, { n, v, p }); };
+const press = (who, n, alt) => { const o = held.get(who); if (o && o.n === n) return; if (o) lift(who); const p = kit && kit.pieces[n]; if (!p || !p.code) { held.set(who, { n: -1 }); return; } const v = strike(n, alt); p.held++; held.set(who, { n, v, p }); };
 const lift = (who) => { const o = held.get(who); if (!o) return; held.delete(who); if (o.p) { o.p.held = Math.max(0, o.p.held - 1); if (o.p.m && o.v) o.v.stop(0.09); dirty = true; } };
 function let_all() { [...held.keys()].forEach(lift); }
 
@@ -195,7 +200,7 @@ addEventListener("keyup", (e) => lift("k" + e.code)); addEventListener("blur", l
 /* from one instrument to the other: what is there comes apart and its characters build the next one */
 const pick = (k) => {
   if (k === kind || morph || !names[k]) return; let_all(); const was = kit; kind = k; root.querySelectorAll("[data-inst]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.inst === k)));
-  if (!was) return; kit = SETS[k] || (SETS[k] = trace(k)); RINGS.length = 0; warm(); buttons(); dirty = true;
+  if (!was) { job = null; return; } kit = SETS[k] || (SETS[k] = trace(k)); RINGS.length = 0; warm(); buttons(); dirty = true;
   if (!reduced) { const a = was.cells, b = kit.cells, n = Math.max(a.length, b.length) / 2, q = []; for (let i = 0; i < n; i++) { const u = ((i * 7919) % (a.length / 2)) * 2, v = ((i * 6101) % (b.length / 2)) * 2; q.push([a[u], a[u + 1], b[v], b[v + 1], Math.random() * 0.35, (Math.random() - 0.5) * 220, (Math.random() - 0.7) * 190, (Math.random() * CH.length) | 0, Math.random() < 0.22 ? 1 : 0]); } morph = { q, was, c: 0 }; root.classList.add("is-turning"); }
 };
 root.querySelector(".band__t").addEventListener("click", (e) => { const b = e.target.closest("[data-inst]"); if (b) pick(b.dataset.inst); });
@@ -230,8 +235,8 @@ const draw = (dt) => {
 let was = false, chk = 0;
 NK.onFrame((t, dt) => {
   if (push > 0.0005) { const d = push * (1 - Math.exp(-dt * 7)); push -= d; B.hph += d; }
-  const on = NK.play.at(root) || (!!root.closest(".it") && root.closest(".it").style.visibility !== "hidden" && B.at === "about"); if (!on) { if (was) let_all(); was = false; return; }
-  if (!was || t - chk > 0.6) { chk = t; size(); if (!was) warm(); was = true; } if (!kit || !dirty) return; dirty = draw(dt);
+  const on = NK.play.at(root) || (!!root.closest(".it") && root.closest(".it").style.visibility !== "hidden" && B.at === "about"); if (!on) { if (was) let_all(); was = false; if (!kit && B.at === "about" && !B.fly) { if (!job && t - chk > 0.4) { chk = t; size(); } step(4); } return; }   /* (on the way to it: it is made ready) */
+  if (!was || t - chk > 0.6) { chk = t; size(); if (!was) warm(); was = true; } step(6); if (!kit || !dirty) return; dirty = draw(dt);
 });
 const relabel = () => { if (kit) buttons(); }; I.onLang(relabel);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in SETS) delete SETS[k]; W = 0; });
