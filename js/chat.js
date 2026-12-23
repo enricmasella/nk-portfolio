@@ -78,13 +78,15 @@ const choices = () => {
 /* ───────── the AI on the server (api/chat.js): it is asked once whether it is on, when the chat opens; without it the chat works the same, by rules ───────── */
 const API = "/api/chat"; let isOn = null;
 const timed = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-const serverOn = () => (isOn ||= !/^http/.test(location.protocol) ? Promise.resolve(false) : fetch(API, { signal: timed(6000) }).then((r) => (r.ok ? r.json() : null)).then((o) => !!(o && o.on)).catch(() => false).then((on) => { if (on) notice(); return on; }));
+const serverOn = () => (isOn ||= !/^http/.test(location.protocol) ? Promise.resolve(false) : fetch(API, { signal: timed(6000) }).then((r) => (r.ok ? r.json() : null)).then((o) => !!(o && o.on) && guard()).catch(() => false).then((on) => { if (on) notice(); return on; }));
+const guard = () => new Promise((ok) => { const s = document.createElement("script"); s.src = "js/botid.js"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.append(s); });   /* (BotID, made by build.mjs: it signs what is sent to API, and unsigned questions are turned away) */
 const notice = () => { const p = $("#chat-p"); if (!p) return; p.dataset.i18n = "chat.privacy.ai"; p.className = "chatx__p"; I.applyDom(p.parentNode); };   /* (what you type leaves the browser: it says so, in sight) */
 const serverAnswer = async (q) => {
   if (!(await serverOn())) return null;
   try {
     const past = turns.slice(0, -1).filter((n) => n.a).slice(-6).map((n) => ({ q: n.q, a: n.a.type.text }));
-    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: I.getLang(), turns: past }), signal: timed(14000) });
+    const late = timed(14000), stop = new Promise((ok, no) => late.addEventListener("abort", no));   /* (BotID may wait before the request even leaves, and there the signal does nothing) */
+    const r = await Promise.race([fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: I.getLang(), turns: past }), signal: late }), stop]);
     return r.ok ? said(await r.json(), "chat.ai.web") : null;
   } catch (e) { return null; }
 };

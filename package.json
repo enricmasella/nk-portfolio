@@ -10,7 +10,8 @@
     "preview": "npm run build && npx serve dist"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1"
+    "@vercel/analytics": "^2.0.1",
+    "botid": "^1.5.17"
   },
   "keywords": [
     "portfolio",
