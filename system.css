@@ -13,7 +13,8 @@ html.short{--title:26px}
 
 /* ───────── buttons ───────── */
 .btn,.hud-gh,.hud-home,.hud-modeb,.hud-term,.rdet__x,.nextw,html.tall .back-w,.full{border:1px solid var(--l3);background:#000;color:#fff;font-size:13px;letter-spacing:.04em;transition:background .2s,color .2s,border-color .2s,opacity .35s,transform .35s cubic-bezier(.16,1,.3,1)}
-.btn{min-height:var(--btn);padding:0 16px;justify-content:center;white-space:nowrap}
+:is(.btn,.casebox .btn,.shots__k .btn,.case__p .btn,.duel__v .btn,.duel__k .btn){min-height:var(--btn)}
+.btn{padding:0 16px;justify-content:center;white-space:nowrap}
 .rdet__x{min-height:32px;padding:0 10px}
 .hud-gh,.hud-home,.hud-modeb,.hud-term,.full{font-size:12px}
 .hud-x .hud-home,.hud-x .hud-modeb{min-height:32px}
