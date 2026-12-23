@@ -1,148 +1,30 @@
-# projects
-en qué cosas has estado currando | qué aplicaciones has sacado
-quins projectes tens publicats | què has creat
-what have you made so far | any examples of things you've built
-# project:pkc
-la página esa del campeonato de kart amateur | qué hiciste para los de protecsol
-allò de les curses de karts d'empuriabrava | qui és protecsol
-the go-kart league website | what did you build for protecsol
-# project:chess
-tu herramienta de ajedrez qué ofrece | me interesa lo del ajedrez
-aquella eina per practicar obertures | vull saber coses del nk chess
-does your chess app teach openings | that opening trainer of yours
-# project:uni
-la web para calcular si entras en una carrera | tengo un hijo que hace la selectividad, le sirve algo tuyo
-el web per saber si t'arriba la nota | una eina per a la pau, no?
-the tool with the admission marks | something for kids finishing high school
-# project:snap
-el jueguecito de las fotos | cuántos pueden jugar a snaproulette
-allò de jugar amb fotos amb els col·legues | snaproulette de què va
-which one is the photo guessing game | can I play snaproulette with my mates
-# project:nko
-lo del bichito que vive en la pantalla | nko es un gato?
-el company d'escriptori què fa | parla'm del nko
-that little creature on the desktop | what can nko do
-# skills
-cuál es tu fuerte programando | has tocado laravel alguna vez
-de quines eines disposes per programar | tens idea de react
-which programming languages do you use | what's your strongest technology
-# contact
-cuál es la mejor forma de localizarte | quiero mandarte un mensaje
-com m'hi poso en contacte | tens instagram?
-where can I drop you a line | how can I get hold of you
-# cv
-tienes un pdf con tu trayectoria | me descargo tu currículum dónde
-m'agradaria tenir el teu cv | on és el currículum
-send me your résumé | is there a pdf of your cv
-# avail
-aceptas encargos ahora mismo | tenemos una vacante, te interesaría
-agafes projectes nous | necessitem un programador, t'hi apuntaries
-are you taking on new clients | we have an opening for a junior dev, interested
-# langs
-te defiendes en inglés | en qué idiomas podemos hablar
-saps parlar anglès | quants idiomes tens
-how's your english | which languages can we talk in
-# about
-con quién tengo el gusto | dime algo de ti
-qui hi ha darrere d'aquest web | digues-me alguna cosa de tu
-who's behind this website | what should I know about you
-# study
-qué carrera o ciclo haces | en qué andas formándote
-quin cicle fas | estudies encara?
-are you still in school | what degree or course are you doing
-# next
-qué viene después de esto para ti | dónde te ves en cinco años
-quins plans tens per a l'any que ve | cap on vols anar
-what are you planning to do next year | any goals for the future
-# hobbies
-cuando no programas a qué te dedicas | te va la fórmula 1
-fas esport | quina música toques
-what are you into besides coding | do you do any sports
-# place
-por qué zona te mueves | eres catalán
-d'on ets | de quin poble ets
-which country are you in | whereabouts do you live
-# job
-en qué empresas has estado | esto es tu primer empleo
-has estat mai en una empresa | què feies al karting
-what companies have you worked for | any professional experience
-# bot
-me contesta una máquina o tú | esto es chatgpt
-ets l'enric de veritat | això ho respon un ordinador
-is there a real person replying | which language model are you
-# private
-qué edad tienes | dónde vives exactamente, qué calle
-estàs casat | quant cobres
-how old are you | are you single
-# hi
-buenas | qué pasa tío
-hola, com va | ei bones
-hello! | good morning
-# thanks
-genial, gracias por todo | vale, adiós
-moltes gràcies, adeu | merci, molt amable
-cheers, that's all | great, thank you so much
-# pkc.why
-qué necesidad había de hacer esa web de karting | quién te encargó lo del karting
-de qui va ser la idea del web de karts | què feien abans sense el web de karting
-how did the karting job come about | what was wrong with the old way of keeping karting points
-# pkc.points
-quién suma los puntos de cada carrera | si suben mal los resultados qué pasa con la clasificación
-com se sumen els punts de cada gran premi | d'on surt la classificació
-who adds up the race points | how does the leaderboard get updated
-# pkc.minors
-mi hijo de 13 años puede correr | un chaval de 15 necesita permiso para registrarse
-el meu fill té 12 anys, s'hi pot apuntar | cal autorització dels pares
-can a 15 year old register | do parents have to sign something
-# pkc.hard
-en qué te atascaste más | qué parte se te resistió
-què se't va resistir | on et vas encallar més
-where did you get stuck | what gave you the biggest headache
-# chess.why
-qué te llevó a montar lo del ajedrez | ya existe chess.com, para qué otra
-com se't va acudir fer una eina d'escacs | què aporta el teu web d'escacs
-what's the point of your chess site | how did you come up with the chess idea
-# chess.how
-has escrito a mano todos los ejercicios de ajedrez | los ejercicios de ajedrez los genera una ia
-com has fet tants exercicis d'escacs | els exercicis d'escacs es creen sols
-did you write all those chess exercises yourself | how do the chess puzzles get generated
-# chess.check
-quién me garantiza que esas jugadas de ajedrez son buenas | hay errores en los cursos de ajedrez
-hi ha errors als cursos d'escacs | qui valida les jugades
-are the moves in the courses any good | how can I trust the openings you teach
-# chess.fail
-si la cago en una jugada me la vuelve a preguntar | cada cuánto se repasan los ejercicios
-si m'equivoco torna a sortir l'exercici | com funcionen els repassos d'escacs
-does it repeat the exercises I got wrong | how does the review system work in the chess app
-# chess.games
-le puedo pasar mis partidas de chess.com | me dice en qué fallé en mi partida
-puc pujar un pgn | analitza les meves partides?
-can I import my lichess games | will it review a game I played
-# chess.size
-cuántas aperturas tiene la web de ajedrez | nk chess es gratis, hace falta registrarse
-quantes línies hi ha als cursos d'escacs | cal registrar-se per fer servir nk chess
-how many courses does nk chess have | do I need an account for the chess site
-# stack:pkc
-la web de los karts usa php | qué base de datos tiene la karting cup
-el web dels karts en què està programat | quina base de dades fa servir el karting
-what database does the karting site use | is the karting website done in php
-# stack:chess
-nk chess lleva react | en qué está programado lo del ajedrez
-quin framework porta el nk chess | l'app d'escacs té servidor
-which framework is the chess app on | is there a backend for nk chess
-# stack:uni
-la calculadora de notas en qué está programada | qué framework lleva lo de la uni
-amb quin llenguatge està feta l'app de la uni | la calculadora de la pau amb què està feta
-what framework is the university project using | how did you code the grade calculator
-# stack:snap
-el juego de fotos con qué tecnología va | snaproulette tiene backend propio
-quin servidor porta el snaproulette | el joc de fotos amb què està programat
-how did you do the realtime bit of snaproulette | what's under the hood of the photo game
-# stack:nko
-la mascota de escritorio en qué está programada | nko es una app de electron
-el nko en quin llenguatge està escrit | com vas programar la mascota
-what language is the desktop pet coded in | is nko an electron app
-# none
-cómo cambio una rueda | dime un chiste malo | cuándo es semana santa | qué me recomiendas para cenar | traduce gato al alemán | cuál es la montaña más alta | pon una alarma a las ocho | por qué el cielo es azul
-quin temps farà demà | com es fa l'allioli | quant val un euro en dòlars | qui va escriure tirant lo blanc | posa una cançó | quina és la capital d'austràlia | tinc mal de cap | recomana'm un llibre
-who won the game last night | give me a recipe for pancakes | how many ounces in a pound | set a timer for ten minutes | what's the meaning of life | is it going to rain | book me a flight to london | who painted the mona lisa
+es	about	Buenas, ¿me cuentas en dos palabras quién hay detrás de esta página?
+es	projects	Me gustaría ver ejemplos reales de tu trabajo
+es	skills	¿Has trabajado con Symfony en algún proyecto serio?
+es	avail	Tengo una tienda de bicis y me hace falta una web, ¿podrías hacérmela?
+es	private	¿Cuánto esperas ganar en tu primer empleo?
+es	study	¿Qué ciclo formativo estás cursando?
+es	job	Háblame de tu recorrido profesional
+es	contact	Me interesa tu perfil, ¿cómo me pongo en contacto?
+es	chess.games	¿NK_Chess puede analizar una partida que jugué en Lichess?
+es	none	¿Qué tiempo hace en Sevilla?
+ca	strong|about	Quin valor afegiries a una empresa petita com la nostra?
+ca	langs	Quin nivell d'anglès tens per parlar amb clients?
+ca	next	Quina feina t'agradaria trobar?
+ca	code	On puc trobar el codi de NK_Chess i dels altres projectes?
+ca	project:pkc	M'interessa saber més de la Protecsol Karting Cup
+ca	hobbies	I quan no programes, què fas?
+ca	private	Et podries incorporar al febrer?
+ca	ai	Com fas servir la intel·ligència artificial quan programes?
+ca	snap.drop	A SnapRoulette, si algú es queda sense cobertura, l'eliminen?
+ca	none	Quants dies té un any de traspàs?
+en	projects	Which websites have you launched so far?
+en	skills	Do you have any backend experience?
+en	cv	Is there a CV I can download from here?
+en	place	Is Girona where you're living right now?
+en	strong|about	How do you deal with a bug you can't figure out?
+en	pkc.size|project:pkc	Does the karting championship website get real use?
+en	stack:snap	What did you use to make SnapRoulette real-time?
+en	private	Would you work weekends if a deadline needed it?
+en	bot	Are these answers written by an AI?
+en	none	What's the best way to boil an egg?
