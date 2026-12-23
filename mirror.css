@@ -8,14 +8,10 @@
 .mir__b:is(:hover,:focus-visible) .mir__t{background:#fff;color:#000}
 .mir__s{margin:0;font:400 12px/1.5 var(--mono);color:var(--steel4);text-wrap:balance}
 .mir__v{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}   /* (the camera itself: in the page, or Safari stops giving its pictures) */
-/* with a mouse, the head itself is the button too */
-.mir__hit{display:none}
-@media (hover:hover) and (pointer:fine){.mir__hit{display:block;position:absolute;right:100%;top:calc(var(--s)*-.31 + 22px);width:calc(var(--s)*.62);height:calc(var(--s)*.56);border-radius:48%;cursor:pointer}}
 /* upright phones and tablets: centred over the head */
 html.tall .mir{left:var(--x);top:calc(var(--y) + 16px);transform:translate(-50%,-100%);justify-items:center;text-align:center;gap:0;max-width:min(300px,calc(100vw - 32px))}
 html.tall .mir__b{min-height:44px}
 html.tall .mir__s{font-size:11px;line-height:1.35;margin-top:-10px}
-html.tall .mir__hit{display:none}
 /* phones on their side: only the button, and what goes on when it is not as it should; the words of the hero start right beside it */
 html.short .mir__b{font-size:13px}
 html.short .mir{max-width:128px}

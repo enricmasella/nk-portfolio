@@ -9,9 +9,9 @@ const NK = window.NK, B = NK.B, I = NK.I, { clamp, lerp, smooth, hash } = NK, ro
 const M = (NK.mirror = { on: false, k: 0, dir: 0, toggle: () => {}, stop: () => {}, step: () => {}, cells: () => null });
 if (NK.FLAT || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;   /* (no camera to ask for, or a page that does not move: NK's portrait stays alone) */
 
-/* ───────── the button: by the portrait, or over it on a phone; with a mouse the whole head is part of it ───────── */
+/* ───────── the button: by the portrait, or over it on a phone (only the words: a click on the portrait never asks for the camera) ───────── */
 const el = document.createElement("div"); el.className = "mir"; el.hidden = true;
-el.innerHTML = '<button type="button" class="mir__b" aria-pressed="false" aria-describedby="mir-s"><span class="mir__hit" aria-hidden="true"></span><span class="mir__t"><i aria-hidden="true">[</i><span data-t></span><i aria-hidden="true">]</i></span></button><p class="mir__s" id="mir-s" role="status"></p>';
+el.innerHTML = '<button type="button" class="mir__b" aria-pressed="false" aria-describedby="mir-s"><span class="mir__t"><i aria-hidden="true">[</i><span data-t></span><i aria-hidden="true">]</i></span></button><p class="mir__s" id="mir-s" role="status"></p>';
 document.body.insertBefore(el, NK.$("#hint"));
 const btn = NK.$(".mir__b", el), label = NK.$("[data-t]", el), sub = NK.$(".mir__s", el);
 let state = "off", said = "";
@@ -36,7 +36,7 @@ const start = async () => {
     if (me !== turn) { close(s); return; }
     stream = s; s.getVideoTracks()[0].onended = () => { if (me === turn) M.stop(); }; video.srcObject = s; await video.play();
     if (me !== turn) return;
-    seenT = -1; fresh = true; F2.x = F2.to = null; F2.seen = performance.now(); F2.t = 0; hist.lo = -1; M.on = true; set("on");
+    seenT = -1; fresh = true; F2.x = F2.to = F2.may = null; F2.seen = performance.now(); F2.t = 0; hist.lo = -1; M.on = true; set("on");
   } catch (e) {
     if (me !== turn) return; const n = (e && e.name) || ""; M.stop();
     set(n === "NotAllowedError" || n === "SecurityError" ? "no" : n === "NotFoundError" || n === "OverconstrainedError" ? "none" : "busy");
@@ -88,7 +88,7 @@ const look = (vw, vh) => {   /* the clearest face, as [x, y, side] in pixels of 
 /* ───────── its cells: the same grid as NK's portrait (faceGeo, js/flight.js), a head and its shoulders that come apart towards the edges ───────── */
 const EYE = 0.347, WIDE = 2.3;   /* where NK's eyes are; how many faces wide the picture is, so that both heads are the same size */
 const CV = document.createElement("canvas"), cx = CV.getContext("2d", { willReadFrequently: true });
-const F2 = { x: null, y: 0, s: 0, t: 0, to: null, at: 0, seen: 0 }, hist = { lo: -1, hi: 0, g: 1 };   /* the frame that follows the face; the light of the picture, evened out in time */
+const F2 = { x: null, y: 0, s: 0, t: 0, to: null, may: null, at: 0, seen: 0 }, hist = { lo: -1, hi: 0, g: 1 };   /* the frame that follows the face; the light of the picture, evened out in time */
 let G = null, L = null, sum = null;
 const geo = (S, A) => {
   const key = S + "|" + A.cw + "|" + A.ch; if (G && G.key === key) return G;
@@ -106,7 +106,8 @@ const geo = (S, A) => {
 const HI = new Uint32Array(256);
 const read = (g) => {   /* one picture of the camera, into light */
   const vw = video.videoWidth, vh = video.videoHeight, now = performance.now(), dt = Math.min(0.2, (now - (F2.t || now)) / 1000); F2.t = now; if (!vw || !vh) return false;
-  if (cas && now - F2.at > 100) { F2.at = now; const f = look(vw, vh); if (f) { F2.to = f; F2.seen = now; } }
+  if (cas && now - F2.at > 100) { F2.at = now; const f = look(vw, vh); const near = (p) => p && Math.hypot(p[0] - f[0], p[1] - f[1]) < f[2] * 0.6 && Math.abs(p[2] / f[2] - 1) < 0.4;
+    if (f) { if (!F2.to || near(F2.to) || near(F2.may)) { F2.to = f; F2.seen = now; } F2.may = f; } }   /* (a face that turns up somewhere else has to be there twice: once can be a mistake) */
   const lost = now - F2.seen > 2500, s0 = Math.min(vw, vh) * 0.42, to = !lost && F2.to ? F2.to : [vw / 2, vh * 0.47, s0], side = to[2] * WIDE, tx = to[0], ty = to[1] - to[2] * 0.12 + side * (0.5 - EYE);
   if (F2.x === null) { F2.x = tx; F2.y = ty; F2.s = side; } else { const d = Math.hypot(tx - F2.x, ty - F2.y) / side, k = 1 - Math.exp(-dt * (4 + 70 * d)); F2.x += (tx - F2.x) * k; F2.y += (ty - F2.y) * k; F2.s += (side - F2.s) * k; }   /* (still when you are still, quick when you move) */
   if (cas) set(lost ? "lost" : "on");
@@ -115,7 +116,7 @@ const read = (g) => {   /* one picture of the camera, into light */
   cx.setTransform(-cols / s, 0, 0, rows / s, cols + X * cols / s, -Y * rows / s); cx.drawImage(video, 0, 0, vw, vh);   /* (turned round, as a mirror does) */
   const D = cx.getImageData(0, 0, cols, rows).data, [c0, c1, r0, r1] = g.core; HI.fill(0); let m = 0;
   for (let i = 0; i < n; i++) sum[i] = (D[i * 4] * 77 + D[i * 4 + 1] * 150 + D[i * 4 + 2] * 29) / 256;
-  const lm = fresh ? 1 : 0.55; for (let i = 0; i < n; i++) L[i] += (sum[i] - L[i]) * lm;   /* (a little of the picture before stays: it quietens the grain of a dark room) */
+  const lm = fresh ? 1 : 1 - Math.exp(-dt * 25); for (let i = 0; i < n; i++) L[i] += (sum[i] - L[i]) * lm;   /* (a little of the picture before stays: it quietens the grain of a dark room) */
   for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { HI[L[r * cols + c] | 0]++; m++; }
   const pct = (p) => { let a = 0; for (let i = 0; i < 256; i++) { a += HI[i]; if (a >= m * p) return i; } return 255; }, lo = pct(0.02), hi = Math.max(pct(0.97), lo + 45), mid = clamp((pct(0.5) - lo) / (hi - lo), 0.12, 0.88), ga = clamp(Math.log(0.52) / Math.log(mid), 0.55, 1.7), hk = hist.lo < 0 ? 1 : 1 - Math.exp(-dt * 3);
   hist.lo = lerp(Math.max(hist.lo, 0), lo, hk); hist.hi = lerp(hist.hi, hi, hk); hist.g = lerp(hist.g, ga, hk); fresh = false;
