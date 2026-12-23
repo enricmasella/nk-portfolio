@@ -15,16 +15,17 @@
   I.applyDom(nav);
 
   /* the stops of a world's plan: the stretches where the camera holds still, the middle of each (the first one: its start) */
-  const stopsOf = (w) => {
+  const stopsOf = B.stops = (w) => {
     const P = B.PLANS && B.PLANS[w], S = NK.scroll; if (!P || !S) return [];
     const out = []; P.legs.forEach((l, i) => { if (l[0] === l[1]) out.push(Math.min(S.max, out.length ? S.vh * (P.cum[i] + Math.min(l[2] / 2, 0.225)) : 0)); });
     return out;
   };
-  const labelOf = (w, k, n) => (w === "work" ? (k === 0 ? I.t("nav.work") : D.projects[k - 1] ? D.projects[k - 1].name : "") : I.t("compass.part", { n: k + 1, total: n }));
+  const ABOUT = ["about.me.label", "about.job.label", "about.go.band", "about.go.duel"];
+  const labelOf = (w, k) => (w === "work" ? (k === 0 ? I.t("nav.work") : D.projects[k - 1] ? D.projects[k - 1].name : "") : I.t(ABOUT[k]));
   let built = "", ys = [], cur = -1, on = false, non = false;
   const build = (w) => {
     ys = stopsOf(w); const n = ys.length;
-    list.innerHTML = ys.map((_, k) => '<li><button type="button" data-stop="' + k + '" aria-label="' + esc(labelOf(w, k, n)) + '"><i aria-hidden="true"></i></button></li>').join("");
+    list.innerHTML = ys.map((_, k) => '<li><button type="button" data-stop="' + k + '" aria-label="' + esc(labelOf(w, k)) + '"><i aria-hidden="true"></i></button></li>').join("");
     built = w + "|" + I.getLang() + "|" + n + "|" + Math.round(NK.scroll.vh); cur = -1;
   };
   list.addEventListener("click", (e) => {

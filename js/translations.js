@@ -734,7 +734,7 @@ const stringsFooter = {
 const stringsWorld = {
   en: {
     "hint.scroll": "scroll to keep going",   // BORRADOR (revisión de textos)
-    "hint.swipe": "swipe up to keep going",   // BORRADOR (revisión de textos)
+    "hint.swipe": "swipe to keep going",   // BORRADOR (ordenar sobre mí)
     "hint.modes": "scroll to see the modes",   // BORRADOR (ronda 25): revisar copy
     "hint.modesSwipe": "swipe up to see the modes",   // BORRADOR
     "hint.aria": "scroll down, or press here to keep going",   // BORRADOR (revisión de textos)
@@ -754,8 +754,6 @@ const stringsWorld = {
     "about.job.label": "experience",   // BORRADOR (panel de experiencia)
     "about.job.moral": "Full-stack developer intern. Starting soon, for more than 900 hours.",   // BORRADOR (panel de experiencia)
     "about.job.karting": "Three summers serving customers and coordinating tasks with the team.",   // BORRADOR (panel de experiencia)
-    "about.me.head1": "a bit more",
-    "about.me.head2": "about me",
     "about.me.label": "who I am",   // BORRADOR (revisión de textos)
     "about.me.lead": "I'm Enric, from Girona, and online I go by NK. I'm studying web development (DAW). I built the site of a karting championship, a chess platform (NK_Chess) and a multiplayer game (SnapRoulette). All three are live, and I have two more projects on the go.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
@@ -764,6 +762,9 @@ const stringsWorld = {
     "about.me.f2": "Mixed martial arts, piano and drums. That's where I learned to stick at things.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "hobbies",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, video games and retro terminals. That's why this site looks like one.",   // BORRADOR (revisión de textos)
+    "about.me.hobbies": "Mixed martial arts, piano, drums, F1, karting, video games and retro terminals. That's why this site looks like one.",   // BORRADOR (ordenar sobre mí)
+    "about.go.band": "play the drums",   // BORRADOR (ordenar sobre mí)
+    "about.go.duel": "play chess",   // BORRADOR (ordenar sobre mí)
     "play.tag": "hobbies",   // BORRADOR (instrumentos y ajedrez)
     "play.pick": "instrument",   // BORRADOR (instrumentos y ajedrez)
     "play.drums": "drums",   // BORRADOR (instrumentos y ajedrez)
@@ -842,7 +843,7 @@ const stringsWorld = {
   },
   es: {
     "hint.scroll": "baja para seguir",   // BORRADOR (revisión de textos)
-    "hint.swipe": "desliza hacia arriba para seguir",
+    "hint.swipe": "desliza para seguir",   // BORRADOR (ordenar sobre mí)
     "hint.modes": "baja para ver los modos",   // BORRADOR (revisión de textos)
     "hint.modesSwipe": "desliza hacia arriba para ver los modos",   // BORRADOR
     "hint.aria": "baja, o pulsa aquí para seguir",   // BORRADOR (revisión de textos)
@@ -862,8 +863,6 @@ const stringsWorld = {
     "about.job.label": "experiencia",   // BORRADOR (panel de experiencia)
     "about.job.moral": "Desarrollador full-stack en prácticas. Empiezo pronto, y son más de 900 horas.",   // BORRADOR (panel de experiencia)
     "about.job.karting": "Tres veranos atendiendo a los clientes y coordinando tareas con el equipo.",   // BORRADOR (panel de experiencia)
-    "about.me.head1": "un poco más",
-    "about.me.head2": "sobre mí",
     "about.me.label": "quién soy",   // BORRADOR (revisión de textos)
     "about.me.lead": "Soy Enric, de Girona, y en internet me llamo NK. Estudio DAW. He hecho la web de un campeonato de karting, una plataforma de ajedrez (NK_Chess) y un juego multijugador (SnapRoulette). Los tres están publicados, y tengo dos proyectos más en marcha.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
@@ -872,6 +871,9 @@ const stringsWorld = {
     "about.me.f2": "Artes marciales mixtas, piano y batería. De ahí me viene la constancia.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficiones",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojuegos y terminales retro. Por eso esta web parece una.",   // BORRADOR (revisión de textos)
+    "about.me.hobbies": "Artes marciales mixtas, piano, batería, F1, karting, videojuegos y terminales retro. Por eso esta web parece una.",   // BORRADOR (ordenar sobre mí)
+    "about.go.band": "tocar la batería",   // BORRADOR (ordenar sobre mí)
+    "about.go.duel": "jugar al ajedrez",   // BORRADOR (ordenar sobre mí)
     "play.tag": "aficiones",   // BORRADOR (instrumentos y ajedrez)
     "play.pick": "instrumento",   // BORRADOR (instrumentos y ajedrez)
     "play.drums": "batería",   // BORRADOR (instrumentos y ajedrez)
@@ -950,7 +952,7 @@ const stringsWorld = {
   },
   ca: {
     "hint.scroll": "baixa per seguir",   // BORRADOR (revisión de textos)
-    "hint.swipe": "llisca cap amunt per seguir",
+    "hint.swipe": "llisca per seguir",   // BORRADOR (ordenar sobre mí)
     "hint.modes": "baixa per veure els modes",   // BORRADOR (revisión de textos)
     "hint.modesSwipe": "llisca cap amunt per veure els modes",   // BORRADOR
     "hint.aria": "baixa, o prem aquí per seguir",   // BORRADOR (revisión de textos)
@@ -970,8 +972,6 @@ const stringsWorld = {
     "about.job.label": "experiència",   // BORRADOR (panel de experiencia)
     "about.job.moral": "Desenvolupador full-stack en pràctiques. Començo aviat, i són més de 900 hores.",   // BORRADOR (panel de experiencia)
     "about.job.karting": "Tres estius atenent els clients i coordinant tasques amb l'equip.",   // BORRADOR (panel de experiencia)
-    "about.me.head1": "una mica més",
-    "about.me.head2": "sobre mi",
     "about.me.label": "qui soc",   // BORRADOR (revisión de textos)
     "about.me.lead": "Soc l'Enric, de Girona, i a internet em dic NK. Estudio DAW. He fet el web d'un campionat de karting, una plataforma d'escacs (NK_Chess) i un joc multijugador (SnapRoulette). Tots tres estan publicats, i tinc dos projectes més en marxa.",   // BORRADOR (revisión de textos)
     "about.me.f1.label": "background",
@@ -980,6 +980,9 @@ const stringsWorld = {
     "about.me.f2": "Arts marcials mixtes, piano i bateria. D'aquí em ve la constància.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficions",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojocs i terminals retro. Per això aquest web en sembla una.",   // BORRADOR (revisión de textos)
+    "about.me.hobbies": "Arts marcials mixtes, piano, bateria, F1, karting, videojocs i terminals retro. Per això aquest web en sembla una.",   // BORRADOR (ordenar sobre mí)
+    "about.go.band": "tocar la bateria",   // BORRADOR (ordenar sobre mí)
+    "about.go.duel": "jugar a escacs",   // BORRADOR (ordenar sobre mí)
     "play.tag": "aficions",   // BORRADOR (instrumentos y ajedrez)
     "play.pick": "instrument",   // BORRADOR (instrumentos y ajedrez)
     "play.drums": "bateria",   // BORRADOR (instrumentos y ajedrez)
@@ -1400,7 +1403,6 @@ const stringsTerm = {
     "term.noproj": "no project called {name}. Try: {list}",   // BORRADOR
     "term.prompt": "command",   // BORRADOR
     "compass.label": "where you are in this world",   // BORRADOR (ronda 28: brújula)
-    "compass.part": "part {n} of {total}",   // BORRADOR (ronda 28: brújula)
     "compass.next": "next: {world}"   // BORRADOR (ronda 28: brújula)
   },
   es: {
@@ -1427,7 +1429,6 @@ const stringsTerm = {
     "term.noproj": "no hay ningún proyecto llamado {name}. Prueba: {list}",   // BORRADOR
     "term.prompt": "comando",   // BORRADOR
     "compass.label": "dónde estás en este mundo",   // BORRADOR (ronda 28: brújula)
-    "compass.part": "parte {n} de {total}",   // BORRADOR (ronda 28: brújula)
     "compass.next": "siguiente: {world}"   // BORRADOR (ronda 28: brújula)
   },
   ca: {
@@ -1454,7 +1455,6 @@ const stringsTerm = {
     "term.noproj": "no hi ha cap projecte anomenat {name}. Prova: {list}",   // BORRADOR
     "term.prompt": "ordre",   // BORRADOR
     "compass.label": "on ets en aquest món",   // BORRADOR (ronda 28: brújula)
-    "compass.part": "part {n} de {total}",   // BORRADOR (ronda 28: brújula)
     "compass.next": "següent: {world}"   // BORRADOR (ronda 28: brújula)
   }
 };
