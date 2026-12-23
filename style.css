@@ -162,6 +162,7 @@ html.tall[data-stage=landing] .hint{font-size:11px}   /* (a phone: centred in th
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px) scaleY(.92)}to{opacity:1;transform:none}}
 html.tall :is(.hud-menu,.term){background:#000}   /* (nothing shows through what opens over the words) */
 html.tall .secn{left:84px;right:var(--padr)}   /* (beside the logo) */
+html.tall:has(.hud-modeb[aria-expanded=true]) .secn{top:auto;bottom:calc(var(--dock) + 72px)}   /* (and not over the open menu) */
 html.tall .hud-menu{right:auto;left:50%;transform-origin:top center;margin-left:-112px}
 html.tall .hud-menu::before{right:auto;left:50%;margin-left:-4px}
 
