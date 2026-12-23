@@ -1493,7 +1493,7 @@ const stringsCase = {
     "case.chess.did4": "You bring them from Lichess, Chess.com or a PGN file. The site tells you which move leaves the course and what the course teaches there.",   // BORRADOR (caso)
     "case.chess.result": "It's live at nkchess-tool.vercel.app and works without an account. It has 73 courses, 224 chapters, 387 lines and 1,913 exercises. There's no server: Stockfish runs in your browser, and your progress is saved there too.",   // BORRADOR (caso)
     "case.chess.video": "Studying a line, getting an exercise wrong and then right, and seeing where a game leaves the course. The game is made up. Pieces: Anarcandy, by caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
-    "case.snap.problem": "My own project: a game to wind up your friends. Everyone's photos are on their own phone, and the game has to bring them together and show everyone the same thing at once, without accounts and without the photos being stored anywhere. And phones lock or lose the connection halfway through.",   // BORRADOR (caso)
+    "case.snap.problem": "My own project: a group photo game for phones. Everyone's photos are on their own phone, and the game has to bring them together and show everyone the same thing at once, without accounts and without the photos being stored anywhere. And phones lock or lose the connection halfway through.",   // BORRADOR (caso)
     "case.snap.did1.h": "The server runs the game",   // BORRADOR (caso)
     "case.snap.did1": "It keeps the rounds, the time and the points. The phone only shows the photo and sends your vote. The server doesn't say whose photo it is until the round ends, so you can't cheat by looking at what reaches the phone.",   // BORRADOR (caso)
     "case.snap.did2.h": "Photos aren't stored",   // BORRADOR (caso)
@@ -1502,7 +1502,7 @@ const stringsCase = {
     "case.snap.did3": "If your phone locks or the network goes, you come back to the game on your own, with your points. Nobody can hold it up either: the host can start without whoever is missing and, if it's the host who isn't there, after 90 seconds anyone who is ready can start.",   // BORRADOR (caso)
     "case.snap.did4.h": "An Android app",   // BORRADOR (caso)
     "case.snap.did4": "A website can't ask for permission to the whole gallery. I made an app that opens the same site and can, so the game picks the photos at random without you choosing them.",   // BORRADOR (caso)
-    "case.snap.result": "It's live at snaproulette-production.up.railway.app and you play in the browser, without an account. You need at least one more person, and up to 10 can play. The server goes to sleep when nobody is playing, so the first visit can take a few seconds. It has 88 tests that run on every change.",   // BORRADOR (caso)
+    "case.snap.result": "It's live at snaproulette-production.up.railway.app and you play in the browser, without an account. You need at least one more person, and up to 10 can play. The server goes to sleep when nobody is playing, so the first visit can take a few seconds. Its automated tests run on every change.",   // BORRADOR (caso)
     "case.snap.video": "A game seen from three phones at once: joining the room, drawing photos at random and guessing whose each one is. It's a test game, with public domain photos."   // BORRADOR (caso)
   },
   es: {
@@ -1536,7 +1536,7 @@ const stringsCase = {
     "case.chess.did4": "Las traes de Lichess, de Chess.com o en un archivo PGN. La web te dice en qué jugada te sales del curso y qué enseña el curso ahí.",   // BORRADOR (caso)
     "case.chess.result": "Está publicada en nkchess-tool.vercel.app y funciona sin cuenta. Tiene 73 cursos, 224 capítulos, 387 líneas y 1.913 ejercicios. No hay servidor: Stockfish corre en tu navegador, y el progreso también se guarda ahí.",   // BORRADOR (caso)
     "case.chess.video": "Estudiar una línea, fallar un ejercicio y acertarlo, y ver en qué jugada se sale del curso una partida. La partida es inventada. Piezas: Anarcandy, de caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
-    "case.snap.problem": "Es un proyecto propio: un juego para picarte con tus amigos. Cada uno tiene sus fotos en su móvil, y hay que juntarlas en una misma partida y que todos vean lo mismo a la vez, sin cuentas y sin que las fotos se queden guardadas en ningún sitio. Y los móviles se bloquean o pierden la conexión a media partida.",   // BORRADOR (caso)
+    "case.snap.problem": "Es un proyecto propio: un juego de fotos en grupo para el móvil. Cada uno tiene las suyas en su teléfono, y hay que juntarlas en una misma partida y que todos vean lo mismo a la vez, sin cuentas y sin que las fotos se queden guardadas en ningún sitio. Y los móviles se bloquean o pierden la conexión a media partida.",   // BORRADOR (caso)
     "case.snap.did1.h": "El servidor lleva la partida",   // BORRADOR (caso)
     "case.snap.did1": "Lleva las rondas, el tiempo y los puntos. El móvil solo enseña la foto y envía tu voto. El servidor no dice de quién es hasta que acaba la ronda, así que no se puede hacer trampa mirando lo que llega al móvil.",   // BORRADOR (caso)
     "case.snap.did2.h": "Las fotos no se guardan",   // BORRADOR (caso)
@@ -1545,7 +1545,7 @@ const stringsCase = {
     "case.snap.did3": "Si se bloquea el móvil o se va la red, vuelves solo a la partida, con tus puntos. Tampoco puede pararla nadie: el anfitrión puede empezar sin quien falte y, si el que no está es él, a los 90 segundos puede empezar cualquiera que esté listo.",   // BORRADOR (caso)
     "case.snap.did4.h": "Una app para Android",   // BORRADOR (caso)
     "case.snap.did4": "Una web no puede pedir permiso para toda la galería. Hice una app que abre la misma web y sí puede, así que el juego saca las fotos al azar sin que las elijas tú.",   // BORRADOR (caso)
-    "case.snap.result": "Está publicado en snaproulette-production.up.railway.app y se juega en el navegador, sin cuenta. Hace falta al menos otra persona, y caben hasta 10. El servidor se duerme cuando nadie juega, así que la primera visita puede tardar unos segundos. Tiene 88 tests que se pasan con cada cambio.",   // BORRADOR (caso)
+    "case.snap.result": "Está publicado en snaproulette-production.up.railway.app y se juega en el navegador, sin cuenta. Hace falta al menos otra persona, y caben hasta 10. El servidor se duerme cuando nadie juega, así que la primera visita puede tardar unos segundos. Los tests automáticos se pasan con cada cambio.",   // BORRADOR (caso)
     "case.snap.video": "Una partida vista desde tres móviles a la vez: entrar en la sala, sacar fotos al azar y acertar de quién es cada una. Es una partida de prueba, con fotos de dominio público."   // BORRADOR (caso)
   },
   ca: {
@@ -1579,7 +1579,7 @@ const stringsCase = {
     "case.chess.did4": "Les portes de Lichess, de Chess.com o en un arxiu PGN. El web et diu en quina jugada surts del curs i què hi ensenya el curs.",   // BORRADOR (caso)
     "case.chess.result": "Està publicat a nkchess-tool.vercel.app i funciona sense compte. Té 73 cursos, 224 capítols, 387 línies i 1.913 exercicis. No hi ha servidor: Stockfish corre al teu navegador, i el progrés també s'hi guarda.",   // BORRADOR (caso)
     "case.chess.video": "Estudiar una línia, fallar un exercici i encertar-lo, i veure en quina jugada surt del curs una partida. La partida és inventada. Peces: Anarcandy, de caderek (CC BY-NC-SA 4.0).",   // BORRADOR (caso)
-    "case.snap.problem": "És un projecte propi: un joc per picar-te amb els teus amics. Cadascú té les seves fotos al seu mòbil, i cal ajuntar-les en una mateixa partida i que tothom vegi el mateix alhora, sense comptes i sense que les fotos quedin desades enlloc. I els mòbils es bloquegen o perden la connexió a mitja partida.",   // BORRADOR (caso)
+    "case.snap.problem": "És un projecte propi: un joc de fotos en grup per al mòbil. Cadascú té les seves al seu telèfon, i cal ajuntar-les en una mateixa partida i que tothom vegi el mateix alhora, sense comptes i sense que les fotos quedin desades enlloc. I els mòbils es bloquegen o perden la connexió a mitja partida.",   // BORRADOR (caso)
     "case.snap.did1.h": "El servidor porta la partida",   // BORRADOR (caso)
     "case.snap.did1": "Porta les rondes, el temps i els punts. El mòbil només ensenya la foto i envia el teu vot. El servidor no diu de qui és fins que s'acaba la ronda, així que no es pot fer trampa mirant el que arriba al mòbil.",   // BORRADOR (caso)
     "case.snap.did2.h": "Les fotos no es desen",   // BORRADOR (caso)
@@ -1588,7 +1588,7 @@ const stringsCase = {
     "case.snap.did3": "Si es bloqueja el mòbil o se'n va la xarxa, tornes sol a la partida, amb els teus punts. Tampoc la pot aturar ningú: l'amfitrió pot començar sense qui falti i, si qui no hi és és ell, al cap de 90 segons pot començar qualsevol que estigui a punt.",   // BORRADOR (caso)
     "case.snap.did4.h": "Una app per a Android",   // BORRADOR (caso)
     "case.snap.did4": "Un web no pot demanar permís per a tota la galeria. Vaig fer una app que obre el mateix web i sí que pot, així que el joc treu les fotos a l'atzar sense que les triïs tu.",   // BORRADOR (caso)
-    "case.snap.result": "Està publicat a snaproulette-production.up.railway.app i s'hi juga al navegador, sense compte. Cal almenys una altra persona, i n'hi caben fins a 10. El servidor s'adorm quan ningú juga, així que la primera visita pot trigar uns segons. Té 88 tests que es passen amb cada canvi.",   // BORRADOR (caso)
+    "case.snap.result": "Està publicat a snaproulette-production.up.railway.app i s'hi juga al navegador, sense compte. Cal almenys una altra persona, i n'hi caben fins a 10. El servidor s'adorm quan ningú juga, així que la primera visita pot trigar uns segons. Els tests automàtics es passen amb cada canvi.",   // BORRADOR (caso)
     "case.snap.video": "Una partida vista des de tres mòbils alhora: entrar a la sala, treure fotos a l'atzar i encertar de qui és cadascuna. És una partida de prova, amb fotos de domini públic."   // BORRADOR (caso)
   }
 };
