@@ -108,7 +108,7 @@ const read = (g) => {   /* one picture of the camera, into light */
   const vw = video.videoWidth, vh = video.videoHeight, now = performance.now(), dt = Math.min(0.2, (now - (F2.t || now)) / 1000); F2.t = now; if (!vw || !vh) return false;
   if (cas && now - F2.at > 100) { F2.at = now; const f = look(vw, vh); if (f) { F2.to = f; F2.seen = now; } }
   const lost = now - F2.seen > 2500, s0 = Math.min(vw, vh) * 0.42, to = !lost && F2.to ? F2.to : [vw / 2, vh * 0.47, s0], side = to[2] * WIDE, tx = to[0], ty = to[1] - to[2] * 0.12 + side * (0.5 - EYE);
-  if (F2.x === null) { F2.x = tx; F2.y = ty; F2.s = side; } else { const d = Math.hypot(tx - F2.x, ty - F2.y) / side, k = 1 - Math.exp(-dt * (2.5 + 40 * d)); F2.x += (tx - F2.x) * k; F2.y += (ty - F2.y) * k; F2.s += (side - F2.s) * k; }   /* (still when you are still, quick when you move) */
+  if (F2.x === null) { F2.x = tx; F2.y = ty; F2.s = side; } else { const d = Math.hypot(tx - F2.x, ty - F2.y) / side, k = 1 - Math.exp(-dt * (4 + 70 * d)); F2.x += (tx - F2.x) * k; F2.y += (ty - F2.y) * k; F2.s += (side - F2.s) * k; }   /* (still when you are still, quick when you move) */
   if (cas) set(lost ? "lost" : "on");
   const { cols, rows } = g, n = cols * rows, s = F2.s, X = F2.x - s / 2, Y = F2.y - s / 2;
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = "#000"; cx.fillRect(0, 0, cols, rows); cx.imageSmoothingQuality = "high";
