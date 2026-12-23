@@ -37,6 +37,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 ## Deploy
 - **Dónde:** Vercel, proyecto `nk_portfolio`, dominio `nk-dev.site`. Push a `main` = producción.
 - **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`.
+- **Un archivo por página:** después de minificar, el build junta los js y los css que nombra cada `.html`, en su orden, en `dist/b/<página>-<hash>.js|css`, y cambia las etiquetas. El nombre depende del contenido, así que se guardan un año (`vercel.json`). En el repo no cambia nada: un script o un estilo nuevo se añade a la página como siempre. Lo que se pide sobre la marcha (`band.js`, `duel.js`, `chess.js`) sigue suelto en `js/`.
 - **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
 - **Para verlo como en producción:** `npm install` una vez y `npm run preview`. `npm run dev` sirve el repo sin minificar.
 - **Fuentes:** se guardan un año en el navegador; si una cambia, tiene que cambiar de nombre.
@@ -147,6 +148,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - **Teclado en el chat:** `keyboard` (chat.js) sigue a `visualViewport` y, mientras se escribe, el diálogo ocupa la parte que deja libre (`.is-kbd`, chat.css). Al enviar, el teclado se cierra para leer la respuesta.
 - **Letras 3D:** en un móvil (`Q.tier` 1 o 2) las caras de las letras salen de una imagen hecha una vez (`faceArt`, flight.js). Con `strokeText` y `fillText` el navegador las volvía a trazar en cada fotograma: era lo que más pesaba en la portada, los mundos y el contacto. En ordenador se dibujan como antes.
 - **Batería y ajedrez:** se trazan a trozos (`tracing` y `step` en band.js, `ahead` en duel.js) mientras se baja por "sobre mí", no al llegar. Los sonidos se calculan solo con la pantalla quieta.
+- **Primera carga:** el código y el retrato se piden con prioridad alta, la portada no baja las capturas de los proyectos (shots.css) y `NK.pause` (core.js) solo cede el paso tras 30 ms de trabajo. Se mide `NK.startAt` con móvil 4 veces más lento y "Slow 4G": tiene que quedar por debajo de 3 s.
 - **Calidad:** en un móvil baja un nivel con tres segundos seguidos por debajo de 29 fps (24 en ordenador).
 
 ## "Sobre mí"
