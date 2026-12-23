@@ -160,6 +160,9 @@ html.tall[data-stage=landing] .hint{font-size:11px}   /* (a phone: centred in th
 .hud-menu__s{color:var(--steel4);font-size:11px;letter-spacing:.1em}
 .hud-menu__i.is-cur{color:var(--red)}.hud-menu__i.is-cur .hud-menu__k::before{content:"> "}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px) scaleY(.92)}to{opacity:1;transform:none}}
+html.tall :is(.hud-menu,.term){background:#000}   /* (nothing shows through what opens over the words) */
+html.tall .secn{left:84px;right:var(--padr)}   /* (beside the logo) */
+html.tall:has(.hud-modeb[aria-expanded=true]) .secn{top:auto;bottom:calc(var(--dock) + 72px)}   /* (and not over the open menu) */
 html.tall .hud-menu{right:auto;left:50%;transform-origin:top center;margin-left:-112px}
 html.tall .hud-menu::before{right:auto;left:50%;margin-left:-4px}
 
@@ -375,12 +378,14 @@ html.tall .logo{--lh:58px}
 html.tall .dock{grid-template-columns:1fr;justify-items:center}
 html.tall .dock__l,html.tall .dock__r{display:none}
 html.tall .dock__c{gap:0}
-html.tall .dock__c button{--bl:1.05ch;--br:2.45ch;font-size:12px;letter-spacing:0}   /* (on a phone the brackets may reach into the gap beside them: the neighbours are plain words) */
+html.tall .dock__c button{--bl:1.4ch;--br:1.4ch;font-size:12px;letter-spacing:0}   /* (on a phone the brackets stand as far from their word as from the next one, without the cursor: its place glued them to the neighbour) */
+html.tall .dock__c button.on::after{content:"]";right:calc(var(--br) - 1.15ch);animation:none}
 html.tall .dock__c button{white-space:nowrap}
-@media (max-width:379px){html.tall .dock__c button{--bl:.9ch;--br:1.75ch;font-size:11.5px}}
-@media (max-width:339px){html.tall .dock__c button{--bl:.85ch;--br:1.7ch;font-size:11px}}
+@media (max-width:379px){html.tall .dock__c button{--bl:1.3ch;--br:1.3ch;font-size:11.5px}}
+@media (max-width:339px){html.tall .dock__c button{--bl:1.2ch;--br:1.2ch;font-size:11px}}
 html.tall .hint{letter-spacing:.06em}
-html.tall[data-stage=exp] .hint{right:16vw;padding:6px 0;letter-spacing:.02em}   /* (between the way back and the DNA) */
+html.tall[data-stage=exp] .hint{right:16vw;padding:6px 0;gap:7px;letter-spacing:0}   /* (between the way back and the DNA) */
+@media (max-width:379px){html.tall[data-stage=exp] .hint{font-size:11px}}
 html.tall .it--rows{width:min(92vw,420px);display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;text-align:center}
 html.tall .it--rows .tag{display:none}
 html.tall .role{max-width:20ch;font-size:clamp(20px,6vw,27px)}
@@ -406,15 +411,17 @@ html.tall .pj__fig{gap:26px}
 html.tall .pj__fig dt{font-size:26px}
 /* the ring: a bottom sheet */
 html.tall .rlab{font-size:12px;padding:.5em .65em}
-html.tall .rcore b{font-size:24px}
+html.tall .rcore{gap:3px}html.tall .rcore b{font-size:var(--core,24px)}html.tall .rcore span{font-size:12px}
+html.tall .it--pi>.tag:first-child{display:none}   /* (the ring says it in its middle) */
 /* (round 28: on a phone a project ends above the two buttons at the bottom, the way back and the way on, and fades out where it goes on scrolling) */
-html.tall .pdl{width:calc(100vw - 8px);max-height:calc(var(--vh)*.63 - 110px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent);gap:12px;align-content:start;padding:14px var(--padr) 14px var(--pad);}
-html.tall .rdet__h{font-size:clamp(28px,9vw,40px)}
+html.tall .pdl{width:calc(100vw - 8px);max-height:var(--pdh,calc(var(--vh)*.63 - 110px));-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent);gap:12px;align-content:start;padding:14px var(--padr) 14px var(--pad);}
+html.tall .rdet__h{font-size:clamp(28px,9vw,40px);text-wrap:balance}
 html.tall .rdet__p{font-size:14px;line-height:1.55}
 html.tall .it--pd :is(.rdet__top,.rdet__h,.rtabs){order:-2}
 html.tall .it--pd .rdet__link{order:-1}   /* (its buttons before its words: under them they fell in the fade at the foot) */
 html.tall .rtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--padr)*-1) 0 calc(var(--pad)*-1);padding:0 var(--padr) 0 var(--pad);scroll-snap-type:x proximity;--fl:0px;--fr:28px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
 html.tall .rtab{scroll-snap-align:center}
+html.tall .pd__art{display:none}   /* (the ring is over it already, and the pictures come up in its place) */
 html.tall .rlab{display:none}   /* (round 30, NK: "quita los que flotan alrededor del anillo en móvil": the row of projects under the ring names them) */   /* (round 28: the row fades out where there are more projects, and stops on one) */
 html.tall .rtabs::-webkit-scrollbar{display:none}
 html.tall .rstats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
@@ -423,7 +430,7 @@ html.tall .it--scap{--h:calc(var(--vh) - var(--dock) - 74px);width:var(--vw);hei
 html.tall .it--scap .big2{font-size:clamp(34px,11vw,52px);margin:8px 0 0}
 html.tall.in-world .it--scap{--h:calc(var(--vh) - var(--dock) - 164px);top:calc(96px + var(--h)/2)}   /* (round 21: under the logo, and the chips above the way back to the worlds) */
 html.tall .skills__lg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-html.tall .skills__lg button{border:1px solid var(--l2);padding:.55em .7em;background:rgba(0,0,0,.55);font-size:12px;letter-spacing:.04em}   /* (round 29: less tracking: the categories take fewer rows, the constellation gets their room) */
+html.tall .skills__lg button{border:1px solid var(--l2);padding:.55em .7em;background:#000;font-size:12px;letter-spacing:.04em}   /* (round 29: less tracking: the categories take fewer rows, the constellation gets their room) */
 html.tall .skills__lg button i{display:none}
 html.tall .skills__lg button.on{border-color:var(--red);color:#fff}
 html.tall .skills__note{display:none}
@@ -455,7 +462,9 @@ html.tall.hs .pj__fig dt{font-size:22px}
 html.tall.hs .it--contact{gap:14px}
 /* round 29: a phone under 720 px tall: a smaller title and tighter categories, so the constellation has a band it can be read in */
 html.tall.hs .it--scap .big2{font-size:clamp(28px,8.5vw,38px);margin-top:4px}
-html.tall.hs .it--scap .tag{margin-bottom:0}
+html.tall.hs .it--scap .tag{display:none}
+html.tall.hs .rdet__h{font-size:clamp(24px,7.6vw,34px)}
+html.tall.hs .pdl{gap:9px;padding-block:8px 10px}
 html.tall.hs .skills__lg{gap:5px;margin-bottom:8px}
 html.tall.hs .skills__lg button{padding:.42em .5em}
 html.tall.hs .skills__pick{min-height:46px;gap:4px;margin-bottom:4px}
@@ -588,7 +597,9 @@ html.short .nextw{bottom:max(0px,calc((var(--dock) - 44px) / 2))}
 .sysb__nm{display:none}
 html:is(.tall,.short):not(.flat) .sysb__nm{display:inline}
 html:is(.tall,.short):not(.flat) .sysb__w>:first-child{display:none}
-html.short .it--scap .scap__top .tag,html.short .it--pi>.tag:first-child{display:none}   /* (on its side, they stood under the logo) */
+html.short .it--scap .scap__top .tag,html.short .it--pi>.tag:first-child{display:none}
+html.short .it--scap .big2{margin-left:36px}html.short .it--pi .rdet__h{font-size:24px}   /* (nor under it, their titles) */
+html.short .rlab{display:none}   /* (as upright: the row of projects names them, and they lay over the ring) */   /* (on its side, they stood under the logo) */
 @media (pointer:coarse){
   .lang button,.hud-term,.hud-home,.hud-modeb{position:relative}
   :is(.lang button,.hud-term,.hud-home,.hud-modeb)::after{content:"";position:absolute;inset:-7px -3px}
