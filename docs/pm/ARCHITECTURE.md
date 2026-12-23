@@ -23,7 +23,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
 | `js/boss.js`, `js/eye.js`, `js/sound.js` | Entrada del boss, ídolo, ojo y sonido |
 | `js/chat.js`, `chat.css`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
-| `system.css` | Botones, flechas, corchetes y textos pequeños, iguales en las dos páginas; se carga la última |
+| `system.css` | Botones, tamaños de letra, títulos (`--title`), grises y qué señala lo elegido, iguales en las tres páginas (también `404.html`); se carga la última. Las reglas están escritas al principio del archivo |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
 | `404.html` + `js/notfound.js` | Página 404 con ???; todas sus rutas empiezan por `/` porque responde a cualquier profundidad |
 | `js/main.js` | Arranque: construye cuando están la foto y las fuentes, y abre el stage |
