@@ -68,6 +68,7 @@ html.short .tg .small{font-size:13px;line-height:1.4}
 html.short :is(.rtab,.skills__lg button,.it .tag,.btn){font-size:12px}
 html.short .btn{min-height:36px;padding-inline:12px}
 html.tall.hs .btn{font-size:12px}
+html.tall .goes .btn{padding-inline:9px;letter-spacing:0}   /* (its two in one row) */
 html.tall.hs .it--pd .btn{min-height:40px}
 @media (max-width:379px){.btn{padding-inline:12px;letter-spacing:.02em}}
 @media (max-width:379px){html.tall :is(.hud-home,.hud-modeb,.hud-term,.hint){font-size:11px;letter-spacing:.02em}}
