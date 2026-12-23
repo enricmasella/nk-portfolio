@@ -209,7 +209,7 @@ root.querySelector(".band__t").addEventListener("click", (e) => { const b = e.ta
 WHITE.concat(BLACK).forEach(([, m]) => { MAKE["n" + m] = string(m); });
 const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 60);
 let warming = false;
-const warm = () => { if (warming) return; const l = (kind === "drums" ? Object.keys(DRUM) : WHITE.concat(BLACK).map((q) => "n" + q[1])).filter((k) => !PCM[k]); if (!l.length) return; warming = true; idle(() => { pcm(l[0]); warming = false; warm(); }); };
+const warm = () => { if (warming) return; const l = (kind === "drums" ? Object.keys(DRUM) : WHITE.concat(BLACK).map((q) => "n" + q[1])).filter((k) => !PCM[k]); if (!l.length) return; warming = true; const go = () => { if (!NK.FLAT && (B.fly || (NK.scroll && Math.abs(NK.scroll.vel) > 20))) { setTimeout(() => idle(go), 300); return; } pcm(l[0]); warming = false; warm(); }; idle(go); };   /* (never in a trip or a scroll: a cymbal takes a tenth of a second on a phone) */
 
 /* ───────── a frame ───────── */
 const draw = (dt) => {
@@ -235,7 +235,7 @@ const draw = (dt) => {
 let was = false, chk = 0;
 NK.onFrame((t, dt) => {
   if (push > 0.0005) { const d = push * (1 - Math.exp(-dt * 7)); push -= d; B.hph += d; }
-  const on = NK.play.at(root) || (!!root.closest(".it") && root.closest(".it").style.visibility !== "hidden" && B.at === "about"); if (!on) { if (was) let_all(); was = false; if (!kit && B.at === "about" && !B.fly) { if (!job && t - chk > 0.4) { chk = t; size(); } step(4); } return; }   /* (on the way to it: it is made ready) */
+  const on = NK.play.at(root) || (!!root.closest(".it") && root.closest(".it").style.visibility !== "hidden" && B.at === "about"); if (!on) { if (was) let_all(); was = false; if (!kit && B.at === "about" && !B.fly) { if (!job && t - chk > 0.4) { chk = t; size(); } if (NK.turn(2, 0)) step(4); } return; }   /* (on the way to it: it is made ready) */
   if (!was || t - chk > 0.6) { chk = t; size(); if (!was) warm(); was = true; } step(6); if (!kit || !dirty) return; dirty = draw(dt);
 });
 const relabel = () => { if (kit) buttons(); }; I.onLang(relabel);
