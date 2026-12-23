@@ -18,6 +18,8 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/ring.js`, `js/contact.js`, `js/compass.js` | Mundos work y contact, y la orientación |
 | `js/stage.js` | Del landing a un modo (simple / experience / chat) |
 | `js/nav.js`, `js/term.js` | Atrás del navegador; terminal con `/` |
+| `js/secrets.js` + `secrets.css` | Secretos: la lista, el contador, el aviso y los que se encuentran mirando la web |
+| `js/eggs.js`, `js/wreck.js` | Comandos escondidos del terminal; la página hecha pedazos (`rm -rf /`, `corona`) |
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
 | `js/boss.js`, `js/eye.js`, `js/sound.js` | Entrada del boss, ídolo, ojo y sonido |
 | `js/chat.js`, `chat.css`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
@@ -80,6 +82,11 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
   Se dibuja en la tarjeta gráfica (`GLS.face` en `core.js`): las celdas se suben una vez y cada fotograma solo cambia la luz. Sin WebGL2, `drawFace` hace lo mismo celda a celda.
 - **Altura de los ojos:** `eyed()` en `js/flight.js` los dibuja un poco más altos que en `assets/face.webp` (mismo ancho, gafas en su sitio; el mapa no se toca). Se ajusta con `TALLER`.
 - **Glitch de los ojos** (`tears`, `drawShards`): cada pocos segundos, durante medio segundo, las franjas a la altura de los ojos saltan de lado con trozos en rojo y vuelven a su sitio.
+- **La cara del visitante** (`js/mirror.js`, `mirror.css`): el botón junto al retrato pide la cámara y, si el navegador la da, la cara de quien mira ocupa el sitio de la de NK, en vivo y con los mismos caracteres.
+  - `cells` devuelve sus celdas en el mismo formato que `faceGeo` y las dibuja el mismo `drawFace`. `step` lleva el cambio de una cara a otra.
+  - Un detector de caras pequeño (pico, MIT, `assets/face/`, 240 KB que solo se descargan al pulsar) la centra para que los ojos caigan donde los de NK.
+  - Todo pasa en la página: no se graba, guarda ni envía nada. La cámara se apaga con el botón, con Escape, al salir de la portada y al ocultar la pestaña.
+  - No está en la página plana (movimiento reducido) ni en navegadores sin cámara. Textos: claves `mirror.*`.
 - **Luz:** el puntero ilumina caras, paredes, retrato y sombra de NK. Sin puntero, la luz se mueve sola.
 - **Letras vivas** (`openCells`): las caras se abren en caracteres al entrar, con la onda, al pasar el puntero y al bajar.
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
@@ -128,6 +135,12 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - La constelación escribe las tecnologías bajo cada categoría en pantallas anchas (`wrapTech` y `tech` en flight.js). En el móvil solo van los nombres, y el núcleo tiene su propia altura para que ninguno lo cruce.
 - Orden del modo simple: resumen, trabajo, sobre mí (con la experiencia, `jobs` de data.js), habilidades y contacto. Los proyectos publicados (`live`) salen enteros (`full` en simple.js); los que están en desarrollo, en corto (`brief`): una captura, el resumen, el stack y el código.
 - El retrato del modo simple lo dibuja `face()` (simple.js) una sola vez, con `assets/face.webp`.
+
+## Secretos (js/secrets.js)
+- **Añadir uno:** `NK.secrets.add("id")`, sus textos `sec.n.id` (nombre) y `sec.h.id` (pista) en los tres idiomas, y `NK.secrets.find("id")` donde se descubre. El total crece solo. Con `{ when }` no cuenta para quien no puede llegar a él (movimiento reducido).
+- **Comando escondido:** `NK.term.add(palabra o RegExp, fn)`; si `fn` devuelve `false`, el terminal sigue con el comando de siempre.
+- **Dónde se guarda:** en el navegador (`localStorage`, `nk:sec`). Para empezar de cero, borrar `nk:sec` y `nk:sec:w`.
+- **`NK.wreck(how, { text, done })`:** lee los canvas y las letras de la pantalla como granos; `fall` los tira al suelo y `mark` forma la corona. Luego vuelven a su sitio.
 
 ## En el móvil
 - **Mundos:** el botón de cada mundo dice su nombre en vez de "entrar" (`.sysb__nm`, style.css), porque las letras que lo rodean son pequeñas. En pantallas anchas sigue "entrar".
