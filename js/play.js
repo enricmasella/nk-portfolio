@@ -25,6 +25,14 @@ NK.play = { band, duel, at, free };
 NK.boot(() => { if (NK.secrets) NK.secrets.add("band"); });   /* (a secret of js/secrets.js, where there are secrets: play the two instruments) */
 
 const bring = () => { load("band").catch(() => {}); load("duel").catch(() => {}); };
+/* the ways straight to them, from the first stop of "about" */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-go]"); if (!b) return; bring();
+  const B = NK.B, el = $(".it--" + b.dataset.go); if (NK.FLAT) B.glideTo(el.getBoundingClientRect().top + scrollY - 70); else B.glideTo(B.stops("about").slice(b.dataset.go === "band" ? -2 : -1)[0]);
+  if (e.detail) b.blur(); else { el.tabIndex = -1; going = el; }   /* (asked with the keyboard: the focus goes along) */
+});
+let going = null;
+NK.onFrame(() => { if (going && at(going.firstElementChild)) { going.focus({ preventScroll: true }); going = null; } });
 let t0 = 0;
 NK.onFrame((t) => {
   if (asked.band && asked.duel || t - t0 < 0.4) return; t0 = t;

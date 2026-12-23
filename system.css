@@ -21,7 +21,7 @@ html:not(.tall) .lang button{font-size:12px}
 .sysb{font-size:14px;letter-spacing:.02em}
 .rstats dd,.rdet__link small{font-size:13px;color:#d3d4d9}
 .tg .small{font-size:14px;line-height:1.55;letter-spacing:0;color:#e3e4e8}
-.it--me1 .lead{font-size:15px;line-height:1.6;letter-spacing:0;color:#e3e4e8}
+.tg .lead{font-size:15px;line-height:1.6;letter-spacing:0;color:#e3e4e8}
 .skills__lg button{font-size:14px;letter-spacing:.02em;color:#fff}
 .skills__lg button em{font-size:13px;color:#d3d4d9}
 .skills__note,.skills__pick:empty::before{font-size:13px;line-height:1.6;letter-spacing:0;color:#d3d4d9}
@@ -30,8 +30,8 @@ html:not(.tall) .lang button{font-size:12px}
 .hint{font-size:12px}
 /* a phone keeps its own sizes where the room is counted */
 html.tall .rtab,html.tall .skills__lg button,html.tall .skills__pick .chip{font-size:13px;letter-spacing:0}
-html.tall .tg .small,html.tall .it--me1 .lead,html.tall .it--me2 .small{font-size:13.5px;line-height:1.5}
-html.tall.hs .tg .small,html.tall.hs .it--me1 .lead,html.tall.hs .it--me2 .small{font-size:12.5px;line-height:1.45}
-html.short .tg .small,html.short .it--me1 .lead,html.short .it--me2 .small{font-size:12.5px;line-height:1.4}
+html.tall .tg .small{font-size:13.5px;line-height:1.5}
+html.tall.hs .tg .small{font-size:12.5px;line-height:1.45}
+html.short .tg .small{font-size:12.5px;line-height:1.4}
 html.short .rtab,html.short .skills__lg button,html.short .it .tag{font-size:12px}
 html.tall :is(.hud-home,.hud-modeb,.hud-term){font-size:11px;letter-spacing:.02em}
