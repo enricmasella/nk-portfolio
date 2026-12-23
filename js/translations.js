@@ -203,7 +203,17 @@ const stringsHero = {
     "hero.mail": "open to work and projects",   // BORRADOR (revisión de diseño)
     "hero.cta": "view projects",
     "hero.photoAlt": "Portrait of Enric Masella.",
-    "hero.monoAlt": "Portrait frame with the initials NK drawn in characters."
+    "hero.monoAlt": "Portrait frame with the initials NK drawn in characters.",
+    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
+    "mirror.on": "take my place",
+    "mirror.off": "turn camera off",
+    "mirror.s.off": "With your camera. Nothing is saved or sent.",
+    "mirror.s.ask": "Your browser is asking you for permission.",
+    "mirror.s.on": "Only you see it. Nothing is saved or sent.",
+    "mirror.s.lost": "I can't see your face. Look at the camera.",
+    "mirror.s.no": "The camera is blocked. Allow it in your browser and try again.",
+    "mirror.s.none": "I can't find a camera on this device.",
+    "mirror.s.busy": "The camera won't start. Another app may be using it."
   },
   es: {
     "hero.logoLabel": "Enric Masella, volver arriba",
@@ -222,7 +232,17 @@ const stringsHero = {
     "hero.mail": "abierto a trabajo y proyectos",   // BORRADOR (revisión de diseño)
     "hero.cta": "ver proyectos",
     "hero.photoAlt": "Retrato de Enric Masella.",
-    "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres."
+    "hero.monoAlt": "Marco de retrato con las iniciales NK dibujadas con caracteres.",
+    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
+    "mirror.on": "ponte en mi sitio",
+    "mirror.off": "apagar la cámara",
+    "mirror.s.off": "Con tu cámara. No se guarda ni se envía nada.",
+    "mirror.s.ask": "Tu navegador te está pidiendo permiso.",
+    "mirror.s.on": "Solo lo ves tú. No se guarda ni se envía.",
+    "mirror.s.lost": "No te veo la cara. Mira a la cámara.",
+    "mirror.s.no": "La cámara está bloqueada. Permítela en el navegador y prueba otra vez.",
+    "mirror.s.none": "No encuentro ninguna cámara en este dispositivo.",
+    "mirror.s.busy": "La cámara no arranca. Puede que la esté usando otra aplicación."
   },
   ca: {
     "hero.logoLabel": "Enric Masella, torna a dalt",
@@ -241,7 +261,17 @@ const stringsHero = {
     "hero.mail": "obert a feina i projectes",   // BORRADOR (revisión de diseño)
     "hero.cta": "veure projectes",
     "hero.photoAlt": "Retrat d'Enric Masella.",
-    "hero.monoAlt": "Marc de retrat amb les inicials NK dibuixades amb caràcters."
+    "hero.monoAlt": "Marc de retrat amb les inicials NK dibuixades amb caràcters.",
+    /* the visitor's camera in the hero (js/mirror.js): BORRADOR */
+    "mirror.on": "posa't al meu lloc",
+    "mirror.off": "apagar la càmera",
+    "mirror.s.off": "Amb la teva càmera. No es desa ni s'envia res.",
+    "mirror.s.ask": "El navegador et demana permís.",
+    "mirror.s.on": "Només ho veus tu. No es desa ni s'envia.",
+    "mirror.s.lost": "No et veig la cara. Mira a la càmera.",
+    "mirror.s.no": "La càmera està bloquejada. Permet-la al navegador i torna-ho a provar.",
+    "mirror.s.none": "No trobo cap càmera en aquest dispositiu.",
+    "mirror.s.busy": "La càmera no arrenca. Potser la fa servir una altra aplicació."
   }
 };
 
@@ -761,6 +791,47 @@ const stringsWorld = {
     "about.me.f2": "Mixed martial arts, piano and drums. That's where I learned to stick at things.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "hobbies",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, video games and retro terminals. That's why this site looks like one.",   // BORRADOR (revisión de textos)
+    "play.tag": "hobbies",   // BORRADOR (instrumentos y ajedrez)
+    "play.pick": "instrument",   // BORRADOR (instrumentos y ajedrez)
+    "play.drums": "drums",   // BORRADOR (instrumentos y ajedrez)
+    "play.keys": "piano",   // BORRADOR (instrumentos y ajedrez)
+    "play.hint": "Play with the keyboard or the mouse.",   // BORRADOR (instrumentos y ajedrez)
+    "play.hint.touch": "Play with your fingers.",   // BORRADOR (instrumentos y ajedrez)
+    "play.space": "space",   // BORRADOR (instrumentos y ajedrez)
+    "play.kick": "kick drum",   // BORRADOR (instrumentos y ajedrez)
+    "play.snare": "snare",   // BORRADOR (instrumentos y ajedrez)
+    "play.hat": "hi-hat",   // BORRADOR (instrumentos y ajedrez)
+    "play.open": "open hi-hat",   // BORRADOR (instrumentos y ajedrez)
+    "play.tom1": "high tom",   // BORRADOR (instrumentos y ajedrez)
+    "play.tom2": "mid tom",   // BORRADOR (instrumentos y ajedrez)
+    "play.floor": "floor tom",   // BORRADOR (instrumentos y ajedrez)
+    "play.crash": "crash",   // BORRADOR (instrumentos y ajedrez)
+    "play.ride": "ride",   // BORRADOR (instrumentos y ajedrez)
+    "sec.n.band": "One-man band",   // BORRADOR (instrumentos y ajedrez)
+    "sec.h.band": "Play the drums and the piano.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.h": "Chess",   // BORRADOR (instrumentos y ajedrez)
+    "duel.p": "Play a game against me. Stockfish plays at my level: 1800 Elo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.board": "chess board",   // BORRADOR (instrumentos y ajedrez)
+    "duel.new": "new game",   // BORRADOR (instrumentos y ajedrez)
+    "duel.side": "switch colour",   // BORRADOR (instrumentos y ajedrez)
+    "duel.engine": "engine:",   // BORRADOR (instrumentos y ajedrez)
+    "duel.you": "Your move.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.check": "Check. Your move.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.load": "Getting ready to play...",   // BORRADOR (instrumentos y ajedrez)
+    "duel.think": "I'm thinking...",   // BORRADOR (instrumentos y ajedrez)
+    "duel.win": "Checkmate. You beat me.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.lose": "Checkmate. I win.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.draw": "Draw.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.err": "The engine didn't load. Try a new game.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.promo": "Choose a piece",   // BORRADOR (instrumentos y ajedrez)
+    "duel.w": "white",   // BORRADOR (instrumentos y ajedrez)
+    "duel.b": "black",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.p": "pawn",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.n": "knight",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.b": "bishop",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.r": "rook",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.q": "queen",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.k": "king",   // BORRADOR (instrumentos y ajedrez)
     "ring.title": "five projects, two already live",   // BORRADOR (titular de trabajo)
     "ring.hint": "each piece of the ring is a project. pick one and I'll show you.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projects",
@@ -823,6 +894,47 @@ const stringsWorld = {
     "about.me.f2": "Artes marciales mixtas, piano y batería. De ahí me viene la constancia.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficiones",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojuegos y terminales retro. Por eso esta web parece una.",   // BORRADOR (revisión de textos)
+    "play.tag": "aficiones",   // BORRADOR (instrumentos y ajedrez)
+    "play.pick": "instrumento",   // BORRADOR (instrumentos y ajedrez)
+    "play.drums": "batería",   // BORRADOR (instrumentos y ajedrez)
+    "play.keys": "piano",   // BORRADOR (instrumentos y ajedrez)
+    "play.hint": "Toca con el teclado o con el ratón.",   // BORRADOR (instrumentos y ajedrez)
+    "play.hint.touch": "Toca con los dedos.",   // BORRADOR (instrumentos y ajedrez)
+    "play.space": "espacio",   // BORRADOR (instrumentos y ajedrez)
+    "play.kick": "bombo",   // BORRADOR (instrumentos y ajedrez)
+    "play.snare": "caja",   // BORRADOR (instrumentos y ajedrez)
+    "play.hat": "charles",   // BORRADOR (instrumentos y ajedrez)
+    "play.open": "charles abierto",   // BORRADOR (instrumentos y ajedrez)
+    "play.tom1": "tom agudo",   // BORRADOR (instrumentos y ajedrez)
+    "play.tom2": "tom medio",   // BORRADOR (instrumentos y ajedrez)
+    "play.floor": "tom de suelo",   // BORRADOR (instrumentos y ajedrez)
+    "play.crash": "crash",   // BORRADOR (instrumentos y ajedrez)
+    "play.ride": "ride",   // BORRADOR (instrumentos y ajedrez)
+    "sec.n.band": "Hombre orquesta",   // BORRADOR (instrumentos y ajedrez)
+    "sec.h.band": "Toca la batería y el piano.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.h": "Ajedrez",   // BORRADOR (instrumentos y ajedrez)
+    "duel.p": "Juega una partida contra mí. Stockfish juega a mi nivel: 1800 de Elo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.board": "tablero de ajedrez",   // BORRADOR (instrumentos y ajedrez)
+    "duel.new": "nueva partida",   // BORRADOR (instrumentos y ajedrez)
+    "duel.side": "cambiar de color",   // BORRADOR (instrumentos y ajedrez)
+    "duel.engine": "motor:",   // BORRADOR (instrumentos y ajedrez)
+    "duel.you": "Te toca.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.check": "Jaque. Te toca.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.load": "Preparando la partida...",   // BORRADOR (instrumentos y ajedrez)
+    "duel.think": "Estoy pensando...",   // BORRADOR (instrumentos y ajedrez)
+    "duel.win": "Jaque mate. Me has ganado.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.lose": "Jaque mate. Gano yo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.draw": "Tablas.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.err": "El motor no ha cargado. Prueba con una partida nueva.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.promo": "Elige una pieza",   // BORRADOR (instrumentos y ajedrez)
+    "duel.w": "blanco",   // BORRADOR (instrumentos y ajedrez)
+    "duel.b": "negro",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.p": "peón",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.n": "caballo",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.b": "alfil",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.r": "torre",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.q": "dama",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.k": "rey",   // BORRADOR (instrumentos y ajedrez)
     "ring.title": "cinco proyectos, dos ya publicados",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada trozo del anillo es un proyecto. elige uno y te lo enseño.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} proyectos",
@@ -885,6 +997,47 @@ const stringsWorld = {
     "about.me.f2": "Arts marcials mixtes, piano i bateria. D'aquí em ve la constància.",   // BORRADOR (revisión de textos)
     "about.me.f3.label": "aficions",   // BORRADOR (revisión de títulos)
     "about.me.f3": "F1, karting, videojocs i terminals retro. Per això aquest web en sembla una.",   // BORRADOR (revisión de textos)
+    "play.tag": "aficions",   // BORRADOR (instrumentos y ajedrez)
+    "play.pick": "instrument",   // BORRADOR (instrumentos y ajedrez)
+    "play.drums": "bateria",   // BORRADOR (instrumentos y ajedrez)
+    "play.keys": "piano",   // BORRADOR (instrumentos y ajedrez)
+    "play.hint": "Toca amb el teclat o amb el ratolí.",   // BORRADOR (instrumentos y ajedrez)
+    "play.hint.touch": "Toca amb els dits.",   // BORRADOR (instrumentos y ajedrez)
+    "play.space": "espai",   // BORRADOR (instrumentos y ajedrez)
+    "play.kick": "bombo",   // BORRADOR (instrumentos y ajedrez)
+    "play.snare": "caixa",   // BORRADOR (instrumentos y ajedrez)
+    "play.hat": "xarles",   // BORRADOR (instrumentos y ajedrez)
+    "play.open": "xarles obert",   // BORRADOR (instrumentos y ajedrez)
+    "play.tom1": "tom agut",   // BORRADOR (instrumentos y ajedrez)
+    "play.tom2": "tom mitjà",   // BORRADOR (instrumentos y ajedrez)
+    "play.floor": "tom de terra",   // BORRADOR (instrumentos y ajedrez)
+    "play.crash": "crash",   // BORRADOR (instrumentos y ajedrez)
+    "play.ride": "ride",   // BORRADOR (instrumentos y ajedrez)
+    "sec.n.band": "Home orquestra",   // BORRADOR (instrumentos y ajedrez)
+    "sec.h.band": "Toca la bateria i el piano.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.h": "Escacs",   // BORRADOR (instrumentos y ajedrez)
+    "duel.p": "Juga una partida contra mi. Stockfish juga al meu nivell: 1800 d'Elo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.board": "tauler d'escacs",   // BORRADOR (instrumentos y ajedrez)
+    "duel.new": "partida nova",   // BORRADOR (instrumentos y ajedrez)
+    "duel.side": "canviar de color",   // BORRADOR (instrumentos y ajedrez)
+    "duel.engine": "motor:",   // BORRADOR (instrumentos y ajedrez)
+    "duel.you": "Et toca.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.check": "Escac. Et toca.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.load": "Preparant la partida...",   // BORRADOR (instrumentos y ajedrez)
+    "duel.think": "Estic pensant...",   // BORRADOR (instrumentos y ajedrez)
+    "duel.win": "Escac i mat. M'has guanyat.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.lose": "Escac i mat. Guanyo jo.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.draw": "Taules.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.err": "El motor no s'ha carregat. Prova amb una partida nova.",   // BORRADOR (instrumentos y ajedrez)
+    "duel.promo": "Tria una peça",   // BORRADOR (instrumentos y ajedrez)
+    "duel.w": "blanc",   // BORRADOR (instrumentos y ajedrez)
+    "duel.b": "negre",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.p": "peó",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.n": "cavall",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.b": "alfil",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.r": "torre",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.q": "dama",   // BORRADOR (instrumentos y ajedrez)
+    "duel.n.k": "rei",   // BORRADOR (instrumentos y ajedrez)
     "ring.title": "cinc projectes, dos ja publicats",   // BORRADOR (titular de trabajo)
     "ring.hint": "cada tros de l'anell és un projecte. tria'n un i te l'ensenyo.",   // BORRADOR (revisión de textos)
     "ring.core": "{n} projectes",
@@ -1395,11 +1548,178 @@ const stringsCase = {
   }
 };
 
+/* The secrets (js/secrets.js: sec.n = name, sec.h = clue) and the hidden commands of the terminal (js/eggs.js) */
+const stringsSecrets = {
+  en: {
+    "sec.count": "secrets {n}/{total}",   // BORRADOR (secretos)
+    "sec.found": "secret found, {n}/{total}: {name}",   // BORRADOR (secretos)
+    "sec.head": "{n} of {total} secrets found:",   // BORRADOR (secretos)
+    "sec.help": "what is hidden in this site: {n}/{total}",   // BORRADOR (secretos)
+    "sec.all": "You found them all. Type crown.",   // BORRADOR (secretos)
+    "sec.n.whoami": "Who you are",   // BORRADOR (secretos)
+    "sec.h.whoami": "Ask the terminal who you are, in one word.",   // BORRADOR (secretos)
+    "sec.n.cornicello": "The charm",   // BORRADOR (secretos)
+    "sec.h.cornicello": "ls does not show hidden files unless you ask it to.",   // BORRADOR (secretos)
+    "sec.n.gitlog": "The history",   // BORRADOR (secretos)
+    "sec.h.gitlog": "This site is built with git. Ask for the log.",   // BORRADOR (secretos)
+    "sec.n.sudo": "Hired",   // BORRADOR (secretos)
+    "sec.h.sudo": "Try to hire me, with administrator rights.",   // BORRADOR (secretos)
+    "sec.n.wreck": "All over the floor",   // BORRADOR (secretos)
+    "sec.h.wreck": "The command you should never type. Here you can.",   // BORRADOR (secretos)
+    "sec.n.mate": "Scholar's mate",   // BORRADOR (secretos)
+    "sec.h.mate": "Type e4 and checkmate me in four moves.",   // BORRADOR (secretos)
+    "sec.n.worlds": "The four worlds",   // BORRADOR (secretos)
+    "sec.h.worlds": "Go into all four worlds of the experience.",   // BORRADOR (secretos)
+    "sec.n.lap": "The full lap",   // BORRADOR (secretos)
+    "sec.h.lap": "Turn the worlds until they go once round the ring.",   // BORRADOR (secretos)
+    "sec.n.eyes": "In the eye",   // BORRADOR (secretos)
+    "sec.h.eyes": "The portrait on the first screen is looking at you. Touch its eyes.",   // BORRADOR (secretos)
+    "sec.n.lost": "Lost page",   // BORRADOR (secretos)
+    "sec.h.lost": "Go to an address of this site that does not exist.",   // BORRADOR (secretos)
+    "egg.who": "a visitor. This is what your browser tells any site:",   // BORRADOR (secretos)
+    "egg.who.screen": "window",   // BORRADOR (secretos)
+    "egg.who.lang": "language",   // BORRADOR (secretos)
+    "egg.who.time": "time",   // BORRADOR (secretos)
+    "egg.who.hand": "you use",   // BORRADOR (secretos)
+    "egg.who.touch": "a finger",   // BORRADOR (secretos)
+    "egg.who.mouse": "a mouse",   // BORRADOR (secretos)
+    "egg.who.stay": "here for",   // BORRADOR (secretos)
+    "egg.who.now": "less than a minute",   // BORRADOR (secretos)
+    "egg.who.end": "The terminal only shows it: it does not save it or send it.",   // BORRADOR (secretos)
+    "egg.cat.no": "cat: {name}: no such file",   // BORRADOR (secretos)
+    "egg.cornicello": "A cornicello: the Italian charm against the evil eye. I gave it the crown of a chess king, and it is the symbol of this site.",   // BORRADOR (secretos)
+    "egg.git.no": "git: only git log works here",   // BORRADOR (secretos)
+    "egg.git": "These are real commits of this site. The first one is from 2 November 2026.",   // BORRADOR (secretos)
+    "egg.sudo.only": "You are allowed to do one thing only: sudo hire enric",   // BORRADOR (secretos)
+    "egg.sudo.ok": "Permission granted. Taking you to the contact page.",   // BORRADOR (secretos)
+    "egg.hire.no": "Permission denied. Try it with sudo.",   // BORRADOR (secretos)
+    "egg.rm.no": "rm: that breaks nothing. It needs -rf /",   // BORRADOR (secretos)
+    "egg.rm.done": "You deleted the site. Good thing there is a backup.",   // BORRADOR (secretos)
+    "egg.board": "chess board",   // BORRADOR (secretos)
+    "egg.mate.start": "Start the game with e4.",   // BORRADOR (secretos)
+    "egg.mate.go": "Your move. You want mate on move four: queen and bishop against f7.",   // BORRADOR (secretos)
+    "egg.mate.near": "Almost there.",   // BORRADOR (secretos)
+    "egg.mate.no": "That one does not mate in four. Queen to h5, bishop to c4, and then f7.",   // BORRADOR (secretos)
+    "egg.mate.done": "Checkmate. It won't be that easy against me.",   // BORRADOR (secretos)
+    "egg.crown.no": "The crown is for whoever finds every secret. Still to find: {left}.",   // BORRADOR (secretos)
+    "egg.crown": "The crown is yours."   // BORRADOR (secretos)
+  },
+  es: {
+    "sec.count": "secretos {n}/{total}",   // BORRADOR (secretos)
+    "sec.found": "secreto encontrado, {n}/{total}: {name}",   // BORRADOR (secretos)
+    "sec.head": "{n} de {total} secretos encontrados:",   // BORRADOR (secretos)
+    "sec.help": "lo que hay escondido en esta web: {n}/{total}",   // BORRADOR (secretos)
+    "sec.all": "Los has encontrado todos. Escribe corona.",   // BORRADOR (secretos)
+    "sec.n.whoami": "Quién eres",   // BORRADOR (secretos)
+    "sec.h.whoami": "Pregúntale al terminal quién eres, en inglés y en una palabra.",   // BORRADOR (secretos)
+    "sec.n.cornicello": "El amuleto",   // BORRADOR (secretos)
+    "sec.h.cornicello": "ls no enseña los archivos ocultos si no se lo pides.",   // BORRADOR (secretos)
+    "sec.n.gitlog": "El historial",   // BORRADOR (secretos)
+    "sec.h.gitlog": "Esta web está hecha con git. Pídele el registro.",   // BORRADOR (secretos)
+    "sec.n.sudo": "Contratado",   // BORRADOR (secretos)
+    "sec.h.sudo": "Prueba a contratarme, con permisos de administrador.",   // BORRADOR (secretos)
+    "sec.n.wreck": "Todo por el suelo",   // BORRADOR (secretos)
+    "sec.h.wreck": "El comando que nunca debes escribir. Aquí sí.",   // BORRADOR (secretos)
+    "sec.n.mate": "Mate del pastor",   // BORRADOR (secretos)
+    "sec.h.mate": "Escribe e4 y dame mate en cuatro jugadas.",   // BORRADOR (secretos)
+    "sec.n.worlds": "Los cuatro mundos",   // BORRADOR (secretos)
+    "sec.h.worlds": "Entra en los cuatro mundos de la experiencia.",   // BORRADOR (secretos)
+    "sec.n.lap": "La vuelta entera",   // BORRADOR (secretos)
+    "sec.h.lap": "Haz girar los mundos hasta dar una vuelta al anillo.",   // BORRADOR (secretos)
+    "sec.n.eyes": "En el ojo",   // BORRADOR (secretos)
+    "sec.h.eyes": "El retrato de la portada te mira. Tócale los ojos.",   // BORRADOR (secretos)
+    "sec.n.lost": "Página perdida",   // BORRADOR (secretos)
+    "sec.h.lost": "Entra en una dirección de esta web que no exista.",   // BORRADOR (secretos)
+    "egg.who": "visitante. Esto es lo que tu navegador le cuenta a cualquier web:",   // BORRADOR (secretos)
+    "egg.who.screen": "ventana",   // BORRADOR (secretos)
+    "egg.who.lang": "idioma",   // BORRADOR (secretos)
+    "egg.who.time": "hora",   // BORRADOR (secretos)
+    "egg.who.hand": "usas",   // BORRADOR (secretos)
+    "egg.who.touch": "el dedo",   // BORRADOR (secretos)
+    "egg.who.mouse": "el ratón",   // BORRADOR (secretos)
+    "egg.who.stay": "llevas aquí",   // BORRADOR (secretos)
+    "egg.who.now": "menos de un minuto",   // BORRADOR (secretos)
+    "egg.who.end": "El terminal solo lo enseña: no lo guarda ni lo envía.",   // BORRADOR (secretos)
+    "egg.cat.no": "cat: {name}: no existe ese archivo",   // BORRADOR (secretos)
+    "egg.cornicello": "Un cornicello: el amuleto italiano contra el mal de ojo. Le puse la corona del rey de ajedrez y es el símbolo de esta web.",   // BORRADOR (secretos)
+    "egg.git.no": "git: aquí solo funciona git log",   // BORRADOR (secretos)
+    "egg.git": "Son commits reales de esta web. El primero es del 2 de noviembre de 2026.",   // BORRADOR (secretos)
+    "egg.sudo.only": "Solo tienes permiso para una cosa: sudo contratar enric",   // BORRADOR (secretos)
+    "egg.sudo.ok": "Permiso concedido. Te llevo al contacto.",   // BORRADOR (secretos)
+    "egg.hire.no": "Permiso denegado. Prueba con sudo.",   // BORRADOR (secretos)
+    "egg.rm.no": "rm: así no se rompe nada. Le falta -rf /",   // BORRADOR (secretos)
+    "egg.rm.done": "Has borrado la web. Menos mal que hay copia.",   // BORRADOR (secretos)
+    "egg.board": "tablero de ajedrez",   // BORRADOR (secretos)
+    "egg.mate.start": "Empieza la partida con e4.",   // BORRADOR (secretos)
+    "egg.mate.go": "Te toca. Buscas mate en la cuarta jugada: dama y alfil contra f7.",   // BORRADOR (secretos)
+    "egg.mate.near": "Ya casi está.",   // BORRADOR (secretos)
+    "egg.mate.no": "Con esa no hay mate en cuatro. Dama a h5, alfil a c4 y al final f7.",   // BORRADOR (secretos)
+    "egg.mate.done": "Mate. Conmigo no te saldrá tan fácil.",   // BORRADOR (secretos)
+    "egg.crown.no": "La corona es para quien encuentra todos los secretos. Por encontrar: {left}.",   // BORRADOR (secretos)
+    "egg.crown": "La corona es tuya."   // BORRADOR (secretos)
+  },
+  ca: {
+    "sec.count": "secrets {n}/{total}",   // BORRADOR (secretos)
+    "sec.found": "secret trobat, {n}/{total}: {name}",   // BORRADOR (secretos)
+    "sec.head": "{n} de {total} secrets trobats:",   // BORRADOR (secretos)
+    "sec.help": "el que hi ha amagat en aquest web: {n}/{total}",   // BORRADOR (secretos)
+    "sec.all": "Els has trobat tots. Escriu corona.",   // BORRADOR (secretos)
+    "sec.n.whoami": "Qui ets",   // BORRADOR (secretos)
+    "sec.h.whoami": "Pregunta al terminal qui ets, en anglès i en una paraula.",   // BORRADOR (secretos)
+    "sec.n.cornicello": "L'amulet",   // BORRADOR (secretos)
+    "sec.h.cornicello": "ls no ensenya els arxius ocults si no l'hi demanes.",   // BORRADOR (secretos)
+    "sec.n.gitlog": "L'historial",   // BORRADOR (secretos)
+    "sec.h.gitlog": "Aquest web està fet amb git. Demana-li el registre.",   // BORRADOR (secretos)
+    "sec.n.sudo": "Contractat",   // BORRADOR (secretos)
+    "sec.h.sudo": "Prova de contractar-me, amb permisos d'administrador.",   // BORRADOR (secretos)
+    "sec.n.wreck": "Tot per terra",   // BORRADOR (secretos)
+    "sec.h.wreck": "L'ordre que no has d'escriure mai. Aquí sí.",   // BORRADOR (secretos)
+    "sec.n.mate": "Mat del pastor",   // BORRADOR (secretos)
+    "sec.h.mate": "Escriu e4 i fes-me mat en quatre jugades.",   // BORRADOR (secretos)
+    "sec.n.worlds": "Els quatre mons",   // BORRADOR (secretos)
+    "sec.h.worlds": "Entra als quatre mons de l'experiència.",   // BORRADOR (secretos)
+    "sec.n.lap": "La volta sencera",   // BORRADOR (secretos)
+    "sec.h.lap": "Fes girar els mons fins a fer una volta a l'anell.",   // BORRADOR (secretos)
+    "sec.n.eyes": "A l'ull",   // BORRADOR (secretos)
+    "sec.h.eyes": "El retrat de la portada et mira. Toca-li els ulls.",   // BORRADOR (secretos)
+    "sec.n.lost": "Pàgina perduda",   // BORRADOR (secretos)
+    "sec.h.lost": "Entra en una adreça d'aquest web que no existeixi.",   // BORRADOR (secretos)
+    "egg.who": "visitant. Això és el que el teu navegador explica a qualsevol web:",   // BORRADOR (secretos)
+    "egg.who.screen": "finestra",   // BORRADOR (secretos)
+    "egg.who.lang": "idioma",   // BORRADOR (secretos)
+    "egg.who.time": "hora",   // BORRADOR (secretos)
+    "egg.who.hand": "fas servir",   // BORRADOR (secretos)
+    "egg.who.touch": "el dit",   // BORRADOR (secretos)
+    "egg.who.mouse": "el ratolí",   // BORRADOR (secretos)
+    "egg.who.stay": "fa que ets aquí",   // BORRADOR (secretos)
+    "egg.who.now": "menys d'un minut",   // BORRADOR (secretos)
+    "egg.who.end": "El terminal només ho ensenya: no ho desa ni ho envia.",   // BORRADOR (secretos)
+    "egg.cat.no": "cat: {name}: no existeix aquest arxiu",   // BORRADOR (secretos)
+    "egg.cornicello": "Un cornicello: l'amulet italià contra el mal d'ull. Li vaig posar la corona del rei d'escacs i és el símbol d'aquest web.",   // BORRADOR (secretos)
+    "egg.git.no": "git: aquí només funciona git log",   // BORRADOR (secretos)
+    "egg.git": "Són commits reals d'aquest web. El primer és del 2 de novembre de 2026.",   // BORRADOR (secretos)
+    "egg.sudo.only": "Només tens permís per a una cosa: sudo contractar enric",   // BORRADOR (secretos)
+    "egg.sudo.ok": "Permís concedit. Et porto al contacte.",   // BORRADOR (secretos)
+    "egg.hire.no": "Permís denegat. Prova-ho amb sudo.",   // BORRADOR (secretos)
+    "egg.rm.no": "rm: així no es trenca res. Hi falta -rf /",   // BORRADOR (secretos)
+    "egg.rm.done": "Has esborrat el web. Sort que n'hi ha còpia.",   // BORRADOR (secretos)
+    "egg.board": "tauler d'escacs",   // BORRADOR (secretos)
+    "egg.mate.start": "Comença la partida amb e4.",   // BORRADOR (secretos)
+    "egg.mate.go": "Et toca. Busques mat a la quarta jugada: dama i alfil contra f7.",   // BORRADOR (secretos)
+    "egg.mate.near": "Ja gairebé ho tens.",   // BORRADOR (secretos)
+    "egg.mate.no": "Amb aquesta no hi ha mat en quatre. Dama a h5, alfil a c4 i al final f7.",   // BORRADOR (secretos)
+    "egg.mate.done": "Mat. Amb mi no et sortirà tan fàcil.",   // BORRADOR (secretos)
+    "egg.crown.no": "La corona és per a qui troba tots els secrets. Per trobar: {left}.",   // BORRADOR (secretos)
+    "egg.crown": "La corona és teva."   // BORRADOR (secretos)
+  }
+};
+
 registerStrings(strings);
 registerStrings(stringsHero);
 registerStrings(stringsDock);
 registerStrings(stringsSeason);
 registerStrings(stringsTerm);
+registerStrings(stringsSecrets);
 registerStrings(stringsProjects);
 registerStrings(stringsTimeline);
 registerStrings(stringsPaddock);
