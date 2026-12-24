@@ -142,7 +142,7 @@ html.tall[data-stage=landing] .hint{font-size:11px}   /* (a phone: centred in th
 /* ───────── the experience's own links in the top bar: the way back to the start, and simple mode (the landing offers both through its own flow) ───────── */
 /* they hang to the left of the language switch, out of the flow, so the switch and GitHub never move when they appear (stage.css shows them only in the experience) */
 .hud-r{position:relative}
-.hud-x{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px;display:flex;gap:8px;white-space:nowrap;opacity:1;visibility:visible;transition:opacity .45s ease .1s,visibility 0s}
+.hud-x{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:8px;display:flex;gap:8px;white-space:nowrap;opacity:1;visibility:visible;transition:opacity .45s ease .1s,visibility 0s}
 .hud-simple,.hud-home{cursor:pointer;transition:color .2s,border-color .2s}
 /* the mode menu (round 19): a small panel that drops from its button, a terminal list of the three modes */
 .hud-mode{position:relative}
@@ -181,6 +181,7 @@ html:not(.flat) .it--frame{pointer-events:none!important}
 html:not(.flat) .frame{height:100%;aspect-ratio:auto;border:0;background:none}   /* (the flight draws the portrait and NK on the sky: here is only their place, for whoever reads the page by ear) */
 .it--rows{width:calc(var(--vw) - var(--pad) - var(--padr) - 56px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
 .who{display:grid;gap:12px}
+.who .tag span+span::before{content:"/ "}
 .role{margin:0;max-width:14ch;font:600 clamp(20px,2.15vw,44px)/1.02 var(--disp);letter-spacing:.005em;text-transform:uppercase;color:#fff}
 .it--rows .btn{font-size:clamp(13px,1vw,19px)}
 html:not(.tall):not(.short):not(.flat) .it--rows .ctas{flex-direction:column;align-items:stretch}
@@ -236,7 +237,7 @@ html.flat .ctas{justify-content:flex-start}
 .rcore{position:absolute;left:0;top:0;display:grid;place-items:center;gap:6px;text-align:center;pointer-events:none;will-change:transform}
 .rcore b{font:600 clamp(26px,2.8vw,42px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
 .rcore span{font-size:12px;letter-spacing:.06em;color:var(--steel4);text-transform:lowercase}
-.pdl{width:min(40vw,560px);max-height:calc(var(--vh) - 150px);overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:center;padding:14px 34px 14px 0}   /* (round 25: no overscroll-behavior:contain: it swallowed every wheel and swipe over the work's words, scrolling or not) */
+.pdl{width:min(40vw,560px);max-height:calc(var(--vh) - 150px);overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:safe center;padding:14px 34px 14px 0}   /* (round 25: no overscroll-behavior:contain: it swallowed every wheel and swipe over the work's words, scrolling or not) */
 .pdl::-webkit-scrollbar{display:none}
 .sysb{display:inline-flex;align-items:center;justify-content:flex-start;gap:.5em;min-height:44px;min-width:0;padding:0 1em 0 0;white-space:nowrap;font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:lowercase;color:#fff;transition:color .2s}
 .sysb>span[aria-hidden]{color:var(--red);transition:transform .35s cubic-bezier(.16,1,.3,1)}
@@ -318,7 +319,7 @@ html.sk-drag,html.car-drag{cursor:grabbing;user-select:none}
 .it--contact{width:min(80vw,1100px);display:grid;gap:22px}
 .it--contact .pxs{width:min(100%,980px)}
 .mail{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.mail__a{font:600 clamp(18px,2.6vw,38px)/1.1 var(--disp);letter-spacing:.03em;word-break:break-all;text-transform:lowercase;user-select:all}
+.mail__a{font:600 clamp(18px,2.6vw,38px)/1.1 var(--disp);letter-spacing:.03em;overflow-wrap:anywhere;text-transform:lowercase;user-select:all}
 .links{display:flex;gap:10px;flex-wrap:wrap}
 .foot{font-size:12px;letter-spacing:.05em;color:var(--steel5);line-height:1.9}
 
@@ -356,7 +357,7 @@ html.short .goes{margin-top:8px}
 html.short .pdl{align-content:start;gap:10px;width:min(300px,38vw);max-height:calc(var(--vh) - 104px)}
 html.short .rdet__h{font-size:clamp(24px,5.4vw,34px)}
 html.short .rdet__p{font-size:13px;line-height:1.5}
-html.short .rtab{font-size:12px;padding:.42em .65em}
+html.short .rtab{font-size:12px;padding:.42em 1.1em .42em 0}
 @media (max-height:420px){
 html.short .pj{padding:10px 16px 11px}
 html.short .pj__head{margin-bottom:6px}
@@ -382,7 +383,7 @@ html.tall .dock__c button{--bl:1.4ch;--br:1.4ch;font-size:12px;letter-spacing:0}
 html.tall .dock__c button.on::after{content:"]";right:calc(var(--br) - 1.15ch);animation:none}
 html.tall .dock__c button{white-space:nowrap}
 @media (max-width:379px){html.tall .dock__c button{--bl:1.3ch;--br:1.3ch;font-size:11.5px}}
-@media (max-width:339px){html.tall .dock__c button{--bl:1.2ch;--br:1.2ch;font-size:11px}}
+@media (max-width:339px){html.tall .dock__c button{--bl:1.05ch;--br:1.05ch;font-size:11px}}
 html.tall .hint{letter-spacing:.06em}
 html.tall[data-stage=exp] .hint{right:16vw;padding:6px 0;gap:7px;letter-spacing:0}   /* (between the way back and the DNA) */
 @media (max-width:379px){html.tall[data-stage=exp] .hint{font-size:11px}}
@@ -439,7 +440,7 @@ html.tall .skills__pick{min-height:58px;gap:5px;margin:0 0 8px}
 html.tall .skills__pick .chip{font-size:12px;padding:.3em .55em}
 /* contact */
 html.tall .it--contact{width:min(90vw,560px);gap:18px}
-html.tall .mail__a{font-size:clamp(15px,5.2vw,40px)}
+html.tall .mail__a{font-size:clamp(15px,5.2vw,36px)}   /* (a tablet upright: at 40 px it broke in two) */
 
 /* ───────── low phones (Safari with its bars showing, small Androids): the same stops, tighter ───────── */
 html.tall.hs .tg{padding:11px 14px}

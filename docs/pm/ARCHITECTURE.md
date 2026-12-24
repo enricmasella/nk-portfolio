@@ -138,6 +138,8 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 ## Botón principal y habilidades a la vista
 - `.btn--main` (system.css) es el botón rojo: uno por pantalla, para la acción principal. En la ficha de un proyecto lo pone `B.detailLink` (world.js).
 - La constelación escribe las tecnologías bajo cada categoría en pantallas anchas (`wrapTech` y `tech` en flight.js). En el móvil solo van los nombres, y el núcleo tiene su propia altura para que ninguno lo cruce.
+- Al girar, dos esferas de categoría nunca se tapan: se apartan en vertical (`V.part`, flight.js), sin cambiar de orden.
+- En pantallas anchas, un carácter del cielo se apaga al pasar por encima de un texto (`clearWords` y `WORDS`, flight.js). Un texto nuevo que flote sobre el cielo se añade a `WORDS`.
 - Orden del modo simple: resumen, trabajo, sobre mí (con la experiencia, `jobs` de data.js), habilidades y contacto. Los proyectos publicados (`live`) salen enteros (`full` en simple.js); los que están en desarrollo, en corto (`brief`): una captura, el resumen, el stack y el código.
 - El retrato del modo simple lo dibuja `face()` (simple.js) una sola vez, con `assets/face.webp`.
 
@@ -156,6 +158,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - **Caracteres sueltos del cielo:** los cercanos son más pequeños y tenues que en ordenador, porque pasaban por detrás del texto con el tamaño de una letra.
 - **Teclado en el chat:** `keyboard` (chat.js) sigue a `visualViewport` y, mientras se escribe, el diálogo ocupa la parte que deja libre (`.is-kbd`, chat.css). Al enviar, el teclado se cierra para leer la respuesta.
 - **Letras 3D:** en un móvil (`Q.tier` 1 o 2) las caras de las letras salen de una imagen hecha una vez (`faceArt`, flight.js). Con `strokeText` y `fillText` el navegador las volvía a trazar en cada fotograma: era lo que más pesaba en la portada, los mundos y el contacto. En ordenador se dibujan como antes.
+- **Contacto:** el bloque se encoge a lo que el aro deja libre (`helloWP`, flight.js), así que las letras no pisan los botones. En pantallas bajas se centra por encima de los dos botones de abajo.
 - **Batería y ajedrez:** se trazan a trozos (`tracing` y `step` en band.js, `ahead` en duel.js) mientras se baja por "sobre mí", no al llegar. Los sonidos se calculan solo con la pantalla quieta.
 - **Primera carga:** el código y el retrato se piden con prioridad alta, la portada no baja las capturas de los proyectos (shots.css) y `NK.pause` (core.js) solo cede el paso tras 30 ms de trabajo. Se mide `NK.startAt` con móvil 4 veces más lento y "Slow 4G": tiene que quedar por debajo de 3 s.
 - **Calidad:** en un móvil baja un nivel con tres segundos seguidos por debajo de 29 fps (24 en ordenador).
@@ -167,6 +170,8 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 ## Sonido (js/sound.js)
 - **Dos archivos:** `hilo-2.mp3` (0,7 MB) tiene todos los sonidos cortos en fila, y `AT` dice dónde empieza cada uno; `hilo-fondo-1.mp3` (0,6 MB) es la música, 30 segundos en bucle (`LOOP`). Se bajan al encender el sonido, nunca antes. Si cambian, cambian de nombre (se guardan un año en el navegador), y con ellos `N`, su duración en muestras.
 - **Qué suena y cuándo:** los enlaces y botones, solos (`hover`, `press`), también los que se añadan. Lo demás lo pide quien lo sabe: `NK.sfx.play("secret")`.
+- **Señalar es mover el ratón:** `hover` solo suena si el ratón se ha movido de verdad (`moved`), no cuando un botón aparece debajo. Un mundo y su botón suenan una vez (flight.js).
+- **Varias pestañas:** al volver a una, el interruptor queda como se dejó en la otra (`again`).
 - **Los viajes:** `NK.sfx.trip(sentido, ms)`, en cuanto se sabe cuánto dura el viaje (dust.js, stage.js). Al entrar suena `in` y al volver, `out`. Cada uno se coloca para que acabe al llegar (`HOME`, la música en su sitio; `LAND`, el disco parado), dure lo que dure el viaje. Dar la vuelta a mitad corta uno y empieza el otro.
 - **Otro audio en la página:** `NK.sfx.quiet(segundos)` calla la música; lo usan los instrumentos y los vídeos con sonido.
 - **Entre páginas:** de la experiencia a simple y al revés sigue sonando si el navegador lo permite; si no, con el primer clic.

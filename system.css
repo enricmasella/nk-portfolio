@@ -58,7 +58,7 @@ html.tall .sel__d,html.short .sel__d{font-size:13px;line-height:1.5}
 .case p,.case li,.case__l span,.pj__sum{color:var(--ink)}
 
 /* a small laptop: the five projects in one row */
-@media (max-width:1360px){html:not(.tall) .rtab{font-size:13px;letter-spacing:0}}
+@media (max-width:1380px){html:not(.tall) .rtab{font-size:13px;letter-spacing:0}}
 
 /* ───────── phones: they keep their own sizes where the room is counted ───────── */
 html.tall .rtab,html.tall .skills__lg button,html.tall .skills__pick .chip{font-size:13px;letter-spacing:0}
@@ -98,3 +98,25 @@ html.tall .hud-r .snd{position:absolute;right:0;top:100%;height:32px;margin-top:
 @media (max-width:389px){.top__in{column-gap:4px}.top__r{gap:4px}.top__r .snd{min-width:20px;padding:0 2px}.top__r .lang button{padding-inline:.45em}.top__r .full{padding-inline:.6em}}
 .snd--nf{position:fixed;z-index:8;top:max(14px,env(safe-area-inset-top,0px));right:16px;min-height:44px}
 @media (prefers-reduced-motion:reduce){.snd[aria-busy=true] :is(.snd__1,.snd__2){animation:none}}
+
+/* ───────── room round things ───────── */
+/* a project: what it is, what you can do with it, its numbers and how it is made are four groups, with more air between them than inside them */
+html:not(.tall):not(.short) .pdl :is(.rdet__link,.rstats){margin-top:4px}
+html:not(.tall):not(.short) .pdl .rstats{margin-top:12px}
+html:not(.tall):not(.short) .pdl .rstats+div{margin-top:8px}
+@media (min-height:821px){html:not(.tall):not(.short) .pdl .rstats{margin-top:16px}html:not(.tall):not(.short) .pdl .rstats+div{margin-top:12px}}
+/* the sign of the secrets goes while a menu or the terminal opens over it: half of it stuck out */
+html.term-on .sech,html:has(.hud-modeb[aria-expanded=true]) .sech{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+/* a phone on its side: the two ways out are in the bar, and need no box inside it */
+html.short :is(.back-w,.nextw):not(:hover,:focus-visible){background:none;border-color:transparent}
+/* a phone upright: the marks say where you are; the number under them fell on the DNA */
+html.tall .compass__n{display:none}
+html.tall .compass__rail{bottom:22px}
+@media (max-width:640px){.shots figcaption i{order:1}.shots figcaption span{order:2;flex-basis:100%}}
+@media (max-width:340px){html.tall .sel__name{font-size:19px}}
+html.tall .it--contact .foot{letter-spacing:0}   /* (its last line in one: broken in two, it reached the buttons of a low phone) */
+@media (max-width:340px){
+  html.tall .hud-home{display:none}   /* (the logo does the same, and on the narrowest phones they stood on each other) */
+  html.tall .sech{font-size:11px;letter-spacing:0}
+  html.tall .it--contact .foot{font-size:11px;line-height:1.6}
+}

@@ -69,7 +69,7 @@ NK.boot(async () => {
   const stacks = [[".it--about", ".it--me1"], [".it--tg1"], [".it--band"], [".it--duel"]].map((g) => g.map((s) => items.find((it) => it.el.matches(s))).filter(Boolean));
   const singles = items.filter((it) => it.el.matches(".it--contact"));
   B.stack = () => {
-    items.forEach((it) => { it.k = 1; });
+    items.forEach((it) => { if (!singles.includes(it)) it.k = 1; });   /* (contact finds its own size: helloWP) */
     if (!NK.tall) {
       if (NK.short) for (const s of [".it--me1", ".it--tg1"]) {   /* (on its side: between the title, or the buttons at the top, and the dock) */
         const it = items.find((q) => q.el.matches(s)), VH = NK.VH, dock = ($("#dock") || {}).offsetHeight || 44, top = s === ".it--me1" ? VH * 0.42 : 52, bot = VH - dock - 6, h = it.el.offsetHeight;
@@ -82,7 +82,6 @@ NK.boot(async () => {
       let y = Math.max(top + low, (top + bot - foot - total) / 2);
       its.forEach((it, i) => { const h = hs[i] * k; it.k = k; it.pt[1] = (y + h / 2 - VH / 2) / VH; y += h + gap; });
     });
-    singles.forEach((it) => { const h = it.el.offsetHeight; if (h > 0) it.k = clamp(2 * Math.min(VH / 2 - top, bot - VH / 2) / h, 0.72, 1); });
     if (B.measureC) B.measureC();
   };
   B.stack(); NK.onMode(() => requestAnimationFrame(B.stack)); I.onLang(() => setTimeout(B.stack, 60));
@@ -213,7 +212,7 @@ NK.boot(async () => {
     VW = NK.VW; VH = NK.VH; CH = NK.CH; dpr = Q.dpr;
     sky.width = Math.round(VW * dpr); sky.height = Math.round(CH * dpr); sky.style.width = VW + "px"; sky.style.height = CH + "px";
     hcols = Math.ceil(VW / HC); hrows = Math.ceil(CH / HR); heat = new Float32Array(hcols * hrows);
-    N = Q.stars; stars = []; for (let i = 0; i < N; i++) stars.push({ u: hash(i, 1, 2) * 2 - 1, v: hash(i, 2, 2) * 2 - 1, z0: -hash(i, 3, 2) * L_, b: hash(i, 4, 2), hot: hash(i, 5, 2) > 0.955 });
+    N = Q.stars; stars = []; for (let i = 0; i < N; i++) stars.push({ u: hash(i, 1, 2) * 2 - 1, v: hash(i, 2, 2) * 2 - 1, z0: -hash(i, 3, 2) * L_, b: hash(i, 4, 2), hot: hash(i, 5, 2) > 0.955, c: 1 });   /* c: how lit it is (clearWords) */
   };
   NK.onResize(sizeSky); NK.onQuality(sizeSky); sizeSky();
   /* the selector on a fast screen: all of it took 8 ms a frame, more than a frame has at 120 Hz or more, so frames were missed. There its slow, heavy parts keep their
@@ -370,13 +369,13 @@ NK.boot(async () => {
       V.oy = (V.oy || 0) + (oyT - (V.oy || 0)) * ek;
       V.fit += (Math.max(0.3, tgt) - V.fit) * (V.fit > tgt && !still ? 0.35 : ek);
       /* (round 29: on a phone the cloud also widens on its own to the width it has, up to 2.6 times as wide as tall: it is a tall cloud, and stood in a narrow column in the middle) */
-      const tgtH = Math.min(extH, tgt * (tall ? 2.6 : room ? 1.5 : 1));   /* (a wide screen too: its names carry their skills, and need the room) */ V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH && !still ? 0.35 : ek);
+      const tgtH = Math.min(extH, tgt * (tall ? 2.6 : NK.short ? 1.9 : room ? 1.5 : 1));   /* (a wide screen too: its names carry their skills, and need the room) */ V.fitH = V.fitH || tgtH; V.fitH += (Math.max(0.3, tgtH) - V.fitH) * (V.fitH > tgtH && !still ? 0.35 : ek);
     }
     const fx = (ft ? fitC.fx : fsm) * zx * V.zoom * (V.fitH || V.fit), fy = (ft ? fitC.fy : fsm) * zy * V.zoom * V.fit, cyy = ft ? lerp(o.ay, fitC.cy + V.oy, smooth(0.5, 1, k)) : o.ay;
     for (const n of nodes) {
       const dx = n.x - V.cx, dy = n.y - V.cy, dz = n.z - V.cz, x1 = dx * cyw + dz * syw, z1 = -dx * syw + dz * cyw, y2 = dy * cp - z1 * sp, z2 = dy * sp + z1 * cp, zc = z2 + base;
       n.zc = zc; if (zc > 560) { n.sx = 1e5; n.a = 0; continue; }
-      const sc = P / (P - (base + z2 * CDZ)); n.sc = sc; n.rad = (n.kind === "hub" ? (small ? 19 : room ? 42 : 36) * (0.84 + 0.04 * n.cnt) : n.kind === "core" ? (small ? 13 : 22) : small ? 7 : 12) * clamp(sc * (small ? 1 : zx), 0.6, 1.5) * (foc ? 1.12 : 1) * Math.min(1, o.rs); n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;   /* (round 19: a gentler perspective, so the categories' heights stay in order) */
+      const sc = P / (P - (base + z2 * CDZ)); n.sc = sc; n.rad = (n.kind === "hub" ? (small ? 19 : room ? 42 : NK.short ? 23 : 36) * (0.84 + 0.04 * n.cnt) : n.kind === "core" ? (small || NK.short ? 13 : 22) : small ? 7 : 12) * clamp(sc * (small ? 1 : zx), 0.6, 1.5) * (foc ? 1.12 : 1) * Math.min(1, o.rs); n.sx = ox + x1 * sc * fx; n.sy = cyy + y2 * sc * fy;   /* (round 19: a gentler perspective, so the categories' heights stay in order) */
       n.a = smooth(-9800, -7000, zc) * (1 - smooth(260, 540, zc)) * o.al * (k > 0.5 || !o.lit ? 1 : 1.15) * (k > 0.5 ? 1 : 0.88) * smooth(-6, 56, n.sx) * smooth(VW + 6, VW - 56, n.sx);
       let mk = 1;   /* in its world, where its legend and the bars are, it keeps clear (the selector has no legend) */
       if (!small) mk = smooth(le - 10, le + 90, n.sx) * smooth(40, 96, n.sy) * smooth(VH, VH - 100, n.sy);   /* nothing under the legend, the bar or the dock */
@@ -384,8 +383,15 @@ NK.boot(async () => {
       else if (sm) mk = smooth(lsm - 14, lsm + 46, n.sx) * smooth(44, 90, n.sy) * smooth(VH - 36, VH - 96, n.sy);   /* a phone on its side: right of the legend, clear of the bar and the dock */
       n.a *= lerp(1, mk, k);
       if (n.kind === "skill") { n.vis += ((selCat === n.cat ? 1 : 0) - n.vis) * ek; n.a *= n.vis; }   /* a category's skills show only once it is chosen */
-      if (!tall && !drag.moved && k > 0.5) { const d = Math.hypot(n.sx - m.x, n.sy - m.y); if (d < nd && n.a > 0.3 && n.kind !== "core") { nd = d; near = n; } }
     }
+    /* as it turns, two groups next to each other in height pass one in front of the other: there they make way, up and down (the higher one stays the higher), so no sphere, and no name, is lost behind another */
+    if (!small && !mini) {
+      V.part = (V.part === undefined ? 1 : V.part) + ((foc ? 0 : 1) - (V.part === undefined ? 1 : V.part)) * ek;   /* (not among the skills of a chosen one: it eases out) */
+      const H = nodes.filter((n) => n.kind === "hub" && n.zc <= 560), Y0 = H.map((n) => n.sy), hi = NK.short ? 80 : 100, lo = VH - (NK.short ? 84 : 120);
+      for (let r = 0; r < 6; r++) for (let i = 1; i < H.length; i++) { const p = H[i - 1], q = H[i], R = (p.rad + q.rad) * 1.2, dx = q.sx - p.sx, d = Math.abs(dx) < R ? (Math.sqrt(R * R - dx * dx) - (q.sy - p.sy)) / 2 : 0; if (d > 0) { p.sy = Math.max(Math.min(hi, p.sy), p.sy - d); q.sy = Math.min(Math.max(lo, q.sy), q.sy + d); } }
+      H.forEach((n, i) => { n.sy = lerp(Y0[i], n.sy, V.part); });
+    }
+    if (!tall && !drag.moved && k > 0.5) for (const n of nodes) if (n.zc <= 560 && n.a > 0.3 && n.kind !== "core") { const d = Math.hypot(n.sx - m.x, n.sy - m.y); if (d < nd) { nd = d; near = n; } }
     /* round 40: at rest the skills of a group are the moons that circle its sphere; chosen, each moon flies out to its place, and back */
     for (const n of nodes) if (n.kind === "skill" && n.vis > 0.001 && n.vis < 0.995 && n.zc <= 560) { const q = moonAt(n.hub, n.j, t), e = 1 - Math.pow(1 - n.vis, 3); n.sx = lerp(q[0], n.sx, e); n.sy = lerp(q[1], n.sy, e); }
     for (const n of nodes) if (n.kind === "skill" && n.vis > 0.001 && n.zc <= 560) { const h = n.hub, dx = n.sx - h.sx, dy = n.sy - h.sy, d = Math.hypot(dx, dy) || 1, m0 = (h.rad * 1.3 + n.rad) * n.vis; if (d < m0) { n.sx = h.sx + (dx / d) * m0; n.sy = h.sy + (dy / d) * m0; } }   /* (never lost in front of its sphere or behind it) */
@@ -463,7 +469,7 @@ NK.boot(async () => {
     const want = [], tag = (n) => (n === sel ? 0 : on_(n) ? 1 : n.kind === "hub" ? 2 : 3), on_ = (n) => hc >= 0 && n.cat === hc;   /* (round 19: the chosen category's names first, then the other categories) */
     for (const n of order) { const lit = on_(n) || n === sel; if (n.kind === "core" || (foc && n.kind === "hub" && n.cat === selCat) || (tall && !mini && hc >= 0 && n.kind === "hub" && !lit) || (n.kind === "skill" && !lit && (small || hc >= 0 || kS < 0.02))) { n.la += (0 - n.la) * (still ? 1 : 0.3); continue; } want.push(n); }   /* (a chosen category is named on its frame; on a phone only the lit one has its name: seven crossed each other, and the buttons below name them all) */
     want.sort((a, b) => tag(a) - tag(b) || b.zc - a.zc);
-    const px_ = mini ? 3 : 5, py_ = mini ? 0 : 2, rects = [], fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + px_ && x0 + w > r[0] - px_ && y0 < r[3] + py_ && y0 + h > r[1] - py_) return false; return true; };
+    const px_ = mini ? 3 : 5, py_ = mini ? 0 : 2, rects = (CLR.names = []), fits = (x0, y0, w, h) => { for (const r of rects) if (x0 < r[2] + px_ && x0 + w > r[0] - px_ && y0 < r[3] + py_ && y0 + h > r[1] - py_) return false; return true; };
     g.textBaseline = "middle"; g.lineJoin = "round"; let names = 0; const shownNames = [];
     for (const n of want) {
       const lit = on_(n) || n === sel, dim = hc >= 0 && !lit && n.kind !== "core" && n.kind !== "hub", s0 = clamp(n.sc * (small ? 1 : ls), 0.9, 1.25), fs0 = (small ? (tall ? 13.5 * clamp(s0, 0.95, 1.3) : 12 * clamp(s0, 0.85, 1.3) * (ft ? clamp(fy * 1.3, 0.82, 1) : 1)) : 14 * s0)   /* (round 29: on a phone 13.5 px, whatever the band) */ * (n.kind === "hub" ? 0.94 : 1), lbl = n.kind === "hub" ? n.label.toUpperCase() : n.label;
@@ -1322,7 +1328,13 @@ NK.boot(async () => {
   const helloWP = (now) => {
     const it = singles[0], el = it && it.el;
     if (el && (!hw || (B.at === "hello" && !B.fly && now - hwAt > 600))) {   /* measured once, then again only while you are in the world (a measure forces a layout) */
-      hwAt = now; const G = hello3(), tag = $(".tag", el), last = $(NK.tall ? ".mail" : ".links", el), core = last.offsetTop + last.offsetHeight - tag.offsetTop, u = Math.max(0, G.up + G.off - core / 2).toFixed(0) + "px", d = Math.max(0, G.dn - G.off - core / 2).toFixed(0) + "px";
+      hwAt = now; const G = hello3(), tag = $(".tag", el), last = $(NK.tall ? ".mail" : ".links", el), core = last.offsetTop + last.offsetHeight - tag.offsetTop;
+      /* on a phone the words shrink to what the ring leaves free between the bars. The ring keeps its size, so its room is counted in pixels of the screen: scaled with the words, it was short, and the letters stood on the buttons */
+      if (NK.tall) {   /* (on a low phone it also stays over the two buttons at the bottom, in the middle of what is left) */
+        const low = NK.VH < 720, top = low ? 90 : 66, bot = NK.VH - (($("#dock") || {}).offsetHeight || 44) - (low ? 66 : 14), rest = el.offsetHeight - parseFloat(getComputedStyle(el).paddingTop) - parseFloat(getComputedStyle(last).marginBottom) - core, y0 = it.y0 === undefined ? (it.y0 = it.pt[1]) : it.y0;
+        it.pt[1] = low ? ((top + bot) / 2 - NK.VH / 2) / NK.VH : y0; it.k = clamp(((low ? bot - top : 2 * Math.min(NK.VH / 2 - top, bot - NK.VH / 2)) - G.up - G.dn) / Math.max(1, rest), 0.72, 1);
+      } else it.k = 1;
+      const u = Math.max(0, (G.up + G.off) / it.k - core / 2).toFixed(0) + "px", d = Math.max(0, (G.dn - G.off) / it.k - core / 2).toFixed(0) + "px";
       if (hwF !== u + d) { hwF = u + d; el.style.setProperty("--up", u); el.style.setProperty("--dn", d); }   /* the room for the ring, over and under */
       const ps = NK.tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, W = el.offsetWidth, H = el.offsetHeight, k = it.k || 1;
       hw = Object.assign(G, { x: NK.VW / 2 + ps[0] * NK.VW + (ps[2] + 0.5) * W * k, y: NK.VH / 2 + ps[1] * NK.VH + (tag.offsetTop + core / 2 - H / 2) * k - G.off });
@@ -1434,6 +1446,19 @@ NK.boot(async () => {
   };
   const late = [];
 
+  /* a star never crosses a word: on a wide screen the near ones are as big as a letter, and read as stray characters among them. CLR.m: the cells of the screen with words on them, measured a few
+     times a second; a star over one goes out softly, and comes back past it. On a trip they all shine. (On a phone they are small and dim enough.) */
+  const CLR = { m: new Uint8Array(1), c: 16, w: 0, h: 0, at: 0, ke: 0, on: false, names: [] };
+  const WORDS = ".it--contact>*,.who,.ctas,.hud-r,.hint,.nextw,.compass,.sech,.rlab,.rcore,.sysb,.sel__h,.sel__name,.sel__d,.sel__go,.chatx__box,.chatx__k", inSight = (e) => !e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const clearWords = (now, trip, dts) => {
+    CLR.on = !trip && !NK.tall && !NK.short; CLR.ke = 1 - Math.exp(-dts * 7); if (!CLR.on || now - CLR.at < 300) return; CLR.at = now;
+    const c = CLR.c, w = (CLR.w = Math.ceil(VW / c)), h = Math.ceil(CH / c); if (CLR.m.length !== w * h) CLR.m = new Uint8Array(w * h); else CLR.m.fill(0);
+    const put = (l, t, r, b) => { const x0 = Math.max(0, Math.floor((l - 8) / c)), x1 = Math.min(w - 1, Math.floor((r + 8) / c)), y1 = Math.min(h - 1, Math.floor((b + 6) / c)); if (x1 >= x0) for (let y = Math.max(0, Math.floor((t - 6) / c)); y <= y1; y++) CLR.m.fill(1, y * w + x0, y * w + x1 + 1); };
+    const box = (e) => { const r = e.getBoundingClientRect(); if (r.width && r.height) put(r.left, r.top, r.right, r.bottom); };
+    for (const it of items) if (it.vis && it.el.matches(".tg,.pdl,.it--scap") && +it.el.style.opacity > 0.1) box(it.el);
+    for (const e of $$(WORDS)) if (inSight(e)) box(e);
+    if (B.constK > 0.3) for (const r of CLR.names) put(r[0], r[1], r[2], r[3]);
+  };
   /* the stars: two passes (far ones, then near ones over them), each star one character from a pre-drawn atlas, with a short trail when the camera moves fast */
   const drawStars = (cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB) => {
     for (let pass = 0; pass < 2; pass++) {
@@ -1442,7 +1467,8 @@ NK.boot(async () => {
         const s = stars[i]; let tt = (s.z0 + cam + drift) % L_; if (tt < 0) tt += L_; const zc = tt - L_ + 450, sc = P / (P - zc), lx = s.u * W2 - cmx * 0.3, ly = s.v * H2 - cmy * 0.3, x = cx + lx * sc, y = cy + ly * sc;
         if (x < -20 || x > VW + 20 || y < -20 || y > CH + 20) continue;
         const near = clamp(1 + zc / 5200); if ((near > 0.62) !== !!pass) continue;
-        const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b) * (pass && (NK.tall || NK.short) ? 0.5 : 1); if (a < 0.04) continue;   /* (on a phone the near ones are smaller and dimmer than a letter: they pass behind the words, and read as stray characters among them) */
+        const over = CLR.on && x >= 0 && y >= 0 && x < VW && y < CH && CLR.m[((y / CLR.c) | 0) * CLR.w + ((x / CLR.c) | 0)]; s.c += ((over ? 0 : 1) - s.c) * CLR.ke;
+        const a = (0.1 + 0.62 * near) * (0.45 + 0.55 * s.b) * (pass && (NK.tall || NK.short) ? 0.5 : 1) * s.c; if (a < 0.04) continue;   /* (on a phone the near ones are smaller and dimmer than a letter: they pass behind the words, and read as stray characters among them) */
         const lv = 1 + Math.floor(near * 7 * (0.45 + 0.55 * s.b)), q = Math.round(a * 12);
         if (fv && near > 0.2) {   /* a short trail toward where it just was (never longer than a few characters) */
           const zb = zc - fv.z * MB; if (zb < P * 0.8) { const sb = P / (P - zb); let dx = (lx + fv.x * MB * 0.3) * sb - lx * sc, dy = (ly + fv.y * MB * 0.3) * sb - ly * sc; const ln = Math.hypot(dx, dy);
@@ -1529,7 +1555,7 @@ NK.boot(async () => {
     }
     if (live) {
       const near = B.hubK > 0.5 && !B.fly, ptr = near && !NK.touch && !m.touch && m.moved ? sysAt(m.x, m.y) : null, ae = document.activeElement, fk = near && ae && ae.dataset && ae.dataset.fly ? ae.dataset.fly : null, sh = ptr || fk;
-      if (sh !== B.sysHov) { if (sh && NK.sfx) NK.sfx.play("hover"); B.sysHov = sh; sysBtns.forEach((b) => b.classList.toggle("on", b.dataset.fly === sh)); }
+      if (sh !== B.sysHov) { if (sh && NK.sfx && (fk || now - m.at < 300)) NK.sfx.play("hover"); B.sysHov = sh; sysBtns.forEach((b) => b.classList.toggle("on", b.dataset.fly === sh)); }
       if (!!ptr !== sysCur) { sysCur = !!ptr; html.style.cursor = ptr ? "pointer" : ""; }
     }
     if (live) { const po = (50 + m.nx * (tall ? 2 : 3)).toFixed(2) + "% " + (50 + m.ny * (tall ? 2 : 3)).toFixed(2) + "%"; if (po !== porW) { porW = po; view.style.perspectiveOrigin = po; } }
@@ -1548,6 +1574,7 @@ NK.boot(async () => {
     { const on = live && NK.fastScreen && !reduced && Q.tier === 0 && B.at === "hub" && !B.fly && B.camOv === null && B.hubK > 0.98 && B.portal && B.portal.form >= 1, tn = NK.turn(2, 0);
       if (on && !SPL.on) { SPL.a = SPL.b = true; pcOk = false; } else { SPL.a = tn; SPL.b = !tn; } SPL.on = on; }   /* (the first frame draws it all) */
     const starsNow = () => drawStars(cam, drift, W2, H2, cmx, cmy, cx, cy, fv, MB);
+    if (live) clearWords(now, onTrip, SPL.on ? dtc * 2 : dtc); else CLR.ke = 0;
     if (SPL.on) onLayer("stars", SPL.b, starsNow); else if (live) starsNow();   /* (round 27: its own small function, which the engine can optimize: inside the frame's long function every number of every star became garbage) */
     if (!reduced && Q.tier < 2 && live) {
       const LD = 2600;

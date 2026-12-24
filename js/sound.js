@@ -64,6 +64,8 @@ const ground = () => {
 /* it goes away for s seconds: someone is playing the drums or the piano (js/band.js), or a video has sound of its own */
 const quiet = (s = 6) => { if (!bed || !able()) return; const t = ctx.currentTime, p = bed.g.gain; hushed = t + s; p.cancelScheduledValues(t); p.setTargetAtTime(0, t, 0.15); p.setTargetAtTime(1, t + s, 1.2); };
 
+const loud = () => { if (!bed || !able()) return; const t = ctx.currentTime, p = bed.g.gain; hushed = 0; p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.6); };   /* (the video has stopped before its time) */
+
 /* a trip of ms milliseconds, going somewhere (dir > 0) or coming back: the sound is placed so that it lands when the picture does */
 const cut = () => { if (tripped) { fade(tripped, 0.06); tripped = null; } };
 const trip = (dir, ms) => {
@@ -88,7 +90,10 @@ window.NK_SFX = S; if (window.NK) window.NK.sfx = S;
 /* ───────── what the page does ───────── */
 const CAN = 'a[href],button,[role="button"],[role="menuitem"]', OWN = "[data-stage].band__st,[data-board]";   /* (the instruments sound by themselves; the board has 64 buttons for the keyboard) */
 const target = (e) => { const t = e.target.closest && e.target.closest(CAN); return t && !t.disabled && !t.closest(OWN) ? t : null; };
-document.addEventListener("pointerover", (e) => { if (!on || !ctx || e.pointerType !== "mouse" || e.buttons) return; const t = target(e); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) play("hover"); }, { passive: true, capture: true });
+/* pointing is a movement of the hand: a button that drifts under a mouse that is still (a world on its orbit, a screen you have just arrived at) says nothing. The worlds sound in js/flight.js, the object and its way in as one */
+let mx = null, my = null; const moved = (e) => { const v = e.screenX !== mx || e.screenY !== my; mx = e.screenX; my = e.screenY; return v; };
+document.addEventListener("pointermove", moved, { passive: true, capture: true });
+document.addEventListener("pointerover", (e) => { const v = moved(e); if (!v || !on || !ctx || e.pointerType !== "mouse" || e.buttons) return; const t = target(e); if (t && !t.dataset.fly && !(e.relatedTarget && t.contains(e.relatedTarget))) play("hover"); }, { passive: true, capture: true });
 document.addEventListener("click", (e) => {
   const t = target(e), sw = t && t.closest('[data-act="sound"]'); if (sw) { set(!on); return; }
   if (!on) return; wake(); if (t && ctx) ctx.state === "running" ? play("press") : ctx.resume().then(() => play("press")).catch(() => {});
@@ -96,10 +101,15 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", () => { if (on && (!ctx || ctx.state !== "running")) wake(); }, true);
 document.addEventListener("input", (e) => { if (on && e.target.matches && e.target.matches('input[type="text"]')) play("type"); }, true);
 document.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO" && !e.target.muted) quiet(Math.min(600, (e.target.duration || 60) - e.target.currentTime)); }, true);
-const sleep = () => { if (ctx) ctx.suspend().catch(() => {}); }, again = () => { if (ctx && on && !document.hidden) ctx.resume().catch(() => {}); };
+document.addEventListener("pause", (e) => { if (e.target.tagName === "VIDEO" && !e.target.muted) loud(); }, true);
+const sleep = () => { if (ctx) ctx.suspend().catch(() => {}); }, again = () => {   /* back to this page: as it was left, or as the visitor has set it since in another tab */
+  if (document.hidden) return; let v = on; try { v = localStorage.getItem("nk:snd") === "1"; } catch (e) {}
+  if (v === on) { if (ctx && on) ctx.resume().catch(() => {}); return; } if (!v) { set(false, true); return; }
+  clearTimeout(off); on = S.on = true; mark(); if (ctx) { out.gain.setTargetAtTime(1.6, ctx.currentTime, 0.05); wake(); }
+};
 document.addEventListener("visibilitychange", () => (document.hidden ? sleep() : again()));
 /* from one page of the site to another the music goes on, where the browser lets it (it was already sounding: the visitor asked for it) */
-addEventListener("pagehide", () => { try { if (on && ctx && BUF[1]) sessionStorage.setItem("nk:snd:t", String(Date.now())); } catch (e) {} sleep(); }); addEventListener("pageshow", (e) => { if (e.persisted) { let v = on; try { v = localStorage.getItem("nk:snd") === "1"; } catch (x) {} if (v !== on) set(v, true); else again(); } });
+addEventListener("pagehide", () => { try { if (on && ctx && BUF[1]) sessionStorage.setItem("nk:snd:t", String(Date.now())); } catch (e) {} sleep(); }); addEventListener("pageshow", (e) => { if (e.persisted) again(); });
 const init = () => {
   mark(); if (!on) return; let t = 0; try { t = +sessionStorage.getItem("nk:snd:t"); sessionStorage.removeItem("nk:snd:t"); } catch (e) {}
   if (t && Date.now() - t < 20000) wake(); else setTimeout(() => { if (on) { need(0).catch(() => {}); need(1).catch(() => {}); } }, 5000);   /* (a visitor who left it on: the files come once the page is there, and it sounds with the first click) */
