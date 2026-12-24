@@ -37,8 +37,31 @@ const intent = (q) => {
 /* who ??? is: asked of whoever answers, not of Enric (naming Enric, or asking for a CV's sort of profile, is asking about Enric) */
 const isMe = (q) => {
   const f = fold(q); if (/\b(enric|masella|nk|perfil|profile|entrevista|interview)\b/.test(f)) return false;
-  return /\b(como te llamas|com et dius|tu nombre|el teu nom|your name|who (are|r) (you|u)|quien eres|qui ets|con quien (hablo|estoy hablando|chateo)|amb qui (parlo|estic parlant)|who am i (talking|speaking|chatting) (to|with)|(sobre|de) (ti|tu)$|about (you|yourself)$|presentate|presenta t|introduce yourself|describete|descriu te|describe yourself)\b|^(y |i |and )?(tu |pero |but )*(que eres|que ets|what are you)( tu)?$/.test(f);
+  return /\b(como te llamas|com et dius|tu nombre|el teu nom|your name|who (are|r) (you|u)|quien eres|qui ets|con quien (hablo|estoy hablando|chateo|tengo el gusto)|amb qui (parlo|estic parlant)|who am i (talking|speaking|chatting) (to|with)|(sobre|de) (ti|tu)$|about (you|yourself)$|presentate|presenta t|introduce yourself|describete|descriu te|describe yourself)\b|^(y |i |and )?(tu |pero |but )*(que eres|que ets|what are you|te llamas|et dius)( tu)?$|^(quien es|qui es|who is|who s)$/.test(f);
 };
+/* asked of ??? itself ("do you have a name?", "where are you from?"): what it says of its own (chat.me.*). The first that fits; the name comes as "xxx", which `fold` would drop.
+   Only what is plainly about whoever answers: "what do you study?" is still about Enric. Naming Enric, it is about him, except for the two that name him on purpose (no, know) */
+const SELF = [
+  ["no", /^(y |i |and |so )?(tu |pero |entonces )?(eres|ets|are you|te llamas|et dius|is your name)( l)? (enric|masella|nk)\b( masella)?$/, 1],
+  ["know", /\b(conoces a|coneixes( a)?( l)?|do you know) (enric|nk|masella)\b/, 1],
+  ["made", /\b(amigo|amiga|amic|friends?|asistente|ayudante|assistent|ajudant|assistant|secretari[oa]?|secretary|hermano|germa|brother|trabajas|treballes|you work)\b.*\b(enric|nk|masella)\b|^are you (enric|nk) s\b/, 1],
+  ["why", /\b(por que|per que|why)\b.*\b(te llamas|te llaman|et dius|et diuen|you called|your name|tu nombre|el teu nom)\b|\b(que (es|significa|quiere decir|vol dir)|what (is|does)|what s)( el| tu| your)?( nombre)? xxx|\b(significa|vol dir|quiere decir) (tu nombre|el teu nom|xxx)|\bdoes your name mean\b|\b(por que|quien te (ha )?(puso|puesto|dio)|per que|qui t ha posat|why|who gave you)\b.*\b(nombre|nom|name)\b|\bnombre (mas |tan )?(raro|extrano|curioso)|\bnom (mes |tan )?(estrany|raro|curios)|\b(weird|strange|odd|funny) name\b/],
+  ["name", /\b(tienes|tens|do you have|have you got|no tienes|no tens) (un |a |algun |algu?n |any )?(otro |altre |real |another )?(nombre|nom|name)\b|\b(nombre|nom) (real|verdadero|autentico|de verdad|veritable|autentic)\b|\b(real|actual|true) name\b|\b(tienes|tens|do you have|tu|el teu|your) (a |un )?(apellidos?|cognoms?|surname|last name)\b|\b(quieres que te (llame|diga)|te (puedo llamar|llamo)|vols que et digui|et puc dir|(should|can|do) i call you)\b/],
+  ["yes", /^xxx$|\b(te llamas|et dius|eres|ets|are you( really)?( called)?|is your name( really)?|you re|tu nombre es|el teu nom es|your name is) (de verdad |realmente |really )?(xxx|asi|aixi|that)\b/],
+  ["how", /^(hola |ei |hey |hi |hello |buenas |bones |y |i |and )*(tu )?(que tal( estas| va| vas| te va| todo| el dia)?|como (estas|te va|va todo|va|vas|te encuentras)|com (estas|va|et va|va tot|vas|et trobes)|how are (you|u)( doing)?|how s it going|(va )?todo bien|tot be|que tal estamos|how do you do|what s up)( tu| hoy| avui| today| xxx)*$/],
+  ["can", /\b(que (puedes|sabes) hacer( tu| por mi)?$|que (pots|saps) fer( tu| per mi)?$|para que sirves|per a? ?que serveixes|en que (me |em )?(puedes|pots) (ayudar|ajudar)|como (me )?(puedes ayudar|ayudas)|com (em )?(pots ajudar|ajudes)|que (te |et )?(puedo|puc) (preguntar|demanar)(te|t)?|what can (you do|i ask)( you)?( for me)?$|how can you help|(puedes|podrias|me puedes) ayudar(me)?$|(em )?(pots|podries) ajudar( me)?$|(can|could) you help( me)?$|^que (sabes|saps)$|^what do you know$|a que has venido|que has vingut a fer|why are you here|what are you for|que haces( tu)?( aqui)?$|que fas( tu)?( aqui)?$)|^(y |i |and |tu )*(a que te dedicas|a que et dediques|what do you do)( tu| here)?$/],
+  ["made", /\b(quien te (ha )?(creado|hecho|programado|hizo|creo|programo|diseno|disenado)|qui t ha (creat|fet|programat|dissenyat)|qui et va (crear|fer|programar)|who (made|created|built|programmed|designed|coded) (you|u))\b/],
+  ["bot", /^(y |i |and |pero |but )*(tu )?(existes|existeixes|do you exist|como funcionas|com funciones|how do you work|duermes|dorms|do you sleep|piensas|penses|(can|do) you think|sientes|sents|do you feel|estas viv[oa]|ets viu|are you alive)( tu| algo| res)?$/],
+  ["met", /^(y |tambien |hola |hi |ok |vale )*(encantado|encantada|encantat|igualmente|igualment|mucho gusto|molt de gust|un placer|un plaer|nice to meet (you|u)|pleased to meet you|likewise)( de conocerte| de coneixer te| too| tambien| tambe| xxx)*$/],
+  ["none", /\b(cuantos anos tienes|que edad tienes|quants anys tens|quina edat tens|how old are (you|u)|(tienes|tens|do you have|have you got) (a |un |una |any )?(novia|novio|pareja|familia|amigos|hijos|hermanos|padres|cuerpo|cara|sentimientos|nuvia|nuvi|amics|friends|parella|fills|germans|pares|cos|sentiments|girlfriend|boyfriend|partner|family|kids|children|parents|siblings|body|face|feelings)|(eres|ets|are you) (un |una |a |an )?(hombre|mujer|chico|chica|nino|nina|home|dona|noi|noia|nen|nena|man|woman|boy|girl|male|female)|(estas|are you) (casado|casada|soltero|soltera|solter|married|single)|cuando naciste|quan vas neixer|when were you born|(tu|el teu|your) (cumpleanos|aniversari|birthday))\b/],
+  ["from", /\b(de donde (eres|sales|vienes)|d on (ets|surts|vens)|donde (vives|estas)( tu)?$|on (vius|ets)( tu)?$|where (are you from|do you (live|come from))|where are you$)/],
+];
+const self = (q) => { const f = fold(String(q).replace(/(^|[\s"'(\u00ab\u201c\u00bf])\?{3,}/g, "$1 xxx ")), of = /\b(enric|masella|nk)\b/.test(f); const m = SELF.find(([, r, on]) => !of === !on && r.test(f)); return m ? m[0] : null; };
+/* said to "you", without naming Enric: with the model's topic, it tells what is asked of ??? too, in whatever words */
+const isYou = (q) => { const f = fold(q); return !/\b(enric|masella|nk)\b/.test(f) && /\b(tu|te|ti|tus|tuyo|contigo|eres|tienes|estas|vives|naciste|juegas|tocas|haces|sabes|has|teu|teva|teus|teves|et|ets|tens|vius|fas|saps|toques|jugues|you|your|yours|yourself|u)\b/.test(f); };
+/* what each topic is, asked of ???: hobbies and a place it has none, and says Enric's; who it is, unless what is wanted is a profile (that is Enric's) */
+const YOURS = { hobbies: "likes", place: "from", about: "me" }, PROFILE = /\b(perfil|profile|entrevista|interview|trayectoria|trajectoria|experiencia|experience|background|carrera|career|estudi\w*|studi\w*|desarroll\w*|desenvolup\w*|develop\w*|program\w*|coder|equipo|equip|team)\b/;
+const yours = (topic, q) => { const id = Object.hasOwn(YOURS, topic) && isYou(q) && !(topic === "about" && PROFILE.test(fold(q))) ? YOURS[topic] : null; return !id ? null : id === "me" ? { kind: "me" } : { kind: "self", id }; };
 const special = (q) => {
   const f = fold(q);
   if (/\b(eres|ets|are you|hablo con|parlo amb|talking to)\b.*\b(ia|ai|bot|robot|maquina|machine|persona|person|humano|huma|human|chatgpt|gpt)\b/.test(f)) return "bot";
@@ -72,6 +95,9 @@ const answer = (it) => {
     case "thanks": return { p: [t("chat.r.thanks")] };
     case "me": return { p: [t("chat.r.me")] };
     case "bot": return { p: [t("chat.r.bot"), t("chat.r.bot.how")] };
+    case "self": { const say = t("chat.me." + it.id, { place: t("common.location") });
+      if (it.id === "likes") return { p: [say, ...TELL.hobbies.map(him)] }; if (it.id === "can") return { p: [say], view: "maybe", of: ["projects", "skills", "avail"] };
+      return { p: it.id === "made" || it.id === "no" ? [say, t("chat.r.bot.how")] : [say] }; }
     case "private": return { p: [t("chat.r.private")], view: "mail" };
     case "job": return { p: [t("chat.r.job")], view: "job" };
     case "ai": return { p: [t("chat.r.ai"), D.skills.worked.find(([k]) => k === "skills.cat.ai")[1].join(", ")] };
@@ -118,8 +144,9 @@ const choices = () => {
 /* ───────── what you typed: the model, if it is there; if not, the words ───────── */
 const understand = async (q) => {
   const id = (s) => s.replace(/^project:/, ""), named = (it, is) => { const has = is && techs(q); return has ? { kind: "tech", has } : it; };
+  const own = self(q); if (own) return own === "bot" ? { kind: own } : { kind: "self", id: own };
   try {
-    if (NK.ask && NK.ask.ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); if (["about", "hi", "none"].includes(topic || offer[0]) && isMe(q)) return { kind: "me" }; const of = offer && offer.map(id); return named(!offer ? itOf(id(topic)) : topic ? { ...itOf(id(topic)), or: of } : { kind: "maybe", of }, offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
+    if (NK.ask && NK.ask.ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); if (["about", "hi", "none"].includes(topic || offer[0]) && isMe(q)) return { kind: "me" }; const mine = yours(topic || offer[0], q); if (mine) return mine; const of = offer && offer.map(id); return named(!offer ? itOf(id(topic)) : topic ? { ...itOf(id(topic)), or: of } : { kind: "maybe", of }, offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
   } catch (e) { /* (the words, then) */ }
   const it = reply(q) || { kind: "none" }; return named(it, it.kind === "skills");
 };
@@ -249,7 +276,7 @@ const ask = async (q, topic) => {
   turn.el.style.minHeight = log.clientHeight + "px"; if (turns.length > 1) turns[turns.length - 2].el.style.minHeight = "";   /* (the last question always gets to the top, with its answer under it) */
   log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); if (NK.sfx) NK.sfx.play("pluck"); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
   const [it] = await Promise.all([topic ? itOf(topic) : understand(q), wait(520)]); if (my !== visit) return;
-  turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; } else if (it.kind === "me" || it.kind === "bot") lastTopic = "me";
+  turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; } else if (["me", "bot", "self"].includes(it.kind)) lastTopic = "me";
   const e = (turn.a = make(full(it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
   busy = false; form.classList.remove("is-busy"); over();
 };
