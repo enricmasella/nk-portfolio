@@ -31,7 +31,8 @@ const choose = (L) => {
   const offer = L.filter(([t, p]) => p > FAINT && !TALK.includes(t)).map(([t]) => t); if (!offer.length) return { topic: "none" };
   const it = of(offer[0]), whole = "project:" + it, sum = L.reduce((s, [t, p]) => (of(t) === it ? s + p : s), 0);
   const all = [...new Set(L.some(([t]) => t === whole) && sum >= SURE ? [whole, ...offer] : offer)], top = L[0][0];
-  return L[0][1] >= GUESS && offer[0] === top && all.length > 1 ? { topic: top, offer: all.filter((t) => t !== top).slice(0, 2) } : { offer: all.slice(0, 3) };
+  if (L[0][1] < GUESS || offer[0] !== top) return { offer: all.slice(0, 3) };
+  return all.length > 1 ? { topic: top, offer: all.filter((t) => t !== top).slice(0, 2) } : { topic: top };
 };
 NK.ask = { can, load, stop, about, choose, watch: (f) => watchers.add(f), get ready() { return ready; } };
 })();

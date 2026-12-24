@@ -1,30 +1,30 @@
-es	about	Me encanta lo que veo, ¿pero quién es el responsable?
-es	projects	¿Me pasas un par de cosas tuyas para que les eche un vistazo?
-es	skills	Si te doy un diseño de Figma, ¿lo conviertes en una web?
-es	avail	Dirijo un camping y las reservas las llevamos en una libreta, ¿nos podrías hacer algo?
-es	strong|about	Dame un motivo para no pasar al siguiente candidato
-es	next	¿Te ves programando toda la vida o tienes otros planes?
-es	langs	¿Podríamos hacer la entrevista en inglés sin problema?
-es	chess.how|chess.check	¿De dónde sacas los ejercicios que pone NK_Chess?
-es	private	¿Cuánto me saldría tenerte un mes en la oficina?
-es	none	¿Qué le echo a las lentejas para que queden buenas?
-ca	about	D'on has sortit tu? Explica'm la teva història
-ca	projects	Què has fet fins avui que en puguis presumir?
-ca	stack:pkc	El web de Protecsol porta PHP o una altra cosa?
-ca	avail	Tenim una escola de música i la web fa pena, ens la refaries?
-ca	strong|about	Si t'encarrego una cosa i no saps fer-la, què passa?
-ca	job	Abans d'aquestes pràctiques ja havies treballat de programador?
-ca	contact	M'agradaria trucar-te o enviar-te un correu, com ho faig?
-ca	hobbies	Tens alguna afició que t'ocupi els caps de setmana?
-ca	private	Quant temps trigaries a deixar la feina actual?
-ca	none	Saps com treure una taca d'oli d'una camisa?
-en	about	Hi there, whose site have I ended up on?
-en	projects	Got a few links to stuff you've coded?
-en	project:chess	What does NK_Chess actually do?
-en	avail	We're a small agency drowning in work, could you jump in?
-en	strong|about	What happens when you hit a wall on something?
-en	study	What did you study to become a developer?
-en	place	Which corner of the map do you call home?
-en	cv	HR wants your resume on file, where do I get it?
-en	private	Do you have any health issues we should know about?
-en	none	What should I wear to a wedding in winter?
+es	about	He visto tu nombre en un cartel del instituto, ¿a qué te dedicas tú?
+es	projects	Convénceme con hechos: ¿qué funciona ahora mismo gracias a ti?
+es	skills	¿Qué tal te manejas si te toca tocar tanto la base de datos como la pantalla?
+es	avail	Mi padre tiene una ferretería sin página, ¿le echarías un cable?
+es	strong|about	¿Qué pasa contigo si el proyecto se alarga y todos están nerviosos?
+es	next	¿A qué te gustaría dedicarte cuando dejes de ser estudiante?
+es	langs	Los correos de la empresa van en inglés, ¿sería un problema?
+es	snap.photos|project:snap	¿Las imágenes de SnapRoulette se quedan guardadas para siempre?
+es	private	¿Cuántas horas extra estarías dispuesto a hacer?
+es	none	¿Qué diferencia hay entre un cocodrilo y un caimán?
+ca	about	Si t'hagués de presentar al meu equip demà, què els explico?
+ca	projects	Ensenya'm la feina de la qual presumeixes
+ca	skills	Tenim un web en React que falla molt, sabries posar-t'hi?
+ca	avail	El club de bàsquet necessita algú que li porti la pàgina, hi estàs interessat?
+ca	strong|about	Per què hauria de confiar en algú que tot just comença?
+ca	job	Quina experiència real tens dins d'una empresa?
+ca	contact	Vull convidar-te a una entrevista, on et trobo?
+ca	pkc.points|project:pkc	Al campionat de karting, qui fa els càlculs de la classificació?
+ca	private	Et sabria greu treballar algun diumenge?
+ca	none	Com puc fer créixer més de pressa les tomaqueres?
+en	about	Someone mentioned your name at a meetup. What's your story?
+en	projects	Skip the talk and point me to something you've finished
+en	skills	How would you do with a big old codebase and a slow database?
+en	avail	We lost our web guy last week. Could you step in?
+en	strong|about	Suppose the client hates your first version. How do you take it?
+en	study	Is your training done or are there exams left?
+en	code	Could I look under the hood of NK_Chess on GitHub?
+en	hobbies	What gets you out of the house at weekends?
+en	private	Would you mind telling me what you earn at the moment?
+en	none	Can you help me pick a mattress?

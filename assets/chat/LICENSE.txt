@@ -1,4 +1,4 @@
-model-4.1.bin to model-4.5.bin: the model, in five parts, that tells what a question to the chat is about. It is made by chat-model/train.py, from:
+model-5.1.bin to model-5.5.bin: the model, in five parts, that tells what a question to the chat is about. It is made by chat-model/train.py, from:
 
 - paraphrase-multilingual-mpnet-base-v2, by sentence-transformers (https://huggingface.co/sentence-transformers/paraphrase-multilingual-mpnet-base-v2),
   under the Apache License 2.0, below. Changed here: only the pieces of words used in Spanish, Catalan and English are kept, it is trained
