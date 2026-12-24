@@ -10,12 +10,12 @@
 | señalar un botón, un enlace o un mundo (solo ratón) | una nota de celesta |
 | pulsar | una aguja sobre un disco y una nota |
 | ir a otra pantalla | un disco que coge velocidad, y suena bien justo al llegar |
-| volver | lo mismo al revés: el disco se frena y una puerta se cierra |
+| volver | el disco se frena hasta pararse y la música sigue más lejos |
 | cada letra, al escribir y cuando contesta el chat | un paso corto sobre moqueta («nivel 0») |
 | encontrar un secreto | vibráfono |
 | `rm -rf /` | solo la puerta |
 
-Al principio la puerta sonaba al entrar. NK pidió intercambiarlos el mismo día.
+Al principio la puerta sonaba al entrar. NK pidió intercambiarlos el mismo día y, después, quitar el golpe del de volver.
 
 ## Criterios de aceptación
 1. Apagado por defecto. Nada suena ni se descarga sin que el visitante lo encienda.
