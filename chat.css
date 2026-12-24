@@ -86,13 +86,16 @@
 .chatx__snd::before{content:"[off] ";color:var(--steel5)}
 .chatx__snd[aria-pressed="true"]::before{content:"[on] ";color:var(--red)}
 
+/* the logo is over the column when the page is narrow: the conversation starts under it */
+@media (max-width:880px){#chat{padding-top:122px}}
+
 @media (prefers-reduced-motion:no-preference){
   .chatx__more{transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1)}
   .is-typing .chatx__more{opacity:0;transform:translateY(10px)}
 }
 
 /* ───────── a phone upright ───────── */
-html.tall #chat{padding:76px max(var(--padr),18px) 0 max(var(--pad),18px)}
+html.tall #chat{padding:100px max(var(--padr),18px) 0 max(var(--pad),18px)}
 html.tall .chatx__sug{flex-wrap:nowrap;gap:0 22px;margin-right:calc(-1*max(var(--padr),18px));padding-right:40px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}   /* (one line, to be pushed aside) */
 html.tall .chatx__sug button{flex:none}
 html.tall .chatx__rows>div{grid-template-columns:7.5em minmax(0,1fr);gap:12px}
@@ -105,7 +108,7 @@ html.tall .chatx__pj i{align-self:start}
 @media (max-width:359px){html.tall .chatx__form input{font-size:15px}}
 
 /* ───────── a phone on its side ───────── */
-html.short #chat{padding:50px max(16px,var(--padr)) 0 max(16px,var(--pad))}
+html.short #chat{padding:50px max(16px,var(--padr)) 0 max(70px,var(--pad))}   /* (the logo stays to the left of the column) */
 html.short .chatx__box.is-empty{padding-bottom:0}
 html.short .chatx__hi{margin-bottom:6px;font-size:20px}
 html.short .chatx__load{margin-bottom:6px;font-size:20px}
