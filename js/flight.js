@@ -40,8 +40,13 @@ NK.boot(async () => {
   $$("[data-art]").forEach((cv) => { const it = items.find((q) => q.el.contains(cv)); if (it) it.art = NK.art(cv, cv.dataset.art); });
   B.items = items;
   items.forEach((it, j) => { if (it.sys >= 0) it.pair = items.findIndex((q) => q.sys === it.sys && q.btn !== it.btn); });   /* each way in knows its name, and each name its way in */
+  let lastKey = 0, lastPtr = 0;   /* (whether the last thing you did was with the keyboard: then the focus goes where you go) */
+  addEventListener("keydown", () => { lastKey = performance.now(); }, true);
+  addEventListener("pointerdown", () => { lastPtr = performance.now(); }, true);
+  const toHead = (key) => { const h = $('[data-head="' + key + '"]', world); if (h) { try { h.focus({ preventScroll: true }); } catch (e) {} } };
   /* ───────── flat page: normal flow, nothing flies ───────── */
   if (FLAT) {
+    $('[data-head="hub"]', world).hidden = true;   /* (there is no selector of worlds here: a heading of nothing) */
     new NK.Portrait($("[data-frame]"));
     NK.flatScroll();
     const at = (sel) => () => { const e = $(sel); return e ? e.getBoundingClientRect().top + scrollY - 70 : 0; };
@@ -55,7 +60,9 @@ NK.boot(async () => {
     };
     const fsOf = (name) => FS[name === "land" ? "land" : "exp"];
     B.setPlan = (name) => { B.plan = name; B.at = name === "land" ? null : name; NK.sections = fsOf(name); NK.dock.rebuild(); };
-    B.travel = (k) => { const h = { hub: "about", about: "about", work: "work", skills: "skills", hello: "contact" }[k], s = FS.exp.find((q) => q.hash === h); if (s) NK.goto(s.y()); };
+    B.travel = (k) => { const h = { hub: "about", about: "about", work: "work", skills: "skills", hello: "contact" }[k], s = FS.exp.find((q) => q.hash === h); if (s) NK.goto(s.y()); if (lastKey > lastPtr) toHead(k === "hub" ? "about" : k); };
+    FS.exp.forEach((s) => { s.go = () => B.travel(s.hash === "contact" ? "hello" : s.hash); });
+    B.arrived = () => { if (lastKey > lastPtr) toHead("about"); };
     B.glideTo = (y) => NK.goto(y); B.workY = () => 0;
     NK.sections = fsOf(plan.name);
     NK.dock();
@@ -102,7 +109,9 @@ NK.boot(async () => {
   const SECS = { land: [{ key: "nav.index", hash: "top", dock: false, y: () => 0 }, { key: "nav.index", hash: "modes", dock: false, y: () => NK.scroll.max }] };
   for (const k of Object.keys(START)) SECS[k] = worldSecs(k);
   /* change plan: the legs, the sections (and so the dock, only when it changes between the landing and the experience) and the length of the page; the caller puts the scroll where it wants it */
-  B.setPlan = (name) => { const was = plan.name; plan = PLANS[name]; B.plan = name; B.at = name === "land" ? null : name; NK.sections = SECS[name]; if ((was === "land") !== (name === "land")) NK.dock.rebuild(); NK.scroll.remeasure(); };
+  B.setPlan = (name) => { const was = plan.name; plan = PLANS[name]; B.plan = name; B.at = name === "land" ? null : name; NK.sections = SECS[name]; if ((was === "land") !== (name === "land")) NK.dock.rebuild(); heads(); NK.scroll.remeasure(); };
+  /* a screen reader finds the headings of the place you are in, and not those of the worlds you have left */
+  const heads = () => $$("[data-head],[data-sub]", world).forEach((h) => { h.hidden = (h.dataset.head || h.dataset.sub) !== B.at; }); heads();
   B.workY = (k) => (k < 0 ? 0 : NK.scroll.vh * (PLANS.work.cum[2 + 2 * k] + 0.225));
   NK.sections = SECS[plan.name];
   NK.dock();
@@ -112,16 +121,15 @@ NK.boot(async () => {
      and what is written on the page, which goes out in one and comes in in the other. The scroll is locked meanwhile.
      Where there is no WebGL2 the camera flies there by itself, on a soft spring, and the objects are where they are and grow as you come near (stepFly) ───────── */
   const q5 = (e) => e * e * e * (e * (e * 6 - 15) + 10);
-  let glide = null, lastKey = 0, lastPtr = 0;
-  addEventListener("keydown", () => { lastKey = performance.now(); }, true);
-  addEventListener("pointerdown", () => { lastPtr = performance.now(); }, true);
+  let glide = null;
   /* arriving says where you are (and, after a trip made from the keyboard, the focus goes to the world's heading) */
   const live = document.createElement("p"); live.className = "sr"; live.setAttribute("aria-live", "polite"); live.setAttribute("role", "status"); live.dataset.live = ""; document.body.appendChild(live);
   const HEAD = { hub: "sys.head", about: "nav.about", work: "nav.work", skills: "nav.skills", hello: "nav.contact" };
   const arrived = (key, kb) => {
     live.textContent = I.t(HEAD[key] || "sys.head");
-    if (kb) { const h = $('[data-head="' + key + '"]', world); if (h) { try { h.focus({ preventScroll: true }); } catch (e) {} } }
+    if (kb) toHead(key);
   };
+  B.arrived = (key) => arrived(key, lastKey > lastPtr);
   /* per axis: how stiff the camera's spring is, and how far behind its target the target lags (sideways a little quicker than in depth) */
   const AX = [["x", 7.5, 0.12], ["y", 7.5, 0.12], ["z", 6.5, 0.15]];
   const v3 = (o) => ({ x: o.x, y: o.y, z: o.z }), len3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);

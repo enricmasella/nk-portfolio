@@ -104,8 +104,7 @@ const face = () => {
   im.src = D.face;
 };
 
-/* ───────── small things: the mark, the mail, copy, the section you are in ───────── */
-const mark = () => { const img = $(".brand__mark"), ic = $('link[rel="icon"]'); if (img && ic) img.src = ic.href; };
+/* ───────── small things: the mail, copy, the section you are in ───────── */
 const mail = () => $$("[data-mail]").forEach((a) => { a.href = "mailto:" + D.email; if (!a.classList.contains("btn")) a.textContent = D.email; });   /* a button keeps its label; a plain link shows the address */
 const copy = () => {
   const b = $("[data-copy]"), live = $("[data-live]"), s = b && $("span", b); if (!b) return;
@@ -171,7 +170,7 @@ const progress = () => {
 /* a change of language swaps all the text at once; it comes in softly */
 const swap = () => { const m = $("main"); if (!m) return; m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap"); setTimeout(() => m.classList.remove("swap"), 420); };
 
-mark(); mail(); face(); wireLang(); render(); wireHome(); copy(); const where = spy(); progress();
+mail(); face(); wireLang(); render(); wireHome(); copy(); const where = spy(); progress();
 /* the arrival (simple.css) lasts a little over a second; then its layer is taken away */
 if (document.documentElement.classList.contains("arrive")) setTimeout(() => document.documentElement.classList.remove("arrive"), 1700);
 I.onLang(() => { render(); swap(); requestAnimationFrame(where.place); });

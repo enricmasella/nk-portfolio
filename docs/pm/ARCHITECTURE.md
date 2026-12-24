@@ -32,6 +32,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 ## Reglas técnicas vigentes
 - **Visual:** paleta negro / blanco / rojo `#ff1a1a`; fuentes Tektur (`--disp`) y Share Tech Mono (`--mono`).
 - **Movimiento reducido:** `NK.reduced` en JS y `prefers-reduced-motion` en CSS.
+- **Teclado y lector de pantalla:** quien se mueve con el teclado llega con el foco al título del sitio nuevo (`toHead` y `B.arrived`, flight.js), y solo existen los títulos del mundo en el que está (`heads`). «Saltar al contenido» va a lo que hay en pantalla (main.js), no a `#main`, que sacaba de los mundos.
 - **Calidad:** tier ≥ 1 (los móviles empiezan ahí) significa menos partículas, menos rayos y re-bake más lento.
 
 ## Deploy
@@ -39,6 +40,8 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 - **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`.
 - **Un archivo por página:** después de minificar, el build junta los js y los css que nombra cada `.html`, en su orden, en `dist/b/<página>-<hash>.js|css`, y cambia las etiquetas. El nombre depende del contenido, así que se guardan un año (`vercel.json`). En el repo no cambia nada: un script o un estilo nuevo se añade a la página como siempre. Lo que se pide sobre la marcha (`band.js`, `band-sound.js`, `duel.js`, `chess.js`, `ask-model.js`) sigue suelto en `js/`.
 - **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
+- **Google y los enlaces compartidos:** cada idioma tiene su dirección: `/`, `/es` y `/ca`, y `simple.html`, `simple-es.html` y `simple-ca.html`. Las escribe `build.mjs` (`PAGES`) con la página inglesa y los textos de `translations.js`: título, descripción, tarjeta (`assets/og-es.png`, `assets/og-ca.png`), `canonical` y `hreflang`. También escribe `sitemap.xml`. No están en el repo, así que con `npm run dev` no existen. Al cambiar de idioma, la dirección cambia con él (`applyAddress`, translations.js). Una página nueva que deba salir en Google se añade a `PAGES`.
+- **Icono:** `assets/icon.svg` (navegador) y `icon-96.png` (Google, que no admite SVG). Si cambia el dibujo, cambian los dos, `icon-180.png` y `favicon.ico`.
 - **Para verlo como en producción:** `npm install` una vez y `npm run preview`. `npm run dev` sirve el repo sin minificar.
 - **Fuentes:** se guardan un año en el navegador; si una cambia, tiene que cambiar de nombre.
 - **Visitas:** Vercel Web Analytics, sin cookies. Las pantallas viven en el `#hash`, que el panel no distingue; `js/visits.js` manda cada una como una página con nombre propio (`/modo-experiencia`, `/proyecto/nk-chess`, `/sobre-mi`...). Un proyecto tiene el mismo nombre en experiencia y en simple. Cada nombre cuenta una vez por carga, y los proyectos y los mundos solo a los dos segundos de estar en ellos. Un proyecto nuevo sale solo. Con `?nocontar` ese navegador deja de contar (y con `?contar` vuelve).

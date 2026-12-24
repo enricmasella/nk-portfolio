@@ -61,7 +61,7 @@ NK.boot(() => {
   const select = (k) => {
     if (B.at !== "work" || B.fly) return;
     const to = k === B.ringCur ? -1 : k, ae = document.activeElement;
-    focusTo = ae && ae.closest && ae.closest(".pdl") ? (to >= 0 ? to : 9) : -1;
+    focusTo = ae && ae.closest && ae.closest(".pdl,.rlab") ? (to >= 0 ? to : 9) : -1;
     /* round 19 (NK: "al ir cambiando de work que no aparezcan los otros"): the camera jumps straight to the chosen layer, which fades in while the ring turns it toward you */
     if (reduced) { B.pdFade = 0; NK.goto(B.workY(to), true); } else pdGo = to;   /* (first the one you are reading goes out, a tenth of a second: see the frame) */
   };
@@ -138,7 +138,7 @@ NK.boot(() => {
     const place = (el, k, ph, R) => { const sp = Math.sin(ph), cp = Math.cos(ph), x = R * (cB * cp + sA * sB * sp), y = R * (sB * cp - sA * cB * sp), z = K2 + cA * R * sp, hw = (labW[k] || 120) / 2 + 8;
       let px = clamp(cx + (K1 * x) / z, hw, W - hw - (tall ? 0 : 62))   /* (round 40: clear of the rail of stops on the right) */, py = clamp(cy - (K1 * y) / z, 70, Math.max(80, yMax));
       const op = (0.74 + 0.26 * smooth(K2 + 2.2, K2 - 1.6, z)).toFixed(2);   /* (the far ones dim, but stay readable) */
-      el.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; el.style.opacity = !tall && k === sel ? "0" : op; el.style.pointerEvents = !tall && k === sel ? "none" : "";   /* (the open project is named in its own words, and its label lay over them) */ };
+      el.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) translate(-50%,-50%)"; el.style.opacity = !tall && k === sel ? "0" : op; el.style.visibility = !tall && k === sel ? "hidden" : "";   /* (the open project is named in its own words, and its label lay over them) */ };
     lab.forEach((b, k) => place(b, k, (k + 0.5) * SEG + spin, 3.62));
     core.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0) translate(-50%,-50%)";
   };

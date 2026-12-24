@@ -131,7 +131,7 @@ const arrive = () => {
     X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null;
     B.camOv = null; B.warp = 0; B.restK = 1; B.fov = 0; B.cross = cells = null;
     rest();
-    hideLanding();
+    hideLanding(); B.arrived("hub");
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = S.href || "simple.html?lang=" + I.getLang();

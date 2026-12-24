@@ -4,7 +4,7 @@
 //
 // ÚNICA FUENTE DE TEXTOS: todo el copy visible vive en este archivo. Para cambiar un texto, cámbialo aquí,
 // en los tres idiomas. Los elementos del HTML llevan data-i18n="clave" (texto) o data-i18n-attr="atributo:clave".
-// Idioma al abrir: inglés. Solo se cambia con ?lang=xx o con el selector (la elección se recuerda
+// Idioma al abrir: inglés. Solo se cambia con la dirección (/es, /ca), con ?lang=xx o con el selector (la elección se recuerda
 // durante la sesión, no entre visitas).
 (() => {
 
@@ -44,10 +44,13 @@ function fmtNum(n) {
 const SESSION_KEY = "em-lang-session";
 
 function detect() {
-  // 1) ?lang=xx  2) la elección hecha en esta sesión  3) inglés. El idioma del navegador NO se usa.
+  // 1) ?lang=xx  2) el idioma de la dirección (/es, /ca: páginas que escribe build.mjs)  3) la elección hecha en esta sesión  4) inglés.
+  // El idioma del navegador NO se usa.
   try {
     const q = new URLSearchParams(location.search).get("lang");
     if (LANGS.includes(q)) return q;
+    const own = document.documentElement.lang;
+    if (own !== DEFAULT_LANG && LANGS.includes(own)) return own;
   } catch {}
   try {
     const saved = sessionStorage.getItem(SESSION_KEY);
@@ -87,6 +90,20 @@ function applyMeta() {
   set('meta[property="og:locale"]', { ca: "ca_ES", es: "es_ES", en: "en_GB" }[lang]);
 }
 
+// La dirección sigue al idioma (/, /es, /ca), así que lo que se copia y se comparte sale en el que se está leyendo.
+// Las direcciones salen de los hreflang que pone build.mjs; sin ellos (npm run dev) no cambia nada.
+function applyAddress() {
+  if (typeof document === "undefined") return;
+  const other = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+  if (!other) return;
+  try {
+    const u = new URL(location.href);
+    u.pathname = new URL(other.href).pathname;
+    u.searchParams.delete("lang");
+    history.replaceState(history.state, "", u);
+  } catch {}
+}
+
 function setLang(next, { persist = true } = {}) {
   if (!LANGS.includes(next)) return;
   lang = next;
@@ -95,6 +112,7 @@ function setLang(next, { persist = true } = {}) {
       sessionStorage.setItem(SESSION_KEY, next);
     } catch {}
   }
+  applyAddress();
   applyMeta();
   applyDom();
   listeners.forEach((cb) => cb(next));
@@ -128,6 +146,7 @@ const strings = {
   en: {
     "meta.title": "Enric Masella, junior full-stack developer",   // BORRADOR (revisión de textos)
     "meta.description": "I'm Enric, a web development student in Girona, looking for work and projects. I built the Protecsol Karting Cup site, NK_Chess and SnapRoulette, and I'm now on uni and NKo.",   // BORRADOR (revisión de textos)
+    "meta.imageAlt": "Enric Masella, junior full-stack developer in Girona, open to work and projects",   // BORRADOR (Google y accesibilidad)
     "a11y.skip": "Skip to content",
     "a11y.primaryNav": "Primary",
     "a11y.language": "Language",
@@ -147,6 +166,7 @@ const strings = {
   es: {
     "meta.title": "Enric Masella, desarrollador full-stack junior",   // BORRADOR (revisión de textos)
     "meta.description": "Soy Enric, estudio DAW en Girona y busco trabajo y proyectos. He hecho la web de la Protecsol Karting Cup, NK_Chess y SnapRoulette, y ahora estoy con uni y NKo.",   // BORRADOR (revisión de textos)
+    "meta.imageAlt": "Enric Masella, desarrollador full-stack junior en Girona, abierto a trabajo y proyectos",   // BORRADOR (Google y accesibilidad)
     "a11y.skip": "Saltar al contenido",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -166,6 +186,7 @@ const strings = {
   ca: {
     "meta.title": "Enric Masella, desenvolupador full-stack júnior",   // BORRADOR (revisión de textos)
     "meta.description": "Soc l'Enric, estudio DAW a Girona i busco feina i projectes. He fet el web de la Protecsol Karting Cup, NK_Chess i SnapRoulette, i ara estic amb uni i NKo.",   // BORRADOR (revisión de textos)
+    "meta.imageAlt": "Enric Masella, desenvolupador full-stack júnior a Girona, obert a feina i projectes",   // BORRADOR (Google y accesibilidad)
     "a11y.skip": "Salta al contingut",
     "a11y.primaryNav": "Principal",
     "a11y.language": "Idioma",
@@ -1077,7 +1098,6 @@ const stringsSimple = {
     "simple.title": "Enric Masella, simple mode",
     "simple.desc": "Enric Masella's portfolio on a single page: who I am, what I've built and how to write to me.",   // BORRADOR (revisión de textos)
     "simple.full": "full experience",
-    "simple.full.aria": "Go to the full interactive experience",
     "simple.glance": "at a glance",
     "simple.k.base": "based in",
     "simple.k.study": "studying",
@@ -1098,7 +1118,6 @@ const stringsSimple = {
     "simple.title": "Enric Masella, modo simple",
     "simple.desc": "Portfolio de Enric Masella en una sola página: quién soy, qué he hecho y cómo escribirme.",   // BORRADOR (revisión de textos)
     "simple.full": "experiencia completa",
-    "simple.full.aria": "Ir a la experiencia interactiva completa",
     "simple.glance": "de un vistazo",
     "simple.k.base": "ubicación",
     "simple.k.study": "estudia",
@@ -1119,7 +1138,6 @@ const stringsSimple = {
     "simple.title": "Enric Masella, mode simple",
     "simple.desc": "Portfolio de l'Enric Masella en una sola pàgina: qui soc, què he fet i com escriure'm.",   // BORRADOR (revisión de textos)
     "simple.full": "experiència completa",
-    "simple.full.aria": "Anar a l'experiència interactiva completa",
     "simple.glance": "d'un cop d'ull",
     "simple.k.base": "ubicació",
     "simple.k.study": "estudia",
