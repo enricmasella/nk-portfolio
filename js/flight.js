@@ -47,6 +47,7 @@ NK.boot(async () => {
   /* ───────── flat page: normal flow, nothing flies ───────── */
   if (FLAT) {
     $('[data-head="hub"]', world).hidden = true;   /* (there is no selector of worlds here: a heading of nothing) */
+    for (const [k, to] of [["work", ".it--pd"], ["skills", ".it--scap"]]) $(to, world).prepend($('[data-head="' + k + '"]', world));   /* (loose in the world they all sat at the top of the page: a screen reader or a magnifier that follows the focus went up there) */
     new NK.Portrait($("[data-frame]"));
     NK.flatScroll();
     const at = (sel) => () => { const e = $(sel); return e ? e.getBoundingClientRect().top + scrollY - 70 : 0; };
