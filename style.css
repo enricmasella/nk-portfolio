@@ -169,6 +169,7 @@ html.tall .hud-menu::before{right:auto;left:50%;margin-left:-4px}
 /* ───────── items ───────── */
 .it{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden;pointer-events:none}
 .it a,.it button,.it .chip{pointer-events:auto}
+.it.is-far :is(a,button,.chip){pointer-events:none}
 .asc canvas{display:block}
 .asc .lt{display:none}
 .word{pointer-events:none}
@@ -313,14 +314,14 @@ html.short:not(.flat) .sysn{font-size:19px}
 html.sk-touch,html.sk-touch body{touch-action:pinch-zoom}   /* (a finger turns the cloud, whichever way it goes: there is nothing to scroll here) */
 html.sk-live{cursor:grab}
 html.sk-hover{cursor:pointer}
-html.sk-drag,html.car-drag{cursor:grabbing;user-select:none}
+html.sk-drag,html.car-drag{cursor:grabbing;-webkit-user-select:none;user-select:none}   /* (Safari only knows the one with its prefix) */
 .skills__list{display:none}
 
 /* contact: the pixel-block "say hello" over the audio wave */
 .it--contact{width:min(80vw,1100px);display:grid;gap:22px}
 .it--contact .pxs{width:min(100%,980px)}
 .mail{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.mail__a{font:600 clamp(18px,2.6vw,38px)/1.1 var(--disp);letter-spacing:.03em;overflow-wrap:anywhere;text-transform:lowercase;user-select:all}
+.mail__a{font:600 clamp(18px,2.6vw,38px)/1.1 var(--disp);letter-spacing:.03em;overflow-wrap:anywhere;text-transform:lowercase;-webkit-user-select:all;user-select:all}
 .links{display:flex;gap:10px;flex-wrap:wrap}
 .foot{font-size:12px;letter-spacing:.05em;color:var(--steel5);line-height:1.9}
 
@@ -575,6 +576,7 @@ html.term-on .term{opacity:1;visibility:visible;pointer-events:auto;transform:tr
 .term__line input{flex:1;min-width:0;font:inherit;color:#fff;background:none;border:0;outline:0;caret-color:var(--red);padding:.35em 0}
 .term__line:focus-within{box-shadow:inset 0 -1px 0 var(--l2)}
 @media (max-width:640px){.term{top:56px;font-size:13px}.term__l.is-row{grid-template-columns:1fr;gap:0;margin-bottom:.55em}.term__ps span{display:none}.term__line input{font-size:16px}}   /* (16 px on a phone: no zoom when it takes the focus) */
+@media (pointer:coarse){.term__line input{font-size:16px}}   /* (and on its side, or on a tablet) */
 @media (prefers-reduced-motion:reduce){.term,html.term-on .term{transition:none}}
 
 /* ───────── round 28: the compass (the stops of the world you are in, on the right edge) and the way on to the next world ───────── */
@@ -594,6 +596,21 @@ html.term-on .term{opacity:1;visibility:visible;pointer-events:auto;transform:tr
 .nextw:hover,.nextw:focus-visible{color:#fff;border-color:#fff}
 html.short .nextw{bottom:max(0px,calc((var(--dock) - 44px) / 2))}
 @media (max-width:640px){.nextw{letter-spacing:.12em;padding:0 .75em 0 .9em}.compass{right:2px}}
+/* a phone on its side: the way back, the five links and the way on share the bar. Up to here they do not fit whole: the links go in the middle of what the other two leave, and the way on
+   says "next" (which one, the bar already shows). The smallest ones leave out the cursor's place too, and the way back is only its arrow ("worlds" is the first link) */
+@media (max-width:819px){
+  html.short .dock{padding-left:calc(var(--pad) + 84px);padding-right:calc(var(--pad) + 112px)}
+  html.short .nextw__w{display:none}
+}
+@media (max-width:660px){
+  html.short .nextw{letter-spacing:.04em}
+  html.short .dock__c button{--bl:1.4ch;--br:1.4ch;letter-spacing:0;white-space:nowrap}
+  html.short .dock__c button.on::after{content:"]";right:calc(var(--br) - 1.15ch);animation:none}
+}
+@media (max-width:600px){
+  html.short .dock{padding-left:calc(var(--pad) + 32px)}
+  html.short .back-w>span:not([aria-hidden]){display:none}
+}
 
 /* ───────── fingers: on a phone the ways into the worlds say their names (the letters round them are small there), and what is small to see is not small to touch ───────── */
 .sysb__nm{display:none}
