@@ -2032,3 +2032,65 @@ quan [acabis/tinguis el diploma/surtis de l'institut/et graduïs], [què faràs/
 [harías/aceptarías/te parecería bien] [horas extra/guardias/menos vacaciones/un sueldo bajo/un contrato de tres meses/viajar cada semana/cambiar de ciudad] | [cuántas horas/qué horario/qué días] [puedes trabajar/prefieres/tienes libre] | [qué condiciones/qué sueldo/qué contrato] [pides/buscas/esperas]
 # contact
 [quiero/queremos/me gustaría] [citarte/invitarte/llamarte] [a una entrevista/para hablar/a una reunión], [cómo te aviso/dónde te escribo/a qué correo] | [te puedo/puedo] [mandar un whatsapp/llamar/escribir] | [respondes/contestas] [rápido/los correos]
+# about
+He entrado sin saber nada de ti, ¿me sitúas? | M'han parlat de tu però no sé res més, qui ets? | I know nothing about you, where do I start?
+# projects
+¿Qué demuestra que sabes programar? Quiero verlo funcionando | Vull veure amb els meus ulls alguna cosa que hagis creat | Anything you've built that real people use every day?
+# project:pkc
+Tienes algo hecho sobre carreras de karts, ¿me lo explicas?
+# avail
+Estoy montando una librería y quiero que se pueda comprar por internet, ¿cuento contigo? | A la meva floristeria ens aniria bé vendre per la xarxa, te n'encarregaries? | I run a tiny café and want online orders, could you build that?
+# strong
+¿Qué harías si a mitad de un proyecto te das cuenta de que vas mal? | Què fas quan portes tot el dia encallat amb el mateix error? | How would your teammates describe working with you?
+# job
+¿Alguna compañía te ha tenido ya en plantilla?
+# contact
+Prefiero escribirte directamente, ¿qué dirección apunto?
+# site
+Las letras que se mueven por la pantalla, ¿con qué las programaste?
+# private
+¿Te importaría empezar a las siete de la mañana? | Tindries inconvenient a venir cada dia fins a Barcelona? | Would you accept a three month trial at a lower salary?
+# none
+¿Sabes si mañana abren los bancos? | Em podries recordar que truqui al dentista? | Recommend me a good horror movie
+# skills
+Si et demano muntar una API des de zero, te'n veus capaç? | If I handed you a messy PHP codebase, would you cope?
+# study
+Encara vas a classe o ja has acabat?
+# cv
+Necessito el teu historial professional en paper, d'on el trec?
+# chess.why
+Com és que et va donar per fer una cosa d'escacs?
+# next
+Picture yourself in five years: what are you doing?
+# snap.size
+How big can a SnapRoulette group get?
+# ai
+How much of your code comes from an AI assistant?
+# projects
+menos teoría y más práctica, qué has construido | [quiero/me gustaría/déjame] [ver/tocar/abrir] algo [real/que funcione/en vivo/acabado] [tuyo/hecho por ti/] | [pruebas/muestras/ejemplos] de [lo que haces/tu trabajo/que sabes programar], [tienes/dónde/cuáles] | [demuéstrame/enséñame/hazme ver] [lo que sabes hacer/de qué eres capaz] con [un ejemplo/algo que hayas hecho/una web tuya] | no me lo cuentes, enséñamelo | [has sacado/has lanzado/has terminado] algo [al público/a producción/que se pueda visitar] | a ver esos trabajos | qué hay detrás de tu portfolio aparte de esta web | en qué has invertido tus horas de programación | qué has hecho por tu cuenta además de estudiar | tienes una lista de tus webs | [cuál/qué] de tus [proyectos/trabajos/apps] [me enseñarías primero/tiene más usuarios/es el más completo] | si solo pudiera ver una cosa tuya, cuál sería | hay demos | dónde están tus trabajos | qué aplicaciones llevan tu firma | me pasas enlaces a cosas tuyas | qué te traes entre manos | has hecho webs para clientes de verdad
+# skills
+[qué/cuánto] [sabes/controlas] [de programación/de verdad/técnicamente] | [podrías/te atreverías a/sabrías] [mantener código antiguo/heredar un proyecto ajeno/hacer una tienda online/integrar una pasarela de pago/montar un login/optimizar una web lenta] | con qué base de datos trabajas | has tocado [java/python/c/angular/vue/laravel/symfony/aws/linux] | qué herramientas tienes en la caja | [nivel/experiencia] [de/en/con] [javascript/php/react/sql/css/node/typescript/git] | qué te falta por aprender | qué tal llevas el diseño | haces tests | sabes de seguridad web | qué tecnologías pondrías en una oferta para ti | [manejas/conoces] [figma/three js/webgl/tailwind/bootstrap] | en qué eres más fuerte técnicamente | cuál es tu punto fuerte programando | y del lado del servidor, qué tal
+# avail
+[me corre prisa/necesito para marzo/tengo que tener lista] una [web/página/aplicación], [llegas/puedes/estás libre] | [vendo quesos/doy clases/alquilo apartamentos/tengo una granja/organizo eventos] y [necesito estar en internet/quiero una web con reservas/me iría bien una página], [cómo lo ves/te lo encargo/es lo tuyo] | tu perfil nos encaja, [seguimos/qué dices/quieres unirte] | [tenemos un puesto/hay una plaza/abrimos una vacante] [para juniors/de desarrollador web/en nuestro departamento], [te cuadra/te postulas/te puede gustar] | se te puede contratar | cómo te contrato | admites trabajo nuevo | estás fichado por alguien | [quieres/buscas] [trabajo/curro/un puesto fijo] | podrías rehacer algo que ya existe | te subirías a un proyecto que ya ha empezado | hacemos un trato y me montas la web | colaboras con diseñadores | puedo contar contigo para un proyecto
+# strong
+y si [te equivocas/no llegas/te pierdes/el plan falla], [qué haces/cómo lo arreglas/qué pasa] | [en medio de/a mitad de] un proyecto [todo cambia/te das cuenta de un error/te quedas sin ideas], cómo [reaccionas/sigues/lo resuelves] | alguien que te conoce bien, cómo te describiría | [un compañero/un profesor/tu último jefe], qué [contaría/diría] de ti | por qué debería apostar por alguien tan joven | me da miedo contratar a un junior | qué tienes que no tengan los demás | eres de los que [preguntan/se rinden/terminan lo que empiezan] | cuéntame tus defectos sin miedo | qué valoras de un equipo | cómo gestionas el estrés | qué haces cuando no estás de acuerdo con tu jefe | qué pasa si te pido algo que no has hecho nunca | cómo empiezas un proyecto nuevo | qué te motiva
+# about
+[he/hemos] [entrado/llegado/aterrizado] [aquí/en esta web] [sin saber nada/por un enlace/de rebote], [sitúame/quién eres/de quién es esto/cuéntame] | ponme al día sobre ti | por dónde empiezo a conocerte | qué clase de programador eres | [edad/origen/oficio] y [nombre/profesión], por favor | qué historia hay detrás de nk | te dedicas a esto | háblame de ti como si no supiera nada | tu presentación en treinta segundos | quién firma esto | quién es ese tal nk | enric masella quién es | dime algo que deba saber de ti
+# job
+[alguna empresa/alguien] te ha [contratado/tenido en nómina/dado de alta] [ya/antes/alguna vez] | de qué has trabajado | [tu vida laboral/tu trayectoria/tu pasado profesional] [cómo es/cuál es/en resumen] | has trabajado fuera de la informática | cuántos trabajos has tenido | cuántos meses de prácticas llevas | qué tareas te daban en el trabajo | [estás/sigues] trabajando [ahora mismo/en algún sitio]
+# study
+[todavía/aún] [estudias/vas a clase/eres alumno] | en qué curso estás | has acabado los estudios | qué se aprende en daw | [bachillerato/universidad/fp/bootcamp], qué has hecho | cuándo te dan el título | por qué elegiste daw | qué notas sacas
+# contact
+[prefiero/mejor] [hablar por correo/escribirte directamente/llamarte], [qué dirección es/a dónde/cómo] | pásame tu contacto | por dónde se te localiza | cómo te hago una propuesta formal | dónde te sigo | hay algún formulario para escribirte | te escribo un mail, a cuál
+# cv
+[tu historial/tu experiencia/tu trayectoria] [en papel/en un documento/en un folio/para descargar], [dónde/la tienes/me la das] | dónde está el botón del currículum | me pide el currículum recursos humanos, de dónde lo saco
+# site
+[las letras/los caracteres/los planetas/las animaciones/el anillo/las partículas] [que se mueven/que giran/de la portada/de la pantalla], [cómo las hiciste/con qué van/es un vídeo] | cómo se hace una web así | es una plantilla esto | cuántas horas le has metido a esta página | qué tecnología hay debajo de esta web
+# private
+[te vendría mal/te va bien/te importaría/podrías/aguantarías] [madrugar/empezar temprano/trabajar de noche/ir a barcelona todos los días/estar localizable/fichar a las ocho/un periodo de prueba/cobrar menos al principio] | tienes [deudas/novia/enfermedades/antecedentes/vehículo propio] | cuántos años tienes exactamente | qué día es tu cumpleaños | con quién vives | cuánto [ganabas/cobrabas/te pagaban] en las prácticas | cuál es tu tarifa | qué presupuesto me haces | cuánto [tardarías/me cobrarías] por una tienda online
+# ai
+[qué parte/cuánto/qué porcentaje] [del código/de tus proyectos/de esta web] [viene de/lo escribe/hace] [la ia/un asistente/chatgpt/claude] | programas a mano o con ayuda de la ia | te fías de lo que escribe la ia | la ia te va a quitar el trabajo
+# hobbies
+qué haces un domingo | cómo te diviertes | cuáles son tus pasiones | qué te gusta aparte de los ordenadores | sales a correr | eres de [videojuegos/series/deporte/música]
+# none
+[sabes si/me dices si/abren] [mañana es festivo/abren los bancos/hay huelga de trenes/está abierta la farmacia] | recuérdame [comprar leche/llamar al médico/la reunión de mañana] | [recomiéndame/dime] [una película de miedo/una canción/un videojuego/un destino de vacaciones] | qué animal [corre más/vive más años/es más grande] | [qué significa/cómo se escribe/define] [efímero/onomatopeya/haber] | cuántos [habitantes tiene madrid/planetas hay/huesos tiene el cuerpo] | qué [ceno/me pongo/regalo] [hoy/esta noche/a mi madre] | arréglame la impresora | cómo quito una mancha de vino | en qué año [cayó roma/llegó el hombre a la luna] | qué opinas de [la política/la guerra/el papa] | a qué distancia está la luna
