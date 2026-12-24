@@ -78,6 +78,7 @@ html.flat #sel{position:relative;inset:auto;z-index:2;visibility:visible;opacity
 html.flat:not([data-stage="exp"]) .it:not(.it--h){display:none}
 html.flat[data-stage="exp"] .it--h{display:none}
 html.flat #chat{z-index:6}
+html.flat[data-stage="chat"] #view :is(.it,.it *){visibility:hidden!important}   /* (opened by its address, the page under it is still at the hero) */
 
 @media (prefers-reduced-motion:reduce){
   .sel__card,.sel__go::after{transition:none}

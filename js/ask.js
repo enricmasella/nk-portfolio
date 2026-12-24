@@ -21,15 +21,17 @@ const stop = () => { if (!ready && w) drop("left"); };
 /* [[topic, chance]...], the likeliest first */
 const about = async (q) => ((await load()) ? tell(String(q)) : null);
 
-/* what to do with what `about` gives: { topic } if it is sure, or if nothing else comes near ("none": it is about something else), or { offer }, up to three topics to choose from.
+/* what to do with what `about` gives: { topic } if it is sure, or if nothing else comes near ("none": it is about something else), or, if it doubts, { offer }, up to three topics to choose from,
+   with the likeliest one as { topic } too unless it is a guess: that one is answered, and the others are offered under it.
    If it doubts between things of one project (project:chess, stack:chess, chess.why...), the project itself goes first */
-const SURE = 0.5, SOME = 0.3, CLEAR = 2.5, FAINT = 0.04, TALK = ["none", "hi", "thanks", "private"];   /* (TALK: nobody would pick these from a list) */
+const SURE = 0.5, SOME = 0.3, CLEAR = 2.5, GUESS = 0.25, FAINT = 0.04, TALK = ["none", "hi", "thanks", "private"];   /* (TALK: nobody would pick these from a list) */
 const of = (t) => t.replace(/^\w+:/, "").split(".")[0];
 const choose = (L) => {
   if (L[0][1] >= SURE || (L[0][1] >= SOME && L[0][1] >= CLEAR * L[1][1])) return { topic: L[0][0] };
   const offer = L.filter(([t, p]) => p > FAINT && !TALK.includes(t)).map(([t]) => t); if (!offer.length) return { topic: "none" };
   const it = of(offer[0]), whole = "project:" + it, sum = L.reduce((s, [t, p]) => (of(t) === it ? s + p : s), 0);
-  return { offer: [...new Set(L.some(([t]) => t === whole) && sum >= SURE ? [whole, ...offer] : offer)].slice(0, 3) };
+  const all = [...new Set(L.some(([t]) => t === whole) && sum >= SURE ? [whole, ...offer] : offer)], top = L[0][0];
+  return L[0][1] >= GUESS && offer[0] === top && all.length > 1 ? { topic: top, offer: all.filter((t) => t !== top).slice(0, 2) } : { offer: all.slice(0, 3) };
 };
 NK.ask = { can, load, stop, about, choose, watch: (f) => watchers.add(f), get ready() { return ready; } };
 })();

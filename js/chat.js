@@ -1,5 +1,5 @@
 /* Chat mode: a line to write on and the answers over it, nothing else. Every answer is the site's own words and data (tools.js, translations.js): nothing is made up.
-   What you type is understood by a small model that runs in your browser (js/ask.js): it says which answer fits, and when it is not sure, it offers up to three.
+   What you type is understood by a small model that runs in your browser (js/ask.js): it says which answer fits, and when it is not sure, it answers the likeliest and offers the others.
    Until it has loaded, or where it cannot, the words of the question decide (Spanish, Catalan, English). What is typed never leaves the page and is only ever shown as text.
    The line is a string made of characters (`Line`): it moves where you type, a red pulse runs along it while the answer comes, and it is what ??? falls into on the way in (`fall`, js/stage.js). */
 (() => {
@@ -94,6 +94,8 @@ const isProj = (s) => D.projects.some((p) => p.id === s);
 const LABEL = { projects: "chat.s1", skills: "chat.s2", contact: "chat.s3", cv: "chat.s4", avail: "chat.s5", about: "chat.s6" };
 const nameOf = (id) => D.projects.find((p) => p.id === id).name, stackOf = (s) => (/^stack:/.test(s) ? s.slice(6) : null);
 const labelOf = (s) => (isProj(s) ? t("chat.about", { name: nameOf(s) }) : stackOf(s) ? t("chat.q.stack", { name: nameOf(stackOf(s)) }) : t(LABEL[s] || "chat.q." + s));
+/* what is said, and, if there was some doubt, what else it could be about (or) */
+const full = (it) => (it.or ? { ...answer(it), or: it.or } : answer(it));
 const itOf = (s) => (isProj(s) ? { kind: "project", id: s } : stackOf(s) ? { kind: "stack", id: stackOf(s) } : Object.hasOwn(TELL, s) ? { kind: "tell", id: s } : { kind: s });
 /* up to three: after the projects, the projects themselves; then what is left; and when all is asked, the ones worth reading again */
 const choices = () => {
@@ -106,7 +108,7 @@ const choices = () => {
 const understand = async (q) => {
   const id = (s) => s.replace(/^project:/, ""), named = (it, is) => { const has = is && techs(q); return has ? { kind: "tech", has } : it; };
   try {
-    if (NK.ask && NK.ask.ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); return named(offer ? { kind: "maybe", of: offer.map(id) } : itOf(id(topic)), offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
+    if (NK.ask && NK.ask.ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); const of = offer && offer.map(id); return named(!offer ? itOf(id(topic)) : topic ? { ...itOf(id(topic)), or: of } : { kind: "maybe", of }, offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
   } catch (e) { /* (the words, then) */ }
   const it = reply(q) || { kind: "none" }; return named(it, it.kind === "skills");
 };
@@ -207,6 +209,7 @@ const make = (r) => {   /* an answer: its first words big, the rest and what it 
   const e = el("div", "chatx__a"), say = el("p", "chatx__say"), on = el("span"), off = el("span", "chatx__rest"), more = el("div", "chatx__more"), text = r.p[0] || ""; on.textContent = text; say.setAttribute("aria-hidden", "true"); say.append(on, off);
   if (text.length > 90) e.classList.add("is-long"); r.p.slice(1).forEach((x) => more.appendChild(el("p", "chatx__b", x)));
   if (r.view) VIEW[r.view](r).forEach((x) => more.appendChild(x)); else { const L = (r.cards || []).filter((c) => c.href); if (L.length) more.appendChild(links(L)); }
+  if (r.or) more.append(el("p", "chatx__b chatx__or", t("chat.r.or")), ...VIEW.maybe({ of: r.or }));
   e.append(el("p", "sr", text), say); if (more.firstChild) e.appendChild(more); e.type = { on, off, text }; return e;
 };
 const typeOut = (e) => new Promise((done) => {
@@ -236,7 +239,7 @@ const ask = async (q, topic) => {
   log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); if (NK.sfx) NK.sfx.play("pluck"); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
   const [it] = await Promise.all([topic ? itOf(topic) : understand(q), wait(520)]); if (my !== visit) return;
   turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; }
-  const e = (turn.a = make(answer(it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
+  const e = (turn.a = make(full(it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
   busy = false; form.classList.remove("is-busy"); over();
 };
 const pick = (s) => ask(labelOf(s), s);
@@ -290,7 +293,7 @@ const init = () => {
     const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); L[(i + d + L.length) % L.length].focus(); });
   input.addEventListener("keydown", (e) => { if (input.value || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key !== "ArrowDown") return; const L = chips(); if (L.length) { e.preventDefault(); L[0].focus(); } });
   /* another language: the same conversation, said again (what you typed stays as you typed it) */
-  I.onLang(() => { drawSug(); drawGate(); turns.forEach((n) => { if (n.s) n.q$.textContent = labelOf(n.s); if (!n.a) return; const e = make(answer(n.it)); n.a.replaceWith(e); n.a = e; }); });
+  I.onLang(() => { drawSug(); drawGate(); turns.forEach((n) => { if (n.s) n.q$.textContent = labelOf(n.s); if (!n.a) return; const e = make(full(n.it)); n.a.replaceWith(e); n.a = e; }); });
 };
 NK.chat = { ask, pick, intent, special, enter, exit, fall, state: () => ({ asked: [...asked], choices: choices(), busy, gate }), focus: () => input && input.focus({ preventScroll: true }) };
 document.readyState === "loading" ? addEventListener("DOMContentLoaded", init) : init();

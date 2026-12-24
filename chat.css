@@ -63,6 +63,7 @@
 .chatx__mail a{font:600 clamp(17px,1.9vw,31px)/1.2 var(--disp);color:#fff;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:.24em}
 /* not sure what was asked: up to three questions to choose from, one under the other */
 .chatx__maybe{display:grid;justify-items:start}
+.chatx__or{margin-top:26px}
 .chatx__maybe button{font-size:16px;color:#d3d4d9;text-align:left}
 /* the projects: each row asks about its own */
 .chatx__pj button{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:18px;width:100%;padding:9px 0;border-top:1px solid var(--l2)}

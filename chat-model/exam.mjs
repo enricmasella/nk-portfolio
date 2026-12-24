@@ -17,6 +17,6 @@ const count = {}; let ms = 0, asked = 0, right = 0;
 for (const l of (await readFile(new URL("exam.txt", import.meta.url), "utf8")).split("\n").filter(Boolean)) {
   const [lang, topics, q] = l.split("\t"), t0 = performance.now(), L = await about(q), c = choose(L), good = topics.split("|").includes(c.topic); ms += performance.now() - t0; asked++; right += good;
   (count[lang] ||= [0, 0])[0] += good; count[lang][1]++;
-  if (all || !good) console.log(`${good ? "right" : c.offer ? "in doubt" : "WRONG"}`.padEnd(10) + `${q}\n          ${c.topic || c.offer.join(", ")} (${L[0][1].toFixed(2)})${good ? "" : ", and it was " + topics}`);
+  if (all || !good || c.offer) console.log(`${good ? "right" : c.offer && !c.topic ? "in doubt" : "WRONG"}`.padEnd(10) + `${q}\n          ${[c.topic, ...(c.offer || [])].filter(Boolean).join(", or ")} (${L[0][1].toFixed(2)})${good ? "" : ", and it was " + topics}`);
 }
 console.log(`${right} of ${asked} right. ${Object.entries(count).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(", ")}. ${Math.round(ms / asked)} ms a question`);
