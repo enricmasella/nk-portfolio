@@ -1,18 +1,19 @@
 /* Sound: "hilo musical", old music behind a wall (NK, 2026-12-24: "de sonidos hilo musical", and for typing "me gusta el del nivel 0"). The same in the three pages.
    Off until the visitor turns it on with the one switch (`.snd`, in the top bar); the choice is kept in localStorage ("nk:snd") and nothing is downloaded before it.
-   The recordings are CC0 (assets/sound/LICENSES.txt). Two files: hilo-1.mp3 has every short sound in a row (AT says where each one is) and hilo-fondo-1.mp3 the background, a loop.
+   The recordings are CC0 (assets/sound/LICENSES.txt). Two files: hilo-2.mp3 has every short sound in a row (AT says where each one is) and hilo-fondo-1.mp3 the background, a loop.
    What sounds:
      hover   pointing at something that can be pressed (mouse only)        press   pressing it
      type    each letter, yours or the chat's                             secret  one is found (js/secrets.js)
      in      a trip to another screen: a record gets up to speed, and is there just as you land (js/dust.js, js/stage.js)
-     out     the way back: the record slows down and a door closes behind you. It is "in" backwards (NK chose which is which: "intercambiados")
-   NK.sfx = { on, log, set(on), toggle, play(kind), trip(dir, ms), cut, slam, quiet(s) }; log lists what played (for tests). simple.html has no NK of its own: NK_SFX is the same. */
+     out     the way back: the record slows down until it stops, and the music goes on further away
+     door    a door that closes: only when the page falls to pieces (js/wreck.js). It was in "out" too, until NK took it out
+   NK.sfx = { on, log, set(on), toggle, play(kind), trip(dir, ms), cut, quiet(s) }; log lists what played (for tests). simple.html has no NK of its own: NK_SFX is the same. */
 (() => {
 "use strict";
-const FILES = ["/assets/sound/hilo-1.mp3", "/assets/sound/hilo-fondo-1.mp3"], SR = 44100;
-const N = [1367472, 1349460], LOOP = [0.35, 30];   /* how long each file is, in samples; where the loop starts and how long it lasts (there is a quarter of a second more on each side) */
-const AT = { hover: [[0.1, 2.4], [2.5796, 2.4], [5.0593, 2.4], [7.5388, 2.4]], press: [[10.0184, 1.6], [11.6984, 1.6], [13.3784, 1.6]], type: [[15.0584, 0.25], [15.3884, 0.25], [15.7184, 0.25], [16.0484, 0.25], [16.3784, 0.25], [16.7084, 0.25]], out: [[17.0384, 5.8]], in: [[22.9184, 2.73]], secret: [[25.7284, 5.2]] };
-const LAND = 1.6, HOME = 2.03;                      /* seconds into "out" when the door closes, and into "in" when the music is itself again */
+const FILES = ["/assets/sound/hilo-2.mp3", "/assets/sound/hilo-fondo-1.mp3"], SR = 44100;
+const N = [1468020, 1349460], LOOP = [0.35, 30];   /* how long each file is, in samples; where the loop starts and how long it lasts (there is a quarter of a second more on each side) */
+const AT = { hover: [[0.1, 2.4], [2.5796, 2.4], [5.0593, 2.4], [7.5388, 2.4]], press: [[10.0184, 1.6], [11.6984, 1.6], [13.3784, 1.6]], type: [[15.0584, 0.25], [15.3884, 0.25], [15.7184, 0.25], [16.0484, 0.25], [16.3784, 0.25], [16.7084, 0.25]], out: [[17.0384, 5.8]], in: [[22.9184, 2.73]], secret: [[25.7284, 5.2]], door: [[31.0084, 2.2]] };
+const LAND = 1.6, HOME = 2.03;                      /* seconds into "out" when the record stops, and into "in" when the music is itself again */
 const GAP = { hover: 0.09, type: 0.065, press: 0.05 }, MOST = { hover: 4, type: 6, press: 3 };   /* the least time between two of a kind, and how many at once */
 
 let ctx = null, out = null, on = false, bed = null, tripped = null, hushed = 0; const BUF = [], WAIT = [], SHIFT = [0, 0], log = [], live = {}, last = {}, turn = {};
@@ -69,10 +70,9 @@ const trip = (dir, ms) => {
   cut(); if (!able() || !(ms >= 500)) return; const s = ms / 1000;
   if (dir < 0) {
     const wait = Math.max(0, s - LAND), from = Math.max(0, LAND - s); tripped = start("out", { wait, from, rise: from ? 0.08 : 0 });
-    if (bed && ctx.currentTime > hushed) { const p = bed.g.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.3); p.setTargetAtTime(0.08, t + s - 0.06, 0.03); p.setTargetAtTime(1, t + s + 1.4, 0.5); }   /* (the music stays behind the door, and comes back from further away) */
+    if (bed && ctx.currentTime > hushed) { const p = bed.g.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.3); p.setTargetAtTime(0.08, Math.max(t, t + s - 0.7), 0.25); p.setTargetAtTime(1, t + s + 1.2, 0.5); }   /* (the background slows to nothing with it, and comes back) */
   } else { const rate = Math.min(1.25, Math.max(1, (HOME - 0.38) / s)), from = Math.max(0, HOME - s * rate); tripped = start("in", { rate, from, wait: Math.max(0, s - HOME), rise: from ? 0.08 : 0 }); if (bed && ctx.currentTime > hushed) { const p = bed.g.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.4); } }
 };
-const slam = () => { if (able()) start("out", { from: LAND - 0.03, rise: 0.01 }); };   /* only the door */
 
 /* ───────── the switch ───────── */
 const mark = () => switches().forEach((b) => b.setAttribute("aria-pressed", String(on)));
@@ -82,7 +82,7 @@ const set = (v, keep) => {
   mark(); clearTimeout(off); if (on) { first = true; if (out) out.gain.setTargetAtTime(1.6, ctx.currentTime, 0.05); wake(); if (BUF[0] && first) { first = false; if (ctx.state === "running") play("press"); else ctx.resume().then(() => play("press")).catch(() => {}); } return; }
   first = false; if (!ctx) return; out.gain.setTargetAtTime(0, ctx.currentTime, 0.05); off = setTimeout(() => { if (bed) { try { bed.b.stop(); } catch (e) {} bed = null; } ctx.suspend().catch(() => {}); }, 350);
 };
-const S = { on, log, set, toggle: () => set(!on), play, trip, cut, slam, quiet };
+const S = { on, log, set, toggle: () => set(!on), play, trip, cut, quiet };
 window.NK_SFX = S; if (window.NK) window.NK.sfx = S;
 
 /* ───────── what the page does ───────── */

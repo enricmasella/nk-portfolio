@@ -60,7 +60,7 @@ const wireHome = () => {
     if (calm() || root.classList.contains("leave")) return;                                               /* reduced motion: the link just goes */
     e.preventDefault();
     try { sessionStorage.setItem(a.hasAttribute("data-full") ? "nk:full" : "nk:home", String(Date.now())); } catch (x) {}
-    root.classList.add("leave"); if (window.NK_SFX) window.NK_SFX.trip(-1, 850);   /* (the door closes just before the page goes) */
+    root.classList.add("leave"); if (window.NK_SFX) window.NK_SFX.trip(-1, 1100);
     setTimeout(() => { location.href = a.href; }, 1100);
   }));
   addEventListener("pageshow", (e) => { if (e.persisted) root.classList.remove("leave"); });          /* back from the landing (the page comes out of the cache): open again */
