@@ -310,6 +310,7 @@ html.short:not(.flat) .sysn{font-size:19px}
 .sktip b{display:block;font:600 17px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#fff;margin-bottom:4px}
 .sktip span{display:block}
 .sktip__u{color:#c9cad0;margin-top:3px}
+html.sk-touch,html.sk-touch body{touch-action:pinch-zoom}   /* (a finger turns the cloud, whichever way it goes: there is nothing to scroll here) */
 html.sk-live{cursor:grab}
 html.sk-hover{cursor:pointer}
 html.sk-drag,html.car-drag{cursor:grabbing;user-select:none}

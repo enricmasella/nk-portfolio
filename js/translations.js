@@ -841,7 +841,7 @@ const stringsWorld = {
     "skills.hoverHint": "hover to light them up, click to get closer, drag to turn",   // BORRADOR (revisión de textos)
     "skills.title": "my stack",   // BORRADOR (revisión de diseño)
     "proj.how": "how it is made",
-    "skills.tapHint": "tap a point or a group to get closer",   // BORRADOR (revisión de textos)
+    "skills.tapHint": "swipe to turn it, tap a sphere to get closer",   // BORRADOR (revisión de textos)
     "skills.usedIn": "used in"
   },
   es: {
@@ -950,7 +950,7 @@ const stringsWorld = {
     "skills.hoverHint": "pasa el ratón para encenderlas, haz clic para acercarte, arrastra para girar",   // BORRADOR (revisión de textos)
     "skills.title": "mi stack",   // BORRADOR (revisión de diseño)
     "proj.how": "cómo está hecho",
-    "skills.tapHint": "toca un punto o un grupo para acercarte",   // BORRADOR (revisión de textos)
+    "skills.tapHint": "desliza para girarla, toca una esfera para acercarte",   // BORRADOR (revisión de textos)
     "skills.usedIn": "usado en"
   },
   ca: {
@@ -1059,7 +1059,7 @@ const stringsWorld = {
     "skills.hoverHint": "passa el ratolí per encendre-les, fes clic per acostar-t'hi, arrossega per girar",   // BORRADOR (revisión de textos)
     "skills.title": "el meu stack",   // BORRADOR (revisión de diseño)
     "proj.how": "com està fet",
-    "skills.tapHint": "toca un punt o un grup per acostar-t'hi",   // BORRADOR (revisión de textos)
+    "skills.tapHint": "llisca per girar-la, toca una esfera per acostar-t'hi",   // BORRADOR (revisión de textos)
     "skills.usedIn": "usat a"
   }
 };

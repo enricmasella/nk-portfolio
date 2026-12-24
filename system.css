@@ -62,7 +62,7 @@ html.tall .sel__d,html.short .sel__d{font-size:13px;line-height:1.5}
 
 /* ───────── phones: they keep their own sizes where the room is counted ───────── */
 html.tall .rtab,html.tall .skills__lg button,html.tall .skills__pick .chip{font-size:13px;letter-spacing:0}
-html.tall .skills__lg button.on{background:#fff;border-color:#fff;color:#000}
+html.tall .skills__lg button[aria-pressed="true"]{background:#fff;border-color:#fff;color:#000}   /* (white: chosen. The one in front only has a red edge) */
 html.tall .tg .small{font-size:14px;line-height:1.5}
 html.tall.hs .tg .small{font-size:13px;line-height:1.45}
 html.short .tg .small{font-size:13px;line-height:1.4}
