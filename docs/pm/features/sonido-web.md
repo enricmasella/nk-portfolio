@@ -9,10 +9,13 @@
 | siempre, de fondo | música de órgano detrás de una pared y un disco de vinilo, en bucle |
 | señalar un botón, un enlace o un mundo (solo ratón) | una nota de celesta |
 | pulsar | una aguja sobre un disco y una nota |
-| ir a otra pantalla | el disco se frena y una puerta se cierra justo al llegar; volver es lo mismo al revés |
+| ir a otra pantalla | un disco que coge velocidad, y suena bien justo al llegar |
+| volver | lo mismo al revés: el disco se frena y una puerta se cierra |
 | cada letra, al escribir y cuando contesta el chat | un paso corto sobre moqueta («nivel 0») |
 | encontrar un secreto | vibráfono |
 | `rm -rf /` | solo la puerta |
+
+Al principio la puerta sonaba al entrar. NK pidió intercambiarlos el mismo día.
 
 ## Criterios de aceptación
 1. Apagado por defecto. Nada suena ni se descarga sin que el visitante lo encienda.
@@ -23,4 +26,4 @@
 6. Sin caída de fps medible.
 
 ## Estado
-Hecha, pendiente de publicar. Sin probar en Safari, Firefox ni móviles reales.
+Hecha y publicada el 2026-12-24. Sin probar en Safari, Firefox ni móviles reales.

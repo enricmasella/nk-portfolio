@@ -167,7 +167,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 ## Sonido (js/sound.js)
 - **Dos archivos:** `hilo-1.mp3` (0,6 MB) tiene todos los sonidos cortos en fila, y `AT` dice dónde empieza cada uno; `hilo-fondo-1.mp3` (0,6 MB) es la música, 30 segundos en bucle (`LOOP`). Se bajan al encender el sonido, nunca antes. Si cambian, cambian de nombre (se guardan un año en el navegador), y con ellos `N`, su duración en muestras.
 - **Qué suena y cuándo:** los enlaces y botones, solos (`hover`, `press`), también los que se añadan. Lo demás lo pide quien lo sabe: `NK.sfx.play("secret")`.
-- **Los viajes:** `NK.sfx.trip(sentido, ms)`, en cuanto se sabe cuánto dura el viaje (dust.js, stage.js). Coloca el sonido para que la puerta se cierre al llegar (`LAND`), dure lo que dure. Dar la vuelta a mitad corta uno y empieza el otro.
+- **Los viajes:** `NK.sfx.trip(sentido, ms)`, en cuanto se sabe cuánto dura el viaje (dust.js, stage.js). Al entrar suena `in` y al volver `out`, que es el mismo al revés. Cada uno se coloca para que acabe al llegar (`HOME`, la música en su sitio; `LAND`, la puerta que se cierra), dure lo que dure el viaje. Dar la vuelta a mitad corta uno y empieza el otro.
 - **Otro audio en la página:** `NK.sfx.quiet(segundos)` calla la música; lo usan los instrumentos y los vídeos con sonido.
 - **Entre páginas:** de la experiencia a simple y al revés sigue sonando si el navegador lo permite; si no, con el primer clic.
 - **El interruptor (`.snd`, system.css):** cualquier botón con `data-act="sound"` lo es. En un móvil en vertical va debajo de los idiomas, porque la barra está llena, y comparte línea con la señal de los secretos.
