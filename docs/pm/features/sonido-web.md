@@ -1,7 +1,7 @@
 # FEATURE — sonido en toda la web
 
 - **Objetivo:** extender `js/sound.js` (Web Audio, sin archivos) del modo chat a toda la web. NK: "quiero poner sonidos en toda la web, mejor hacerlo después".
-- **Base actual:** `NK.sfx = { on, log, set, play, fire }`; apagado por defecto; se guarda en `localStorage` (`nk:snd`); el interruptor solo está en la barra del chat.
+- **Base actual:** `NK.sfx = { on, log, set, play }`; apagado por defecto; se guarda en `localStorage` (`nk:snd`); el interruptor solo está en la barra del chat.
 
 ## Alcance (a concretar con NK antes de empezar)
 - Un interruptor global, visible en todas las vistas.

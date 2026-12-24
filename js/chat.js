@@ -1,17 +1,13 @@
-/* Chat mode (round 31): you talk to ???, the eye in the cornicello (boss.js, eye.js): a theatrical demon who guards Enric's portfolio. It mocks you and
-   threatens you, and always answers. The answers come from the site's own tools (tools.js), picked by the words of the question (Spanish, Catalan,
-   English); rudeness, laughter, thanks and asking its name have their own replies and moods. If no words fit and the browser has on-device AI (the
-   Prompt API, Spanish or English), that model answers in its voice from the tools' data, as JSON: its mood moves the eye, and the cards it asks for
-   are made here, from the data, so no link is ever made up. What is typed is only ever shown as text.
-   The dialogue is a fight: ??? keeps SECRETS (the five projects, the stack, the CV...), each one a piece of its life bar. Every answer that tells one tears its
-   piece out (boss.js, hit), the choices offered are the ones still untold, and with none left you land the final blow. Nothing is ever locked: any question
-   gets its answer at any moment, the bar only counts what you already know. An answer shows its proof (`view`): the screenshots, the numbers, the address. */
+/* Chat mode: a line to write on and the answers over it, nothing else. Every answer is the site's own words and data (tools.js, translations.js): nothing is made up.
+   What you type is understood by a small model that runs in your browser (js/ask.js): it says which answer fits, and when it is not sure, it answers the likeliest and offers the others.
+   Until it has loaded, or where it cannot, the words of the question decide (Spanish, Catalan, English). What is typed never leaves the page and is only ever shown as text.
+   The line is a string made of characters (`Line`): it moves where you type, a red pulse runs along it while the answer comes, and it is what ??? falls into on the way in (`fall`, js/stage.js). */
 (() => {
 "use strict";
 const I = window.NK_I18N, NK = window.NK, D = window.NK_DATA;
 if (!I || !NK || !D || !NK.tool) return;
 const t = (k, v) => I.t(k, v);
-const $ = (s, r = document) => r.querySelector(s);
+const $ = (s, r = document) => r.querySelector(s), { clamp, lerp, smooth, reduced } = NK;
 
 /* ───────── which tool a question asks for ───────── */
 const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9_@.+\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -34,100 +30,87 @@ const intent = (q) => {
   return null;
 };
 
-/* ───────── what else a message can be: rude, a laugh, thanks, its name ───────── */
-const RUDE = new Set(W("tonto tonta idiota inutil imbecil gilipollas mierda puta joder cabron estupido estupida basura subnormal capullo pringado payaso feo fea merda collons burro ruc estupid fava idiot stupid dumb useless shit fuck fucking trash moron sucks loser ugly clown"));
+/* ───────── what else a message can be: a laugh, thanks, its name ───────── */
 const special = (q) => {
-  const f = fold(q), tok = f.split(" ");
-  if (tok.some((w) => RUDE.has(w)) || /hijo de puta|fill de puta|que te jodan|shut up|callate|calla ja/.test(f)) return "rude";
-  if (/(^|\s)(como|com) (te llamas|et dius)|tu nombre|el teu nom|your name|who are you|what are you|quien eres|qui ets|que eres|que ets/.test(f)) return "name";
-  if (/(^|\s)(j[aeij]){2,}|(^|\s)(ha){2,}|(^|\s)(he){2,}|\blol\b|\bxd+\b|\blmao\b/.test(f)) return "laugh";
+  const f = fold(q);
+  if (/(^|\s)(como|com) (te llamas|et dius)|tu nombre|el teu nom|your name|who are you|what are you|quien eres|qui ets|que eres|que ets/.test(f)) return "about";
+  if (/(^|\s)(j[aeij]){2,}|(^|\s)(ha){2,}|(^|\s)(he){2,}|\blol\b|\bxd+\b|\blmao\b/.test(f)) return "hi";
   if (/\b(gracias|gracies|thanks|thank you|thx|merci)\b/.test(f)) return "thanks";
   return null;
 };
 
-/* ───────── the answers: what ??? says, what it shows (cards made of data), its mood ───────── */
+/* ───────── the answers: what it says (p) and what it shows (view: made of data; cards: its links) ───────── */
 const a = (label, href, dl, meta) => ({ label, href, dl: !!dl, meta: meta || "" });
 const projCard = (p) => (p.site || p.repo ? a(p.name, p.site || p.repo, false, p.status) : { label: p.name, meta: p.status });
+/* what is already written on the site, for the questions that only the model tells apart */
+const TELL = {
+  study: ["timeline.r1.body"], next: ["timeline.r7.body"], hobbies: ["about.me.f2", "about.me.f3"], place: ["common.location"],
+  strong: ["about.me.f1", "about.me.f2"], "pkc.why": ["case.pkc.problem"], "pkc.size": ["case.pkc.result"], "pkc.points": ["case.pkc.did1", "case.pkc.did2"], "pkc.minors": ["case.pkc.did4"], "pkc.hard": ["case.pkc.hard"],
+  "chess.why": ["case.chess.problem"], "chess.how": ["case.chess.did1"], "chess.check": ["case.chess.did2"], "chess.fail": ["case.chess.did3"], "chess.games": ["case.chess.did4"], "chess.size": ["case.chess.result"],
+  "snap.why": ["case.snap.problem"], "snap.cheat": ["case.snap.did1"], "snap.photos": ["case.snap.did2"], "snap.drop": ["case.snap.did3"], "snap.app": ["case.snap.did4"], "snap.size": ["case.snap.result"]
+};
 const answer = (it) => {
   switch (it.kind) {
-    case "projects": { const L = NK.tool("list_projects");
-      return { p: [t("chat.r.projects", { n: L.length, live: D.projects.filter((q) => q.live).length })], list: L.map((p) => p.name + " (" + p.status + "): " + p.summary), cards: L.map(projCard), view: "projects", mood: "amused" }; }
-    case "project": { const p = NK.tool("get_project", { id: it.id });
-      return { p: [t("boss.project", { name: p.name }), p.summary], list: p.stats.map((s) => s.value + " " + s.label).concat([p.stack.join(", ")]), cards: [projCard(p)], view: "project", id: it.id, mood: "calm" }; }
-    case "skills": { const s = NK.tool("get_skills");
-      return { p: [t("chat.r.skills")], list: s.worked.map((c) => c.category + ": " + c.items.join(", ")).concat([t("chat.r.exploring") + ": " + s.exploring.join(", ")]), cards: s.worked.map((c) => ({ label: c.category, meta: c.items.slice(0, 4).join(", ") })), view: "skills", mood: "amused" }; }
-    case "contact": { const c = NK.tool("get_contact");
-      return { p: [t("chat.r.contact")], cards: [a(c.email, "mailto:" + c.email), a("linkedin", c.linkedin), a("github", c.github), a("instagram", c.instagram), a(t("common.cv"), c.cv, true)], view: "contact", mood: "calm" }; }
-    case "cv": { const c = NK.tool("get_contact"); return { p: [t("chat.r.cv")], cards: [a(t("common.cv"), c.cv, true)], view: "cv", mood: "amused" }; }
-    case "avail": { const p = NK.tool("get_profile"), c = NK.tool("get_contact");
-      return { p: [t("chat.r.avail", { what: p.availability })], cards: [a(c.email, "mailto:" + c.email), a(t("common.cv"), c.cv, true)], view: "avail", mood: "calm" }; }
-    case "langs": { const p = NK.tool("get_profile"); return { p: [t("chat.r.langs")], list: p.languages, cards: p.languages.map((l) => ({ label: l })), view: "langs", mood: "calm" }; }
-    case "about": { const p = NK.tool("get_profile"); return { p: [t("boss.about"), p.about], view: "about", mood: "amused" }; }
-    case "fall": return { p: [t("boss.fall")], cards: answer({ kind: "contact" }).cards, view: "contact", mood: "summon" };
-    case "hi": return { p: [t("boss.hello")], sug: true, mood: "amused" };
-    default: return { p: [t("chat.r.none")], sug: true, mood: "angry" };
+    case "projects": return { p: [t("chat.r.projects", { n: D.projects.length, live: D.projects.filter((q) => q.live).length })], cards: NK.tool("list_projects").map(projCard), view: "projects" };
+    case "project": { const p = NK.tool("get_project", { id: it.id }); return { p: [p.name, p.summary], cards: [projCard(p)], view: "project", id: it.id }; }
+    case "skills": return { p: [t("chat.r.skills")], view: "skills" };
+    case "contact": { const c = NK.tool("get_contact"); return { p: [t("chat.r.contact")], cards: [a(c.email, "mailto:" + c.email), a("linkedin", c.linkedin), a("github", c.github)], view: "contact" }; }
+    case "cv": return { p: [t("chat.r.cv")], cards: [a(t("common.cv"), NK.tool("get_contact").cv, true)], view: "cv" };
+    case "avail": return { p: [t("chat.r.avail", { what: NK.tool("get_profile").availability })], view: "avail" };
+    case "langs": return { p: [t("chat.r.langs")], view: "langs" };
+    case "about": return { p: [NK.tool("get_profile").about], view: "about" };
+    case "hi": return { p: [t("chat.r.hi")] };
+    case "thanks": return { p: [t("chat.r.thanks")] };
+    case "bot": return { p: [t("chat.r.bot")] };
+    case "private": return { p: [t("chat.r.private")], view: "mail" };
+    case "job": return { p: [t("chat.r.job")], view: "job" };
+    case "ai": return { p: [t("chat.r.ai"), D.skills.worked.find(([k]) => k === "skills.cat.ai")[1].join(", ")] };
+    case "code": return { p: [t("chat.r.code")], cards: D.projects.filter((p) => p.repo).map((p) => a(p.name, p.repo)) };
+    case "site": return { p: [t("chat.r.site")], cards: [a(t("proj.code"), D.github + "/nk-portfolio")] };
+    case "tech": { const say = ["", ".new", ".no"].map((k, i) => (it.has[i].length ? t("chat.r.tech" + k, { x: new Intl.ListFormat(I.getLang()).format(it.has[i]) }) : "")).filter(Boolean); return { p: say, view: it.has[0].length ? "tech" : "skills", has: it.has[0] }; }
+    case "stack": { const p = NK.tool("get_project", { id: it.id }); return { p: [t("chat.r.stack", { name: p.name }), p.stack.join(", ")], cards: [projCard(p)] }; }
+    case "tell": { const id = it.id.split(".")[0]; return { p: TELL[it.id].map((k) => t(k)), cards: isProj(id) ? [projCard(NK.tool("get_project", { id }))] : [] }; }
+    case "maybe": return { p: [t("chat.r.maybe")], view: "maybe", of: it.of };
+    default: return { p: [t("chat.r.none")] };
   }
 };
-const MOOD_MS = { calm: 0, amused: 2600, laugh: 2000, angry: 2600, rage: 4200, summon: 4200 };
-let rude = 0;
-const reply = (q) => {
-  const sp = special(q), it = intent(q);
-  if (sp === "rude") { rude++; const r = it ? Object.assign(answer(it), { it }) : { sug: true }; r.p = [t(rude > 1 ? "boss.rude2" : "boss.rude1")].concat(it ? r.p : []); r.mood = rude > 1 ? "summon" : "rage"; return r; }
-  if (sp === "name") return { p: [t("boss.name")], mood: "angry" };
-  if (sp === "laugh") return { p: [t("boss.laugh")], mood: "laugh" };
-  if (sp === "thanks") return { p: [t("boss.thanks")], mood: "laugh" };
-  return it ? Object.assign(answer(it), { it }) : null;
+/* the technologies named in a question about what Enric knows: [worked with, learning, not on the site] */
+const OTHER = "Python Java Angular AngularJS Laravel WordPress AWS Azure Kubernetes Terraform Jenkins Figma Photoshop Ruby Rails Kotlin Swift Flutter Django Flask Golang Rust C++ MongoDB Redis Firebase Supabase GraphQL Tailwind Bootstrap Sass jQuery Svelte Nuxt Astro Spring .NET Unity Shopify PrestaShop Drupal Express NestJS Oracle".split(" ").concat("React Native", "Power BI");
+const techs = (q) => {
+  const news = D.skills.exploring, used = D.skills.worked.flatMap(([, L]) => L).concat(D.projects.flatMap((p) => p.stack)).filter((x) => !news.includes(x)), has = [new Set(), new Set(), new Set()];
+  const alias = { "Unit testing": ["testing", "tests", "test"], PostgreSQL: ["postgres"], JavaScript: ["js"], GPT: ["chatgpt"], "Socket.IO": ["websockets", "sockets"] };
+  const names = [used, news, OTHER].flatMap((L, i) => [...new Set(L)].flatMap((x) => [x.toLowerCase(), x.toLowerCase().replace(/(\.js| ?\d+)$/, ""), ...(alias[x] || [])].map((w) => [w, x, i]))).sort((m, n) => n[0].length - m[0].length);
+  let f = " " + String(q).toLowerCase().replace(/[^\p{L}\d.+#]+/gu, " ").replace(/\.(?= )/g, "").replace(/\.$/, "") + " ";
+  for (const [w, x, i] of names) if (f.includes(" " + w + " ")) { has[i].add(x); f = f.replaceAll(" " + w + " ", "  "); }
+  return has.some((s) => s.size) ? has.map((s) => [...s]) : null;
 };
+const reply = (q) => { const it = intent(q), k = special(q); return it && !(k === "about" && it.kind === "about") ? it : k ? { kind: k } : null; };
 
-/* ───────── the secrets: what it has told, what is left, and the choices that lead to them ───────── */
-const SECRETS = ["projects"].concat(D.projects.map((p) => p.id), ["skills", "avail", "about", "contact", "cv"]);
-const told = new Set(); let beaten = false, lastTopic = "";
-const secretOf = (it) => (!it ? null : it.kind === "project" ? it.id : it.kind === "langs" ? "about" : SECRETS.includes(it.kind) ? it.kind : null);
+/* ───────── the topics: which ones you have asked about, and the questions offered next ───────── */
+const TOPICS = ["projects"].concat(D.projects.map((p) => p.id), ["skills", "avail", "about", "contact", "cv"]);
+const asked = new Set(); let lastTopic = "";
+const topicOf = (it) => (!it ? null : it.kind === "project" ? it.id : it.kind === "langs" ? "about" : it.kind === "tech" ? "skills" : TOPICS.includes(it.kind) ? it.kind : null);
 const isProj = (s) => D.projects.some((p) => p.id === s);
 const LABEL = { projects: "chat.s1", skills: "chat.s2", contact: "chat.s3", cv: "chat.s4", avail: "chat.s5", about: "chat.s6" };
-const labelOf = (s) => (isProj(s) ? t("chat.about", { name: D.projects.find((p) => p.id === s).name }) : t(LABEL[s]));
-const itOf = (s) => (isProj(s) ? { kind: "project", id: s } : { kind: s });
-/* up to four: after the projects, the projects themselves; then what is left; and when all is told, the ones worth reading again */
+const nameOf = (id) => D.projects.find((p) => p.id === id).name, stackOf = (s) => (/^stack:/.test(s) ? s.slice(6) : null);
+const labelOf = (s) => (isProj(s) ? t("chat.about", { name: nameOf(s) }) : stackOf(s) ? t("chat.q.stack", { name: nameOf(stackOf(s)) }) : t(LABEL[s] || "chat.q." + s));
+/* what is said, and, if there was some doubt, what else it could be about (or) */
+const full = (it) => (it.or ? { ...answer(it), or: it.or } : answer(it));
+const itOf = (s) => (isProj(s) ? { kind: "project", id: s } : stackOf(s) ? { kind: "stack", id: stackOf(s) } : Object.hasOwn(TELL, s) ? { kind: "tell", id: s } : { kind: s });
+/* up to three: after the projects, the projects themselves; then what is left; and when all is asked, the ones worth reading again */
 const choices = () => {
-  if (told.size === SECRETS.length && !beaten) return ["fall"];
-  const left = SECRETS.filter((s) => !told.has(s)), projs = left.filter(isProj), rest = left.filter((s) => !isProj(s));
-  const order = lastTopic === "projects" || isProj(lastTopic) ? projs.concat(rest) : told.has("projects") || !rest.length ? rest.concat(projs) : rest;
-  return order.concat(["contact", "cv", "projects", "skills"].filter((s) => told.has(s) && s !== lastTopic)).slice(0, 4);
+  const left = TOPICS.filter((s) => !asked.has(s)), projs = left.filter(isProj), rest = left.filter((s) => !isProj(s));
+  const order = lastTopic === "projects" || isProj(lastTopic) ? projs.concat(rest) : asked.has("projects") || !rest.length ? rest.concat(projs) : rest;
+  return order.concat(["contact", "cv", "projects", "skills"].filter((s) => asked.has(s) && s !== lastTopic)).slice(0, 3);
 };
 
-/* ───────── on-device AI (Prompt API), only for what the words did not match: ??? in its voice, from nothing but the tools' data ───────── */
-const SHOW = ["project:pkc", "project:chess", "project:uni", "project:snap", "project:nko", "projects", "skills", "contact", "cv"];
-const SCHEMA = { type: "object", properties: { mood: { type: "string", enum: ["calm", "amused", "laugh", "angry", "rage", "summon"] }, say: { type: "string", maxLength: 320 }, show: { type: "array", maxItems: 3, items: { type: "string", enum: SHOW } } }, required: ["mood", "say", "show"] };
-const cardsFor = (ids) => {
-  const out = [];
-  (Array.isArray(ids) ? ids : []).forEach((id) => {
-    if (typeof id !== "string") return; const m = id.match(/^project:(\w+)$/);
-    if (m) { if (D.projects.some((p) => p.id === m[1])) out.push(projCard(NK.tool("get_project", { id: m[1] }))); return; }
-    if (id === "projects") NK.tool("list_projects").forEach((p) => out.push(projCard(p)));
-    else if (id === "cv" || id === "contact" || id === "skills") (answer({ kind: id }).cards || []).forEach((c) => out.push(c));
-  });
-  const seen = new Set(); return out.filter((c) => { const k = c.label + "|" + (c.href || ""); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
-};
-let lm = null, lmLang = null;
-const aiAnswer = async (q) => {
-  const LM = window.LanguageModel, l = I.getLang(); if (!LM || typeof LM.create !== "function" || (l !== "es" && l !== "en")) return null;   /* (the model does not speak Catalan) */
+/* ───────── what you typed: the model, if it is there; if not, the words ───────── */
+const understand = async (q) => {
+  const id = (s) => s.replace(/^project:/, ""), named = (it, is) => { const has = is && techs(q); return has ? { kind: "tech", has } : it; };
   try {
-    if (!lm || lmLang !== l) {
-      const io = { expectedInputs: [{ type: "text", languages: ["en", l] }], expectedOutputs: [{ type: "text", languages: [l] }] };
-      if (typeof LM.availability === "function" && (await LM.availability(io)) !== "available") return null;   /* (never starts a model download from here) */
-      const facts = JSON.stringify({ profile: NK.tool("get_profile", { lang: l }), projects: NK.tool("list_projects", { lang: l }), skills: NK.tool("get_skills", { lang: l }), contact: NK.tool("get_contact") });
-      const sys = "You are ???, a theatrical demon who guards the portfolio of Enric Masella (NK), a developer from Girona. You never tell your name: you are ???. " +
-        "You speak of Enric in the third person, as 'the human' or as Enric, and you defend him. You mock the visitor, call them mortal, and threaten them in a dark, theatrical way, " +
-        "but you never use slurs or swear words, and you always answer the question truthfully from the facts below and nothing else. If the facts do not answer it, say so in character and " +
-        "tell them to ask about his projects, his stack, his CV or how to reach him. Answer in " + ({ es: "Spanish", en: "English" }[l]) + ", in at most two short sentences, as JSON: " +
-        "mood (calm, amused, laugh, angry, rage or summon; rage or summon only when the visitor is rude), say (your words), show (up to three of: " + SHOW.join(", ") + ", the cards that back your words; none if none fit). Facts: " + facts;
-      lm = await LM.create(Object.assign({ initialPrompts: [{ role: "system", content: sys }] }, io)); lmLang = l;
-    }
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
-    const txt = await lm.prompt(String(q).slice(0, 300), { signal: ctl.signal, responseConstraint: SCHEMA }); clearTimeout(to);
-    const o = JSON.parse(txt); if (!o || typeof o.say !== "string" || !o.say.trim()) return null;
-    return { p: [o.say.trim().slice(0, 400)], mood: SCHEMA.properties.mood.enum.includes(o.mood) ? o.mood : "calm", cards: cardsFor(o.show), note: t("boss.ai") };
-  } catch (e) { lm = null; return null; }
+    if (NK.ask && NK.ask.ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); const of = offer && offer.map(id); return named(!offer ? itOf(id(topic)) : topic ? { ...itOf(id(topic)), or: of } : { kind: "maybe", of }, offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
+  } catch (e) { /* (the words, then) */ }
+  const it = reply(q) || { kind: "none" }; return named(it, it.kind === "skills");
 };
 
 /* ───────── the proof of an answer: made of the site's data, never of what was typed ───────── */
@@ -148,91 +131,141 @@ const VIEW = {
   project: (r) => { const p = NK.tool("get_project", { id: r.id }), d = D.projects.find((q) => q.id === r.id), out = [];
     if (d.shots) { const f = el("div", "chatx__shots"); for (let n = 1; n <= d.shots; n++) f.insertAdjacentHTML("beforeend", window.NK_SHOTS.picture(d, n)); I.applyDom(f); out.push(f); }
     out.push(rows("chatx__rows--n", p.stats.map((s) => [s.label, s.value])));
-    const foot = el("div", "chatx__foot"); foot.appendChild(el("p", "chatx__stack", p.stack.join(" / ")));
+    const foot = el("div", "chatx__end"); foot.appendChild(el("p", "chatx__stack", p.stack.join(" / ")));
     if (p.site) foot.appendChild(links([a(p.site.replace(/^https:\/\//, ""), p.site)].concat(p.repo ? [a(t("proj.code"), p.repo)] : []))); else if (p.repo) foot.appendChild(links([a(t("proj.code"), p.repo)])); else foot.appendChild(el("p", "chatx__stack", p.access));
     if (d.case) { const c = foot.querySelector(".chatx__links") || foot; c.insertAdjacentHTML("afterbegin", window.NK_CASE.button(d)); I.applyDom(c); }
     out.push(foot); return out; },
   skills: () => { const s = NK.tool("get_skills"); return [rows("", s.worked.map((c) => [c.category, c.items.join(", ")]).concat([[t("skills.exploring"), s.exploring.join(", "), "is-x"]]))]; },
+  tech: (r) => { const L = D.projects.filter((p) => p.stack.some((x) => r.has.includes(x))); return L.length ? [rows("", [[t("skills.usedIn"), L.map((p) => p.name).join(", ")]])] : []; },
   contact: () => { const c = NK.tool("get_contact"); return [mail(), links([a("linkedin", c.linkedin), a("github", c.github), a("instagram", c.instagram), a(t("common.cv"), c.cv, true)])]; },
   cv: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")], [t("simple.k.langs"), t("simple.v.langs")]]), links([a(t("common.cv"), c.cv, true)])]; },
   avail: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.base"), t("common.location")], [t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")]]), mail(), links([a(t("common.cv"), c.cv, true)])]; },
   about: () => [rows("", ["f1", "f2", "f3"].map((k) => [t("about.me." + k + ".label"), t("about.me." + k)]).concat([[t("simple.k.study"), t("simple.v.study")]]))],
-  langs: () => [rows("", [[t("simple.k.langs"), t("simple.v.langs")]])]
+  langs: () => [rows("", [[t("simple.k.langs"), t("simple.v.langs")]])],
+  mail: () => [mail()],
+  job: () => [rows("", D.jobs.map((j) => [j.name, t("about.job." + j.id)]))],
+  maybe: (r) => { const d = el("div", "chatx__maybe"); r.of.forEach((s) => { const b = el("button", "", labelOf(s)); b.type = "button"; b.dataset.s = s; d.appendChild(b); }); return [d]; }
 };
 
-/* ───────── the dialogue: the log (history), the subtitles (typed in, the whole line read out at once), the proof ───────── */
-let box, log, form, input, sug, typeEl, restEl, sayEl, youEl, evEl, talk, hp, leftEl, busy = false, typing = 0, greeted = false, last = null;
-const say = (who, r) => {
-  const li = el("li", "chatx__m chatx__m--" + who); li.appendChild(el("span", "chatx__who", t(who === "me" ? "chat.me" : "chat.you")));
-  const body = el("div", "chatx__t");
-  if (typeof r === "string") body.appendChild(el("p", "", r));
-  else {
-    (r.p || []).forEach((s) => body.appendChild(el("p", "", s)));
-    if (r.list && r.list.length) { const ul = el("ul"); r.list.forEach((s) => ul.appendChild(el("li", "", s))); body.appendChild(ul); }
-    const L = (r.cards || []).filter((c) => c.href);
-    if (L.length) { const p = el("p", "chatx__ln"); L.forEach((x) => p.appendChild(linkOf(x))); body.appendChild(p); }
-    if (r.note) body.appendChild(el("p", "chatx__note", r.note));
+/* ───────── the line you write on: a string of characters, held at its ends ─────────
+   hit(x, v): a push at x (px from its left end); fill: the loader; pulse: the red that runs along it while it thinks. It only draws while something moves */
+const Line = (() => {
+  const CW = 7.5, H = 44, FS = 13, CH = "-/\\|~", ST = ["rgba(255,255,255,.42)", "rgba(255,255,255,.95)", "rgba(255,26,26,1)"];
+  let cv = null, g = null, n = 0, W = 0, y, v, hot, raf = 0, last = 0, at = -1, pulse = false, lit = 0, full = -1;
+  const draw = () => {
+    if (!g || !n) return; const d = NK.quality.dpr, A = NK.charAtlas("400", FS, CH, ST); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    for (let i = 0; i < n; i++) {
+      const b = pulse || at >= 0 ? Math.exp(-(((i - at) / 3.2) ** 2)) : 0, s = (y[Math.min(n - 1, i + 1)] - y[Math.max(0, i - 1)]) / 2, k = s > 5 ? 3 : s < -5 ? 3 : s > 1.1 ? 2 : s < -1.1 ? 1 : Math.abs(v[i]) > 0.5 ? 4 : 0;
+      if (full >= 0) { const e = full * n - i; A.put(g, k, e > 0 && e <= 1.5 ? 2 : e > 0 ? 1 : 0, (i + 0.5) * (W / n), H / 2 + clamp(y[i], -H / 2 + 6, H / 2 - 6)); continue; }
+      A.put(g, k, Math.max(b, hot[i]) > 0.3 ? 2 : lit > 0.5 || Math.abs(y[i]) > 1.5 ? 1 : 0, (i + 0.5) * (W / n), H / 2 + clamp(y[i] - b * 5, -H / 2 + 6, H / 2 - 6));
+    }
+  };
+  const step = (now) => {
+    const dt = Math.min(0.034, (now - last) / 1000) || 0.016; last = now; let e = 0;
+    for (let q = Math.max(1, Math.round(dt / 0.004)); q > 0; q--) { for (let i = 1; i < n - 1; i++) v[i] = (v[i] + (y[i - 1] + y[i + 1] - 2 * y[i]) * 0.24 - y[i] * 0.0012) * 0.988; for (let i = 1; i < n - 1; i++) y[i] += v[i]; }
+    for (let i = 0; i < n; i++) { hot[i] *= Math.exp(-dt * 3.2); e = Math.max(e, Math.abs(y[i]), Math.abs(v[i]) * 4, hot[i]); }
+    if (pulse || at >= 0) { at += dt * n * 1.5; if (at > n + 8) at = pulse ? -8 : -1; }
+    draw(); if (e > 0.12 || pulse || at >= 0) raf = requestAnimationFrame(step); else { y.fill(0); v.fill(0); hot.fill(0); raf = 0; draw(); }
+  };
+  const wake = () => { if (!raf && n && !reduced) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const fit = () => { const w = cv.clientWidth; if (!w) return; const d = NK.quality.dpr; W = w; n = Math.max(8, Math.floor(w / CW)); y = new Float32Array(n); v = new Float32Array(n); hot = new Float32Array(n); cv.width = Math.round(w * d); cv.height = Math.round(H * d); draw(); };
+  return {
+    init(c) { cv = c; g = cv.getContext("2d"); fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(cv); NK.onQuality(fit); if (document.fonts) document.fonts.ready.then(draw); },
+    hit(x, a, red) { if (reduced || !n) return; const c = clamp((x / W) * n, 2, n - 3); for (let i = Math.max(1, (c - 5) | 0); i < Math.min(n - 1, c + 6); i++) { const k = Math.exp(-(((i - c) / 1.9) ** 2)); v[i] += a * k; if (red) hot[i] = Math.max(hot[i], k); } wake(); },
+    think(on) { pulse = on && !reduced; if (pulse && at < 0) at = -4; wake(); },
+    fill(x) { const was = full; full = x; if (x > 0 && Math.floor(x * n) !== Math.floor(was * n)) this.hit(x * W, 1.1); if (!raf) draw(); },   /* (how much has come, 0..1: that much of the string is lit; -1: it is not counting) */
+    light(on) { lit = on ? 1 : 0; if (!raf) draw(); },
+    get box() { return cv.getBoundingClientRect(); }, get w() { return W; }
+  };
+})();
+
+/* ───────── the way in: the cells of ??? fall and are the line (js/stage.js draws what is left of the figure) ─────────
+   A pure function of k (0..1), so the way out is the same, upwards. cells: 6 numbers each (js/solids.js, loosen); span: when the last one comes loose; from: the figure's canvas */
+let fallCv = null, fallG = null, sorted = null, wasK = 0, clean = true;
+const FLY = 0.36, MAX = 1500;
+const fall = (cells, k, span, from) => {
+  if (!fallG) return; const d = NK.quality.dpr, w = innerWidth, h = innerHeight;
+  if (!cells || !cells.length) { if (!clean) { fallG.setTransform(1, 0, 0, 1, 0, 0); fallG.clearRect(0, 0, fallCv.width, fallCv.height); clean = true; } wasK = k; return; }
+  if (fallCv.width !== Math.round(w * d) || fallCv.height !== Math.round(h * d)) { fallCv.width = Math.round(w * d); fallCv.height = Math.round(h * d); }
+  if (!sorted || sorted.of !== cells) {   /* which ones fly (a sample, if they are many) and the place of each one in the line: the same order, from left to right */
+    const m = cells.length / 6, st = Math.max(1, m / MAX), L = []; for (let i = 0; i < m; i += st) L.push(Math.floor(i) * 6); L.sort((p, q) => cells[p] - cells[q]); sorted = { of: cells, L };
   }
-  li.appendChild(body); log.appendChild(li); log.scrollTop = log.scrollHeight;
+  const L = sorted.L, r = from.getBoundingClientRect(), z = r.width / (from.clientWidth || 1), b = Line.box, yl = b.top + b.height / 2;
+  const A = NK.charAtlas("400", 11, "-=+*#%@", ["rgba(255,255,255,.5)", "rgba(255,255,255,.9)", "rgba(255,26,26,1)"]);
+  fallG.setTransform(d, 0, 0, d, 0, 0); fallG.clearRect(0, 0, w, h); clean = false;
+  for (let i = 0; i < L.length; i++) {
+    const c = L[i], t0 = cells[c + 4] * span, u = (k - t0) / FLY; if (u <= 0) continue; const e = clamp(u), x1 = b.left + ((i + 0.5) / L.length) * b.width, D = cells[c + 2];
+    const x = lerp(r.left + cells[c] * z, x1, smooth(0, 1, e)), y = lerp(r.top + cells[c + 1] * z, yl, e * e);
+    const al = u < 1 ? 1 : i % 12 ? 1 - clamp((u - 1) * 5) : 1 - smooth(0.86, 1, k); if (al <= 0.01) continue;
+    fallG.globalAlpha = al; A.put(fallG, u >= 1 ? 0 : Math.min(6, (D * 7) | 0), cells[c + 3] ? 2 : D > 0.45 ? 1 : 0, x, y);
+    if (u >= 1 && (wasK - t0) / FLY < 1 && k > wasK && i % 9 === 0) Line.hit(x1 - b.left, 0.5);   /* (it feels each one land) */
+  }
+  fallG.globalAlpha = 1; wasK = k;
 };
-/* the whole line is laid out from the start, its end still invisible: nothing reflows while it types */
-const typeOut = (text, still) => {
-  cancelAnimationFrame(typing); const put = (n) => { typeEl.textContent = text.slice(0, n); restEl.textContent = text.slice(n); };
-  box.classList.toggle("is-long", text.length > 110); box.classList.remove("is-done");
-  const done = () => { put(text.length); if (text !== "...") box.classList.add("is-done"); };
-  if (NK.reduced || still) return done();
-  const t0 = performance.now(), cps = 52; let was = 0; put(0);
-  const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1); if (n !== was) put(n);
-    if (NK.sfx && n - was >= 2 && text !== "..." && /\S/.test(text[n - 1])) NK.sfx.play("blip");   /* (round 34: its words blip, when the sound is on) */
-    was = n; if (n < text.length) typing = requestAnimationFrame(f); else done(); };
+
+/* ───────── the conversation ───────── */
+let root, box, log, ctl, form, input, sug, load, note, skip, busy = false, typing = 0, turns = [], visit = 0;
+const make = (r) => {   /* an answer: its first words big, the rest and what it shows under them. The words are typed in; a screen reader gets them whole */
+  const e = el("div", "chatx__a"), say = el("p", "chatx__say"), on = el("span"), off = el("span", "chatx__rest"), more = el("div", "chatx__more"), text = r.p[0] || ""; on.textContent = text; say.setAttribute("aria-hidden", "true"); say.append(on, off);
+  if (text.length > 90) e.classList.add("is-long"); r.p.slice(1).forEach((x) => more.appendChild(el("p", "chatx__b", x)));
+  if (r.view) VIEW[r.view](r).forEach((x) => more.appendChild(x)); else { const L = (r.cards || []).filter((c) => c.href); if (L.length) more.appendChild(links(L)); }
+  if (r.or) more.append(el("p", "chatx__b chatx__or", t("chat.r.or")), ...VIEW.maybe({ of: r.or }));
+  e.append(el("p", "sr", text), say); if (more.firstChild) e.appendChild(more); e.type = { on, off, text }; return e;
+};
+const typeOut = (e) => new Promise((done) => {
+  const { on, off, text } = e.type; if (reduced) return done(); const cps = Math.max(48, text.length / 2), t0 = performance.now(), my = visit; let was = 0; on.textContent = ""; off.textContent = text; e.classList.add("is-typing");
+  const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1);
+    if (n !== was) { on.textContent = text.slice(0, n); off.textContent = text.slice(n); if (n - was && /\s/.test(text[n - 1])) Line.hit((n / text.length) * Line.w, 0.7); if (NK.sfx && n - was >= 2) NK.sfx.play("blip"); was = n; }
+    if (n < text.length && my === visit) typing = requestAnimationFrame(f); else { e.classList.remove("is-typing"); done(); } };
   typing = requestAnimationFrame(f);
-};
-const over = () => talk.classList.toggle("is-over", talk.scrollHeight - talk.scrollTop - talk.clientHeight > 8);   /* (more below: its edge fades) */
-const life = () => {
-  const n = SECRETS.length - told.size; [...hp.children].forEach((b, i) => b.classList.toggle("is-out", i >= n));
-  leftEl.textContent = beaten ? t("boss.beaten") : n > 1 ? t("chat.left", { n }) : t(n ? "chat.left1" : "chat.left0");
-};
-const history = (on) => { box.classList.toggle("is-hist", on); $('[data-act="chat-history"]', box).setAttribute("aria-expanded", on ? "true" : "false"); if (on) log.scrollTop = log.scrollHeight; };
-/* `again`: the same answer in another language: nothing is typed, told or logged twice */
-const show = (r, again) => {
-  last = r; const s = secretOf(r.it), hit = !again && s && !told.has(s), B = NK.boss;
-  if (hit) told.add(s); if (s && !again) lastTopic = s;
-  if (!again) { say("me", r); history(false); }
-  life(); drawSug(); typeOut(r.p[0] || "", again); sayEl.textContent = r.p.join(" ") + (hit ? " " + leftEl.textContent + "." : "");
-  evEl.textContent = ""; r.p.slice(1).forEach((x) => evEl.appendChild(el("p", "chatx__b", x)));
-  if (r.view) VIEW[r.view](r).forEach((e) => evEl.appendChild(e));
-  else { const L = (r.cards || []).filter((c) => c.href); if (L.length) evEl.appendChild(links(L)); }
-  if (r.note) evEl.appendChild(el("p", "chatx__note", r.note));
-  if (!again) { evEl.classList.remove("is-in"); void evEl.offsetWidth; evEl.classList.add("is-in"); }
-  talk.scrollTop = 0; over();
-  if (B && !again) { if (r.mood) B.eye.mood(r.mood, MOOD_MS[r.mood] || 0); if (r.it && r.it.kind === "fall") B.fall(); else if (hit) B.hit(); if (r.mood === "summon" && !beaten) B.flare(); }
-};
+});
+const over = () => { log.classList.toggle("is-over", log.scrollTop > 4); log.classList.toggle("is-under", log.scrollHeight - log.scrollTop - log.clientHeight > 8); };
 const drawSug = () => {
   const had = sug.contains(document.activeElement); sug.textContent = "";
-  choices().forEach((s, i) => { const b = el("button", s === "fall" ? "is-final" : ""); b.type = "button"; b.dataset.s = s; b.appendChild(el("i", "", s === "fall" ? ">" : String(i + 1))); b.firstChild.setAttribute("aria-hidden", "true"); b.appendChild(el("span", "", s === "fall" ? t("chat.final") : labelOf(s))); sug.appendChild(b); });
-  if (had && sug.firstChild) sug.firstChild.focus({ preventScroll: true });   /* (the choice you took is gone: the keyboard stays in the menu) */
+  choices().forEach((s) => { const b = el("button", "", labelOf(s)); b.type = "button"; b.dataset.s = s; sug.appendChild(b); });
+  if (had && sug.firstChild) sug.firstChild.focus({ preventScroll: true });   /* (the question you took is gone: the keyboard stays with them) */
 };
-const ask = (q) => { say("you", q); youEl.textContent = q; };
-const askQ = async (q) => {
-  q = String(q || "").trim().slice(0, 300); if (!q || busy) return;
-  busy = true; ask(q);
-  let r = reply(q);
-  if (!r) { form.classList.add("is-busy"); evEl.textContent = ""; typeOut("..."); r = (await aiAnswer(q)) || answer({ kind: "none" }); form.classList.remove("is-busy"); }
-  show(r); busy = false;
+/* the first question: the line leaves the middle and goes down to the foot, and stays there */
+const dock = () => {
+  if (!box.classList.contains("is-empty")) return; const y = form.getBoundingClientRect().top; box.classList.remove("is-empty"); const d = y - form.getBoundingClientRect().top;
+  if (!reduced && ctl.animate) ctl.animate([{ transform: "translateY(" + d + "px)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.16,1,.3,1)" });
 };
-const pick = (s) => {
-  if (busy) return; const it = itOf(s); ask(s === "fall" ? t("chat.final") : labelOf(s)); if (s === "fall") beaten = true;
-  show(Object.assign(answer(it), { it }));
+const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+/* topic: what it is about, when it is known (a question picked from a list); q: the question as text */
+const ask = async (q, topic) => {
+  q = String(q || "").trim().slice(0, 300); if (!q || busy) return; const my = visit; busy = true; form.classList.add("is-busy"); dock();
+  const turn = { q, s: topic || null, el: el("div", "chatx__turn") }, head = el("p", "chatx__you"); head.append(el("span", "sr", t("chat.you") + ": "), turn.q$ = el("span", "", q)); turn.el.appendChild(head); log.appendChild(turn.el); turns.push(turn);
+  turn.el.style.minHeight = log.clientHeight + "px"; if (turns.length > 1) turns[turns.length - 2].el.style.minHeight = "";   /* (the last question always gets to the top, with its answer under it) */
+  log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); if (NK.sfx) NK.sfx.play("pluck"); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
+  const [it] = await Promise.all([topic ? itOf(topic) : understand(q), wait(520)]); if (my !== visit) return;
+  turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; }
+  const e = (turn.a = make(full(it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
+  busy = false; form.classList.remove("is-busy"); over();
 };
-const hello = (key) => ({ p: [t(key)].concat(told.size ? [] : [t("chat.how", { n: SECRETS.length })]), mood: "amused", hello: key });
-const greet = () => {
-  if (NK.stage) NK.stage.talk = true;
-  let seen = greeted; try { seen = seen || sessionStorage.getItem("nk:boss") === "1"; } catch (e) {}
-  if (beaten) { told.clear(); beaten = false; }   /* (beaten and called again: it has recovered) */
-  lastTopic = ""; youEl.textContent = ""; show(hello(seen ? "boss.hi2" : "chat.hi")); greeted = true; rude = 0;
+const pick = (s) => ask(labelOf(s), s);
+/* ───────── the loader: the model comes before the chat opens (54 MB, once). The string fills as it comes ─────────
+   Nobody is kept here: after a moment there is a way in without it, and if it does not come the chat opens anyway. Then the words answer (reply), until it is there */
+const SKIP = 2500; let gate = "", came = [0, 0], skipAt = 0;   /* gate: "" open, "wait" closed, "late" in without it and it is still coming, "off" it did not come */
+const mb = (x) => Math.round(x / 1e6);
+const drawGate = () => {
+  const [got, of] = came, k = of ? got / of : 0, pc = Math.floor(k * 100); box.classList.toggle("is-loading", gate === "wait"); Line.fill(gate === "wait" ? k : -1);
+  load.firstElementChild.textContent = pc + " %"; load.setAttribute("aria-valuenow", pc);
+  note.firstElementChild.textContent = gate === "wait" ? (of ? t("chat.load.of", { got: mb(got), of: mb(of) }) + " " : "") + t("chat.load.once") : gate === "late" ? t("chat.load.late", { pc }) : gate === "off" ? t("chat.load.off") : ""; note.hidden = !gate;
 };
-/* a phone's keyboard covers the page without making it smaller: while you type, the dialogue takes the part that is left in sight (chat.css, .is-kbd) */
-const keyboard = (root) => {
+const unlock = (to) => {
+  if (gate !== "wait") return; const mine = root.contains(document.activeElement) || document.activeElement === document.body; gate = to; clearTimeout(skipAt); skip.hidden = true; drawGate();
+  if (mine && !NK.touch && root.classList.contains("is-live")) input.focus({ preventScroll: true });
+};
+const close = () => {
+  clearTimeout(skipAt); skip.hidden = true; came = [0, 0]; gate = NK.ask && NK.ask.can() && !NK.ask.ready ? "wait" : ""; drawGate(); if (!gate) return; const my = visit;
+  skipAt = setTimeout(() => { skip.hidden = false; }, SKIP);
+  NK.ask.load().then((ok) => { if (my !== visit) return; if (gate === "wait") unlock(ok ? "" : "off"); else { gate = ok ? "" : "off"; drawGate(); } });
+};
+/* a new visit: nothing on the page but the line */
+const enter = () => { visit++; cancelAnimationFrame(typing); turns = []; log.textContent = ""; input.value = ""; busy = false; lastTopic = ""; asked.clear(); form.classList.remove("is-busy"); box.classList.add("is-empty"); Line.think(false); drawSug(); close(); };
+const exit = () => { if (gate === "wait" || gate === "late") { visit++; clearTimeout(skipAt); NK.ask.stop(); } };
+/* a phone's keyboard covers the page without making it smaller: while you type, the chat takes the part that is left in sight (chat.css, .is-kbd) */
+const keyboard = () => {
   const V = window.visualViewport; if (!V || !NK.touch) return;
   const fit = () => {
     const on = document.activeElement === input && V.scale < 1.05 && V.height < NK.VH - 120;
@@ -242,39 +275,26 @@ const keyboard = (root) => {
   V.addEventListener("resize", fit); V.addEventListener("scroll", fit); input.addEventListener("focus", fit); input.addEventListener("blur", fit);
 };
 const init = () => {
-  box = $("#chat .chatx__box"); if (!box) return; const root = $("#chat");
-  const at = (k) => $("[data-chat-" + k + "]", root);
-  log = at("log"); form = at("form"); sug = at("sug"); typeEl = at("type"); restEl = at("rest"); sayEl = at("say"); youEl = at("you"); evEl = at("ev"); talk = at("talk"); hp = $("[data-chat-hp]"); leftEl = $("[data-chat-left]");
-  if (![log, form, sug, typeEl, restEl, sayEl, youEl, evEl, talk, hp, leftEl].every(Boolean)) return;
-  input = form.elements.q; SECRETS.forEach(() => hp.appendChild(el("b"))); life(); drawSug();
-  if (NK.boss) NK.boss.onWake(greet); else greet();
-  form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; input.value = ""; if (root.classList.contains("is-kbd")) input.blur(); askQ(q); });
-  keyboard(root);
+  root = $("#chat"); box = root && $(".chatx__box", root); if (!box) return; const at = (k) => $("[data-chat-" + k + "]", root);
+  log = at("log"); ctl = at("ctl"); form = at("form"); sug = at("sug"); fallCv = at("fall"); load = at("load"); note = at("note"); skip = at("skip"); if (![log, ctl, form, sug, fallCv, load, note, skip, at("str")].every(Boolean)) return;
+  input = form.elements.q; fallG = fallCv.getContext("2d"); Line.init(at("str")); drawSug(); keyboard();
+  if (NK.ask) NK.ask.watch((got, of) => { came = [got, of]; if (gate) drawGate(); }); skip.addEventListener("click", () => unlock("late"));
+  form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value; if (busy || !q.trim()) return; input.value = ""; if (root.classList.contains("is-kbd")) input.blur(); ask(q); });
   root.addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (b) pick(b.dataset.s); });
-  talk.addEventListener("scroll", over, { passive: true }); if (window.ResizeObserver) new ResizeObserver(over).observe(talk);
-  evEl.addEventListener("load", over, true);
-  /* round 34: the choices are an RPG menu: arrows move between them (round and round), up from an empty question line goes to the last, and its number takes
-     one from there; the eye looks at the one you point at or are on */
+  log.addEventListener("scroll", over, { passive: true }); log.addEventListener("load", over, true); if (window.ResizeObserver) new ResizeObserver(() => { const l = turns[turns.length - 1]; if (l) l.el.style.minHeight = log.clientHeight + "px"; over(); }).observe(log);
+  /* the line moves under the letter you type, and when the pointer goes across it */
+  const ink = document.createElement("canvas").getContext("2d"), put = $("input", form);
+  input.addEventListener("input", () => { ink.font = getComputedStyle(put).font; Line.hit(ink.measureText(input.value.slice(0, input.selectionStart || 0)).width, 2.4); });
+  input.addEventListener("focus", () => Line.light(true)); input.addEventListener("blur", () => Line.light(false));
+  let py = null; form.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const b = Line.box, m = b.top + b.height / 2; if (py !== null && (py - m) * (e.clientY - m) < 0) Line.hit(e.clientX - b.left, clamp((e.clientY - py) * 0.4, -5, 5)); py = e.clientY; }); form.addEventListener("pointerleave", () => { py = null; });
+  /* the arrows move between the questions (round and round), and down from the empty line goes to them */
   const chips = () => [...sug.querySelectorAll("button")];
   sug.addEventListener("keydown", (e) => { const L = chips(), i = L.indexOf(document.activeElement); if (i < 0) return;
-    if (/^[1-4]$/.test(e.key) && L[e.key - 1]) { e.preventDefault(); L[e.key - 1].click(); return; }
-    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!step) return;
-    e.preventDefault(); L[(i + step + L.length) % L.length].focus(); });
-  input.addEventListener("keydown", (e) => { if (input.value || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return; const L = chips();
-    if (e.key === "ArrowUp" && L.length) { e.preventDefault(); L[L.length - 1].focus(); }
-    else if (/^[1-4]$/.test(e.key) && L[e.key - 1]) { e.preventDefault(); L[e.key - 1].click(); } });
-  const lookAt = (b) => { const B = NK.boss; if (!B || !B.lookAt) return; if (!b) return B.lookAt(null); const r = b.getBoundingClientRect(); B.lookAt(r.left + r.width / 2, r.top + r.height / 2); B.eye.twitch(); };
-  sug.addEventListener("pointerover", (e) => { const b = e.target.closest("button"); if (b) lookAt(b); });
-  sug.addEventListener("pointerleave", () => lookAt(null));
-  sug.addEventListener("focusin", (e) => { const b = e.target.closest("button"); if (b) lookAt(b); });
-  sug.addEventListener("focusout", (e) => { if (!sug.contains(e.relatedTarget)) lookAt(null); });
-  /* the eye reads what you type while you type it (not just because the box has the focus), and looks up again a moment after */
-  let idle = 0; const stopT = () => { clearTimeout(idle); if (NK.boss) NK.boss.typing(false); };
-  input.addEventListener("input", () => { if (!NK.boss) return; NK.boss.typing(true); NK.boss.eye.twitch(); clearTimeout(idle); idle = setTimeout(stopT, 1400); });
-  input.addEventListener("blur", stopT); form.addEventListener("submit", stopT);
-  $('[data-act="chat-history"]', box).addEventListener("click", () => history(!box.classList.contains("is-hist")));
-  I.onLang(() => { life(); drawSug(); if (last && (last.it || last.hello)) show(last.it ? Object.assign(answer(last.it), { it: last.it }) : hello(last.hello), true); });
-  NK.chat = { ask: askQ, pick, intent, special, state: () => ({ told: [...told], total: SECRETS.length, beaten, choices: choices() }), focus: () => input && input.focus({ preventScroll: true }) };
+    const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); L[(i + d + L.length) % L.length].focus(); });
+  input.addEventListener("keydown", (e) => { if (input.value || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key !== "ArrowDown") return; const L = chips(); if (L.length) { e.preventDefault(); L[0].focus(); } });
+  /* another language: the same conversation, said again (what you typed stays as you typed it) */
+  I.onLang(() => { drawSug(); drawGate(); turns.forEach((n) => { if (n.s) n.q$.textContent = labelOf(n.s); if (!n.a) return; const e = make(full(n.it)); n.a.replaceWith(e); n.a = e; }); });
 };
+NK.chat = { ask, pick, intent, special, enter, exit, fall, state: () => ({ asked: [...asked], choices: choices(), busy, gate }), focus: () => input && input.focus({ preventScroll: true }) };
 document.readyState === "loading" ? addEventListener("DOMContentLoaded", init) : init();
 })();

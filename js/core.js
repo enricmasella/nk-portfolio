@@ -178,11 +178,11 @@ const GLY = {};
 NK.glyphs = (fs, snap = false, heavy = false) => {
   fs = Math.round(fs * 2) / 2; const d = Q.dpr, key = fs + "@" + d + (snap ? "s" : "") + (heavy ? "h" : ""); if (GLY[key]) return GLY[key];
   const c = document.createElement("canvas"), x = c.getContext("2d"), font = "400 " + fs + 'px "Share Tech Mono", ui-monospace, monospace'; x.font = font;
-  const sn = snap && d >= 1.5 ? d : 10;   /* (round 34, snap: the cell a whole number of device pixels, so every row lands the same way: at 1.5x+ the boss's eye striped.
-     Only for the boss and its eye: elsewhere the sizes are laid out to the tenth, and at 1x whole pixels would be too coarse) */
+  const sn = snap && d >= 1.5 ? d : 10;   /* (round 34, snap: the cell a whole number of device pixels, so every row lands the same way: at 1.5x+ thin drawings striped.
+     Elsewhere the sizes are laid out to the tenth, and at 1x whole pixels would be too coarse) */
   const cw = Math.max(Math.ceil(1.6 * sn) / sn, Math.round(x.measureText("M").width * 0.95 * sn) / sn), ch = Math.round(fs * 0.98 * sn) / sn, n = HRAMP.length, LV = [0.3, 0.5, 0.72, 0.95], gw = Math.ceil(cw * d) + 1, gh = Math.ceil(ch * d) + 1;
   c.width = gw * n; c.height = gh * LV.length * 2; x.font = font; x.setTransform(d, 0, 0, d, 0, 0); x.textAlign = "center"; x.textBaseline = "middle";
-  for (let col = 0; col < 2; col++) LV.forEach((a, l) => { x.fillStyle = (col ? "rgba(255,26,26," : "rgba(255,255,255,") + a + ")"; for (let k = 0; k < n; k++) { const px = (k * gw + gw / 2) / d, py = ((col * 4 + l) * gh + gh / 2) / d; x.fillText(HRAMP[k], px, py); if (heavy) x.fillText(HRAMP[k], px + Math.max(0.5, fs * 0.09), py); } });   /* (round 37, heavy: each glyph struck twice, a touch apart: thicker strokes, for the boss's cornicello) */
+  for (let col = 0; col < 2; col++) LV.forEach((a, l) => { x.fillStyle = (col ? "rgba(255,26,26," : "rgba(255,255,255,") + a + ")"; for (let k = 0; k < n; k++) { const px = (k * gw + gw / 2) / d, py = ((col * 4 + l) * gh + gh / 2) / d; x.fillText(HRAMP[k], px, py); if (heavy) x.fillText(HRAMP[k], px + Math.max(0.5, fs * 0.09), py); } });   /* (round 37, heavy: each glyph struck twice, a touch apart: thicker strokes) */
   const A = { c, cw, ch, gw, gh, n, d, fs }; if (!document.fonts || document.fonts.check(font)) GLY[key] = A;   /* kept only once the font is in (until then it is drawn again next time) */
   return A;
 };

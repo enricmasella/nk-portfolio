@@ -1,7 +1,7 @@
 # ARCHITECTURE — portfolio_NK
 
 Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` minifica (ver Deploy). Scripts clásicos con `defer`, en este orden (`index.html`):
-`translations → data → core → tools → world → flight → ring → contact → logo → sound → eye → boss → stage → chat → nav → term → compass → main`.
+`translations → data → core → tools → world → flight → ring → contact → logo → sound → stage → ask → chat → nav → term → compass → main`.
 
 ## Capas
 | Archivo | Papel |
@@ -21,8 +21,9 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/secrets.js` + `secrets.css` | Secretos: la lista, el contador, el aviso y los que se encuentran mirando la web |
 | `js/eggs.js`, `js/wreck.js` | Comandos escondidos del terminal; la página hecha pedazos (`rm -rf /`, `corona`) |
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
-| `js/boss.js`, `js/eye.js`, `js/sound.js` | Entrada del boss, ídolo, ojo y sonido |
-| `js/chat.js`, `chat.css`, `js/tools.js` | Chat (reglas + Prompt API) y herramientas WebMCP (`document.modelContext`) |
+| `js/sound.js` | Sonido (solo en el chat) |
+| `js/chat.js`, `chat.css`, `js/tools.js` | Chat y herramientas WebMCP (`document.modelContext`) |
+| `js/ask.js`, `js/ask-model.js`, `assets/chat/`, `chat-model/` | El modelo del chat: lo que lo ejecuta en el navegador, sus pesos (con licencias) y cómo se entrena. `chat-model/` no se publica |
 | `system.css` | Botones, tamaños de letra, títulos (`--title`), grises y qué señala lo elegido, iguales en las tres páginas (también `404.html`); se carga la última. Las reglas están escritas al principio del archivo |
 | `js/simple.js` + `simple.html` | Modo simple: página plana con el mismo texto y los mismos datos |
 | `404.html` + `js/notfound.js` | Página 404 con ???; todas sus rutas empiezan por `/` porque responde a cualquier profundidad |
@@ -32,12 +33,11 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 - **Visual:** paleta negro / blanco / rojo `#ff1a1a`; fuentes Tektur (`--disp`) y Share Tech Mono (`--mono`).
 - **Movimiento reducido:** `NK.reduced` en JS y `prefers-reduced-motion` en CSS.
 - **Calidad:** tier ≥ 1 (los móviles empiezan ahí) significa menos partículas, menos rayos y re-bake más lento.
-- **Assets:** `assets/boss-idol.webp`. Canales: R = luz, G = grietas, A = forma.
 
 ## Deploy
 - **Dónde:** Vercel, proyecto `nk_portfolio`, dominio `nk-dev.site`. Push a `main` = producción.
 - **Cómo:** `vercel.json` lanza `npm run build` (`build.mjs`), que copia el repo a `dist/` y minifica js y css con esbuild. Se publica `dist/`.
-- **Un archivo por página:** después de minificar, el build junta los js y los css que nombra cada `.html`, en su orden, en `dist/b/<página>-<hash>.js|css`, y cambia las etiquetas. El nombre depende del contenido, así que se guardan un año (`vercel.json`). En el repo no cambia nada: un script o un estilo nuevo se añade a la página como siempre. Lo que se pide sobre la marcha (`band.js`, `duel.js`, `chess.js`) sigue suelto en `js/`.
+- **Un archivo por página:** después de minificar, el build junta los js y los css que nombra cada `.html`, en su orden, en `dist/b/<página>-<hash>.js|css`, y cambia las etiquetas. El nombre depende del contenido, así que se guardan un año (`vercel.json`). En el repo no cambia nada: un script o un estilo nuevo se añade a la página como siempre. Lo que se pide sobre la marcha (`band.js`, `duel.js`, `chess.js`, `ask-model.js`) sigue suelto en `js/`.
 - **Qué no se publica:** la lista `PRIVATE` de `build.mjs` (`docs/`, `tests/`, configuración), los `.md` y los archivos que empiezan por punto. Todo lo demás sale solo.
 - **Para verlo como en producción:** `npm install` una vez y `npm run preview`. `npm run dev` sirve el repo sin minificar.
 - **Fuentes:** se guardan un año en el navegador; si una cambia, tiene que cambiar de nombre.
@@ -62,11 +62,19 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 ## Reparto en pantallas rápidas
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
 
-## El chat como combate (js/chat.js)
-- **Secretos:** `SECRETS` son las 11 cosas que se pueden descubrir (proyectos, cada proyecto, stack, si busca trabajo, sobre Enric, contacto y CV). La barra de vida tiene un trozo por secreto y cada respuesta nueva quita uno (`NK.boss.hit`). Sin secretos sale "dar el golpe final" (`NK.boss.fall`). Nada está bloqueado: cualquier pregunta se responde siempre.
-- **Opciones:** `choices()` propone hasta cuatro, primero lo que falta por descubrir. Se eligen con clic, flechas o las teclas 1 a 4 con la caja vacía.
-- **Pruebas:** cada respuesta enseña su `VIEW` (capturas, cifras, tablas o el correo), hecha solo con los datos de la web.
-- **Escena:** el ídolo sale en el centro y se aparta a la izquierda al despertar (`S.side` en `boss.js`). En un móvil va arriba y las palabras debajo.
+## El chat (js/chat.js, js/ask.js)
+Una barra para escribir y las respuestas encima, en una columna. Sin personaje. Vacío, la barra está en el centro; con la primera pregunta baja al pie (`dock`).
+- **La línea (`Line`):** el subrayado de la barra es una cuerda de caracteres. Se mueve donde escribes, un pulso rojo la recorre mientras llega la respuesta y solo se dibuja si algo se mueve.
+- **Entrada (`fall`):** los trozos del ??? del selector caen y forman esa línea. Es una función pura del avance, así que al salir hace lo mismo al revés.
+- **Quién contesta:** siempre la web, con sus textos y sus datos (`answer`, `VIEW`, `TELL`). Un modelo pequeño solo decide qué respuesta toca, así que no puede inventar nada. No hay servidor: lo que se escribe no sale del navegador.
+- **El modelo (`js/ask.js`):** corre en un worker (`js/ask-model.js`), para que la página no se pare mientras piensa. `load` lo baja al abrir el chat, `about` da a cada tema una probabilidad y `choose` decide: un tema si está seguro, si duda, el más probable y otros dos ofrecidos debajo (o solo la lista, si ninguno llega a 0,25), o "no tengo respuesta".
+- **La descarga:** 54 MB en cinco archivos (`assets/chat/model-5.*.bin`), que llegan a la vez. El navegador guarda cada uno en cuanto llega entero (Cache Storage, `nk-chat`), así que si se corta sigue donde estaba, y la siguiente visita no baja nada. Si el visitante se va antes de que acabe, se para.
+- **El loader (`drawGate` en `js/chat.js`):** antes de abrir el chat, la cuerda se llena con lo que ha llegado de verdad. A los 2,5 segundos aparece "entrar ya" (`SKIP`). Si no llega, el chat se abre igual y lo dice.
+- **Sin modelo:** mientras no ha llegado, si el visitante ahorra datos o si el navegador no puede, deciden las palabras de la pregunta (`reply`).
+- **Cuánto cuesta:** el plan gratis de Vercel incluye 100 GB al mes: unas 1.800 visitas nuevas al chat. Si se pasa, Vercel puede parar la web hasta 30 días.
+- **De dónde sale:** paraphrase-multilingual-mpnet-base-v2 (Apache 2.0) entero, con las piezas de palabras que usan el español, el catalán y el inglés, afinado con `chat-model/questions.txt` y `translated.txt` (las mismas preguntas en los otros dos idiomas, que hace `translate.py`) y guardado en 4 bits (con 8 bits pesa el doble y acierta lo mismo). `ask-model.js` hace las cuentas sin librerías; las largas, en un trozo de WebAssembly (`chat-model/times.c`).
+- **Añadir una respuesta o un tema:** preguntas en `chat-model/questions.txt`, la respuesta en `answer` o `TELL` y su pregunta corta en `chat.q.<tema>` (3 idiomas). Después, `translate.py` (unos dos minutos), `train.py` (unos 45 minutos sin tarjeta gráfica) y `exam.mjs`. Si cambian los pesos, cambian el nombre de los archivos y `NAME` y `SIZE` en `ask-model.js`: el navegador guarda los de antes.
+- **El examen (`chat-model/exam.txt`):** preguntas que el modelo no ha visto. Nunca se copian a `questions.txt`. Si se usan para corregirlo, pasan a ser de entrenamiento y hay que escribir otras. Tampoco vale una que se parezca mucho a las que ha estudiado: `near.py` las compara. El modelo actual sacó 27, 30 y 27 de 30 en tres exámenes nuevos (2026-12-24).
 
 ## Letras que giran (js/flight.js)
 Una palabra en letras macizas que rueda alrededor de algo. `ringGeo` coloca las letras, `ringCells` dibuja con caracteres las paredes y las letras de detrás, y `ringFaces` dibuja las caras de delante. Se usa en cuatro sitios:
@@ -88,7 +96,7 @@ La página plana (movimiento reducido) no las usa: conserva las letras del HTML 
 - **Salida** (`swarm`): los caracteres de las letras vuelan hasta formar las figuras de los modos (`pts` en solids.js, `form` en stage.js).
 
 ## Entrar en un modo con un clic (js/stage.js)
-No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se quema celda a celda (`plates[i].draw(t, 1, gone, true)`) mientras cae la oscuridad del jefe, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` o `#chat` (404, recargar) no se enseña el selector: empieza ya con la figura en el centro (`take`). Desde dentro de la experiencia se entra con `open` (ver "De una pantalla a otra").
+No hay pregunta ni pantalla intermedia. `pick` aparta las otras tarjetas y `commit` sigue sin parar hasta el modo. La figura de experience no se mueve ni crece: se deshace donde está y sus trozos forman el anillo (ver "El polvo"). Las de chat y simple van al centro (`measure`): el ??? se suelta celda a celda (`plates[i].loosen`) y cae en la línea del chat, y a la página de simple se la lleva la línea roja. Escape en el primer tramo vuelve atrás (`back`). Con `?mode=chat` o `#chat` (404, recargar) no se enseña el selector: empieza ya con la figura en el centro (`take`). Desde dentro de la experiencia se entra con `open` (ver "De una pantalla a otra").
 
 ## El polvo: de qué se forma el anillo (js/flight.js, `grains`)
 El anillo del selector nunca aparece de la nada: unos miles de granos salen de lo que se deja, giran juntos y aterrizan en su sitio, y la roca solo se ve donde ya han llegado (`shown`). Todo depende de un solo reloj `c` (0 a 1). Esto es solo la primera vez que se forma; de una pantalla a otra, ver "De una pantalla a otra".
@@ -119,7 +127,7 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 | **habilidades** | los ??? se tragan los grupos | se escribe línea a línea |
 | **contacto** | el anillo se cierra de golpe | el anillo se pliega |
 
-- **Chat y simple (`open`, `figure`, `toWorld` en stage.js):** el mundo construye la figura del modo, grande y en el centro, y desde ahí sigue la entrada de siempre (el ??? arde, la línea roja se lleva la página). Chat tiene su paso en el historial (`#chat`): atrás hace lo mismo al revés hasta el mundo de donde se vino, y su botón va a los modos. Al volver de simple.html la línea sube y la página se deshace en el mundo (si el navegador guarda la página; si no, se abre ese mundo). "Experiencia completa", en simple, cierra con la línea y su página se deshace en el anillo (`nk:full`, `NK.fromSimple`).
+- **Chat y simple (`open`, `figure`, `toWorld` en stage.js):** el mundo construye la figura del modo, grande y en el centro, y desde ahí sigue la entrada de siempre (el ??? cae en la línea del chat, la línea roja se lleva la página). Chat tiene su paso en el historial (`#chat`): atrás hace lo mismo al revés hasta el mundo de donde se vino, y su botón va a los modos. Al volver de simple.html la línea sube y la página se deshace en el mundo (si el navegador guarda la página; si no, se abre ese mundo). "Experiencia completa", en simple, cierra con la línea y su página se deshace en el anillo (`nk:full`, `NK.fromSimple`).
 - **Pulsar otra cosa a mitad:** si es de donde se viene, el reloj da la vuelta (`D.turn`); si es otra, la foto de salida es la transición tal como está (`D.snap`) y sigue desde ahí (`FREE`).
 - **Relojes de los objetos (`To`, `No`):** se paran durante el viaje, para que lo que construyen los granos siga vivo justo desde esa foto.
 - **Fluidez:** durante el viaje solo se dibujan las estrellas y los granos (tarjeta gráfica). La preparación se reparte en varios fotogramas (`ready`), y `ahead` dibuja una vez, con la página quieta, lo que cada pantalla estrena.

@@ -7,7 +7,7 @@ import { basename, extname, join, relative } from "node:path";
 import { transform } from "esbuild";
 
 const OUT = "dist";
-const PRIVATE = new Set(["docs", "tests", "node_modules", OUT, "package.json", "package-lock.json", "vercel.json", "build.mjs"]);
+const PRIVATE = new Set(["docs", "tests", "chat-model", "node_modules", OUT, "package.json", "package-lock.json", "vercel.json", "build.mjs"]);
 const goesOut = (path) => {
   const rel = relative(".", path), name = basename(path);
   return !rel || !(PRIVATE.has(rel) || name.startsWith(".") || extname(name) === ".md");

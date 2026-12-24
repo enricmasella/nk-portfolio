@@ -1,7 +1,7 @@
 /* Stage: the way from the landing into a mode.
    landing  the hero, then (scrolling) the selector of three modes: the end of the page
    pick     a mode was chosen: the other two step aside and its words go out. Experience's body falls to pieces where it stands; the others come to the middle (Escape turns back)
-   commit   without a stop: into the mode. Experience's pieces build the ring of the selector of worlds, chat's ??? burns away as its boss comes, the scan line takes simple's page
+   commit   without a stop: into the mode. Experience's pieces build the ring of the selector of worlds, chat's ??? comes apart and its pieces fall in a line, the one you write on, the scan line takes simple's page
    exp      the experience: the selector of worlds and its four worlds (flight.js), chat: its place, simple: the page simple.html (opened with the scan line)
    home     between the landing and a screen of the experience, either way: what you leave comes apart and builds the other one (B.trip, js/flight.js; js/dust.js)
    Every transition is a pure function of ONE progress, X (0 → 1 = pick, 1 → 2 = commit; in "home" 0 → 1 = the flight back), so "back" is the exact reverse: the same frames, played backwards.
@@ -11,18 +11,19 @@
 const NK = window.NK, I = NK.I, B = NK.B, $ = NK.$, $$ = NK.$$, root = document.documentElement;
 const { clamp, lerp, smooth: W, FLAT, reduced } = NK;
 
+const FALL = 0.5;   /* how much of the way into the chat goes by until the last piece of ??? has come loose */
 const hash0 = location.hash;   /* (as the page was asked for: js/nav.js writes its own) */
 const S = (NK.stage = { name: NK.entry === "exp" ? "exp" : "landing", mode: null, T: 0, C: 0 });
 root.dataset.stage = S.name;
 
 const SPEED = reduced ? 0 : FLAT ? 0.25 : 1;                           /* the flat page keeps it short, reduced motion has no animation at all */
-const RATE = { pick: 620, back: 420, commit: 1000, enter: 2000, rewind: 700 };   /* ms per unit of X (enter: the long flight into the experience) */
+const RATE = { pick: 620, back: 420, commit: 1000, enter: 2000, fall: 1300, rewind: 700 };   /* ms per unit of X (enter: the long flight into the experience) */
 
-let sel, selH, chat, chatBox, veil, vCover, vLine;
+let sel, selH, chat, chatBox, chatBar, veil, vCover, vLine;
 let cards = [], plates = [];
 let chosen = null, chosenKids = [], cells = null, warm = 0, cam0 = 0, hCam0 = 0, dx = 0, dy = 0, s1 = 1;   /* dx, dy, s1: the way of the chosen body to the middle of the screen, and its size there */
 let X = 0, tw = null, ready = false, pTurn = 0, pNow = 0, tNow = 0;
-let burn0 = 0.72, burnD = 0.62, figT = 0; const held = [0, 0, 0];   /* burn0, burnD: when chat's ??? starts to burn, on X, and for how long; held: how long each body has been standing still in the picture of a trip */
+let grains = null, figT = 0; const held = [0, 0, 0];   /* grains: the cells of chat's ???, that fall into its line (js/chat.js, fall); held: how long each body has been standing still in the picture of a trip */
 
 /* ───────── small helpers: only what changed is written to the DOM ───────── */
 const op = (v) => (v >= 0.999 ? "" : v <= 0.001 ? "0" : v.toFixed(3));        /* "" = what the stylesheet says (1) */
@@ -68,16 +69,15 @@ const crossing = (T, C) => { const ms = T * RATE.pick + C * RATE.enter; B.cross 
 const take = (mode, card, cam) => {
   chosen = card; chosenKids = [...card.children]; S.mode = mode; cam0 = cam;
   cls(sel, "is-going", true); measure();
-  cells = null; if (!FLAT) { if (mode === "experience") crumble(card); else if (mode === "chat") plates[cards.indexOf(card)].loosen(0.6); }
+  cells = grains = null; if (!FLAT && mode === "experience") crumble(card);
   setName("pick");
 };
 const pick = (mode, card) => {
   if (S.name !== "landing" || X > 0 || tw) return;
-  S.world = null; S.href = ""; burn0 = 0.72; burnD = 0.62;
+  S.world = null; S.href = "";
   take(mode, card, B.cam || 0);
   go(1, RATE.pick, commit);
 };
-let bossWait = false;
 const back = () => {
   if (S.name !== "pick" || !(X > 0)) return;
   go(0, RATE.back, leave);
@@ -85,14 +85,13 @@ const back = () => {
 const commit = () => {
   if (S.name !== "pick" || X < 1 || tw) return;
   setName("commit");
-  /* round 31: chat mode is a boss: its entrance (boss.js) plays over the commit, and the chat begins when it is over */
-  const boss = S.mode === "chat" && NK.boss; if (boss) { bossWait = true; NK.boss.play(() => { bossWait = false; if (S.name === "commit" && S.mode === "chat" && !tw) arrive(); }); }
-  go(2, S.mode === "experience" ? RATE.enter : boss ? 700 : RATE.commit, arrive);
+  if (S.mode === "chat") { NK.chat.enter(); if (!FLAT) { const i = cards.indexOf(chosen); grains = plates[i].loosen(0.6); } }
+  go(2, S.mode === "experience" ? RATE.enter : S.mode === "chat" ? RATE.fall : RATE.commit, arrive);
 };
 /* to: a world, if it is the browser's back that asks (the button goes to the modes, as it says) */
 const chatBack = (to) => {
-  if (S.name !== "chat") return; if (NK.boss) NK.boss.leave(); setName("commit"); const w = to && NK.dust.ok() ? to : null;
-  if (w) go(1, 1100, () => toWorld(w, "chat")); else go(0, RATE.rewind, leave);
+  if (S.name !== "chat") return; NK.chat.exit(); setName("commit"); const w = to && NK.dust.ok() ? to : null;
+  if (w) go(1, 1100, () => toWorld(w, "chat")); else go(0, 900, leave);
 };
 /* ───────── a mode, from inside the experience ─────────
    From a world to chat or simple: the world comes apart and builds the body of that mode, big, in the middle of the screen (figure), and from there the way in is the
@@ -100,7 +99,7 @@ const chatBack = (to) => {
 const figure = (mode) => {   /* its body as its transition finds it: { cv, x, y (its middle), w, h } */
   const c = cards.find((q) => q.dataset.mode === mode), i = cards.indexOf(c), a = $(".sel__art", c), cv = $("canvas", a), was = chosen, tr = [a.style.transform, c.style.transform];
   plates[i].fit(); chosen = c; measure(); chosen = was; a.style.transform = c.style.transform = ""; const b = a.getBoundingClientRect(), r = cv.getBoundingClientRect(); a.style.transform = tr[0]; c.style.transform = tr[1];
-  if (mode === "chat") plates[i].loosen(0.6); figT = tNow; plates[i].draw(tNow - held[i], 1, 0);
+  figT = tNow; plates[i].draw(tNow - held[i], 1, 0);
   return { cv, x: root.clientWidth / 2 + (r.left + r.width / 2 - b.left - b.width / 2) * s1, y: innerHeight / 2 + (r.top + r.height / 2 - b.top - b.height / 2) * s1, w: r.width * s1, h: r.height * s1 };
 };
 const open = (mode, href) => {
@@ -115,7 +114,7 @@ const toWorld = (key, mode) => {
 };
 /* back at the selector: everything as it was */
 const leave = () => {
-  X = 0; tw = null; S.T = S.C = 0; S.mode = null; S.talk = false; bossWait = false;
+  X = 0; tw = null; S.T = S.C = 0; S.mode = null;
   B.camOv = null; B.warp = 0; B.restK = 0; B.fov = 0; B.flyDim = 0; B.cross = cells = null;
   rest();
   setName("landing");
@@ -136,7 +135,7 @@ const arrive = () => {
   } else if (m === "simple") {
     try { sessionStorage.setItem("nk:arrive", "1"); } catch (e) {}
     location.href = S.href || "simple.html?lang=" + I.getLang();
-  } else { if (bossWait) return; setName("chat"); X = 2; const q = (NK.touch ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would cover the words: the dialogue itself takes the focus, the question box waits for a tap) */   /* into the question box */
+  } else { setName("chat"); X = 2; const q = (NK.touch || NK.chat.state().gate === "wait" ? null : $("#chat-q", chat)) || chatBox; if (q) q.focus({ preventScroll: true }); }   /* (round 31: on a touch screen the keyboard would come up by itself: the dialogue takes the focus, the question box waits for a tap; and while the model is coming there is no question box) */   /* into the question box */
 };
 
 /* ───────── the experience ↔ the hero ─────────
@@ -160,7 +159,7 @@ const settle = (key) => {
   arts("");
   if (key === "hero" || key === "sel") { landed(); return; }
   if (key === "chat" || key === "simple") {   /* its body is whole, in the middle: from here on, the usual way in */
-    const c = cards.find((q) => q.dataset.mode === key); burn0 = 1; burnD = 0.6; held[cards.indexOf(c)] += tNow - figT; vis(sel, true); put(sel, "1"); take(key, c, B.ZSEL); X = 1; commit(); render(tNow, performance.now()); return;
+    const c = cards.find((q) => q.dataset.mode === key); held[cards.indexOf(c)] += tNow - figT; vis(sel, true); put(sel, "1"); take(key, c, B.ZSEL); X = 1; commit(); render(tNow, performance.now()); return;
   }
   X = 0; tw = null; S.T = S.C = 0; S.mode = null; chosen = null; B.restK = 1; B.warp = 0; B.fov = 0; setName("exp"); hideLanding();
 };
@@ -198,7 +197,7 @@ const render = (t, now) => {
   const Sc = NK.scroll; if (!Sc) return;
   if (S.name === "home") { if (B.fly && B.fly.dust) put(sel, opx(B.wv("sel"))); else renderHome(); return; }
   if (S.name === "exp") return;
-  const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, boss = mode === "chat" && !!NK.boss, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
+  const T = clamp(X, 0, 1), C = clamp(X - 1, 0, 1), mode = S.mode, falls = mode === "chat" && !FLAT, tt = reduced ? 0 : t, p = FLAT ? 1 : Sc.p;
   S.T = T; S.C = C;
 
   /* the selector: it comes in with the end of the scroll, and goes out around the chosen body */
@@ -223,10 +222,11 @@ const render = (t, now) => {
     const gone = crossing(T, C); chosenKids.forEach((e) => put(e, e.classList.contains("sel__art") ? "1" : opx(1 - W(0, 0.45, T))));
     if (gone < 1 || !cells.off) { cells.off = gone >= 1; plates[ci].draw(tt && tt - held[ci], 1, gone); }
   } else if (X > 0 && chosen) {
-    /* chat's ??? burns away, cell by cell, as it gets there and the dark falls on it (and comes back the same way); simple's page only comes a little nearer: the scan line takes it */
-    const fire = boss && !FLAT, gone = fire ? clamp((X - burn0) / burnD) : 0, out = fire ? (gone < 1 ? 1 : 0) : boss ? 1 - W(0, 0.35, C) : mode === "simple" ? 1 : 1 - W(0.3, 0.72, C), m = W(0, 1, T), z = lerp(1, s1, m) * (1 + (mode === "simple" ? 0.35 * C * C : 0));
+    /* chat's ??? comes loose cell by cell once it is in the middle, and each cell falls to its place in the line (and goes back up the same way); simple's page only comes a little nearer: the scan line takes it */
+    const gone = falls ? clamp(C / FALL) : 0, out = falls ? (gone < 1 ? 1 : 0) : mode === "simple" ? 1 : 1 - W(0.3, 0.72, C), m = W(0, 1, T), z = lerp(1, s1, m) * (1 + (mode === "simple" ? 0.35 * C * C : 0));
     chosenKids.forEach((e) => { if (e.classList.contains("sel__art")) put(e, opx(out), FLAT ? "" : "translate3d(" + (dx * m).toFixed(1) + "px," + (dy * m).toFixed(1) + "px,0) scale(" + z.toFixed(3) + ")"); else put(e, opx(1 - W(0, 0.45, T))); });
-    if (out > 0.01) { plates[ci].draw(tt && tt - held[ci], 1, gone, fire); }
+    if (out > 0.01) { plates[ci].draw(tt && tt - held[ci], 1, gone); }
+    if (falls && NK.chat) { const cv = $(".sel__art canvas", chosen); NK.chat.fall(C > 0 && C < 1 ? grains : null, C, FALL, cv); }
   }
 
   /* the camera and the stars: lent to the transition, given back at the selector */
@@ -244,8 +244,8 @@ const render = (t, now) => {
   }
 
   /* the place of chat */
-  vis(chat, mode === "chat" && C > 0.55); cls(chat, "is-live", S.name === "chat");
-  { const k = mode === "chat" ? (NK.boss ? (S.name === "chat" || NK.stage.talk ? 1 : 0) : W(0.6, 0.9, C)) : 0; put(chatBox, opx(k), rise(k, 12)); }   /* (round 31: the dialogue comes in when the eye wakes) */
+  vis(chat, mode === "chat" && C > 0); cls(chat, "is-live", S.name === "chat");
+  { const k = mode === "chat" ? W(0.72, 1, C) : 0; put(chatBox, opx(k)); put(chatBar, opx(k)); }
 
   /* the scan line that closes the landing on its way to simple mode */
   const v = mode === "simple" ? W(0.02, 0.96, C) : 0; vis(veil, v > 0.001);
@@ -258,7 +258,7 @@ const init = () => {
   sel = $("#sel"); chat = $("#chat"); veil = $("#veil");
   if (!sel || !chat || !veil) return;
   selH = $(".sel__h", sel); cards = $$(".sel__card", sel);
-  chatBox = $(".chatx__box", chat); vCover = $(".veil__cover", veil); vLine = $(".veil__line", veil);
+  chatBox = $(".chatx__box", chat); chatBar = $(".chatx__bar", chat); vCover = $(".veil__cover", veil); vLine = $(".veil__line", veil);
 
   plates = $$(".sel__art canvas", sel).map((cv) => NK.art(cv, cv.dataset.kind));
   cards.forEach((c, i) => {
