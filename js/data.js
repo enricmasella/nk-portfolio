@@ -5,7 +5,7 @@ window.NK_DATA = {
   portrait: "",
   /* face: the portrait behind NK in the hero, already turned into light and shape (384 px, grey, no background); the flight draws it in characters */
   face: "assets/face.webp",
-  name: "Enric Masella", email: "nkdevelopmentss@gmail.com", github: "https://github.com/enricmasella", instagram: "https://www.instagram.com/enric.masella/", linkedin: "https://www.linkedin.com/in/enric-masella",
+  name: "Enric Masella", email: "nk.dev.main@gmail.com", github: "https://github.com/enricmasella", instagram: "https://www.instagram.com/enric.masella/", linkedin: "https://www.linkedin.com/in/enric-masella",
   cv: "assets/Enric-Masella-CV.pdf",
   /* jobs: where Enric works or has worked, as in the CV; the sentence of each is about.job.<id> in translations.js */
   jobs: [{ id: "moral", name: "Congelats Del Moral" }, { id: "karting", name: "Karting Empuriabrava" }],
