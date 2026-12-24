@@ -83,8 +83,6 @@
 .chatx__k{min-height:44px;font-size:13px;color:var(--steel4)}
 .chatx__k:is(:hover,:focus-visible){color:#fff}
 .chatx__k[data-act="chat-back"]::before{content:"< ";color:var(--red)}
-.chatx__snd::before{content:"[off] ";color:var(--steel5)}
-.chatx__snd[aria-pressed="true"]::before{content:"[on] ";color:var(--red)}
 
 /* the logo is over the column when the page is narrow: the conversation starts under it */
 @media (max-width:880px){#chat{padding-top:122px}}

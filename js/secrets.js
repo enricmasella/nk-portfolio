@@ -20,7 +20,7 @@ const S = (NK.secrets = {
   /* found: true only the first time */
   find(id) {
     if (got.has(id) || !LIST.some((s) => s.id === id)) return false;
-    got.add(id); save(KEY, [...new Set([...load(KEY), ...got])]); tell(id);
+    got.add(id); save(KEY, [...new Set([...load(KEY), ...got])]); tell(id); if (NK.sfx) NK.sfx.play("secret");
     if (!(NK.term && NK.term.isOpen())) notice(id);   /* (with the terminal open, the terminal says it) */
     return true;
   }
@@ -75,7 +75,7 @@ const B = NK.B; if (!B || !flies()) return;
 const sign = document.createElement("button"), word = document.createElement("span"); let on = false;
 sign.type = "button"; sign.className = "sech"; sign.innerHTML = '<span class="sech__p" aria-hidden="true">&gt;<i>_</i></span>'; sign.append(word); sign.toggleAttribute("inert", true); NK.$("#dock").after(sign);
 const put = () => {
-  const v = { n: S.n, total: S.total }, count = I.t("sec.count", v), pad = parseFloat(getComputedStyle(NK.$(".hud-top")).paddingRight) || 16, at = (q) => NK.$(q).getBoundingClientRect();
+  const v = { n: S.n, total: S.total }, count = I.t("sec.count", v), at = (q) => NK.$(q).getBoundingClientRect(), pad = NK.tall ? NK.VW - at(".snd").left + 10 : parseFloat(getComputedStyle(NK.$(".hud-top")).paddingRight) || 16;   /* (on a phone upright the switch of the sound has the end of this line) */
   const set = (s) => { word.dataset.txt = s; word.textContent = s; return NK.VW - pad - sign.offsetWidth; };
   sign.setAttribute("aria-label", S.n ? count : I.t("sec.sign", v)); let x, y;
   if (NK.short) { const dk = at("#dock"); x = set(count); if (x < at(".dock__c").right + 8) x = set(S.n + "/" + S.total); y = dk.top + (dk.height - sign.offsetHeight) / 2; }

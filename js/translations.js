@@ -1245,7 +1245,7 @@ const stringsStage = {
     "chat.q.snap.drop": "what if the connection drops in SnapRoulette?",   // BORRADOR (chat con modelo)
     "chat.q.snap.app": "does SnapRoulette have an app?",   // BORRADOR (chat con modelo)
     "chat.q.snap.size": "how many can play SnapRoulette?",   // BORRADOR (chat con modelo)
-    "chat.sound": "sound",   // BORRADOR (ronda 34)
+    "snd.btn": "sound",   // BORRADOR (ronda 34)
     "chat.about": "tell me about {name}",   // BORRADOR (chat nuevo)
     "chat.s5": "is Enric looking for work?",   // BORRADOR (chat en tercera persona)
     "chat.s6": "who is Enric?",   // BORRADOR (chat en tercera persona)
@@ -1376,7 +1376,7 @@ const stringsStage = {
     "chat.q.snap.drop": "¿y si se va la conexión en SnapRoulette?",   // BORRADOR (chat con modelo)
     "chat.q.snap.app": "¿SnapRoulette tiene app?",   // BORRADOR (chat con modelo)
     "chat.q.snap.size": "¿cuántos pueden jugar a SnapRoulette?",   // BORRADOR (chat con modelo)
-    "chat.sound": "sonido",   // BORRADOR (ronda 34)
+    "snd.btn": "sonido",   // BORRADOR (ronda 34)
     "chat.about": "háblame de {name}",   // BORRADOR (chat nuevo)
     "chat.s5": "¿Enric busca trabajo?",   // BORRADOR (chat en tercera persona)
     "chat.s6": "¿quién es Enric?",   // BORRADOR (chat en tercera persona)
@@ -1507,7 +1507,7 @@ const stringsStage = {
     "chat.q.snap.drop": "i si es perd la connexió a SnapRoulette?",   // BORRADOR (chat con modelo)
     "chat.q.snap.app": "SnapRoulette té app?",   // BORRADOR (chat con modelo)
     "chat.q.snap.size": "quants poden jugar a SnapRoulette?",   // BORRADOR (chat con modelo)
-    "chat.sound": "so",   // BORRADOR (ronda 34)
+    "snd.btn": "so",   // BORRADOR (ronda 34)
     "chat.about": "parla'm de {name}",   // BORRADOR (chat nuevo)
     "chat.s5": "l'Enric busca feina?",   // BORRADOR (chat en tercera persona)
     "chat.s6": "qui és l'Enric?",   // BORRADOR (chat en tercera persona)
@@ -1548,6 +1548,7 @@ const stringsTerm = {
     "term.h.lang": "change the language: ca, es, en",   // BORRADOR
     "term.h.home": "back to the start",   // BORRADOR
     "term.h.simple": "the simple version of this site",   // BORRADOR
+    "term.h.sound": "turn the sound on or off",   // BORRADOR (sonido)
     "term.h.clear": "clear the screen",   // BORRADOR
     "term.h.exit": "close (or Esc)",   // BORRADOR
     "term.flying": "going to {where}…",   // BORRADOR
@@ -1574,6 +1575,7 @@ const stringsTerm = {
     "term.h.lang": "cambiar el idioma: ca, es, en",   // BORRADOR
     "term.h.home": "volver al inicio",   // BORRADOR
     "term.h.simple": "la versión simple de esta web",   // BORRADOR
+    "term.h.sound": "encender o apagar el sonido",   // BORRADOR (sonido)
     "term.h.clear": "limpiar la pantalla",   // BORRADOR
     "term.h.exit": "cerrar (o Esc)",   // BORRADOR
     "term.flying": "yendo a {where}…",   // BORRADOR
@@ -1600,6 +1602,7 @@ const stringsTerm = {
     "term.h.lang": "canviar l'idioma: ca, es, en",   // BORRADOR
     "term.h.home": "tornar a l'inici",   // BORRADOR
     "term.h.simple": "la versió simple d'aquesta web",   // BORRADOR
+    "term.h.sound": "engegar o apagar el so",   // BORRADOR (sonido)
     "term.h.clear": "netejar la pantalla",   // BORRADOR
     "term.h.exit": "tancar (o Esc)",   // BORRADOR
     "term.flying": "anant a {where}…",   // BORRADOR

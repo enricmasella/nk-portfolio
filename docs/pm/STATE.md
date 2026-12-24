@@ -18,7 +18,7 @@ Actualizado: 2026-12-15 (PM). Fuente: el código y `git log` del repo. [V] verif
   - atrás del navegador (`nav.js`).
 - **Modo simple:** el portfolio como página normal (`simple.html`).
 - **Modo chat:** una barra y las respuestas (`chat.js`). Un modelo en el navegador (`ask.js`, 54 MB, con loader) entiende la pregunta y elige entre las respuestas escritas; sin él, reglas. Datos expuestos por WebMCP (`tools.js`).
-- **Sonido opcional** (Web Audio, apagado por defecto). Por ahora solo en el chat (`sound.js`).
+- **Sonido opcional** en toda la web (`sound.js`), apagado por defecto: música de fondo, botones, transiciones, letras y secretos.
 
 ## Calidad
 - **Tests:** Playwright E2E (`flow.cjs`, unos 300 tests). **No están en el repo**: viven en el entorno de Claude; hay copias antiguas en el Project (`tools/flow*.cjs`). [V]
@@ -37,7 +37,7 @@ Actualizado: 2026-12-15 (PM). Fuente: el código y `git log` del repo. [V] verif
 Ver `ROADMAP.md`. Features aprobadas, en orden:
 1. tests al repo;
 2. limpieza de código muerto (hecha el 2026-12-22);
-3. sonido en toda la web.
+3. sonido en toda la web (hecha el 2026-12-24, sin los tests, que siguen fuera del repo).
 
 El escenario ASCII del chat se descartó el 2026-12-23: el chat es minimalista.
 

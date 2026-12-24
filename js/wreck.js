@@ -54,7 +54,7 @@ NK.wreck = (how, { text = "", done } = {}) => {
   const W = innerWidth, H = innerHeight, M = HOW[how], A = NK.glyphs(NK.tall || how === "mark" ? 8 : 10, false, true), G = read(A, W, H, [4200, 2400, 1300][NK.quality.tier]), P = M.plan(G, W, H, A);
   const box = document.createElement("div"), cv = document.createElement("canvas"), g = cv.getContext("2d"), d = NK.quality.dpr, say = document.createElement("p"), t0 = performance.now(), o = [0, 0, 0, 0];
   box.className = "wreck wreck--" + how; cv.setAttribute("aria-hidden", "true"); cv.width = Math.round(W * d); cv.height = Math.round(H * d); say.className = "wreck__t"; say.setAttribute("role", "status"); box.append(cv, say); document.body.appendChild(box);
-  root.classList.add("wrecked"); let hold = M.hold, spoke = false, lit = false;
+  root.classList.add("wrecked"); if (NK.sfx) NK.sfx.slam(); let hold = M.hold, spoke = false, lit = false;
   const skip = () => { hold = Math.min(hold, Math.max(0, performance.now() - t0)); };
   const key = (e) => { e.stopPropagation(); if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); skip(); } }, eat = (e) => { e.preventDefault(); e.stopPropagation(); };
   addEventListener("keydown", key, true); box.addEventListener("wheel", eat, { passive: false }); box.addEventListener("touchmove", eat, { passive: false }); box.addEventListener("click", skip);

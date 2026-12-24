@@ -50,7 +50,7 @@ const audio = () => {
 };
 let hatV = null;
 const sound = (k, vol = 1, pan = 0) => {
-  if (!audio()) return null; const d = pcm(k); if (!BUF[k]) { BUF[k] = ctx.createBuffer(1, d.length, SR); BUF[k].getChannelData(0).set(d); }
+  if (!audio()) return null; if (NK.sfx) NK.sfx.quiet(); const d = pcm(k); if (!BUF[k]) { BUF[k] = ctx.createBuffer(1, d.length, SR); BUF[k].getChannelData(0).set(d); }
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF[k]; g.gain.value = vol * (0.92 + Math.random() * 0.08); s.connect(g);
   if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
   s.start(); const v = { s, g, stop: (t) => { try { g.gain.setTargetAtTime(0, ctx.currentTime, t); s.stop(ctx.currentTime + t * 7); } catch (e) {} } };

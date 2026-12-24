@@ -189,12 +189,12 @@ const ready = () => {
   const J = job, W = D.way, ia = J.rev ? 1 : 0;
   if (!J.px) { if (gl.getSyncParameter(J.sync, gl.SYNC_STATUS) !== gl.SIGNALED && ++J.n < 12) return; gl.deleteSync(J.sync); J.px = [taken(ia), taken(1 - ia)]; return; }
   if (!J.b) { J.a = order(J.px[0], W.ua, J.C, J.C.a, J.C.a.keep); J.b = order(J.px[1], W.ub, J.C, J.C.b, J.C.b.keep); return; }
-  if (J.rev) { const t = texs[0]; texs[0] = texs[1]; texs[1] = t; } weave(W, J.C, J.a, J.b); job = null; D.phase = 2; D.tl = 0;
+  if (J.rev) { const t = texs[0]; texs[0] = texs[1]; texs[1] = t; } weave(W, J.C, J.a, J.b); job = null; D.phase = 2; D.tl = 0; if (NK.sfx) NK.sfx.trip(D.dir, W.ms);   /* (its sound: js/sound.js) */
 };
 /* the programs are compiled before anyone needs them */
 D.warm = () => { if (D.on || !D.ok()) return; try { gl.useProgram(PP); gl.useProgram(PS); gl.useProgram(PG); } catch (e) {} };
 D.snap = (x) => { draw(); x.drawImage(cv, 0, 0); };   /* the transition as it is now, as a picture: what the next one starts from */
-D.turn = () => { const t = D.from; D.from = D.to; D.to = t; D.dir = -D.dir; D.k = 1 - D.k; };   /* back the way it came */
+D.turn = () => { const t = D.from; D.from = D.to; D.to = t; D.dir = -D.dir; D.k = 1 - D.k; if (NK.sfx) NK.sfx.trip(D.dir, (1 - D.k) * D.way.ms); };   /* back the way it came */
 D.step = (now) => {
   if (!D.on) return; if (!ok) { D.k = 1; D.done = true; return; }
   if (D.phase === 1) ready();

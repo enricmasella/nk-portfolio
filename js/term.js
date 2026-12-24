@@ -7,8 +7,8 @@
     sobre: "about", "sobre-mi": "about", "quisoc": "about", "qui-soc": "about", trabajo: "work", treball: "work", proyectos: "work", projectes: "work", projects: "work",
     habilidades: "skills", habilitats: "skills", contacto: "hello", contacte: "hello", hello: "hello", mundos: "hub", mons: "hub", ls: "hub" };
   const NAME = { about: "nav.about", work: "nav.work", skills: "nav.skills", hello: "nav.contact", hub: "sys.head" };
-  const CMDS = ["help", "about", "work", "skills", "contact", "worlds", "secrets", "open", "cv", "email", "github", "linkedin", "instagram", "lang", "home", "simple", "clear", "exit"];
-  const ALIAS = { secretos: "secrets", secrets: "secrets", ayuda: "help", ajuda: "help", "?": "help", abrir: "open", obrir: "open", mail: "email", correo: "email", correu: "email", idioma: "lang", inicio: "home", inici: "home", cls: "clear", quit: "exit", salir: "exit", sortir: "exit", close: "exit" };
+  const CMDS = ["help", "about", "work", "skills", "contact", "worlds", "secrets", "open", "cv", "email", "github", "linkedin", "instagram", "lang", "sound", "home", "simple", "clear", "exit"];
+  const ALIAS = { secretos: "secrets", secrets: "secrets", ayuda: "help", ajuda: "help", "?": "help", abrir: "open", obrir: "open", mail: "email", correo: "email", correu: "email", idioma: "lang", sonido: "sound", so: "sound", inicio: "home", inici: "home", cls: "clear", quit: "exit", salir: "exit", sortir: "exit", close: "exit" };
 
   const host = document.createElement("div");
   host.innerHTML = '<div class="term" id="term" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="term-t">' +
@@ -63,7 +63,7 @@
     switch (w) {
       case "help": {
         say(I.t("term.help"), "is-dim");
-        const rows = [["about · work · skills · contact · worlds", I.t("term.h.worlds")], ["open <" + (I.getLang() === "en" ? "project" : "id") + ">", I.t("term.h.open", { list: plist() })], ["secrets", I.t("sec.help", { n: NK.secrets.n, total: NK.secrets.total })], ["cv", I.t("term.h.cv")], ["email", I.t("term.h.email")], ["github · linkedin · instagram", I.t("term.h.links")], ["lang <ca|es|en>", I.t("term.h.lang")], ["home", I.t("term.h.home")], ["simple", I.t("term.h.simple")], ["clear", I.t("term.h.clear")], ["exit", I.t("term.h.exit")]];
+        const rows = [["about · work · skills · contact · worlds", I.t("term.h.worlds")], ["open <" + (I.getLang() === "en" ? "project" : "id") + ">", I.t("term.h.open", { list: plist() })], ["secrets", I.t("sec.help", { n: NK.secrets.n, total: NK.secrets.total })], ["cv", I.t("term.h.cv")], ["email", I.t("term.h.email")], ["github · linkedin · instagram", I.t("term.h.links")], ["lang <ca|es|en>", I.t("term.h.lang")], ["sound", I.t("term.h.sound")], ["home", I.t("term.h.home")], ["simple", I.t("term.h.simple")], ["clear", I.t("term.h.clear")], ["exit", I.t("term.h.exit")]];
         rows.forEach(([c, d]) => line('<span class="term__c">' + esc(c) + '</span><span class="term__d">' + esc(d) + "</span>", "is-row"));
         return;
       }
@@ -80,6 +80,7 @@
       }
       case "github": case "linkedin": case "instagram": say(I.t("term.opening", { what: w })); window.open(D[w], "_blank", "noopener"); return;
       case "lang": { const l = (args[0] || "").slice(0, 2); if (I.LANGS.includes(l)) { I.setLang(l); say(I.t("term.lang", { lang: I.LANG_NAMES[l] })); } else say(I.t("term.h.lang"), "is-err"); return; }
+      case "sound": NK.sfx.toggle(); say(I.t("snd.btn") + ": " + (NK.sfx.on ? "on" : "off")); return;
       case "home": close(); if (NK.stage.name === "exp" && NK.stage.home) NK.stage.home(); return;
       case "simple": close(); if (NK.stage.open("simple")) return; location.href = "simple.html?lang=" + I.getLang(); return;
       case "clear": out.textContent = ""; return;

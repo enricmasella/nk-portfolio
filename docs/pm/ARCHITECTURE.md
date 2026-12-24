@@ -21,7 +21,7 @@ Sin framework. En el repo no hay nada que compilar; al publicar, `build.mjs` min
 | `js/secrets.js` + `secrets.css` | Secretos: la lista, el contador, el aviso y los que se encuentran mirando la web |
 | `js/eggs.js`, `js/wreck.js` | Comandos escondidos del terminal; la página hecha pedazos (`rm -rf /`, `corona`) |
 | `js/logo.js` | La marca de la esquina (cornicello + corona) |
-| `js/sound.js` | Sonido (solo en el chat) |
+| `js/sound.js`, `assets/sound/` | Sonido de las tres páginas (ver "Sonido") y sus grabaciones, con licencias |
 | `js/chat.js`, `chat.css`, `js/tools.js` | Chat y herramientas WebMCP (`document.modelContext`) |
 | `js/ask.js`, `js/ask-model.js`, `assets/chat/`, `chat-model/` | El modelo del chat: lo que lo ejecuta en el navegador, sus pesos (con licencias) y cómo se entrena. `chat-model/` no se publica |
 | `system.css` | Botones, tamaños de letra, títulos (`--title`), grises y qué señala lo elegido, iguales en las tres páginas (también `404.html`); se carga la última. Las reglas están escritas al principio del archivo |
@@ -163,6 +163,14 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 ## "Sobre mí"
 - **Cuatro paradas** (`B.Z` en world.js, `PLANS.about` en flight.js): quién soy y aficiones, estudios y experiencia, los instrumentos, el ajedrez. Los dos botones de la primera (`[data-go]`, js/play.js) llevan a las dos últimas.
 - **El ADN en un móvil:** el texto acaba antes de él (`.it--tgs`, 75vw), lo que pasa se apaga pronto (`foW`) y él sale por el lado antes de la batería y el tablero (`out` en `WP`), que ocupan todo el ancho. `B.stack` encoge una parada si no cabe entre el logo y los botones de abajo.
+
+## Sonido (js/sound.js)
+- **Dos archivos:** `hilo-1.mp3` (0,6 MB) tiene todos los sonidos cortos en fila, y `AT` dice dónde empieza cada uno; `hilo-fondo-1.mp3` (0,6 MB) es la música, 30 segundos en bucle (`LOOP`). Se bajan al encender el sonido, nunca antes. Si cambian, cambian de nombre (se guardan un año en el navegador), y con ellos `N`, su duración en muestras.
+- **Qué suena y cuándo:** los enlaces y botones, solos (`hover`, `press`), también los que se añadan. Lo demás lo pide quien lo sabe: `NK.sfx.play("secret")`.
+- **Los viajes:** `NK.sfx.trip(sentido, ms)`, en cuanto se sabe cuánto dura el viaje (dust.js, stage.js). Coloca el sonido para que la puerta se cierre al llegar (`LAND`), dure lo que dure. Dar la vuelta a mitad corta uno y empieza el otro.
+- **Otro audio en la página:** `NK.sfx.quiet(segundos)` calla la música; lo usan los instrumentos y los vídeos con sonido.
+- **Entre páginas:** de la experiencia a simple y al revés sigue sonando si el navegador lo permite; si no, con el primer clic.
+- **El interruptor (`.snd`, system.css):** cualquier botón con `data-act="sound"` lo es. En un móvil en vertical va debajo de los idiomas, porque la barra está llena, y comparte línea con la señal de los secretos.
 
 ## Tocar y jugar (js/play.js, js/band.js, js/duel.js)
 - **Cuándo se descarga:** `play.js` solo pone el sitio en la página. `band.js` y `duel.js` llegan al bajar por "sobre mí"; `chess.js`, al llegar al tablero; el motor (1,8 MB), al tocar una pieza.

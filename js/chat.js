@@ -253,7 +253,7 @@ const make = (r) => {   /* an answer: its first words big, the rest and what it 
 const typeOut = (e) => new Promise((done) => {
   const { on, off, text } = e.type; if (reduced) return done(); const cps = Math.max(48, text.length / 2), t0 = performance.now(), my = visit; let was = 0; on.textContent = ""; off.textContent = text; e.classList.add("is-typing");
   const f = () => { const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps) + 1);
-    if (n !== was) { on.textContent = text.slice(0, n); off.textContent = text.slice(n); if (n - was && /\s/.test(text[n - 1])) Line.hit((n / text.length) * Line.w, 0.7); if (NK.sfx && n - was >= 2) NK.sfx.play("blip"); was = n; }
+    if (n !== was) { on.textContent = text.slice(0, n); off.textContent = text.slice(n); if (n - was && /\s/.test(text[n - 1])) Line.hit((n / text.length) * Line.w, 0.7); if (NK.sfx) NK.sfx.play("type", { vol: 0.6 }); was = n; }
     if (n < text.length && my === visit) typing = requestAnimationFrame(f); else { e.classList.remove("is-typing"); done(); } };
   typing = requestAnimationFrame(f);
 });
@@ -274,7 +274,7 @@ const ask = async (q, topic) => {
   q = String(q || "").trim().slice(0, 300); if (!q || busy) return; const my = visit; busy = true; form.classList.add("is-busy"); dock();
   const turn = { q, s: topic || null, el: el("div", "chatx__turn") }, head = el("p", "chatx__you"); head.append(el("span", "sr", t("chat.you") + ": "), turn.q$ = el("span", "", q)); turn.el.appendChild(head); log.appendChild(turn.el); turns.push(turn);
   turn.el.style.minHeight = log.clientHeight + "px"; if (turns.length > 1) turns[turns.length - 2].el.style.minHeight = "";   /* (the last question always gets to the top, with its answer under it) */
-  log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); if (NK.sfx) NK.sfx.play("pluck"); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
+  log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
   const [it] = await Promise.all([topic ? itOf(topic) : understand(q), wait(520)]); if (my !== visit) return;
   turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; } else if (["me", "bot", "self"].includes(it.kind)) lastTopic = "me";
   const e = (turn.a = make(full(it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;

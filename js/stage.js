@@ -76,11 +76,11 @@ const pick = (mode, card) => {
   if (S.name !== "landing" || X > 0 || tw) return;
   S.world = null; S.href = "";
   take(mode, card, B.cam || 0);
-  go(1, RATE.pick, commit);
+  go(1, RATE.pick, commit); if (NK.sfx) NK.sfx.trip(1, (RATE.pick + (mode === "experience" ? RATE.enter : mode === "chat" ? RATE.fall : RATE.commit - 250)) * SPEED);   /* (its sound lands with it; simple mode is another page: the door closes just before this one goes) */
 };
 const back = () => {
   if (S.name !== "pick" || !(X > 0)) return;
-  go(0, RATE.back, leave);
+  go(0, RATE.back, leave); if (NK.sfx) NK.sfx.cut();
 };
 const commit = () => {
   if (S.name !== "pick" || X < 1 || tw) return;
@@ -91,7 +91,7 @@ const commit = () => {
 /* to: a world, if it is the browser's back that asks (the button goes to the modes, as it says) */
 const chatBack = (to) => {
   if (S.name !== "chat") return; NK.chat.exit(); setName("commit"); const w = to && NK.dust.ok() ? to : null;
-  if (w) go(1, 1100, () => toWorld(w, "chat")); else go(0, 900, leave);
+  if (w) go(1, 1100, () => toWorld(w, "chat")); else { go(0, 900, leave); if (NK.sfx) NK.sfx.trip(-1, 900 * SPEED); }
 };
 /* ───────── a mode, from inside the experience ─────────
    From a world to chat or simple: the world comes apart and builds the body of that mode, big, in the middle of the screen (figure), and from there the way in is the
@@ -180,7 +180,7 @@ const home = () => {
   NK.goto(0, true);
   S.mode = null; chosen = null; X = 0;
   setName("home");
-  go(1, Math.min(2700, Math.max(1300, 900 + hCam0 * 0.14)), landed);                  /* a longer way takes a little longer */
+  const ms = Math.min(2700, Math.max(1300, 900 + hCam0 * 0.14)); go(1, ms, landed); if (NK.sfx) NK.sfx.trip(-1, ms);                  /* a longer way takes a little longer */
 };
 const renderHome = () => {
   const k = clamp(X), e = W(0, 1, k);
