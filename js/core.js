@@ -160,9 +160,10 @@ NK.scroller = ({ spacer, ease = 0.085, height }) => {
 };
 /* flat page: the browser scrolls the normal flow; this only feeds the dock and the readouts */
 NK.flatScroll = () => {
-  const S = (NK.scroll = { y: scrollY, target: scrollY, vel: 0, max: 1, p: 0, vh: NK.VH, vw: NK.VW, flat: true });
-  NK.onFrame(() => { S.y = S.target = scrollY; S.vh = NK.VH; S.vw = NK.VW; S.max = Math.max(1, root.scrollHeight - innerHeight); S.p = clamp(S.y / S.max); });
-  NK.goto = (y) => scrollTo({ top: clamp(y, 0, S.max), behavior: reduced ? "auto" : "smooth" });
+  /* (max is asked for, not kept: an address with a section scrolls before the first frame, when a kept one still said the page was one pixel long) */
+  const S = (NK.scroll = { y: scrollY, target: scrollY, vel: 0, get max() { return Math.max(1, root.scrollHeight - innerHeight); }, p: 0, vh: NK.VH, vw: NK.VW, flat: true });
+  NK.onFrame(() => { S.y = S.target = scrollY; S.vh = NK.VH; S.vw = NK.VW; S.p = clamp(S.y / S.max); });
+  NK.goto = (y, snap) => scrollTo({ top: clamp(y, 0, S.max), behavior: reduced || snap ? "auto" : "smooth" });
   return S;
 };
 

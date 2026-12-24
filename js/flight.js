@@ -63,7 +63,7 @@ NK.boot(async () => {
     B.travel = (k) => { const h = { hub: "about", about: "about", work: "work", skills: "skills", hello: "contact" }[k], s = FS.exp.find((q) => q.hash === h); if (s) NK.goto(s.y()); if (lastKey > lastPtr) toHead(k === "hub" ? "about" : k); };
     FS.exp.forEach((s) => { s.go = () => B.travel(s.hash === "contact" ? "hello" : s.hash); });
     B.arrived = () => { if (lastKey > lastPtr) toHead("about"); };
-    B.glideTo = (y) => NK.goto(y); B.workY = () => 0;
+    B.glideTo = (y) => NK.goto(y); B.workY = (k) => { const e = $$(".it--pd", world)[Math.max(0, k)]; return e ? e.getBoundingClientRect().top + scrollY - 70 : 0; };
     NK.sections = fsOf(plan.name);
     NK.dock();
     NK.onFrame((t) => { for (const it of items) if (it.art) { const r = it.el.getBoundingClientRect(); if (r.bottom > 0 && r.top < NK.VH) it.art.draw(reduced ? 0 : t); } });
