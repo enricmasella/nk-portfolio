@@ -153,6 +153,8 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 ## En el móvil
 - **Mundos:** el botón de cada mundo dice su nombre en vez de "entrar" (`.sysb__nm`, style.css), porque las letras que lo rodean son pequeñas. En pantallas anchas sigue "entrar".
 - **Habilidades:** en vertical solo lleva nombre el grupo encendido; los demás están en los botones de debajo.
+- **Habilidades, girar con el dedo:** la nube es un dial (`dialOn`, flight.js). El grupo de delante (`V.front`) es el encendido; al soltar, la nube se queda con uno de frente (`dragEnd`) y ya no gira sola hasta salir del mundo (`V.hand`). Con un grupo elegido, deslizar pasa al siguiente. Cada grupo elegido se coloca girado hacia donde sus nombres quedan más separados (`openYaw`). En blanco, el botón elegido; con borde rojo, el de delante.
+- **Habilidades, nada se mueve de sitio:** el hueco de los chips es siempre el de la lista más larga (`roomPick`), porque de él depende dónde y de qué tamaño se dibuja la nube. El texto y los botones no se inclinan con el móvil ni con el dedo (`firm`), y en ese mundo no hay scroll (`.sk-touch`).
 - **Trabajo:** el anillo ocupa el hueco que queda entre la barra de arriba y el texto (`placeTall` y `BAND`, ring.js), medido en cada idioma y tamaño, así que nada se escribe encima. La ficha de un proyecto llega hasta el botón de volver (`--pdh`).
 - **Grafo de habilidades:** vive entre el título y las categorías (`measureC`, flight.js). El grupo elegido ocupa todo ese alto y sus nombres se ponen del lado que no cruza ninguna línea.
 - **Caracteres sueltos del cielo:** los cercanos son más pequeños y tenues que en ordenador, porque pasaban por detrás del texto con el tamaño de una letra.
