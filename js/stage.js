@@ -76,7 +76,7 @@ const pick = (mode, card) => {
   if (S.name !== "landing" || X > 0 || tw) return;
   S.world = null; S.href = "";
   take(mode, card, B.cam || 0);
-  go(1, RATE.pick, commit); if (NK.sfx) NK.sfx.trip(1, (RATE.pick + (mode === "experience" ? RATE.enter : mode === "chat" ? RATE.fall : RATE.commit - 250)) * SPEED);   /* (its sound lands with it; simple mode is another page: the door closes just before this one goes) */
+  go(1, RATE.pick, commit); if (NK.sfx) NK.sfx.trip(1, (RATE.pick + (mode === "experience" ? RATE.enter : mode === "chat" ? RATE.fall : RATE.commit)) * SPEED);   /* (its sound lands with it) */
 };
 const back = () => {
   if (S.name !== "pick" || !(X > 0)) return;

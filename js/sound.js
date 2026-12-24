@@ -4,14 +4,15 @@
    What sounds:
      hover   pointing at something that can be pressed (mouse only)        press   pressing it
      type    each letter, yours or the chat's                             secret  one is found (js/secrets.js)
-     go      a trip to another screen: the record slows down and a door closes just as you land; back: the same, backwards (js/dust.js, js/stage.js)
+     in      a trip to another screen: a record gets up to speed, and is there just as you land (js/dust.js, js/stage.js)
+     out     the way back: the record slows down and a door closes behind you. It is "in" backwards (NK chose which is which: "intercambiados")
    NK.sfx = { on, log, set(on), toggle, play(kind), trip(dir, ms), cut, slam, quiet(s) }; log lists what played (for tests). simple.html has no NK of its own: NK_SFX is the same. */
 (() => {
 "use strict";
 const FILES = ["/assets/sound/hilo-1.mp3", "/assets/sound/hilo-fondo-1.mp3"], SR = 44100;
 const N = [1367472, 1349460], LOOP = [0.35, 30];   /* how long each file is, in samples; where the loop starts and how long it lasts (there is a quarter of a second more on each side) */
-const AT = { hover: [[0.1, 2.4], [2.5796, 2.4], [5.0593, 2.4], [7.5388, 2.4]], press: [[10.0184, 1.6], [11.6984, 1.6], [13.3784, 1.6]], type: [[15.0584, 0.25], [15.3884, 0.25], [15.7184, 0.25], [16.0484, 0.25], [16.3784, 0.25], [16.7084, 0.25]], go: [[17.0384, 5.8]], back: [[22.9184, 2.73]], secret: [[25.7284, 5.2]] };
-const LAND = 1.6, HOME = 2.03;                      /* seconds into "go" when the door closes, and into "back" when the music is itself again */
+const AT = { hover: [[0.1, 2.4], [2.5796, 2.4], [5.0593, 2.4], [7.5388, 2.4]], press: [[10.0184, 1.6], [11.6984, 1.6], [13.3784, 1.6]], type: [[15.0584, 0.25], [15.3884, 0.25], [15.7184, 0.25], [16.0484, 0.25], [16.3784, 0.25], [16.7084, 0.25]], out: [[17.0384, 5.8]], in: [[22.9184, 2.73]], secret: [[25.7284, 5.2]] };
+const LAND = 1.6, HOME = 2.03;                      /* seconds into "out" when the door closes, and into "in" when the music is itself again */
 const GAP = { hover: 0.09, type: 0.065, press: 0.05 }, MOST = { hover: 4, type: 6, press: 3 };   /* the least time between two of a kind, and how many at once */
 
 let ctx = null, out = null, on = false, bed = null, tripped = null, hushed = 0; const BUF = [], WAIT = [], SHIFT = [0, 0], log = [], live = {}, last = {}, turn = {};
@@ -62,16 +63,16 @@ const ground = () => {
 /* it goes away for s seconds: someone is playing the drums or the piano (js/band.js), or a video has sound of its own */
 const quiet = (s = 6) => { if (!bed || !able()) return; const t = ctx.currentTime, p = bed.g.gain; hushed = t + s; p.cancelScheduledValues(t); p.setTargetAtTime(0, t, 0.15); p.setTargetAtTime(1, t + s, 1.2); };
 
-/* a trip of ms milliseconds, forwards or backwards: the sound is placed so that it lands when the picture does */
+/* a trip of ms milliseconds, going somewhere (dir > 0) or coming back: the sound is placed so that it lands when the picture does */
 const cut = () => { if (tripped) { fade(tripped, 0.06); tripped = null; } };
 const trip = (dir, ms) => {
   cut(); if (!able() || !(ms >= 500)) return; const s = ms / 1000;
-  if (dir > 0) {
-    const wait = Math.max(0, s - LAND), from = Math.max(0, LAND - s); tripped = start("go", { wait, from, rise: from ? 0.08 : 0 });
+  if (dir < 0) {
+    const wait = Math.max(0, s - LAND), from = Math.max(0, LAND - s); tripped = start("out", { wait, from, rise: from ? 0.08 : 0 });
     if (bed && ctx.currentTime > hushed) { const p = bed.g.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.3); p.setTargetAtTime(0.08, t + s - 0.06, 0.03); p.setTargetAtTime(1, t + s + 1.4, 0.5); }   /* (the music stays behind the door, and comes back from further away) */
-  } else { const rate = Math.min(1.25, Math.max(1, (HOME - 0.38) / s)), from = Math.max(0, HOME - s * rate); tripped = start("back", { rate, from, rise: from ? 0.08 : 0 }); if (bed && ctx.currentTime > hushed) { const p = bed.g.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.4); } }
+  } else { const rate = Math.min(1.25, Math.max(1, (HOME - 0.38) / s)), from = Math.max(0, HOME - s * rate); tripped = start("in", { rate, from, wait: Math.max(0, s - HOME), rise: from ? 0.08 : 0 }); if (bed && ctx.currentTime > hushed) { const p = bed.g.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(1, t, 0.4); } }
 };
-const slam = () => { if (able()) start("go", { from: LAND - 0.03, rise: 0.01 }); };   /* only the door */
+const slam = () => { if (able()) start("out", { from: LAND - 0.03, rise: 0.01 }); };   /* only the door */
 
 /* ───────── the switch ───────── */
 const mark = () => switches().forEach((b) => b.setAttribute("aria-pressed", String(on)));
