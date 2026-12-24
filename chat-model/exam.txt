@@ -1,30 +1,30 @@
-es	about	Buenas, ¿me cuentas en dos palabras quién hay detrás de esta página?
-es	projects	Me gustaría ver ejemplos reales de tu trabajo
-es	skills	¿Has trabajado con Symfony en algún proyecto serio?
-es	avail	Tengo una tienda de bicis y me hace falta una web, ¿podrías hacérmela?
-es	private	¿Cuánto esperas ganar en tu primer empleo?
-es	study	¿Qué ciclo formativo estás cursando?
-es	job	Háblame de tu recorrido profesional
-es	contact	Me interesa tu perfil, ¿cómo me pongo en contacto?
-es	chess.games	¿NK_Chess puede analizar una partida que jugué en Lichess?
-es	none	¿Qué tiempo hace en Sevilla?
-ca	strong|about	Quin valor afegiries a una empresa petita com la nostra?
-ca	langs	Quin nivell d'anglès tens per parlar amb clients?
-ca	next	Quina feina t'agradaria trobar?
-ca	code	On puc trobar el codi de NK_Chess i dels altres projectes?
-ca	project:pkc	M'interessa saber més de la Protecsol Karting Cup
-ca	hobbies	I quan no programes, què fas?
-ca	private	Et podries incorporar al febrer?
-ca	ai	Com fas servir la intel·ligència artificial quan programes?
-ca	snap.drop	A SnapRoulette, si algú es queda sense cobertura, l'eliminen?
-ca	none	Quants dies té un any de traspàs?
-en	projects	Which websites have you launched so far?
-en	skills	Do you have any backend experience?
-en	cv	Is there a CV I can download from here?
-en	place	Is Girona where you're living right now?
-en	strong|about	How do you deal with a bug you can't figure out?
-en	pkc.size|project:pkc	Does the karting championship website get real use?
-en	stack:snap	What did you use to make SnapRoulette real-time?
-en	private	Would you work weekends if a deadline needed it?
-en	bot	Are these answers written by an AI?
-en	none	What's the best way to boil an egg?
+es	about	Me ha salido tu página en Google, ¿tú quién eres exactamente?
+es	projects	¿Hay algo que hayas publicado y que la gente esté usando?
+es	project:snap	No entiendo bien lo de SnapRoulette, ¿de qué va el juego?
+es	avail	Llevo una asociación de vecinos sin presupuesto grande, ¿nos montarías algo sencillo?
+es	strong|about	¿Qué te diría alguien que ha trabajado contigo codo con codo?
+es	study	¿Te has sacado una carrera o vas por la vía de los ciclos?
+es	skills	¿Con qué te sientes más suelto, con PHP o con JavaScript?
+es	hobbies	¿Haces algo por las tardes que no tenga que ver con el ordenador?
+es	private	¿Aceptarías menos sueldo a cambio de teletrabajo?
+es	none	¿A qué hora cierra el supermercado?
+ca	about	Expliqueu-me qui és el propietari d'aquest portfolio
+ca	projects	Tens cap treball acabat que pugui obrir des del mòbil?
+ca	project:chess	De què va la plataforma d'escacs que vas muntar?
+ca	avail	El meu cunyat té un taller mecànic i vol sortir a internet, li portaries tu?
+ca	next	Un cop tinguis el títol, quina és la idea?
+ca	strong|about	Com et comportes quan et donen una feina que no has fet mai?
+ca	job	Quina ha estat la teva primera experiència com a desenvolupador?
+ca	ai	Creus que programes tu o més aviat la IA?
+ca	private	Agafaries menys vacances si la feina ho demanés?
+ca	none	Quina recepta em proposes per a un pastís de formatge?
+en	about	My colleague sent me this link. Who is this guy?
+en	projects	What's the most impressive thing in your portfolio?
+en	project:nko	What is NKo supposed to be?
+en	skills	Would you be able to set up a server and deploy an app on it?
+en	avail	Do you take on small freelance gigs on the side?
+en	langs	Would you be fine doing the interview in English?
+en	contact	I want to invite you to an interview, how do I reach you?
+en	pkc.hard|strong|about	Which part of your work turned out to be the biggest headache?
+en	private	Are you willing to relocate to Berlin?
+en	none	Who painted the ceiling of the Sistine Chapel?

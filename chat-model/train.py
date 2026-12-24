@@ -1,4 +1,4 @@
-"""Makes assets/chat/model-2.*.bin, the model that tells what a question to the chat is about (js/ask-model.js runs it).
+"""Makes assets/chat/model-3.*.bin, the model that tells what a question to the chat is about (js/ask-model.js runs it).
 
 It is paraphrase-multilingual-mpnet-base-v2 (1.1 GB, Apache 2.0), with only the pieces of words that Spanish, Catalan and English use,
 trained a bit more with questions.txt, and every number of its weights stored in 4 bits. The questions about anything else also come from
@@ -212,7 +212,7 @@ for old in out.glob("model-*"):
     old.unlink()
 part = math.ceil(len(raw) / PARTS / 1e6) * 1_000_000
 for i in range(PARTS):
-    (out / f"model-2.{i + 1}.bin").write_bytes(raw[i * part : (i + 1) * part])
+    (out / f"model-3.{i + 1}.bin").write_bytes(raw[i * part : (i + 1) * part])
 print(f"SIZE = {len(raw)} (put it in js/ask-model.js)")
 
 # what it says to a few questions, to check that js/ask-model.js says the same
