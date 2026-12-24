@@ -37,7 +37,7 @@ const intent = (q) => {
 /* who ??? is: asked of whoever answers, not of Enric (naming Enric, or asking for a CV's sort of profile, is asking about Enric) */
 const isMe = (q) => {
   const f = fold(q); if (/\b(enric|masella|nk|perfil|profile|entrevista|interview)\b/.test(f)) return false;
-  return /\b(como te llamas|com et dius|tu nombre|el teu nom|your name|who (are|r) (you|u)|quien eres|qui ets|(sobre|de) (ti|tu)$|about (you|yourself)$|presentate|presenta t|introduce yourself|describete|descriu te|describe yourself)\b|^(y |i |and )?(tu |pero |but )*(que eres|que ets|what are you)( tu)?$/.test(f);
+  return /\b(como te llamas|com et dius|tu nombre|el teu nom|your name|who (are|r) (you|u)|quien eres|qui ets|con quien (hablo|estoy hablando|chateo)|amb qui (parlo|estic parlant)|who am i (talking|speaking|chatting) (to|with)|(sobre|de) (ti|tu)$|about (you|yourself)$|presentate|presenta t|introduce yourself|describete|descriu te|describe yourself)\b|^(y |i |and )?(tu |pero |but )*(que eres|que ets|what are you)( tu)?$/.test(f);
 };
 const special = (q) => {
   const f = fold(q);
