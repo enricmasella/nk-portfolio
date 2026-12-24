@@ -4,7 +4,6 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, extname, join, relative } from "node:path";
-import { isDeepStrictEqual } from "node:util";
 import { runInNewContext } from "node:vm";
 import { transform } from "esbuild";
 
@@ -44,7 +43,7 @@ const splitTexts = async () => {
   const min = async (code) => (await transform(code, { loader: "js", minify: true, charset: "utf8" })).code, dict = dictOf(src), langs = Object.keys(dict).filter((l) => l !== "en");
   const engine = await min(`${src.slice(0, a)}registerStrings(${JSON.stringify({ en: dict.en })});\n${src.slice(b)}`);
   const of = Object.fromEntries(await Promise.all(langs.map(async (l) => [l, await min(`(window.NK_TEXTS = window.NK_TEXTS || {}).${l} = ${JSON.stringify(dict[l])}; if (window.NK_I18N) NK_I18N.registerStrings({ ${l}: NK_TEXTS.${l} });`)])));
-  for (const order of [[engine, ...Object.values(of)], [...Object.values(of), engine]]) if (!isDeepStrictEqual(dictOf(...order), dict)) throw new Error("the texts split by language are not the same as the whole");
+  for (const order of [[engine, ...Object.values(of)], [...Object.values(of), engine]]) if (JSON.stringify(dictOf(...order)) !== JSON.stringify(dict)) throw new Error("the texts split by language are not the same as the whole");
   return { engine, of };
 };
 
@@ -56,7 +55,7 @@ for (const page of (await readdir(OUT)).filter((f) => extname(f) === ".html")) {
   if (later.length) {
     const { engine, of } = await splitTexts(), texts = {}; swap = { [TEXTS]: engine }; for (const l in of) texts[l] = await put(l, "js", of[l]);
     const parts = { texts, code: await join1(`${id}-later`, "js", later, {}, ";NK.laterIn&&NK.laterIn();") };
-    ahead = `<script>(function(){var P=window.NK_LATER=${JSON.stringify(parts)},l,q=/[?&]lang=(ca|es|en)\\b/.exec(location.search);try{l=q?q[1]:sessionStorage.getItem("${LANG_KEY}")}catch(e){}`
+    ahead = `<script>(function(){var P=window.NK_LATER=${JSON.stringify(parts)},l,q=/[?&]lang=(ca|es|en)\\b/.exec(location.search);try{l=q?q[1]:/^(es|ca)$/.test(document.documentElement.lang)?document.documentElement.lang:sessionStorage.getItem("${LANG_KEY}")}catch(e){}`
       + `if(/^(ca|es)$/.test(l))document.write('<script defer fetchpriority="high" src="'+P.texts[l]+'"><\\/script>');`
       + `if(/[?&]mode=chat\\b/.test(location.search)||location.hash==="#chat")document.write('<link rel="preload" as="script" href="'+P.code+'">')})()</script>\n`;
     html = html.replace(LATER, "");
