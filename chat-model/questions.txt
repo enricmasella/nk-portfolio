@@ -2094,3 +2094,59 @@ y si [te equivocas/no llegas/te pierdes/el plan falla], [qué haces/cómo lo arr
 qué haces un domingo | cómo te diviertes | cuáles son tus pasiones | qué te gusta aparte de los ordenadores | sales a correr | eres de [videojuegos/series/deporte/música]
 # none
 [sabes si/me dices si/abren] [mañana es festivo/abren los bancos/hay huelga de trenes/está abierta la farmacia] | recuérdame [comprar leche/llamar al médico/la reunión de mañana] | [recomiéndame/dime] [una película de miedo/una canción/un videojuego/un destino de vacaciones] | qué animal [corre más/vive más años/es más grande] | [qué significa/cómo se escribe/define] [efímero/onomatopeya/haber] | cuántos [habitantes tiene madrid/planetas hay/huesos tiene el cuerpo] | qué [ceno/me pongo/regalo] [hoy/esta noche/a mi madre] | arréglame la impresora | cómo quito una mancha de vino | en qué año [cayó roma/llegó el hombre a la luna] | qué opinas de [la política/la guerra/el papa] | a qué distancia está la luna
+# about
+Me encanta lo que veo, ¿pero quién es el responsable? | D'on has sortit tu? Explica'm la teva història | Hi there, whose site have I ended up on?
+# projects
+¿Me pasas un par de cosas tuyas para que les eche un vistazo? | Què has fet fins avui que en puguis presumir? | Got a few links to stuff you've coded?
+# skills
+Si te doy un diseño de Figma, ¿lo conviertes en una web?
+# avail
+Dirijo un camping y las reservas las llevamos en una libreta, ¿nos podrías hacer algo? | Tenim una escola de música i la web fa pena, ens la refaries? | We're a small agency drowning in work, could you jump in?
+# strong
+Dame un motivo para no pasar al siguiente candidato | Si t'encarrego una cosa i no saps fer-la, què passa? | What happens when you hit a wall on something?
+# next
+¿Te ves programando toda la vida o tienes otros planes?
+# langs
+¿Podríamos hacer la entrevista en inglés sin problema?
+# chess.how
+¿De dónde sacas los ejercicios que pone NK_Chess?
+# private
+¿Cuánto me saldría tenerte un mes en la oficina? | Quant temps trigaries a deixar la feina actual? | Do you have any health issues we should know about?
+# none
+¿Qué le echo a las lentejas para que queden buenas? | Saps com treure una taca d'oli d'una camisa? | What should I wear to a wedding in winter?
+# stack:pkc
+El web de Protecsol porta PHP o una altra cosa?
+# job
+Abans d'aquestes pràctiques ja havies treballat de programador?
+# contact
+M'agradaria trucar-te o enviar-te un correu, com ho faig?
+# hobbies
+Tens alguna afició que t'ocupi els caps de setmana?
+# project:chess
+What does NK_Chess actually do?
+# study
+What did you study to become a developer?
+# place
+Which corner of the map do you call home?
+# cv
+HR wants your resume on file, where do I get it?
+# about
+whose [site/page/website/portfolio/work] is this | [who/what person] [is behind/made/owns/runs] [this/this site/all this] | where [am I/have I landed/did I end up] | who am I [talking to/reading about/dealing with] | [what's/tell me] your [deal/background/story/name/bio] | [hi/hello/hey], [who's this/who are you/what is this place] | I [found/came across/stumbled on] [this page/your site] [by accident/on google/through a friend], who [are you/is it] | sell me on you in one line | what kind of developer are you | so you're nk, what does that stand for | what should people know about you | [introduce/describe] yourself [briefly/in one sentence/like I'm five]
+de quién es [la web/esta página/este sitio/todo esto] | dónde me he metido | [me gusta/me encanta/qué bueno] [esto/la web/lo que veo], [quién lo firma/quién es el autor/de quién es/quién hay detrás] | con quién [hablo/tengo el placer/estoy tratando] | cuál es tu historia | de dónde has salido tú | qué hay que saber de ti
+de qui és [el web/aquesta pàgina/tot això] | on m'he ficat | [m'agrada/m'encanta/que bo] [això/el web/el que veig], [qui ho signa/qui n'és l'autor/de qui és/qui hi ha darrere] | quina és la teva història | d'on [surts/has sortit/véns] tu | què cal saber de tu
+# private
+[do you have/have you got] any [health problems/medical conditions/disabilities/allergies/criminal record/debts/kids/tattoos] | are you [married/single/religious/gay/a smoker/pregnant/in a union] | [what's/tell me] your [exact age/home address/phone number/blood type/id number/salary now] | [could you/would you/are you able to] [work nights/work on site/travel for work/start on monday/sign an nda/do unpaid overtime/relocate] | how [much notice do you need/soon can you start/many hours can you do/much do you charge/much do you want to earn] | who did you vote for | have you ever been fired | can I call your last boss
+[tienes/padeces/sufres] [alguna enfermedad/algún problema de salud/alergias/alguna discapacidad/antecedentes penales/problemas legales] | [estás/eres] [casado/soltero/religioso/fumador/de derechas/de izquierdas/sindicado] | te han despedido alguna vez | con cuánta antelación avisas | [cuánto/qué] [me costaría/me saldría/me cobras] [tenerte un mes/una hora tuya/un día de trabajo/una web de cinco páginas]
+[tens/pateixes] [alguna malaltia/algun problema de salut/al·lèrgies/alguna discapacitat/antecedents] | [estàs/ets] [casat/solter/religiós/fumador/de dretes/d'esquerres] | t'han acomiadat mai | [quant/què] [em costaria/em sortiria/em cobres] [tenir-te un mes/una hora teva/un dia de feina/un web de cinc pàgines] | [quant trigaries a/quan podries] [deixar la feina/plegar d'on ets/començar amb nosaltres/venir]
+# skills
+[if I give you/given] [a figma file/a design/a mockup/a database/an api/a legacy project], [can you turn it into a website/can you build it/can you handle it/would you manage] | [can you/do you know how to/could you] [turn a design into code/make a site responsive/write an api/set up a database/deploy to a server/fix a slow site/write tests/use git] | what's in your toolbox | which languages [do you know/are you best at/do you use most] | how good is your [backend/css/javascript/php/sql/react] | are you a [frontend/backend/fullstack] person
+[si te doy/si te paso/a partir de] [un diseño/un figma/unos bocetos/una base de datos/una api], [me lo maquetas/lo pasas a código/lo conviertes en página/sabes seguir tú] | sabes [maquetar/pasar un diseño a código/hacer responsive/conectar una api/subir una web a un servidor/arreglar errores de otros]
+[si et dono/si et passo/a partir d'] [un disseny/un figma/uns esbossos/una base de dades/una api], [m'ho maquetes/ho passes a codi/ho converteixes en pàgina/saps seguir tu] | saps [maquetar/passar un disseny a codi/fer responsive/connectar una api/pujar un web a un servidor/arreglar errors d'altres]
+# projects
+[send me/share/got] [some links/a couple of examples/your best stuff/things you've coded] | what have you [made/shipped/built/launched/coded] [lately/so far/on your own/that people use] | [show/prove to] me [what you can do/you can code/something live/something finished] | where can I see your work | any live demos | what are you [working on/most proud of] | which of your projects should I open first
+# avail
+we're [short of hands/swamped/growing/hiring/looking for a junior], [could you join/would you help/are you free/interested] | I [run/own/manage/have] a [shop/hotel/gym/restaurant/clinic/school/band] and [need a website/our site is terrible/want online bookings/we have nothing online], [can you help/would you do it/how do we start] | are you [available/free/open to work/taking clients/still looking] | can I hire you | do you do [freelance/small jobs/part time/contract work]
+[dirijo/gestiono/llevo] [un hotel/un camping/una escuela/un club/una gestoría] y [todo lo hacemos a mano/seguimos con papel/usamos un excel/la web da pena], [nos haces algo/lo puedes informatizar/nos ayudas] 
+[porto/dirigeixo/gestiono/tenim] [un hotel/un càmping/una escola/un club/una gestoria] i [ho fem tot a mà/encara anem amb paper/fem servir un excel/el web fa pena], [ens fas alguna cosa/ho pots informatitzar/ens ajudes/ens el refàs] | anem [curts de gent/desbordats/justos de programadors], [t'hi apuntes/ens pots ajudar/vols entrar]
+# strong
+what [happens/do you do] when you [get stuck/hit a wall/miss a deadline/disagree with someone/don't know something/break production] | why [you/should we hire you/should I choose you/not someone else] | what would [your boss/your classmates/your teachers/a colleague] say about you | how do you [handle pressure/work in a team/learn new things/organise your day/take criticism] | what [are you good at/is your weak point/sets you apart/makes you different] | are you [reliable/a fast learner/a team player/organised/easy to work with]
