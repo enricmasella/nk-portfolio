@@ -28,3 +28,33 @@ en	code	Could I look under the hood of NK_Chess on GitHub?
 en	hobbies	What gets you out of the house at weekends?
 en	private	Would you mind telling me what you earn at the moment?
 en	none	Can you help me pick a mattress?
+es	place	¿Enric vive cerca del mar o tierra adentro?
+es	study	¿Sigue yendo a clase o ya terminó?
+es	job	Antes de esto, ¿el chaval había currado en algo?
+es	avail	Tenemos una vacante, ¿a Enric le podría interesar?
+es	strong|about	Dame una buena razón para apostar por él
+es	hobbies	Cuando apaga el ordenador, ¿a qué se dedica?
+es	langs	Mi equipo es de Londres, ¿se podría entender Enric con ellos?
+es	private	¿Por cuánto me haría una tienda en internet?
+es	next	¿Hacia dónde quiere llevar su carrera?
+es	pkc.hard	¿Con qué se atascó más haciendo lo del karting?
+ca	place	L'Enric és de poble o de ciutat?
+ca	study	Què està cursant ara el noi?
+ca	job	Ha cobrat mai per treballar, l'Enric?
+ca	avail	El tindríem lliure per entrar a l'equip aquest any?
+ca	strong|about	Què hi guanyaríem si el fitxéssim?
+ca	hobbies	Com passa les tardes lliures, aquest xicot?
+ca	skills	Amb quins llenguatges es defensa?
+ca	contact	Li voldria comentar una idea, per on li parlo?
+ca	private	L'Enric té parella?
+ca	ai	Se'n refia, de la IA, per fer codi?
+en	place	Which part of the world would I find him in?
+en	study	What course is Enric taking?
+en	job	Has anybody ever paid him to work?
+en	avail	We have an opening, would he consider it?
+en	strong|about	What's so good about this Enric?
+en	hobbies	Is he into anything besides computers?
+en	projects	Which things of his are already live?
+en	private	Any idea of Enric's fees for a small shop?
+en	next	What's his plan once he finishes the course?
+en	about	Give me the gist of who Enric is
