@@ -1,7 +1,7 @@
 /* The drum kit and the piano of "about" (its place on the page: js/play.js). They play with the keyboard (by where the keys are, not by their letter), the mouse or
    the fingers, several at once.
    Drawing: each piece is a solid traced once, in characters, into its own small picture (white, and red for when it sounds), so a frame only puts together a few pictures.
-   Which piece is under the pointer comes from the same trace (IDS). Sound: every hit is worked out here, sample by sample, the first time it is needed (no files). */
+   Which piece is under the pointer comes from the same trace (IDS). Sound: every hit is worked out sample by sample (js/band-sound.js), no files. */
 (() => {
 "use strict";
 const NK = window.NK, I = NK.I, B = NK.B, { clamp, reduced } = NK;
@@ -9,52 +9,40 @@ const root = document.querySelector("[data-band]"); if (!root) return;
 const box = root.querySelector("[data-stage]"), TAU = Math.PI * 2;
 
 /* ───────── sound ───────── */
-const SR = 44100;
-const buf = (sec) => new Float32Array(Math.floor(SR * sec));
-/* a decaying sine added to o: frequency from f0 to f1 (it bends within `bend` seconds), dec: seconds to fall to a third */
-const tone = (o, f0, f1, bend, dec, g, at = 0) => { let p = 0; const s = Math.floor(at * SR); for (let i = s; i < o.length; i++) { const t = (i - s) / SR; p += (TAU * (f1 + (f0 - f1) * Math.exp(-t / bend))) / SR; o[i] += Math.sin(p) * g * Math.exp(-t / dec); } };
-/* noise through a band (a state-variable filter): lo keeps what is under f, hi what is over it, bp what is round it */
-const noise = (o, kind, f, q, dec, g, att = 0.0005) => { let l = 0, b = 0; const k = 2 * Math.sin(Math.PI * Math.min(f, SR / 6.5) / SR); for (let i = 0; i < o.length; i++) { const t = i / SR, n = Math.random() * 2 - 1; let h; h = n - l - b / q; b += k * h; l += k * b; o[i] += (kind === "lo" ? l : kind === "hi" ? h : b) * g * Math.exp(-t / dec) * Math.min(1, t / att); } };
-/* the ring of a cymbal: many partials that belong to no note, the high ones gone first */
-const metal = (o, base, n, dec, g, seed) => { for (let k = 0; k < n; k++) { const f = base * (1 + k * 0.37 + NK.hash(k, seed) * 0.9); if (f > 15000) break; const a = TAU * NK.hash(seed, k), w = (TAU * f) / SR, c = 2 * Math.cos(w), d = dec * (0.35 + 0.65 / (1 + (f / 5200) ** 2)); let s1 = Math.sin(a - w), s2 = Math.sin(a - 2 * w); const am = (g / Math.sqrt(n)) * (0.5 + NK.hash(k + 9, seed)); for (let i = 0; i < o.length; i++) { const s = c * s1 - s2; s2 = s1; s1 = s; o[i] += s * am * Math.exp(-i / SR / d); } } };
-const done = (o, peak, drive = 1) => { let m = 1e-6; for (let i = 0; i < o.length; i++) { o[i] = Math.tanh(o[i] * drive); m = Math.max(m, Math.abs(o[i])); } const n = o.length, f = Math.min(n, SR * 0.03) | 0; for (let i = 0; i < n; i++) o[i] *= (peak / m) * (i > n - f ? (n - i) / f : 1); return o; };
-const tom = (f) => () => { const o = buf(0.9); tone(o, f * 1.7, f, 0.05, 0.26, 1); tone(o, f * 2.6, f * 1.59, 0.04, 0.12, 0.35); noise(o, "lo", 900, 0.8, 0.03, 0.6); return done(o, 0.8, 1.2); };
-const DRUM = {
-  kick: () => { const o = buf(0.6); tone(o, 170, 48, 0.035, 0.19, 1); tone(o, 1400, 300, 0.004, 0.006, 0.4); noise(o, "lo", 1800, 0.8, 0.008, 0.5); return done(o, 0.95, 1.7); },
-  snare: () => { const o = buf(0.45); tone(o, 260, 186, 0.02, 0.08, 0.7); tone(o, 420, 331, 0.02, 0.05, 0.4); noise(o, "hi", 1500, 0.9, 0.1, 0.5); noise(o, "bp", 4200, 1.2, 0.07, 0.4); return done(o, 0.8, 1.3); },
-  hat: () => { const o = buf(0.16); metal(o, 3300, 18, 0.05, 0.6, 3); noise(o, "hi", 6500, 0.8, 0.028, 0.6); return done(o, 0.42); },
-  open: () => { const o = buf(1.1); metal(o, 3300, 18, 0.42, 0.6, 3); noise(o, "hi", 6500, 0.8, 0.26, 0.45); return done(o, 0.42); },
-  tom1: tom(165), tom2: tom(124), floor: tom(82),
-  crash: () => { const o = buf(2.6); metal(o, 620, 34, 1.0, 0.6, 7); noise(o, "hi", 4200, 0.8, 0.6, 0.5, 0.002); return done(o, 0.5); },
-  ride: () => { const o = buf(2.2); metal(o, 820, 26, 0.95, 0.35, 11); tone(o, 3150, 3150, 1, 0.12, 0.35); tone(o, 4730, 4730, 1, 0.07, 0.25); noise(o, "hi", 7000, 0.8, 0.02, 0.4); return done(o, 0.42); }
-};
-/* a piano string: its partials a little sharper the higher they are, two strings slightly apart, the high ones gone first, and the knock of the hammer */
-const string = (m) => () => {
-  const f = 440 * Math.pow(2, (m - 69) / 12), o = buf(3.2), inh = 0.00038;
-  for (let n = 1; n <= 11; n++) { const fn = f * n * Math.sqrt(1 + inh * n * n); if (fn > 12000) break; const am = (Math.pow(n, -1.15) * Math.exp(-n * 0.1) * (0.35 + 0.65 * Math.abs(Math.sin(Math.PI * n * 0.122)))), d = (2.1 * Math.pow(262 / f, 0.5)) / (1 + 0.42 * (n - 1));
-    for (const [dt, g] of [[-0.00035, 0.55], [0.0004, 0.45]]) { const w = (TAU * fn * (1 + dt)) / SR, c = 2 * Math.cos(w); let s1 = 0, s2 = -Math.sin(w); const e1 = Math.exp(-1 / (SR * d * 0.3)), e2 = Math.exp(-1 / (SR * d)); let a = 0.6, b = 0.4; for (let i = 0; i < o.length; i++) { const s = c * s1 - s2; s2 = s1; s1 = s; a *= e1; b *= e2; o[i] += s * am * g * (a + b) * Math.min(1, i / 90); } } }
-  noise(o, "lo", 1500, 0.8, 0.012, 0.12); return done(o, 0.55);
-};
-let ctx = null, out = null; const PCM = {}, BUF = {}, MAKE = Object.assign({}, DRUM);
+/* each sound is worked out in a worker (js/band-sound.js), all of them as soon as this file is here: on a phone a note takes a tenth of a second, and the hits wait for it.
+   One that is asked for before its turn is worked out here. */
+let ctx = null, out = null; const { SR, MAKE } = NK.bandSound, PCM = {}, BUF = {};
 const pcm = (k) => PCM[k] || (PCM[k] = MAKE[k]());
+try { const w = new Worker("js/band-sound.js"); w.onmessage = (e) => { const [k, d] = e.data; if (!PCM[k]) PCM[k] = d; }; w.onerror = () => w.terminate(); w.postMessage(Object.keys(MAKE)); } catch (e) {}
+/* what keeps many hits at once from breaking up: under KNEE nothing is touched, over it the wave bends and never gets to 1. (Not a compressor: it is late by 6 ms, and a new one swallows
+   the start of the first hit.) A shaper only takes from -1 to 1, so what goes in is made ROOM times smaller */
+const KNEE = 0.55, ROOM = 4, bend = () => { const n = 8193, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * ROOM, a = Math.abs(x), h = 0.97 - KNEE; c[i] = a < KNEE ? x : Math.sign(x) * (KNEE + h * Math.tanh((a - KNEE) / h)); } return c; };
 const audio = () => {
-  if (ctx) { if (ctx.state !== "running") ctx.resume().catch(() => {}); return ctx; }
+  if (ctx) return ctx;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   /* (an iPhone with its switch on silent still plays: the visitor asked for it) */
-  try { ctx = new AC({ latencyHint: "interactive" }); } catch (e) { return null; }
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 5; out = ctx.createGain(); out.gain.value = 0.8; out.connect(comp); comp.connect(ctx.destination);
+  try { ctx = new AC({ latencyHint: NK.touch ? 0.02 : "interactive" }); } catch (e) { return null; }   /* (a phone gets a little more room: with the least there is, it crackles when it is busy drawing) */
+  const pre = ctx.createGain(), lim = ctx.createWaveShaper(); pre.gain.value = 1 / ROOM; lim.curve = bend(); out = ctx.createGain(); out.gain.value = 0.8; out.connect(pre); pre.connect(lim); lim.connect(ctx.destination);
   const len = Math.floor(ctx.sampleRate * 1.3), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < len; i++) { l += (Math.random() * 2 - 1 - l) * 0.35; d[i] = l * Math.pow(1 - i / len, 3.2); } }
-  const room = ctx.createConvolver(), wet = ctx.createGain(); room.buffer = ir; wet.gain.value = 0.16; out.connect(room); room.connect(wet); wet.connect(comp);
+  const room = ctx.createConvolver(), wet = ctx.createGain(); room.buffer = ir; wet.gain.value = 0.16; out.connect(room); room.connect(wet); wet.connect(pre);
   document.addEventListener("visibilitychange", () => { if (document.hidden) { let_all(); ctx.suspend().catch(() => {}); } });
   return ctx;
 };
-let hatV = null;
+const unlock = () => { if (ctx && ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {}); };   /* (some phones only let it sound when the finger comes up) */
+const LIVE = {}, LATE = 400, RING = 0.22;   /* the last hit of each piece; how late a hit may still sound, in ms; the least a note lasts, however short the tap */
 const sound = (k, vol = 1, pan = 0) => {
   if (!audio()) return null; if (NK.sfx) NK.sfx.quiet(); const d = pcm(k); if (!BUF[k]) { BUF[k] = ctx.createBuffer(1, d.length, SR); BUF[k].getChannelData(0).set(d); }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF[k]; g.gain.value = vol * (0.92 + Math.random() * 0.08); s.connect(g);
-  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
-  s.start(); const v = { s, g, stop: (t) => { try { g.gain.setTargetAtTime(0, ctx.currentTime, t); s.stop(ctx.currentTime + t * 7); } catch (e) {} } };
-  if (k === "hat" || k === "open") { if (hatV) hatV.stop(0.012); hatV = v; }   /* (the two cymbals of the hi-hat close on each other) */
+  let s = null, g = null, t0 = 0, gone = 0;   /* (gone: how fast it has been told to stop) */
+  const end = (t, at) => { g.gain.setTargetAtTime(0, at, t); s.stop(at + t * 7); };
+  const v = { stop: (t) => { if (gone) return; gone = t; if (s) end(t, Math.max(ctx.currentTime, t0 + RING)); }, choke: (t) => { gone = gone || t; if (s) { g.gain.cancelScheduledValues(ctx.currentTime); end(t, ctx.currentTime); } } };
+  const go = () => {
+    s = ctx.createBufferSource(); g = ctx.createGain(); s.buffer = BUF[k]; g.gain.value = vol * (0.92 + Math.random() * 0.08); s.connect(g); t0 = ctx.currentTime;
+    if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
+    /* a piece has one voice: hit again, what was left of the last one goes (a roll would pile up a cymbal six times). The two cymbals of the hi-hat close on each other */
+    const hat = k === "hat" || k === "open", one = hat ? "hat" : k; if (LIVE[one]) LIVE[one].choke(hat ? 0.012 : 0.05); LIVE[one] = v;
+    s.start(); if (gone) end(gone, t0 + RING);
+  };
+  if (ctx.state === "running") go(); else { const at = performance.now(); ctx.resume().then(() => { if (performance.now() - at < LATE) go(); }).catch(() => {}); }   /* (hits from while it was asleep do not all sound together when it wakes) */
   return v;
 };
 
@@ -177,16 +165,17 @@ const strike = (n, alt, vol = 1) => {
 };
 let push = 0; const played = new Set();
 const press = (who, n, alt) => { const o = held.get(who); if (o && o.n === n) return; if (o) lift(who); const p = kit && kit.pieces[n]; if (!p || !p.code) { held.set(who, { n: -1 }); return; } const v = strike(n, alt); p.held++; held.set(who, { n, v, p }); };
-const lift = (who) => { const o = held.get(who); if (!o) return; held.delete(who); if (o.p) { o.p.held = Math.max(0, o.p.held - 1); if (o.p.m && o.v) o.v.stop(0.09); dirty = true; } };
+const lift = (who) => { const o = held.get(who); if (!o) return; held.delete(who); if (o.p) { o.p.held = Math.max(0, o.p.held - 1); if (o.p.m && o.v) o.v.stop(0.12); dirty = true; } };
 function let_all() { [...held.keys()].forEach(lift); }
 
 const under = (e) => { const r = cv.getBoundingClientRect(), s = (W + 2 * M) / r.width, x = (e.clientX - r.left) * s - M, y = (e.clientY - r.top) * ((H + 2 * M) / r.height) - M;
   const c = Math.floor(x / kit.cw), q = Math.floor(y / kit.ch); if (c < 0 || q < 0 || c >= kit.cols || q >= kit.rows) return -1; let n = kit.ids[q * kit.cols + c];
   if (n < 0 && kind === "drums") { let bd = 26; kit.pieces.forEach((p, i) => { const d = Math.hypot((x - p.c[0]) / 1.5, y - p.c[1]); if (d < bd) { bd = d; n = i; } }); }   /* (a finger beside a cymbal still hits it) */
   return n; };
-box.addEventListener("pointerdown", (e) => { if (!kit || e.button) return; const n = under(e); if (n < 0) return; if (e.pointerType === "mouse") e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (x) {} press(e.pointerId, n); });
-box.addEventListener("pointermove", (e) => { if (!kit) return; if (held.has(e.pointerId)) { if (kind === "keys") { const n = under(e); if (n >= 0) press(e.pointerId, n); } } else if (e.pointerType === "mouse") box.style.cursor = kit.pieces[under(e)] && kit.pieces[under(e)].code ? "pointer" : ""; });
-for (const k of ["pointerup", "pointercancel", "lostpointercapture"]) box.addEventListener(k, (e) => lift(e.pointerId));
+const spot = (e) => { const o = held.get(e.pointerId); if (o) { o.x = e.clientX; o.y = e.clientY; } };   /* where the finger was when it hit: resting on the edge of a key, it trembles, and the two would sound in turns */
+box.addEventListener("pointerdown", (e) => { if (!kit || e.button) return; const n = under(e); if (n < 0) return; if (e.pointerType === "mouse") e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (x) {} press(e.pointerId, n); spot(e); });
+box.addEventListener("pointermove", (e) => { if (!kit) return; if (held.has(e.pointerId)) { if (kind === "keys") { const n = under(e), o = held.get(e.pointerId); if (n < 0 || n === o.n) return; if (o.x !== undefined && Math.hypot(e.clientX - o.x, e.clientY - o.y) < 7) return; press(e.pointerId, n); spot(e); } } else if (e.pointerType === "mouse") box.style.cursor = kit.pieces[under(e)] && kit.pieces[under(e)].code ? "pointer" : ""; });
+for (const k of ["pointerup", "pointercancel", "lostpointercapture"]) box.addEventListener(k, (e) => { lift(e.pointerId); unlock(); });
 box.addEventListener("click", (e) => { const b = e.target.closest(".band__k"); if (b && e.detail === 0) { press("tab", +b.dataset.n); setTimeout(() => lift("tab"), 260); } });
 box.addEventListener("touchmove", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 addEventListener("keydown", (e) => {
@@ -200,16 +189,10 @@ addEventListener("keyup", (e) => lift("k" + e.code)); addEventListener("blur", l
 /* from one instrument to the other: what is there comes apart and its characters build the next one */
 const pick = (k) => {
   if (k === kind || morph || !names[k]) return; let_all(); const was = kit; kind = k; root.querySelectorAll("[data-inst]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.inst === k)));
-  if (!was) { job = null; return; } kit = SETS[k] || (SETS[k] = trace(k)); RINGS.length = 0; warm(); buttons(); dirty = true;
+  if (!was) { job = null; return; } kit = SETS[k] || (SETS[k] = trace(k)); RINGS.length = 0; buttons(); dirty = true;
   if (!reduced) { const a = was.cells, b = kit.cells, n = Math.max(a.length, b.length) / 2, q = []; for (let i = 0; i < n; i++) { const u = ((i * 7919) % (a.length / 2)) * 2, v = ((i * 6101) % (b.length / 2)) * 2; q.push([a[u], a[u + 1], b[v], b[v + 1], Math.random() * 0.35, (Math.random() - 0.5) * 220, (Math.random() - 0.7) * 190, (Math.random() * CH.length) | 0, Math.random() < 0.22 ? 1 : 0]); } morph = { q, was, c: 0 }; root.classList.add("is-turning"); }
 };
 root.querySelector(".band__t").addEventListener("click", (e) => { const b = e.target.closest("[data-inst]"); if (b) pick(b.dataset.inst); });
-
-/* the sounds are worked out ahead, one at a time, when the page has nothing to do */
-WHITE.concat(BLACK).forEach(([, m]) => { MAKE["n" + m] = string(m); });
-const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 60);
-let warming = false;
-const warm = () => { if (warming) return; const l = (kind === "drums" ? Object.keys(DRUM) : WHITE.concat(BLACK).map((q) => "n" + q[1])).filter((k) => !PCM[k]); if (!l.length) return; warming = true; const go = () => { if (!NK.FLAT && (B.fly || (NK.scroll && Math.abs(NK.scroll.vel) > 20))) { setTimeout(() => idle(go), 300); return; } pcm(l[0]); warming = false; warm(); }; idle(go); };   /* (never in a trip or a scroll: a cymbal takes a tenth of a second on a phone) */
 
 /* ───────── a frame ───────── */
 const draw = (dt) => {
@@ -236,7 +219,7 @@ let was = false, chk = 0;
 NK.onFrame((t, dt) => {
   if (push > 0.0005) { const d = push * (1 - Math.exp(-dt * 7)); push -= d; B.hph += d; }
   const on = NK.play.at(root) || (!!root.closest(".it") && root.closest(".it").style.visibility !== "hidden" && B.at === "about"); if (!on) { if (was) let_all(); was = false; if (!kit && B.at === "about" && !B.fly) { if (!job && t - chk > 0.4) { chk = t; size(); } if (NK.turn(2, 0)) step(4); } return; }   /* (on the way to it: it is made ready) */
-  if (!was || t - chk > 0.6) { chk = t; size(); if (!was) warm(); was = true; } step(6); if (!kit || !dirty) return; dirty = draw(dt);
+  if (!was || t - chk > 0.6) { chk = t; size(); was = true; } step(6); if (!kit || !dirty) return; dirty = draw(dt);
 });
 const relabel = () => { if (kit) buttons(); }; I.onLang(relabel);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in SETS) delete SETS[k]; W = 0; });

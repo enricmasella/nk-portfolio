@@ -23,7 +23,7 @@ const at = (el) => {
 const free = (e) => !e.ctrlKey && !e.metaKey && !e.altKey && !document.documentElement.classList.contains("term-on") && !document.querySelector("dialog[open]") && !(e.target.closest && e.target.closest("input,textarea,select,[contenteditable]"));
 NK.play = { band, duel, at, free };
 
-const bring = () => { load("band").catch(() => {}); load("duel").catch(() => {}); };
+const bring = () => { load("band-sound").then(() => load("band")).catch(() => {}); load("duel").catch(() => {}); };
 /* the ways straight to them, from the first stop of "about" */
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-go]"); if (!b) return; bring();
@@ -34,7 +34,7 @@ let going = null;
 NK.onFrame(() => { if (going && at(going.firstElementChild)) { going.focus({ preventScroll: true }); going = null; } });
 let t0 = 0;
 NK.onFrame((t) => {
-  if (asked.band && asked.duel || t - t0 < 0.4) return; t0 = t;
+  if (asked["band-sound"] && asked.band && asked.duel || t - t0 < 0.4) return; t0 = t;
   if (NK.FLAT ? [...document.querySelectorAll("[data-band],[data-duel]")].some((e) => { const r = e.getBoundingClientRect(); return r.height && r.top < NK.VH * 2; }) : NK.stage && NK.stage.name === "exp" && NK.B.at === "about" && !NK.B.fly && NK.scroll && NK.scroll.p > 0.2) bring();
 });
 })();
