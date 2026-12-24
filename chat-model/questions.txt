@@ -1978,3 +1978,57 @@ Did you use a template for this portfolio or write it yourself?
 [a qué viene/por qué elegiste/de dónde te vino] [lo del ajedrez/hacer una web de ajedrez] | juegas al ajedrez
 # chess.size
 [cuánto contenido/cuántas lecciones/cuántas aperturas/qué cursos] [tiene/hay en] [nk_chess/la web de ajedrez] | [cuánto cuesta/es de pago/hace falta cuenta en] nk_chess
+# about
+Me ha salido tu página en Google, ¿tú quién eres exactamente? | Expliqueu-me qui és el propietari d'aquest portfolio | My colleague sent me this link. Who is this guy?
+# projects
+¿Hay algo que hayas publicado y que la gente esté usando? | Tens cap treball acabat que pugui obrir des del mòbil? | What's the most impressive thing in your portfolio?
+# project:snap
+No entiendo bien lo de SnapRoulette, ¿de qué va el juego?
+# avail
+Llevo una asociación de vecinos sin presupuesto grande, ¿nos montarías algo sencillo? | El meu cunyat té un taller mecànic i vol sortir a internet, li portaries tu? | Do you take on small freelance gigs on the side?
+# strong
+¿Qué te diría alguien que ha trabajado contigo codo con codo? | Com et comportes quan et donen una feina que no has fet mai?
+# study
+¿Te has sacado una carrera o vas por la vía de los ciclos?
+# skills
+¿Con qué te sientes más suelto, con PHP o con JavaScript? | Would you be able to set up a server and deploy an app on it?
+# hobbies
+¿Haces algo por las tardes que no tenga que ver con el ordenador?
+# private
+¿Aceptarías menos sueldo a cambio de teletrabajo? | Agafaries menys vacances si la feina ho demanés? | Are you willing to relocate to Berlin?
+# none
+¿A qué hora cierra el supermercado? | Quina recepta em proposes per a un pastís de formatge? | Who painted the ceiling of the Sistine Chapel?
+# project:chess
+De què va la plataforma d'escacs que vas muntar?
+# next
+Un cop tinguis el títol, quina és la idea?
+# job
+Quina ha estat la teva primera experiència com a desenvolupador?
+# ai
+Creus que programes tu o més aviat la IA?
+# project:nko
+What is NKo supposed to be?
+# langs
+Would you be fine doing the interview in English?
+# contact
+I want to invite you to an interview, how do I reach you?
+# pkc.hard
+Which part of your work turned out to be the biggest headache?
+# next
+[cuando/una vez que/en cuanto] [acabes/termines/te gradúes/tengas el título/salgas de clase], [qué/qué harás/qué piensas hacer/cuál es el plan/qué viene/hacia dónde tiras] | [y después de/pasado] [daw/las prácticas/este curso/el ciclo], [qué/qué toca/cuál es la idea] | tienes pensado [seguir estudiando/montar algo propio/irte a una empresa/hacer otro ciclo] | [cuál es el siguiente paso/qué sigue/qué es lo próximo] [para ti/en tu carrera/] | [ambiciones/metas/planes/objetivos] [para este año/a largo plazo/profesionales] | [sabes ya/tienes claro] [lo que quieres hacer/a dónde quieres llegar/en qué quieres trabajar] | te gustaría [especializarte/liderar un equipo/trabajar en videojuegos/tener tu propia empresa]
+quan [acabis/tinguis el diploma/surtis de l'institut/et graduïs], [què faràs/què tens pensat/cap on aniràs/quin és el pla] | [i després de/passat] [daw/les pràctiques/aquest curs/el cicle], [què/què toca/què ve] | [quin és el següent pas/què ve ara/què és el proper] [per a tu/en la teva carrera/] | tens [ambicions/metes/plans/objectius] [per aquest any/a llarg termini/professionals] | [saps ja/tens clar] [què vols fer/on vols arribar/de què vols treballar]
+# strong
+[pon/dame] un ejemplo de [un problema que resolviste/cuando te equivocaste/tu forma de trabajar] | [eres/te consideras] [puntual/responsable/constante/organizado/autodidacta/perfeccionista] | [qué tal/cómo] [trabajas en equipo/llevas las críticas/encajas los errores/te comunicas] | [cumples/llegas a] [los plazos/las fechas] | [qué/cuáles] son tus [mejores cualidades/puntos débiles/virtudes] | [me puedo fiar/puedo confiar] [de ti/en ti] [para un proyecto serio/si te doy responsabilidad/]
+[posa'm/dona'm] un exemple de [un problema que vas resoldre/quan et vas equivocar/la teva manera de treballar] | [ets/et consideres] [puntual/responsable/constant/organitzat/autodidacta/perfeccionista] | com [treballes en equip/portes les crítiques/encaixes els errors/et comuniques] | [compleixes/arribes a] [els terminis/les dates]
+# about
+[explicadme/contadme/decidme] [quién es el autor/de quién es esta web/quién es nk] | [en pocas palabras/resumiendo/rápido], [quién eres/qué haces/a qué te dedicas] | [no te conozco/nunca he oído hablar de ti], [quién eres/cuéntame] | nk, [quién eres/qué haces/explícate]
+# avail
+[mi primo/un amigo/mi madre/mi empresa/el club] [quiere una web/necesita una página/busca un informático], [te paso el contacto/podrías ser tú/lo cogerías/te animas] | [presupuesto pequeño/poco dinero], [harías igual una web/te vale/te interesa] | [sigues/estás] [buscando algo/libre/abierto a ofertas/con hueco] [este invierno/en enero/ahora/] | [hay sitio/tienes hueco] en tu agenda para [un encargo/otro proyecto/una web]
+# projects
+[qué se puede/qué puedo] [abrir/probar/ver/usar] [de lo tuyo/que hayas hecho tú] [ahora/desde el móvil/online] | [enumera/lista/repasa] [tus proyectos/lo que has hecho/tus webs] | lo [mejor/más difícil/más divertido/más útil] que has [programado/hecho/publicado]
+# job
+[primer/último] [empleo/trabajo/contrato] [como programador/que tuviste/en informática] | [qué experiencia/qué recorrido/qué bagaje] [traes/tienes/aportas] | [vienes de/has estado en] [alguna empresa/otro trabajo/una agencia]
+# private
+[harías/aceptarías/te parecería bien] [horas extra/guardias/menos vacaciones/un sueldo bajo/un contrato de tres meses/viajar cada semana/cambiar de ciudad] | [cuántas horas/qué horario/qué días] [puedes trabajar/prefieres/tienes libre] | [qué condiciones/qué sueldo/qué contrato] [pides/buscas/esperas]
+# contact
+[quiero/queremos/me gustaría] [citarte/invitarte/llamarte] [a una entrevista/para hablar/a una reunión], [cómo te aviso/dónde te escribo/a qué correo] | [te puedo/puedo] [mandar un whatsapp/llamar/escribir] | [respondes/contestas] [rápido/los correos]
