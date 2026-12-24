@@ -81,3 +81,20 @@ html.tall.hs .it--pd .btn{min-height:40px}
 .chips{gap:4px 20px}
 .chips .chip{border:0;padding:0;font-size:14px;line-height:1.7;letter-spacing:0;color:#fff}
 .chips .chip--x{color:var(--steel4)}
+
+/* the switch of the sound (js/sound.js): one, the same on the three pages. A speaker of square points: crossed out while it is off, its two waves in red when it is on */
+.snd{position:relative;display:inline-grid;place-items:center;align-self:stretch;min-width:34px;min-height:24px;padding:0 8px;background:none;border:0;color:var(--steel4);cursor:pointer;transition:color .2s}
+.snd::after{content:"";position:absolute;inset:-10px -3px}
+.snd:is(:hover,:focus-visible){color:#fff}
+.snd svg{display:block;overflow:visible}
+.snd[aria-pressed=true]{color:#fff}
+.snd:not([aria-pressed=true]) :is(.snd__1,.snd__2),.snd[aria-pressed=true] .snd__x{display:none}
+.snd :is(.snd__1,.snd__2){fill:var(--red)}
+.snd[aria-busy=true] .snd__1{animation:snd .6s steps(1) infinite}
+.snd[aria-busy=true] .snd__2{animation:snd .6s .3s steps(1) infinite}
+@keyframes snd{50%{opacity:.15}}
+html.tall .hud-r .snd{position:absolute;right:0;top:100%;height:32px;margin-top:4px}   /* (a phone upright: the top bar is full, so it goes under the languages) */
+@media (max-width:420px){.top__r{gap:6px}.top__r .snd{min-width:26px;padding:0 5px}}
+@media (max-width:389px){.top__in{column-gap:4px}.top__r{gap:4px}.top__r .snd{min-width:20px;padding:0 2px}.top__r .lang button{padding-inline:.45em}.top__r .full{padding-inline:.6em}}
+.snd--nf{position:fixed;z-index:8;top:max(14px,env(safe-area-inset-top,0px));right:16px;min-height:44px}
+@media (prefers-reduced-motion:reduce){.snd[aria-busy=true] :is(.snd__1,.snd__2){animation:none}}

@@ -140,7 +140,7 @@ NK.boot(async () => {
     if (instant || reduced) { B.camOv = null; B.setPlan(key); NK.goto(0, true); arrived(key, false); return; }
     const p = v3(B.cam3), dst = B.view(key);
     B.fly = { key, from: B.at || "hub", p, v: { x: 0, y: 0, z: 0 }, g: v3(p), dst, d0: Math.max(1, len3(dst, p)), k: 0, e: 0, end: 0, t0: performance.now(), kb: lastKey > lastPtr, src: objNow(B.at) };
-    B.camOv = p.z; html.classList.add("stage-lock"); B.sysHov = null; html.style.cursor = "";
+    B.camOv = p.z; html.classList.add("stage-lock"); B.sysHov = null; html.style.cursor = ""; if (NK.sfx) NK.sfx.trip(key === "hub" ? -1 : 1, 1600);
   };
   /* key: a world, or "hero" (the start). In the middle of a trip: the screen you came from is the same way backwards; any other starts from the grains as they are now.
      cams: where the camera of each screen stands, so its words stay in their place while the stars go by; old: words still going out from a trip that was turned aside */
@@ -1529,7 +1529,7 @@ NK.boot(async () => {
     }
     if (live) {
       const near = B.hubK > 0.5 && !B.fly, ptr = near && !NK.touch && !m.touch && m.moved ? sysAt(m.x, m.y) : null, ae = document.activeElement, fk = near && ae && ae.dataset && ae.dataset.fly ? ae.dataset.fly : null, sh = ptr || fk;
-      if (sh !== B.sysHov) { B.sysHov = sh; sysBtns.forEach((b) => b.classList.toggle("on", b.dataset.fly === sh)); }
+      if (sh !== B.sysHov) { if (sh && NK.sfx) NK.sfx.play("hover"); B.sysHov = sh; sysBtns.forEach((b) => b.classList.toggle("on", b.dataset.fly === sh)); }
       if (!!ptr !== sysCur) { sysCur = !!ptr; html.style.cursor = ptr ? "pointer" : ""; }
     }
     if (live) { const po = (50 + m.nx * (tall ? 2 : 3)).toFixed(2) + "% " + (50 + m.ny * (tall ? 2 : 3)).toFixed(2) + "%"; if (po !== porW) { porW = po; view.style.perspectiveOrigin = po; } }
