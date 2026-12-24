@@ -1,4 +1,5 @@
 /* Chat mode: a line to write on and the answers over it, nothing else. Every answer is the site's own words and data (tools.js, translations.js): nothing is made up.
+   The one who answers is ???, not Enric: it has no other name, and speaks of Enric in the third person (`him`).
    What you type is understood by a small model that runs in your browser (js/ask.js): it says which answer fits, and when it is not sure, it answers the likeliest and offers the others.
    Until it has loaded, or where it cannot, the words of the question decide (Spanish, Catalan, English). What is typed never leaves the page and is only ever shown as text.
    The line is a string made of characters (`Line`): it moves where you type, a red pulse runs along it while the answer comes, and it is what ??? falls into on the way in (`fall`, js/stage.js). */
@@ -7,6 +8,8 @@
 const I = window.NK_I18N, NK = window.NK, D = window.NK_DATA;
 if (!I || !NK || !D || !NK.tool) return;
 const t = (k, v) => I.t(k, v);
+/* a text of the site as ??? would say it: the site's are Enric's words ("I built..."), and those that need it have a second version (chat.him.*, translations.js) */
+const him = (k) => t(Object.hasOwn(I.dict.en, "chat.him." + k) ? "chat.him." + k : k);
 const $ = (s, r = document) => r.querySelector(s), { clamp, lerp, smooth, reduced } = NK;
 
 /* ───────── which tool a question asks for ───────── */
@@ -15,7 +18,7 @@ const W = (s) => s.split(" ");
 const PROJ = { pkc: W("pkc protecsol karting kart carreras curses races"), chess: W("chess ajedrez escacs nk_chess nkchess"), uni: W("uni pau selectividad selectivitat universidad universitat university"), snap: W("snap snaproulette roulette ruleta"), nko: W("nko mascota mascotas mascotes pet pets tamagotchi") };
 const INTENTS = [
   ["cv", W("cv curriculum curriculo resume")],
-  ["contact", W("contact contacto contacte contactar contactarte contactarlo email mail correo correu linkedin github instagram hire contratar contratarte contractar escribir escribirte escriure escriuret write reach telefono phone")],
+  ["contact", W("contact contacto contacte contactar contactarte contactarlo contactarle email mail correo correu linkedin github instagram hire contratar contratarte contratarlo contratarle contractar escribir escribirte escribirle escriure escriuret write reach telefono phone")],
   ["avail", W("practicas practiques internship internships intern disponible available availability disponibilidad disponibilitat becario busca buscas buscando busques looking job jobs empleo freelance")],
   ["skills", W("stack skill skills habilidad habilidades habilitats tecnologia tecnologias tecnologies technology technologies tech sabes saps know php react typescript javascript docker programming programacion programacio frameworks framework lenguajes llenguatges herramientas eines tools")],
   ["langs", W("idioma idiomas idiomes languages language ingles english angles catalan castellano espanol spanish hablas parles speak")],
@@ -31,9 +34,15 @@ const intent = (q) => {
 };
 
 /* ───────── what else a message can be: a laugh, thanks, its name ───────── */
+/* who ??? is: asked of whoever answers, not of Enric (naming Enric, or asking for a CV's sort of profile, is asking about Enric) */
+const isMe = (q) => {
+  const f = fold(q); if (/\b(enric|masella|nk|perfil|profile|entrevista|interview)\b/.test(f)) return false;
+  return /\b(como te llamas|com et dius|tu nombre|el teu nom|your name|who (are|r) (you|u)|quien eres|qui ets|(sobre|de) (ti|tu)$|about (you|yourself)$|presentate|presenta t|introduce yourself|describete|descriu te|describe yourself)\b|^(y |i |and )?(tu |pero |but )*(que eres|que ets|what are you)( tu)?$/.test(f);
+};
 const special = (q) => {
   const f = fold(q);
-  if (/(^|\s)(como|com) (te llamas|et dius)|tu nombre|el teu nom|your name|who are you|what are you|quien eres|qui ets|que eres|que ets/.test(f)) return "about";
+  if (/\b(eres|ets|are you|hablo con|parlo amb|talking to)\b.*\b(ia|ai|bot|robot|maquina|machine|persona|person|humano|huma|human|chatgpt|gpt)\b/.test(f)) return "bot";
+  if (isMe(q)) return "me";
   if (/(^|\s)(j[aeij]){2,}|(^|\s)(ha){2,}|(^|\s)(he){2,}|\blol\b|\bxd+\b|\blmao\b/.test(f)) return "hi";
   if (/\b(gracias|gracies|thanks|thank you|thx|merci)\b/.test(f)) return "thanks";
   return null;
@@ -52,16 +61,17 @@ const TELL = {
 const answer = (it) => {
   switch (it.kind) {
     case "projects": return { p: [t("chat.r.projects", { n: D.projects.length, live: D.projects.filter((q) => q.live).length })], cards: NK.tool("list_projects").map(projCard), view: "projects" };
-    case "project": { const p = NK.tool("get_project", { id: it.id }); return { p: [p.name, p.summary], cards: [projCard(p)], view: "project", id: it.id }; }
+    case "project": { const p = NK.tool("get_project", { id: it.id }); return { p: [p.name, him("proj." + p.id + ".summary")], cards: [projCard(p)], view: "project", id: it.id }; }
     case "skills": return { p: [t("chat.r.skills")], view: "skills" };
     case "contact": { const c = NK.tool("get_contact"); return { p: [t("chat.r.contact")], cards: [a(c.email, "mailto:" + c.email), a("linkedin", c.linkedin), a("github", c.github)], view: "contact" }; }
     case "cv": return { p: [t("chat.r.cv")], cards: [a(t("common.cv"), NK.tool("get_contact").cv, true)], view: "cv" };
     case "avail": return { p: [t("chat.r.avail", { what: NK.tool("get_profile").availability })], view: "avail" };
     case "langs": return { p: [t("chat.r.langs")], view: "langs" };
-    case "about": return { p: [NK.tool("get_profile").about], view: "about" };
+    case "about": return { p: [him("about.me.lead")], view: "about" };
     case "hi": return { p: [t("chat.r.hi")] };
     case "thanks": return { p: [t("chat.r.thanks")] };
-    case "bot": return { p: [t("chat.r.bot")] };
+    case "me": return { p: [t("chat.r.me")] };
+    case "bot": return { p: [t("chat.r.bot"), t("chat.r.bot.how")] };
     case "private": return { p: [t("chat.r.private")], view: "mail" };
     case "job": return { p: [t("chat.r.job")], view: "job" };
     case "ai": return { p: [t("chat.r.ai"), D.skills.worked.find(([k]) => k === "skills.cat.ai")[1].join(", ")] };
@@ -69,7 +79,7 @@ const answer = (it) => {
     case "site": return { p: [t("chat.r.site")], cards: [a(t("proj.code"), D.github + "/nk-portfolio")] };
     case "tech": { const say = ["", ".new", ".no"].map((k, i) => (it.has[i].length ? t("chat.r.tech" + k, { x: new Intl.ListFormat(I.getLang()).format(it.has[i]) }) : "")).filter(Boolean); return { p: say, view: it.has[0].length ? "tech" : "skills", has: it.has[0] }; }
     case "stack": { const p = NK.tool("get_project", { id: it.id }); return { p: [t("chat.r.stack", { name: p.name }), p.stack.join(", ")], cards: [projCard(p)] }; }
-    case "tell": { const id = it.id.split(".")[0]; return { p: TELL[it.id].map((k) => t(k)), cards: isProj(id) ? [projCard(NK.tool("get_project", { id }))] : [] }; }
+    case "tell": { const id = it.id.split(".")[0]; return { p: TELL[it.id].map(him), cards: isProj(id) ? [projCard(NK.tool("get_project", { id }))] : [] }; }
     case "maybe": return { p: [t("chat.r.maybe")], view: "maybe", of: it.of };
     default: return { p: [t("chat.r.none")] };
   }
@@ -84,7 +94,7 @@ const techs = (q) => {
   for (const [w, x, i] of names) if (f.includes(" " + w + " ")) { has[i].add(x); f = f.replaceAll(" " + w + " ", "  "); }
   return has.some((s) => s.size) ? has.map((s) => [...s]) : null;
 };
-const reply = (q) => { const it = intent(q), k = special(q); return it && !(k === "about" && it.kind === "about") ? it : k ? { kind: k } : null; };
+const reply = (q) => { const it = intent(q), k = special(q); return it && !((k === "me" || k === "bot") && it.kind === "about") ? it : k ? { kind: k } : null; };
 
 /* ───────── the topics: which ones you have asked about, and the questions offered next ───────── */
 const TOPICS = ["projects"].concat(D.projects.map((p) => p.id), ["skills", "avail", "about", "contact", "cv"]);
@@ -100,15 +110,16 @@ const itOf = (s) => (isProj(s) ? { kind: "project", id: s } : stackOf(s) ? { kin
 /* up to three: after the projects, the projects themselves; then what is left; and when all is asked, the ones worth reading again */
 const choices = () => {
   const left = TOPICS.filter((s) => !asked.has(s)), projs = left.filter(isProj), rest = left.filter((s) => !isProj(s));
+  const first = lastTopic === "me" ? left.filter((s) => s === "about") : [];   /* (it has said who it is: now, who Enric is) */
   const order = lastTopic === "projects" || isProj(lastTopic) ? projs.concat(rest) : asked.has("projects") || !rest.length ? rest.concat(projs) : rest;
-  return order.concat(["contact", "cv", "projects", "skills"].filter((s) => asked.has(s) && s !== lastTopic)).slice(0, 3);
+  return [...new Set(first.concat(order, ["contact", "cv", "projects", "skills"].filter((s) => asked.has(s) && s !== lastTopic)))].slice(0, 3);
 };
 
 /* ───────── what you typed: the model, if it is there; if not, the words ───────── */
 const understand = async (q) => {
   const id = (s) => s.replace(/^project:/, ""), named = (it, is) => { const has = is && techs(q); return has ? { kind: "tech", has } : it; };
   try {
-    if (NK.ask && NK.ask.ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); const of = offer && offer.map(id); return named(!offer ? itOf(id(topic)) : topic ? { ...itOf(id(topic)), or: of } : { kind: "maybe", of }, offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
+    if (NK.ask && NK.ask.ready) { const { topic, offer } = NK.ask.choose(await NK.ask.about(q)); if (["about", "hi", "none"].includes(topic || offer[0]) && isMe(q)) return { kind: "me" }; const of = offer && offer.map(id); return named(!offer ? itOf(id(topic)) : topic ? { ...itOf(id(topic)), or: of } : { kind: "maybe", of }, offer || topic === "skills"); }   /* (in doubt, but it names a technology: that is what it asks about) */
   } catch (e) { /* (the words, then) */ }
   const it = reply(q) || { kind: "none" }; return named(it, it.kind === "skills");
 };
@@ -140,10 +151,10 @@ const VIEW = {
   contact: () => { const c = NK.tool("get_contact"); return [mail(), links([a("linkedin", c.linkedin), a("github", c.github), a("instagram", c.instagram), a(t("common.cv"), c.cv, true)])]; },
   cv: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")], [t("simple.k.langs"), t("simple.v.langs")]]), links([a(t("common.cv"), c.cv, true)])]; },
   avail: () => { const c = NK.tool("get_contact"); return [rows("", [[t("simple.k.base"), t("common.location")], [t("simple.k.study"), t("simple.v.study")], [t("simple.k.seek"), t("about.seek")]]), mail(), links([a(t("common.cv"), c.cv, true)])]; },
-  about: () => [rows("", ["f1", "f2", "f3"].map((k) => [t("about.me." + k + ".label"), t("about.me." + k)]).concat([[t("simple.k.study"), t("simple.v.study")]]))],
+  about: () => [rows("", ["f1", "f2", "f3"].map((k) => [t("about.me." + k + ".label"), him("about.me." + k)]).concat([[t("simple.k.study"), t("simple.v.study")]]))],
   langs: () => [rows("", [[t("simple.k.langs"), t("simple.v.langs")]])],
   mail: () => [mail()],
-  job: () => [rows("", D.jobs.map((j) => [j.name, t("about.job." + j.id)]))],
+  job: () => [rows("", D.jobs.map((j) => [j.name, him("about.job." + j.id)]))],
   maybe: (r) => { const d = el("div", "chatx__maybe"); r.of.forEach((s) => { const b = el("button", "", labelOf(s)); b.type = "button"; b.dataset.s = s; d.appendChild(b); }); return [d]; }
 };
 
@@ -238,7 +249,7 @@ const ask = async (q, topic) => {
   turn.el.style.minHeight = log.clientHeight + "px"; if (turns.length > 1) turns[turns.length - 2].el.style.minHeight = "";   /* (the last question always gets to the top, with its answer under it) */
   log.scrollTo({ top: turn.el.offsetTop, behavior: reduced ? "auto" : "smooth" }); if (NK.sfx) NK.sfx.play("pluck"); for (let i = 1; i < 6; i++) Line.hit((Line.w * i) / 6, i % 2 ? -2.2 : 2.2, true); Line.think(true);
   const [it] = await Promise.all([topic ? itOf(topic) : understand(q), wait(520)]); if (my !== visit) return;
-  turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; }
+  turn.it = it; const s = topicOf(it); if (s) { asked.add(s); lastTopic = s; } else if (it.kind === "me" || it.kind === "bot") lastTopic = "me";
   const e = (turn.a = make(full(it))); turn.el.appendChild(e); Line.think(false); drawSug(); over(); await typeOut(e); if (my !== visit) return;
   busy = false; form.classList.remove("is-busy"); over();
 };
