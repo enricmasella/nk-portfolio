@@ -52,10 +52,11 @@
   NK.boot(() => {
     try { history.scrollRestoration = "manual"; } catch (e) {}   /* (the site places its own camera: a step back must not put back the scroll the browser saved for it, which undid the × of a project) */
     const first = parse(location.hash); if (first.includes("/")) wantProj = projIx(first.split("/")[1]);
+    if (NK.FLAT && wantProj >= 0) B.ringCur = wantProj;   /* (the flat page has no ring to say which project is open: the address keeps the one it came with) */
     cur = place(); try { history.replaceState(st(cur === null ? first : cur, null), "", url(cur === null ? first : cur)); } catch (e) {}
     NK.onFrame(() => {
       /* a project asked for (by the address, or by back into one): opened once you are in work */
-      if (wantProj >= 0 && B.at === "work" && !B.fly && NK.stage.name === "exp") { const k = wantProj; wantProj = -1; NK.goto(B.workY(k), !popTo); }
+      if (wantProj >= 0 && (NK.FLAT || B.at === "work") && !B.fly && NK.stage.name === "exp") { const k = wantProj; wantProj = -1; NK.goto(B.workY(k), !popTo); }
       const p = place(); if (p === null || p === cur) return;
       if (popTo !== null) {   /* on the way to where back (or forward) asked: nothing new goes in the history */
         if (p === popTo || performance.now() - popT > 8000) { popTo = null; try { history.replaceState(st(p, history.state && history.state.prev), "", url(p)); } catch (e) {} }

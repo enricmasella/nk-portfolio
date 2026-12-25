@@ -70,4 +70,37 @@ for (const page of (await readdir(OUT)).filter((f) => extname(f) === ".html")) {
   }
   await writeFile(join(OUT, page), html);
 }
+
+/* the same pages in Spanish and Catalan, each with an address of its own (vercel.json serves es.html at /es): it is all that Google, or an app that shows a shared link, has to know the language by.
+   Nothing is written twice: the words are the ones of js/translations.js, and each page is the English one with its head and its texts changed. The sitemap lists them all */
+const SITE = "https://nk-dev.site/", LOCALE = { en: "en_GB", es: "es_ES", ca: "ca_ES" };
+const PAGES = {
+  "index.html": { at: { en: "", es: "es", ca: "ca" }, file: (l) => `${l}.html`, title: "meta.title", desc: "meta.description" },
+  "simple.html": { at: { en: "simple.html", es: "simple-es.html", ca: "simple-ca.html" }, file: (l) => `simple-${l}.html`, title: "simple.title", desc: "simple.desc" }
+};
+const win = {}; runInNewContext(await readFile("js/translations.js", "utf8"), { window: win });
+const { dict, LANGS } = win.NK_I18N;
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const swap = (html, what, to) => { if (!what.test(html)) throw new Error("build: not in the page: " + what); return html.replace(what, to); };   /* (a head that changed shape stops the deploy, and not the languages in silence) */
+const hreflangs = (P) => [...LANGS.map((l) => [l, SITE + P.at[l]]), ["x-default", SITE + P.at.en]];
+const CANONICAL = /(<link rel="canonical" href=")[^"]*(">)/;
+for (const [page, P] of Object.entries(PAGES)) {
+  const en = swap(await readFile(join(OUT, page), "utf8"), CANONICAL, (link) => link + hreflangs(P).map(([l, u]) => `\n<link rel="alternate" hreflang="${l}" href="${u}">`).join(""));
+  await writeFile(join(OUT, page), en);
+  for (const l of LANGS.filter((x) => x !== "en")) {
+    const t = dict[l], url = SITE + P.at[l];
+    const head = { description: t[P.desc], "og:url": url, "og:title": t[P.title], "og:description": t[P.desc], "og:locale": LOCALE[l], "og:image": `${SITE}assets/og-${l}.png`, "og:image:alt": t["meta.imageAlt"],
+      "twitter:image": `${SITE}assets/og-${l}.png`, "twitter:title": t[P.title], "twitter:description": t[P.desc] };
+    let html = swap(en, /<html lang="en">/, `<html lang="${l}">`);
+    html = swap(html, CANONICAL, (_, a, b) => a + url + b);
+    html = swap(html, /<title>[^<]*<\/title>/, () => `<title>${esc(t[P.title])}</title>`);
+    html = swap(html, new RegExp(`(<meta property="og:locale:alternate" content=")${LOCALE[l]}`), (_, a) => a + LOCALE.en);
+    for (const [name, v] of Object.entries(head)) html = swap(html, new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(">)`), (_, a, b) => a + esc(v) + b);
+    html = html.replace(/(<[^<>]* data-i18n="([\w.]+)"[^<>]*>)[^<]*(?=<)/g, (all, tag, key) => (t[key] ? tag + esc(t[key]) : all));
+    await writeFile(join(OUT, P.file(l)), html);
+  }
+}
+const entry = (P, l) => `<url><loc>${SITE + P.at[l]}</loc>${hreflangs(P).map(([h, u]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${u}"/>`).join("")}</url>\n`;
+await writeFile(join(OUT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+  Object.values(PAGES).flatMap((P) => LANGS.map((l) => entry(P, l))).join("") + "</urlset>\n");
 console.log(`dist: js + css ${Math.round(before / 1024)} KB -> ${Math.round(after / 1024)} KB`);
