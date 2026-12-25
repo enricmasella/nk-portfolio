@@ -84,6 +84,7 @@ const back = () => {
 };
 const commit = () => {
   if (S.name !== "pick" || X < 1 || tw) return;
+  if (S.mode === "chat" && !NK.chat) { NK.later().then(() => (NK.chat ? commit() : back())); return; }   /* (its code is still on its way: ??? waits in the middle; Escape turns back as always) */
   setName("commit");
   if (S.mode === "chat") { NK.chat.enter(); if (!FLAT) { const i = cards.indexOf(chosen); grains = plates[i].loosen(0.6); } }
   go(2, S.mode === "experience" ? RATE.enter : S.mode === "chat" ? RATE.fall : RATE.commit, arrive);

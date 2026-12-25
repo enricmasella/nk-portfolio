@@ -3,11 +3,28 @@
 "use strict";
 const NK = window.NK, I = NK.I, B = NK.B, $ = NK.$, $$ = NK.$$, root = document.documentElement;
 
+/* What the landing does not need comes after it, so the landing comes sooner: the chat, the terminal, the secrets, the sound and the texts in the languages you are not
+   reading (build.mjs makes those files and names them in NK_LATER; with `npm run dev` there are none, and everything is there from the start).
+   NK.later() asks for whatever is missing and answers when it is in; after a failure, the next call tries again. What needs them waits for it: a press on their buttons
+   is kept and pressed again, and the stage waits in the middle of its way into the chat (js/stage.js) */
+const P = window.NK_LATER || {}, come = {}; let whole = null;
+const ask = (f) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = f; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const bring = (f) => come[f] || (come[f] = ask(f).catch(() => ask(f)).catch(() => { come[f] = whole = null; }));   /* (a phone's network drops one now and then: it is asked for twice before giving up) */
+NK.later = () => whole || (whole = Promise.all([...Object.keys(P.texts || {}).filter((l) => !(window.NK_TEXTS || {})[l]).map((l) => P.texts[l]), ...(P.code ? [P.code] : [])].map(bring)));
+if (P.code) {
+  let kept = null; const press = (b) => { kept = b; NK.later(); };
+  const early = (e) => { const b = e.target.closest && e.target.closest(".hud-term,.snd"); if (b) { e.preventDefault(); e.stopImmediatePropagation(); press(b); } };
+  const slash = (e) => { if (e.key === "/" && !(e.ctrlKey || e.metaKey || e.altKey)) { e.preventDefault(); press($(".hud-term")); } };
+  addEventListener("click", early, true); addEventListener("keydown", slash, true);
+  NK.laterIn = () => { removeEventListener("click", early, true); removeEventListener("keydown", slash, true); if (kept) kept.click(); };   /* (the last line of that file calls it) */
+  try { if (localStorage.getItem("nk:snd") === "1") $(".snd").setAttribute("aria-pressed", "true"); } catch (e) {}   /* (the switch says from the start how you left it) */
+}
+
 const wireLang = () => {
   const box = $("[data-lang-switch]"); if (!box) return;
   box.innerHTML = I.LANGS.map((l) => '<button type="button" data-l="' + l + '" lang="' + l + '"><span>' + l + '</span><span class="sr"> ' + NK.esc(I.LANG_NAMES[l]) + "</span></button>").join("");
   const mark = () => $$("button", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === I.getLang())));
-  box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) I.setLang(b.dataset.l); });
+  box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const l = b.dataset.l, has = () => !P.texts || !P.texts[l] || (window.NK_TEXTS || {})[l]; if (has()) I.setLang(l); else NK.later().then(() => { if (has()) I.setLang(l); }); });
   mark(); I.onLang(mark);
 };
 
@@ -49,6 +66,8 @@ const wireHome = () => $$("[data-home]").forEach((b) => {
   const w = $("span[data-i18n]", b); if (w) b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") NK.scramble(w, { duration: 360 }); });
 });
 
+if (/[?&]mode=chat\b/.test(location.search) || location.hash === "#chat") NK.later();   /* (asked for by its address: straight to the chat) */
+
 (async () => {
   /* round 26 (NK: "un loader real que cargue todos los elementos pesados"): the loader counts the real steps of the build; it only appears if they take a while */
   const boot = $("#boot"), bar = boot && $("[data-bar] b", boot), num = boot && $("[data-n]", boot), N = NK.boots.length + 5; let done = 0;
@@ -71,7 +90,7 @@ const wireHome = () => $$("[data-home]").forEach((b) => {
     (to || $("#main")).focus({ preventScroll: !NK.FLAT });
   });
   NK.openHash();
-  NK.startAt = performance.now(); NK.started = true; root.dataset.ready = "1";
+  NK.startAt = performance.now(); NK.started = true; root.dataset.ready = "1"; NK.later();
   if (root.classList.contains("arrive")) setTimeout(() => root.classList.remove("arrive"), 1700);   /* coming back from simple mode: the scan line has uncovered the hero */
 })();
 })();

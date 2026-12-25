@@ -50,7 +50,7 @@
 <script defer src="js/case.js"></script>
 <script defer src="js/core.js"></script>
 <script defer src="js/solids.js"></script>
-<script defer src="js/tools.js"></script>
+<script defer data-later src="js/tools.js"></script>
 <script defer src="js/play.js"></script>
 <script defer src="js/world.js"></script>
 <script defer src="js/dust.js"></script>
@@ -58,15 +58,15 @@
 <script defer src="js/ring.js"></script>
 <script defer src="js/contact.js"></script>
 <script defer src="js/logo.js"></script>
-<script defer src="js/sound.js"></script>
+<script defer data-later src="js/sound.js"></script>
 <script defer src="js/stage.js"></script>
-<script defer src="js/ask.js"></script>
-<script defer src="js/chat.js"></script>
+<script defer data-later src="js/ask.js"></script>
+<script defer data-later src="js/chat.js"></script>
 <script defer src="js/nav.js"></script>
-<script defer src="js/secrets.js"></script>
-<script defer src="js/term.js"></script>
-<script defer src="js/wreck.js"></script>
-<script defer src="js/eggs.js"></script>
+<script defer data-later src="js/secrets.js"></script>
+<script defer data-later src="js/term.js"></script>
+<script defer data-later src="js/wreck.js"></script>
+<script defer data-later src="js/eggs.js"></script>
 <script defer src="js/compass.js"></script>
 <script defer src="js/main.js"></script>
 <script defer src="js/visits.js"></script>
@@ -151,6 +151,7 @@
   <a class="logo" href="#top" data-i18n-attr="aria-label:hero.logoLabel"><canvas class="logo__cv" aria-hidden="true"></canvas></a>
   <button type="button" class="back-w" data-back-worlds data-i18n-attr="aria-label:back.worlds.aria" aria-label="back to the worlds" aria-keyshortcuts="Escape"><span aria-hidden="true">[</span><span aria-hidden="true">&lt;</span><span data-i18n="sys.head">worlds</span><span aria-hidden="true">]</span></button>
   <div class="hud-r">
+    <button type="button" class="hud-term" data-i18n-attr="aria-label:term.open;title:term.open" aria-label="open the terminal"><span aria-hidden="true">&gt;_</span></button>
     <button type="button" class="snd" data-act="sound" aria-pressed="false" data-i18n-attr="aria-label:snd.btn;title:snd.btn" aria-label="sound"><svg viewBox="0 0 8 6" width="16" height="12" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><path d="M0 2h2V1h1V0h1v6H3V5H2V4H0z"/><path class="snd__x" d="M5 1.5h1v1H5zM7 1.5h1v1H7zM6 2.5h1v1H6zM5 3.5h1v1H5zM7 3.5h1v1H7z"/><path class="snd__1" d="M5 2h1v2H5z"/><path class="snd__2" d="M7 1h1v4H7z"/></svg></button>
     <div class="lang" data-lang-switch role="group" data-i18n-attr="aria-label:a11y.language"></div>
     <div class="hud-x">
