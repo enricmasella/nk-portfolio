@@ -17,11 +17,8 @@
     '<form class="term__line" autocomplete="off"><label class="term__ps" for="term-in"><span>nk@portfolio</span>:~$</label><input id="term-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-attr="aria-label:term.prompt" aria-label="command"></form></div>';
   const el = host.firstChild; document.body.appendChild(el);
   const out = $("#term-out", el), inp = $("#term-in", el), form = $("form", el);
-  /* the >_ button, first in the top bar's right side: on every screen, the landing included */
-  const hr = $(".hud-r");
-  const btn = document.createElement("button"); btn.type = "button"; btn.className = "hud-term"; btn.setAttribute("data-i18n-attr", "aria-label:term.open;title:term.open"); btn.innerHTML = '<span aria-hidden="true">&gt;_</span>';
-  if (hr) hr.insertBefore(btn, hr.firstChild);
-  I.applyDom(el); I.applyDom(btn.parentNode || btn);
+  const btn = $(".hud-term");   /* the >_ button of the top bar, on every screen, the landing included (index.html) */
+  I.applyDom(el);
 
   let opener = null, hist = [], hi = -1;
   const isOpen = () => root.classList.contains("term-on");
