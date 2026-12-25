@@ -1935,6 +1935,7 @@ registerStrings(stringsWorld);
 registerStrings(stringsSimple);
 registerStrings(stringsStage);
 registerStrings(stringsCase);
+registerStrings(window.NK_TEXTS);   // solo en la web publicada: el idioma de la visita, si no es inglés, llega en su propio archivo (build.mjs)
 
 initI18n();
 
