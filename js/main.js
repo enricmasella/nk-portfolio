@@ -84,6 +84,11 @@ if (/[?&]mode=chat\b/.test(location.search) || location.hash === "#chat") NK.lat
   NK.booting = false; clearTimeout(show);
   /* the logo goes to the start: in the landing, the hero; in the experience, the way back to the landing (the camera flies there); in the middle of a transition it does nothing */
   const logo = $(".logo"); if (logo) logo.addEventListener("click", (e) => { e.preventDefault(); const n = NK.stage.name; if (n === "landing") NK.goto(0); else if (n === "exp") NK.stage.home(); else if (n === "pick") NK.stage.back(); });
+  /* "skip to content" goes to what is on the screen: the world you are in, the open project or the chat (as a plain link its #main was one more place for js/nav.js, and it took you out to the landing) */
+  const skip = $(".skip"); if (skip) skip.addEventListener("click", (e) => {
+    e.preventDefault(); const n = NK.stage.name, to = n === "chat" ? $(".chatx__box") : n !== "exp" || NK.FLAT ? null : (B.at === "work" && $('.it--pd[data-k="' + B.ringCur + '"] [data-name]')) || $('[data-head="' + B.at + '"]');
+    (to || $("#main")).focus({ preventScroll: !NK.FLAT });
+  });
   NK.openHash();
   NK.startAt = performance.now(); NK.started = true; root.dataset.ready = "1"; NK.later();
   if (root.classList.contains("arrive")) setTimeout(() => root.classList.remove("arrive"), 1700);   /* coming back from simple mode: the scan line has uncovered the hero */
