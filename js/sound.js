@@ -39,7 +39,7 @@ const boot = () => {
 const wake = () => {
   if (!on || !boot()) return; const all = Promise.all([need(0), need(1)]); if (BUF[0] && BUF[1]) { ground(); return; }
   switches().forEach((b) => b.setAttribute("aria-busy", "true"));
-  need(0).then(() => { if (first) { first = false; play("press"); } }).catch(() => {});
+  need(0).then(() => ctx.resume()).then(() => { if (first) { first = false; play("press"); } }).catch(() => {});   /* (Firefox takes a moment to start: before that nothing sounds) */
   all.then(ground, () => { if (on) set(false, true); }).finally(() => switches().forEach((b) => b.removeAttribute("aria-busy")));   /* (no network: the switch says it is off, and pressing it tries again) */
 };
 let first = false;   /* the press on the switch itself, answered as soon as there is a sound to answer with */

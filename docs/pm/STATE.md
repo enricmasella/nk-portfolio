@@ -48,7 +48,7 @@ Aparte, textos BORRADOR. **Ninguna en curso.**
 2. **El repo de GitHub es público:** `docs/pm/` ya no está en la web, pero ahí se puede leer.
 3. **56 claves de texto BORRADOR** pendientes de NK. → `features/textos-borrador.md`.
 4. **Binarios al PC:** `device_commit_files` los corrompe; pasarlos en base64.
-5. **Datos de contenido sin verificar:** Lighthouse y red real; Safari, Firefox y Android reales.
+5. **Datos de contenido sin verificar:** Lighthouse y red real; Safari e iPhone reales (sus motores, probados el 2026-12-24).
 
 ## Hecho el 2026-12-15 (PM)
 - Creado `docs/pm/`.

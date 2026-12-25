@@ -1698,8 +1698,8 @@ NK.boot(async () => {
       if (!vis) continue; const shw = onTrip ? (it.hero ? heroG : it.w ? wv(it.w) : 1) : 1;
       const ps = tall ? it.pt : NK.short && it.ps ? it.ps : it.pw, firm = (tall || NK.short || NK.touch) && it.w === "skills" ? 0 : 1, w = (1 - Math.min(1, Math.abs(zc) / 900)) * firm, lean = it.lean || (it.hero ? 0.2 : tall ? 0.6 : 1), X = ps[0] * VW + wo.wx - cm.x, Y = ps[1] * VH + Math.sin(To * 0.6 + (it.bobI !== undefined ? it.bobI : it.i) * 1.7) * (it.bobA || 6 * (it.frame ? 1 : 0.7)) * firm + wo.wy - cm.y;
       if (live) it.el.style.transform = "translate(" + ps[2] * 100 + "%,-50%) translate3d(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px," + zc.toFixed(1) + "px) rotateY(" + (ps[3] + m.nx * 7 * w * lean).toFixed(2) + "deg) rotateX(" + (-m.ny * 5 * w * lean).toFixed(2) + "deg)" + (it.k !== 1 ? " scale(" + it.k.toFixed(3) + ")" : "");
-      if (live) { it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 && !onTrip ? "auto" : "none"; }
-      if (dof && live) { const bl = clamp((Math.abs(zc) - 300) / 260) * 4.5, f = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : ""; if (f !== it.blur) { it.blur = f; it.el.style.filter = f; } }
+      if (live) { it.el.style.opacity = op.toFixed(3); it.el.style.pointerEvents = op > 0.6 && Math.abs(zc) < 520 && !onTrip ? "auto" : "none"; const far = op < 0.25; if (far !== it.far) { it.far = far; it.el.classList.toggle("is-far", far); } }   /* (what you can hardly see takes no click: Safari puts a blurred layer in front of the one at your feet, and the chess board, still unseen, took the taps meant for the drums) */
+      if (live && (dof || it.blur)) { const bl = dof ? clamp((Math.abs(zc) - 300) / 260) * 4.5 : 0, f = bl > 0.25 ? "blur(" + bl.toFixed(1) + "px)" : ""; if (f !== it.blur) { it.blur = f; it.el.style.filter = f; } }
       if (it.dc) NK.decode.setGroup(it.el, smooth(-fi * 0.85, -fi * 0.22, zc) * (1 - smooth(60, 380, zc)) * NK.decode.gain * shw);
       if (it.art) it.art.draw(T);
       if (it.title) {

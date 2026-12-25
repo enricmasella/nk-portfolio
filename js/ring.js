@@ -179,7 +179,7 @@ NK.boot(() => {
       if (cur !== cursorOn) { cursorOn = cur; root.style.cursor = cur ? "pointer" : ""; }
       // the ring turns by itself, slower when a zone is under the pointer; with a project open it turns that zone toward its layer (wide) or toward the bottom (tall)
       if (sel >= 0) { const tg = (NK.tall ? E0 : Math.PI + D0) - (sel + 0.5) * SEG, d = ((((tg - spin) % TAU) + TAU * 1.5) % TAU) - Math.PI; spin += d * (1 - Math.exp(-dt * 4.5)); }
-      else if (!reduced) spin += dt * 0.45 * (hovSeg >= 0 ? 0.25 : 1);
+      else if (!reduced) spin += dt * 0.45 * (hovUi >= 0 ? 0 : hovSeg >= 0 ? 0.25 : 1);   /* (a name you point at stays still: it moved on with the ring, out from under the pointer, and the click missed it) */
       if (hv !== lastHv) { lastHv = hv; const h = pi && $("[data-hov]", pi.el); if (h) { const p = D.projects[hv]; h.innerHTML = hv >= 0 ? "&gt; " + esc(p.name.toLowerCase()) + " &middot; " + esc(I.t("proj." + p.id + ".type")) + " &middot; " + esc(p.live ? I.t("hero.p1.live") : I.t("hero.p1.dev")) : "&nbsp;"; } $$(".pdl .rtab").forEach((b) => b.classList.toggle("hov", +b.dataset.k === hv)); }
       if (NK.turn(skipN(), 0)) timed(() => drawRing(T, hv, true));   /* (round 27: the ring takes turn 0; the logo, turn 1) */
     }

@@ -22,7 +22,7 @@
   };
   const ABOUT = ["about.me.label", "about.job.label", "about.go.band", "about.go.duel"];
   const labelOf = (w, k) => (w === "work" ? (k === 0 ? I.t("nav.work") : D.projects[k - 1] ? D.projects[k - 1].name : "") : I.t(ABOUT[k]));
-  let built = "", ys = [], cur = -1, on = false, non = false;
+  let said = "", built = "", ys = [], cur = -1, on = false, non = false;
   const build = (w) => {
     ys = stopsOf(w); const n = ys.length;
     list.innerHTML = ys.map((_, k) => '<li><button type="button" data-stop="' + k + '" aria-label="' + esc(labelOf(w, k)) + '"><i aria-hidden="true"></i></button></li>').join("");
@@ -71,7 +71,7 @@
     }
     /* the way on: at the end of the world (a world of one stop: from the start) */
     const P = w && B.PLANS[w], end = !!P && NEXT[w] && (P.sum < 1 || S.max < 2 || S.y >= S.max - Math.max(8, S.vh * 0.06));
-    if (end) { const t = I.t("compass.next", { world: I.t(NAME[NEXT[w]]).toLowerCase() }); if (nxt.textContent !== t) nxt.textContent = t; }
+    if (end) { const t = I.t("compass.next", { world: I.t(NAME[NEXT[w]]).toLowerCase() }); if (said !== t) { said = t; const c = t.indexOf(":"); nxt.innerHTML = c < 0 ? esc(t) : esc(t.slice(0, c)) + '<span class="nextw__w">' + esc(t.slice(c)) + "</span>"; next.setAttribute("aria-label", t); } }   /* (on a small phone on its side only its first word is seen) */
     if (!!end !== non) { non = !!end; vis(next, non); }
   });
 })();

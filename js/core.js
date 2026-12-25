@@ -360,22 +360,25 @@ NK.scrub = (text, p, tick = 0, lead = 4, pad = " ") => {
   }
   return out;
 };
+/* changes the letters of an element and keeps its text node: Safari drops the click on a button whose text node is replaced between the press and the release, which is what a word that
+   scrambles under the pointer did with textContent */
+NK.write = (el, s) => { const n = el.firstChild; if (n && n.nodeType === 3 && !n.nextSibling) { if (n.data !== s) n.data = s; } else el.textContent = s; };
 /* a word that scrambles and settles (the dock on hover, on click, when its section arrives): noise runs left to right until the real text is left.
    The text is read live (data-i18n), so a language change in mid-run still ends on the right word; a screen reader gets the real word all along. */
 NK.scramble = (el, { duration = 480, delay = 0, hidden = false } = {}) => {
   const text = () => (el.dataset.i18n ? I.t(el.dataset.i18n) : el.dataset.txt || el.textContent);
   const id = (el.__sc = (el.__sc || 0) + 1);
-  if (reduced) { el.textContent = text(); return; }
+  if (reduced) { NK.write(el, text()); return; }
   el.setAttribute("aria-label", text());
   const t0 = performance.now() + delay; let last = -1;
-  const end = () => { el.textContent = text(); el.removeAttribute("aria-label"); };
+  const end = () => { NK.write(el, text()); el.removeAttribute("aria-label"); };
   const step = (now) => {
     if (el.__sc !== id) return;
     const k = (now - t0) / duration, tx = text();
     if (k >= 1) { end(); return; }
     const tick = Math.floor(now / 55);
-    if (k < 0) { if (hidden && last !== -2) { last = -2; el.textContent = "\u00a0".repeat(tx.length); } }
-    else if (tick !== last) { last = tick; el.textContent = NK.scrub(tx, k, tick, 5, hidden ? "\u00a0" : null); }
+    if (k < 0) { if (hidden && last !== -2) { last = -2; NK.write(el, "\u00a0".repeat(tx.length)); } }
+    else if (tick !== last) { last = tick; NK.write(el, NK.scrub(tx, k, tick, 5, hidden ? "\u00a0" : null)); }
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -383,7 +386,7 @@ NK.scramble = (el, { duration = 480, delay = 0, hidden = false } = {}) => {
 NK.decode = (() => {
   const items = []; const norm = (s) => s.replace(/\s+/g, " ").trim();
   /* a heading must not reflow while it decodes: it keeps the width of its finished text */
-  const lock = (it) => { if (it.el.dataset.dc !== "line") return; it.el.style.minWidth = ""; it.el.textContent = it.text; it.el.style.minWidth = Math.ceil(it.el.offsetWidth) + "px"; };
+  const lock = (it) => { if (it.el.dataset.dc !== "line") return; it.el.style.minWidth = ""; NK.write(it.el, it.text); it.el.style.minWidth = Math.ceil(it.el.offsetWidth) + "px"; };
   const say = (it) => { if (it.sr) it.sr.textContent = it.text; else it.el.setAttribute("aria-label", it.text); };
   return {
     gain: 1,
@@ -393,7 +396,7 @@ NK.decode = (() => {
       $$("[data-dc]", scope).forEach((el) => {
         if (el.__dc) return; const text = norm(el.dataset.i18n ? I.t(el.dataset.i18n) : el.textContent); const it = (el.__dc = { el, text, p: -1, tick: -1, sr: null });
         if (!/^H[1-6]$/.test(el.tagName)) { it.sr = document.createElement("span"); it.sr.className = "sr"; el.setAttribute("aria-hidden", "true"); el.after(it.sr); }
-        el.textContent = text; say(it); items.push(it); if (it.el.dataset.dc === "line") { el.style.minWidth = ""; add.push(it); }
+        NK.write(el, text); say(it); items.push(it); if (it.el.dataset.dc === "line") { el.style.minWidth = ""; add.push(it); }
       });
       /* round 26: the widths are read all together, after every text is in (one layout, not one per heading) */
       const ws = add.map((it) => Math.ceil(it.el.offsetWidth)); add.forEach((it, i) => { it.el.style.minWidth = ws[i] + "px"; });
@@ -405,22 +408,22 @@ NK.decode = (() => {
       const tick = Math.floor(now / 70);
       for (let i = 0; i < items.length; i++) {
         const it = items[i], r = it.el.getBoundingClientRect();
-        if (r.bottom < -20 || r.top > vh + 20) { if (it.p !== 0) { it.p = 0; it.el.textContent = NK.scrub(it.text, 0); } continue; }
+        if (r.bottom < -20 || r.top > vh + 20) { if (it.p !== 0) { it.p = 0; NK.write(it.el, NK.scrub(it.text, 0)); } continue; }
         const cy = (r.top + r.bottom) / 2, d = Math.abs(cy - vh / 2) / (vh / 2), p = reduced ? 1 : (1 - smooth(zone, zone + 0.34, d)) * NK.decode.gain;
         if (Math.abs(p - it.p) < 0.004 && (p >= 1 || p <= 0 || it.tick === tick)) continue;
-        it.p = p; it.tick = tick; it.el.textContent = p >= 1 ? it.text : NK.scrub(it.text, p, tick);
+        it.p = p; it.tick = tick; NK.write(it.el, p >= 1 ? it.text : NK.scrub(it.text, p, tick));
       }
     },
     /* every [data-dc] inside an item at the same progress p (0 noise .. 1 text): for scenes that decide by depth */
     setGroup(el0, p) {
       const tick = Math.floor(performance.now() / 70);
-      el0.querySelectorAll("[data-dc]").forEach((el) => { const it = el.__dc; if (!it) return; if (Math.abs(p - it.p) < 0.004 && (p >= 1 || p <= 0 || it.tick === tick)) return; it.p = p; it.tick = tick; el.textContent = p >= 1 ? it.text : NK.scrub(it.text, p, tick); });
+      el0.querySelectorAll("[data-dc]").forEach((el) => { const it = el.__dc; if (!it) return; if (Math.abs(p - it.p) < 0.004 && (p >= 1 || p <= 0 || it.tick === tick)) return; it.p = p; it.tick = tick; NK.write(el, p >= 1 ? it.text : NK.scrub(it.text, p, tick)); });
     },
     /* one-shot decode of a single element (the text it should end as is given) */
     play(el, text, { duration = 900, delay = 0 } = {}) {
-      if (reduced) { el.textContent = text; return; }
-      const t0 = performance.now() + delay; el.textContent = NK.scrub(text, 0);
-      const step = (now) => { const k = (now - t0) / duration; if (k < 0) { requestAnimationFrame(step); return; } if (k >= 1) { el.textContent = text; return; } el.textContent = NK.scrub(text, k, Math.floor(now / 55)); requestAnimationFrame(step); };
+      if (reduced) { NK.write(el, text); return; }
+      const t0 = performance.now() + delay; NK.write(el, NK.scrub(text, 0));
+      const step = (now) => { const k = (now - t0) / duration; if (k < 0) { requestAnimationFrame(step); return; } if (k >= 1) { NK.write(el, text); return; } NK.write(el, NK.scrub(text, k, Math.floor(now / 55))); requestAnimationFrame(step); };
       requestAnimationFrame(step);
     }
   };

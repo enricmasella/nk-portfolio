@@ -61,7 +61,7 @@ La arquitectura que describía (`src/`, `build.mjs`, three.js + Lenis, bloques s
 - **Datos de contacto:** viven en `js/data.js` (email, GitHub, Instagram, LinkedIn y CV). Nota: el 9-nov LinkedIn se omitía; hoy `data.js` lo incluye.
 - **Privacidad:** `docs/avatar-references-PRIVATE/` (fotos de Enric) no se publica nunca.
 - **PKC:** 8 Grandes Premios [D] (confirmado por NK el 2026-12-15; `data.js` ya lo tiene bien).
-- **Sin verificar:** Lighthouse y peso en red real; Safari, Firefox y Android reales.
+- **Sin verificar:** Lighthouse y peso en red real; Safari e iPhone reales.
 
 ## Reparto en pantallas rápidas
 `NK.fastScreen` (core.js) se activa cuando la pantalla va a más de unos 95 Hz. Entonces, en el selector de mundos, el portal y el planeta se dibujan en un fotograma, y los nombres y las estrellas en el siguiente (`SPL` y `onLayer` en `flight.js`); el resto va en todos. A 60 Hz no cambia nada.
@@ -168,6 +168,15 @@ La pantalla que se deja se deshace en granos y esos mismos granos construyen la 
 - **Batería y ajedrez:** se trazan a trozos (`tracing` y `step` en band.js, `ahead` en duel.js) mientras se baja por "sobre mí", no al llegar. Los sonidos se calculan en un worker (`band-sound.js`).
 - **Primera carga:** el código y el retrato se piden con prioridad alta, la portada no baja las capturas de los proyectos (shots.css) y `NK.pause` (core.js) solo cede el paso tras 30 ms de trabajo. Se mide `NK.startAt` con móvil 4 veces más lento y "Slow 4G": tiene que quedar por debajo de 3 s. El 24 de diciembre, tras separar lo que llega después: de 2981-3207 ms a 2531 ms. Se mide con una sola pestaña abierta: con dos, la que queda detrás dibuja más despacio.
 - **Calidad:** en un móvil baja un nivel con tres segundos seguidos por debajo de 29 fps (24 en ordenador).
+
+- **Barra de abajo con el móvil tumbado:** por debajo de 820 px los cinco enlaces se centran en el hueco que dejan los dos botones y el de seguir dice solo "siguiente" (`.nextw__w`); por debajo de 600, el de volver es solo la flecha.
+
+## Safari y Firefox
+- **Cambiar las letras de algo que se pulsa:** con `NK.write` (core.js), nunca con `textContent`. Safari no da el clic si el nodo de texto que hay bajo el ratón se cambia por otro entre apretar y soltar: la barra de abajo, "inicio" y "github" lo perdían mientras su texto se revolvía.
+- **Lo que casi no se ve no recibe clics** (`.is-far`, flight.js): Safari pone por delante una capa con `filter`, aunque esté detrás en 3D, y el tablero de ajedrez se quedaba los toques de la batería.
+- **`user-select`** va siempre también con `-webkit-`.
+- **Campos de texto:** 16 px o más en una pantalla táctil, o un iPhone amplía la página al escribir.
+- **Cómo se ha probado (2026-12-24):** Firefox 162 y WebKitGTK 2.52 (el motor de Safari) en Linux, por WebDriver, con el audio grabado de la salida. No es un Safari de Apple ni un iPhone real.
 
 ## "Sobre mí"
 - **Cuatro paradas** (`B.Z` en world.js, `PLANS.about` en flight.js): quién soy y aficiones, estudios y experiencia, los instrumentos, el ajedrez. Los dos botones de la primera (`[data-go]`, js/play.js) llevan a las dos últimas.
